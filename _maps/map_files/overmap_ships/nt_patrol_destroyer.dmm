@@ -39,6 +39,10 @@
 /obj/machinery/sleeper/syndie/fullupgrade/nt,
 /turf/open/floor/iron/white/smooth_large,
 /area/shuttle/stationtrauma_space/nt_patrol/medbay)
+"ak" = (
+/obj/effect/landmark/away_mission/nt_patrol_deputy,
+/turf/open/floor/iron/dark/smooth_large,
+/area/shuttle/stationtrauma_space/nt_patrol/bridge)
 "an" = (
 /turf/open/floor/iron/dark/smooth_large,
 /area/shuttle/stationtrauma_space/nt_patrol/mess)
@@ -1575,7 +1579,7 @@ tm
 bm
 Ln
 sH
-ai
+ak
 ai
 mR
 zN
