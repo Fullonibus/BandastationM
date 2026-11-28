@@ -61,6 +61,28 @@
 		return 25
 	return 0
 
+/// External suppliers clear personal arms sales against the buyer's standing instead of an NT credential.
+/obj/machinery/trade_hub_core/proc/sells_arms_without_nt_id(datum/supply_pack/pack)
+	var/static/list/arms_packs = typecacheof(list(
+		/datum/supply_pack/security/armory/ballistic,
+		/datum/supply_pack/security/armory/battle_rifle,
+		/datum/supply_pack/security/armory/disabler_smg,
+		/datum/supply_pack/security/armory/dragnet,
+		/datum/supply_pack/security/armory/energy,
+		/datum/supply_pack/security/armory/fire,
+		/datum/supply_pack/security/armory/laser,
+		/datum/supply_pack/security/armory/laser_carbine,
+		/datum/supply_pack/security/armory/mechthermal,
+		/datum/supply_pack/security/armory/rnd_locked,
+		/datum/supply_pack/security/armory/ship_ammunition,
+		/datum/supply_pack/security/armory/sledgehammer,
+		/datum/supply_pack/security/armory/thermal,
+	))
+	return arms_packs[pack.type]
+
+/obj/machinery/trade_hub_core/corporate/sells_arms_without_nt_id(datum/supply_pack/pack)
+	return FALSE
+
 /// Credits paid by the customer for a crate at the current standing.
 /obj/machinery/trade_hub_core/proc/purchase_price(base, reputation)
 	if(!IS_FINITE(base) || base <= 0)

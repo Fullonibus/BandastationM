@@ -97,7 +97,7 @@
 /obj/machinery/trade_hub_core/proc/can_trade_pack(datum/supply_pack/pack, list/personal_access, reputation = 50)
 	if(!supports_pack(pack) || reputation < required_reputation(pack) || ((pack.order_flags & ORDER_SPECIAL) && !(pack.order_flags & ORDER_SPECIAL_ENABLED)))
 		return FALSE
-	return isnull(personal_access) || !pack.access_view || (pack.access_view in personal_access)
+	return isnull(personal_access) || !pack.access_view || (pack.access_view in personal_access) || sells_arms_without_nt_id(pack)
 
 /** Import runtime-generated IDs only after the owning cargo registry is ready. */
 /obj/machinery/trade_hub_core/proc/ensure_catalog()
@@ -373,6 +373,9 @@
 		cash_charged = trade_hub_charge_cash(tender, price, user, counter)
 		success = cash_charged
 	if(success)
+		if(cash && sells_arms_without_nt_id(pack))
+			var/obj/structure/closet/crate/weapon_crate = astype(product)
+			weapon_crate?.unlock()
 		shipment.forceMove(delivery_tile)
 		success = !QDELETED(shipment) && shipment.loc == delivery_tile
 	var/message
