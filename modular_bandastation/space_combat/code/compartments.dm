@@ -11,13 +11,20 @@
 	/// Burner compartments where flame is the working state: never reported as on fire.
 	var/fire_by_design = FALSE
 
+/obj/docking_port/mobile/stationtrauma_space
+	/// Last physical damage survey, shared read-only by all helm displays on this hull.
+	var/list/last_compartment_report
+	/// Game tick sampled by the last survey.
+	var/compartment_sample_time
+
 /**
  * Per-compartment damage summary for the helm, read from the physical hull: mean pressure, open fire, tiles open to space.
  * Returns `rooms` and the hull silhouette as `rows`, north first: a space for tiles outside the hull, `#` for walls,
  * `!` for breaches, otherwise the [COMPARTMENT_CELL_CODES] character of the compartment's index in `rooms`.
- * shortcut: scans the hull footprint on every UI refresh (~1 ms for Raven's 672 tiles); cache per tick once capital hulls exist.
  */
 /obj/docking_port/mobile/stationtrauma_space/proc/compartment_report()
+	if(last_compartment_report && compartment_sample_time == world.time)
+		return last_compartment_report
 	var/list/rooms = list()
 	var/list/footprint = return_turfs()
 	var/turf/low = footprint[1]
@@ -29,7 +36,7 @@
 	for(var/turf/tile as anything in footprint)
 		var/cell = (max_y - tile.y) * width + tile.x - min_x + 1
 		cells[cell] = " "
-		var/area/room = get_area(tile)
+		var/area/room = tile.loc
 		if(!shuttle_areas[room])
 			continue
 		var/area/shuttle/stationtrauma_space/ship_room = room
@@ -69,8 +76,10 @@
 		))
 	var/list/rows = list()
 	for(var/start in 1 to length(cells) step width)
-		rows += jointext(cells.Copy(start, start + width), "")
-	return list("rooms" = report, "rows" = rows)
+		rows += jointext(cells, "", start, start + width)
+	compartment_sample_time = world.time
+	last_compartment_report = list("rooms" = report, "rows" = rows)
+	return last_compartment_report
 
 #undef COMPARTMENT_CELL_CODES
 #undef COMPARTMENT_DEPRESSURISED_SHARE

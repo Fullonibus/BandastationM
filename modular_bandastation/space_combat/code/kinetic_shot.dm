@@ -117,11 +117,15 @@
 			qdel(src)
 			return PROCESS_KILL
 		return
-	var/speed = initial(projectile_type.sector_speed)
-	var/seconds = min((world.time - last_update) / (1 SECONDS), remaining / speed)
-	if(seconds <= 0)
+	if(world.time <= last_update)
 		return
-	var/distance = speed * seconds
+	var/speed = initial(projectile_type.sector_speed)
+	// Clamp in distance units so the last step consumes the exact remaining range.
+	var/distance = min(remaining, speed * (world.time - last_update) / (1 SECONDS))
+	if(distance <= 0)
+		finished_at = world.time
+		return
+	var/seconds = distance / speed
 	var/dx = direction_x * distance
 	var/dy = direction_y * distance
 	var/fraction
@@ -151,15 +155,15 @@
 	var/datum/stationtrauma_overmap/space/target
 	var/offset_x
 	var/offset_y
-	var/step_length_squared = dx * dx + dy * dy
 	for(var/datum/stationtrauma_overmap_site/space/docking_target/site as anything in sector.fixed_combat_sites)
 		// Resolve impacts at the charted position. The approach radius only gives the station's width across the shot.
 		var/site_x = site.pos_x - pos_x
 		var/site_y = site.pos_y - pos_y
-		var/contact = (site_x * dx + site_y * dy) / step_length_squared
-		if(contact < 0 || contact > 1 || (!isnull(fraction) && contact >= fraction))
+		var/along = site_x * direction_x + site_y * direction_y
+		if(along < 0 || along > distance || abs(site_x * direction_y - site_y * direction_x) > site.radius)
 			continue
-		if(abs(site_x * direction_y - site_y * direction_x) > site.radius)
+		var/contact = along / distance
+		if(!isnull(fraction) && contact >= fraction)
 			continue
 		var/datum/stationtrauma_overmap_site/space/berth = site.combat_berth(sector)
 		if(!berth)

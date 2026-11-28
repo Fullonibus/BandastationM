@@ -49,6 +49,10 @@
 		return UI_CLOSE
 	return overmap_console_status(user, ..())
 
+/// Publish all mounts that fired together after the initial fire action returned.
+/obj/machinery/computer/stationtrauma_weapon_console/proc/update_salvo_display()
+	SStgui.update_uis(src)
+
 /obj/machinery/computer/stationtrauma_weapon_console/ui_data(mob/user)
 	var/obj/docking_port/mobile/stationtrauma_space/vessel = current_vessel()
 	var/datum/stationtrauma_overmap/space/map = vessel?.overmap

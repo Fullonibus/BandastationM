@@ -8,6 +8,21 @@
 	TEST_ASSERT(abs(fraction - 0.3586) < 0.001, "The contact must be the entry, before the paths cross in the middle.")
 	TEST_ASSERT_NULL(shot.contact_fraction(10, 0, 5, 5, 0, 0, 2), "A stationary hull clear of the trajectory must not be hit.")
 
+/// A shot that runs out of range between processing ticks must publish its terminal echo on that tick.
+/datum/unit_test/stationtrauma_kinetic_range/Run()
+	var/datum/stationtrauma_overmap_sector/space/sector = allocate(__IMPLIED_TYPE__)
+	var/datum/stationtrauma_kinetic_shot/shot = allocate(__IMPLIED_TYPE__)
+	shot.sector_ref = WEAKREF(sector)
+	shot.direction_x = 1
+	shot.direction_y = 0
+	shot.pos_x = 0
+	shot.pos_y = 0
+	shot.remaining = 1
+	shot.last_update = world.time - 0.2 SECONDS
+	shot.process(0.2)
+	TEST_ASSERT_NOTNULL(shot.finished_at, "The final partial step must end the shot without leaving a rounding residual.")
+	TEST_ASSERT_EQUAL(shot.pos_x, 1, "The terminal echo must stop exactly at maximum range.")
+
 /// A station behind a hull must let a shot reach it across multiple processing steps.
 /datum/unit_test/stationtrauma_kinetic_station_cover
 	parent_type = /datum/unit_test/overmap_docking

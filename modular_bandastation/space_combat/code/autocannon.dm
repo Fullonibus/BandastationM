@@ -207,6 +207,9 @@
 			balloon_alert(user, rounds_fired ? "очередь прервана" : "выстрел недоступен")
 			break
 		rounds_fired++
+		// The fire action publishes the first volley. Group later rounds from all mounts on this console.
+		if(rounds_fired > 1 && length(console.open_uis))
+			addtimer(CALLBACK(console, TYPE_PROC_REF(/obj/machinery/computer/stationtrauma_weapon_console, update_salvo_display)), 0, TIMER_UNIQUE)
 		if(index < burst_size && (!ammo_type || shells))
 			sleep(0.3 SECONDS)
 		else
@@ -265,7 +268,6 @@
 	round.fire(local_angle)
 	last_shot_time = world.time
 	last_shot_heading = angle
-	SStgui.update_uis(console)
 	return TRUE
 
 /// Show the discharge along the outgoing projectile's deck-space heading.

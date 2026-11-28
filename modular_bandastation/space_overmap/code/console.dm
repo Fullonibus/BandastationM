@@ -116,6 +116,7 @@
 		target = null
 	var/datum/stationtrauma_overmap_site/space/dock_target = map.selected_docking_site()
 	var/distance = target ? map.distance_to(target) : 0
+	var/target_speed = target ? map.get_target_speed() : 0
 	var/datum/stationtrauma_ship_docking/boarding/capture = map.ship_docking
 	if(!istype(capture))
 		capture = null
@@ -157,7 +158,7 @@
 		"boarding_release_eta" = capture?.release_helm ? max(0, capture.release_at - world.time) / (1 SECONDS) : null,
 		"can_cancel_release" = capture && !capture.closing && capture.release_helm == map,
 		"landing" = target?.landing, "distance" = distance,
-		"eta" = target && map.get_target_speed() > 0 ? max(0, distance - map.radius - target.radius) / map.get_target_speed() : null,
+		"eta" = target_speed > 0 ? max(0, distance - map.radius - target.radius) / target_speed : null,
 		"scan_ready" = !map.preparing && !map.relocating && map.is_operational() && world.time >= map.next_scan && !panel_open && !(machine_stat & (NOPOWER|BROKEN)),
 		"can_dock" = !map.preparing && !map.docked && !map.helm_engaged && map.speed <= ST_NAV_STOPPED_SPEED \
 			&& (!map.station_clearance_required(dock_target) || map.has_station_clearance(dock_target)) && map.can_dock(dock_target, map.control_revision),
@@ -338,8 +339,9 @@
 		return
 	if(!can_interact(ui.user))
 		return FALSE
+	// The parent already played the button sound. Changing a local tab needs no broadcast.
 	if(action == "interface_click")
-		return TRUE
+		return FALSE
 	return navigation_command(action, params["value"], params["revision"])
 
 /** Navigation buttons use the supplied tone; the throttle lever keeps the native mechanical click. */
