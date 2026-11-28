@@ -110,7 +110,8 @@
 		for(var/turf/tile as anything in block(locate(loaded_min_x, loaded_min_y, z_level), locate(loaded_min_x + width - 1, loaded_min_y + height - 1, z_level)))
 			budget.yield()
 			areas |= get_area(tile)
-			tile.empty(/turf/open/space, /turf/open/space, flags = CHANGETURF_FORCEOP | CHANGETURF_NO_AREA_CHANGE | CHANGETURF_IGNORE_AIR)
+			// Match a fresh level so the next template can restore its deck materials.
+			tile.empty(/turf/open/space, /turf/baseturf_bottom, flags = CHANGETURF_FORCEOP | CHANGETURF_NO_AREA_CHANGE | CHANGETURF_IGNORE_AIR)
 			// Native empty() preserves ports, landmarks and observers. They also belong to this rejected load.
 			for(var/atom/movable/remaining in tile.get_all_contents())
 				if(!QDELETED(remaining))
