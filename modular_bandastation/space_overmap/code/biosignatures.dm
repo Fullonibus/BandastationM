@@ -1,6 +1,8 @@
 /datum/stationtrauma_overmap/space
 	/// Crew-local number of the biosignature chosen for approach.
 	var/selected_biosignature
+	/// Last local EVA measurement for one numbered human contact, shared by this ship's navigation consoles.
+	var/list/rescue_bearing
 	/// Private sonar fix used by the autopilot when the contact has no physical berth.
 	var/datum/stationtrauma_overmap_site/space/biosignature_waypoint
 
@@ -80,6 +82,61 @@
 		selected_biosignature = number
 		return engage_autopilot()
 	return FALSE
+
+/** Give the crew a local EVA fix from the crossing abreast of midships. The passage preserves the crossing row. */
+/datum/stationtrauma_overmap/space/proc/report_rescue_bearing(datum/stationtrauma_overmap_site/space/distress/casualty/rescue)
+	if(!istype(rescue))
+		return
+	var/list/observation = ship_sensor_observation(rescue.person_ref)
+	rescue_bearing = observation ? list("contact_id" = observation["id"]) : null
+	var/turf/target = rescue.rescue_turf()
+	if(!target || !observation)
+		var/message = "Пеленг потерян. Биосигнатура в зоне поиска не обнаружена."
+		if(rescue_bearing)
+			rescue_bearing["route"] = message
+		navigation_notice(message)
+		return
+
+	var/turf/landing = get_turf(rescue.berth) || rescue.berth_location(target)
+	var/exit_direction = docked == rescue ? connection.direction : rescue.passage_direction(target, landing)
+	var/list/bounds = vessel.return_coords()
+	var/dx = target.x - landing.x
+	var/dy = target.y - round((bounds[2] + bounds[4]) / 2)
+	if(docked == rescue && dx && exit_direction != rescue.passage_direction(target, landing))
+		rescue_bearing["route"] = "Цель сместилась. Отстыкуйтесь и повторите подлёт к биосигнатуре."
+		navigation_notice(rescue_bearing["route"])
+		return
+	var/list/offsets = list()
+	if(dx)
+		offsets += "[abs(dx)] кл. на [dx > 0 ? "восток" : "запад"]"
+	if(dy)
+		offsets += "[abs(dy)] кл. на [dy > 0 ? "север" : "юг"]"
+	var/side = exit_direction == EAST ? "восточного" : "западного"
+	rescue_bearing["exit"] = "Выход с середины [side] борта"
+	rescue_bearing["route"] = length(offsets) ? jointext(offsets, " и ") : "Цель у самого борта"
+	var/route_notice = length(offsets) ? "От точки выхода до цели [rescue_bearing["route"]]" : rescue_bearing["route"]
+	navigation_notice("Пеленг К[observation["id"]]. [rescue_bearing["exit"]]. [route_notice]. [docked == rescue ? "Для нового пеленга повторите сканирование." : "Для выхода выполните стыковку."]")
+
+/** A lost contact can still be checked at its occupied berth until the crew leaves or selects another target. */
+/datum/stationtrauma_overmap/space/proc/local_rescue_site()
+	if(approach_departing || jump_target)
+		return null
+	var/datum/stationtrauma_overmap_site/space/distress/casualty/rescue = docked || flight_destination()
+	if(!istype(rescue) || (selected_destination && selected_destination != rescue.id))
+		return null
+	if(docked == rescue || (in_arrival_range(rescue) && distance_to(rescue) <= sensor_range))
+		return rescue
+	return null
+
+/** Publish the last measurement only while its original numbered echo remains on the local chart. */
+/datum/stationtrauma_overmap/space/proc/rescue_bearing_data()
+	if(!rescue_bearing)
+		return null
+	var/datum/stationtrauma_overmap_site/space/distress/casualty/rescue = local_rescue_site()
+	if(!rescue)
+		return null
+	var/list/observation = ship_sensor_observation(rescue.person_ref)
+	return observation?["id"] == rescue_bearing["contact_id"] ? rescue_bearing : null
 
 /datum/stationtrauma_overmap/space/flight_destination()
 	RETURN_TYPE(/datum/stationtrauma_overmap_site/space)

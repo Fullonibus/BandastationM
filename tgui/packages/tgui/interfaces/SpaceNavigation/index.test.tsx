@@ -54,6 +54,11 @@ it('approaches the inspected person and docks only to their own rescue site', ()
       can_dock: 1,
       selected: 'rescue-site',
       selected_biosignature: 8,
+      rescue_bearing: {
+        contact_id: 8,
+        exit: 'Выход с середины восточного борта',
+        route: '12 кл. на восток и 25 кл. на север',
+      },
       ship_contacts: [
         { id: 7, x: 805, y: 420, age: 1, mode: 'active', fauna: human },
         {
@@ -69,6 +74,7 @@ it('approaches the inspected person and docks only to their own rescue site', ()
     render(<SpaceNavigation />);
 
     fireEvent.click(screen.getByLabelText('Биосигнатура 7 · Человек · жив'));
+    expect(screen.queryByText('Пеленг на цель')).toBeNull();
     fireEvent.click(screen.getByText('Подлететь'));
     expect(sendAct).toHaveBeenLastCalledWith('approach_biosignature', {
       value: 7,
@@ -81,6 +87,7 @@ it('approaches the inspected person and docks only to their own rescue site', ()
     ).toBe(true);
 
     fireEvent.click(screen.getByLabelText('Биосигнатура 8 · Человек · мёртв'));
+    expect(screen.getByText('12 кл. на восток и 25 кл. на север')).toBeTruthy();
     fireEvent.click(screen.getByLabelText('Стыковка с зоной спасения'));
     expect(sendAct).toHaveBeenLastCalledWith('dock', { value: 'rescue-site' });
   } finally {

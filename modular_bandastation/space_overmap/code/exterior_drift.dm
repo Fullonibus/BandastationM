@@ -175,6 +175,8 @@ GLOBAL_LIST_EMPTY(stationtrauma_lost_spaces)
 	if(sector?.sites[site.id] == site)
 		sector.sites -= site.id
 	site.failed = TRUE
+	if(istype(site, /datum/stationtrauma_overmap_site/space/distress/casualty) && site.docking_owner)
+		site.docking_owner.rescue_bearing = null
 	// Departure releases an orphaned dock after dismantling its real passage.
 	if(!site.docking_owner)
 		qdel(site)
@@ -325,8 +327,7 @@ GLOBAL_LIST_EMPTY(stationtrauma_lost_spaces)
 	var/turf/tile = site?.rescue_turf()
 	if(QDELETED(site) || !tile)
 		return FALSE
-	var/margin = ST_LOST_BERTH_MARGIN
-	site.berth = new /obj/docking_port/stationary/stationtrauma_space_site(locate(clamp(tile.x, margin, world.maxx - margin), clamp(tile.y, margin, world.maxy - margin), level.z_value))
+	site.berth = new /obj/docking_port/stationary/stationtrauma_space_site(site.berth_location(tile))
 	site.entrance = tile
 	return TRUE
 
@@ -356,6 +357,11 @@ GLOBAL_LIST_EMPTY(stationtrauma_lost_spaces)
 /datum/stationtrauma_overmap_site/space/distress/distress_callsigns()
 	return loss?.level ? stationtrauma_distress_callsigns(loss.level.z_value) : list()
 
+/** Keep the rescue passage clear of the map borders, even when the target has drifted past that margin. */
+/datum/stationtrauma_overmap_site/space/distress/proc/berth_location(turf/target)
+	var/margin = ST_LOST_BERTH_MARGIN
+	return locate(clamp(target.x, margin, world.maxx - margin), clamp(target.y, margin, world.maxy - margin), target.z)
+
 /datum/stationtrauma_overmap_site/space/distress/proc/rescue_turf()
 	if(loss?.signal != src)
 		return null
@@ -373,6 +379,10 @@ GLOBAL_LIST_EMPTY(stationtrauma_lost_spaces)
 /datum/stationtrauma_overmap_site/space/distress/casualty/rescue_turf()
 	var/mob/living/carbon/human/person = person_ref?.resolve()
 	return loss?.has_casualty(person) ? get_turf(person) : null
+
+/** Keep the person on the outward side of the passage so moving toward them cannot send rescuers back aboard. */
+/datum/stationtrauma_overmap_site/space/distress/casualty/proc/passage_direction(turf/target, turf/landing)
+	return target && target.x > landing.x ? EAST : WEST
 
 /datum/stationtrauma_overmap_site/space/distress/casualty/distress_callsigns()
 	return list()

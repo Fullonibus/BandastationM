@@ -124,6 +124,7 @@
 	data += list(
 		"status" = map.status,
 		"control_revision" = map.control_revision, "selected_biosignature" = map.selected_biosignature,
+		"rescue_bearing" = map.rescue_bearing_data(),
 		"can_approach_biosignature" = map.can_approach_biosignature(),
 		"jumping" = !!map.jump_target,
 		"ordered_course" = map.ordered_course,

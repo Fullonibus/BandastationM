@@ -39,6 +39,11 @@ export function Scanner({ data, focusedContact }: Props) {
     focusedContact !== null
       ? data.ship_contacts.find((record) => record.id === focusedContact)
       : undefined;
+  const rescueBearing =
+    contact?.fauna?.kind === 'human' &&
+    data.rescue_bearing?.contact_id === contact.id
+      ? data.rescue_bearing
+      : null;
   const site =
     focusedContact === null
       ? data.routes.find(
@@ -197,6 +202,13 @@ export function Scanner({ data, focusedContact }: Props) {
         >
           Подлететь
         </Button>
+      )}
+      {rescueBearing && (
+        <section className="SpaceNavigation__rescue-bearing" aria-live="polite">
+          <h3>Пеленг на цель</h3>
+          <p>{rescueBearing.route}</p>
+          {rescueBearing.exit && <small>{rescueBearing.exit}</small>}
+        </section>
       )}
       <div role="list">
         {rows.map(([label, value]) => (

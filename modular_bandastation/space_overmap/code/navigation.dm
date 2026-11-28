@@ -321,6 +321,7 @@
 	if(.)
 		if(id != previous_destination)
 			cancel_station_docking()
+			rescue_bearing = null
 		clear_biosignature_course()
 		prepared_site = sites[id]
 
@@ -337,7 +338,9 @@
 		return TRUE
 	if(!propulsion_available() || arrival_pending || relocating)
 		return FALSE
-	return ..()
+	. = ..()
+	if(.)
+		rescue_bearing = null
 
 /**
  * Cast off from the current berth or hull, then engage the helm.
@@ -490,6 +493,7 @@
 /datum/stationtrauma_overmap/space/arrive(datum/stationtrauma_overmap_site/site)
 	if(autopilot && can_arrive(site))
 		stop("Точка назначения достигнута: [site_label(site)]")
+		report_rescue_bearing(site)
 	arrival_pending = FALSE
 
 /** Resolve the berth for the selected object, keeping that object selected throughout docking. */
@@ -591,6 +595,7 @@
 	var/list/diagnostic = list()
 	var/ready = FALSE
 	var/physical_docking = site.landing || site.physical_docking
+	var/datum/stationtrauma_overmap_site/space/distress/casualty/rescue = site
 	var/obj/docking_port/stationary/target_berth = site.berth
 	var/datum/callback/before_takeoff
 	if(controlled || hangar)
@@ -615,12 +620,16 @@
 			diagnostic["reason"] = "причал стал недоступен во время сближения"
 		if(approached && target_berth)
 			connection.direction = !physical_docking && site.ruin_id ? REVERSE_DIR(target_berth.dir) : WEST
+			if(istype(rescue))
+				connection.direction = rescue.passage_direction(rescue.rescue_turf(), get_turf(target_berth))
 			if(physical_docking)
 				ready = relocate(target_berth, before_takeoff)
 				if(!ready)
 					diagnostic["reason"] = standard_berth?.preflight_problem || "перемещение к месту стыковки не выполнено"
 			else
-				ready = connection.connect(target_berth, budget, FALSE, 1, 1) && connection.activate(budget, CALLBACK(src, PROC_REF(can_dock), site, revision))
+				// Castaways can drift all the way to the last tile. Keep the borders of their shared rescue level traversable.
+				var/link_borders = !istype(site, /datum/stationtrauma_overmap_site/space/distress)
+				ready = connection.connect(target_berth, budget, FALSE, 1, 1) && connection.activate(budget, CALLBACK(src, PROC_REF(can_dock), site, revision), link_borders)
 	catch(var/exception/failure)
 		diagnostic["reason"] = "ошибка при выполнении манёвра"
 		stack_trace("Space prototype docking failed: [failure]")
@@ -669,6 +678,7 @@
 	pos_x = site.pos_x
 	pos_y = site.pos_y
 	status = (site.landing || hangar) ? "Посадка: [site.name]" : "Стыковка: [site.name]"
+	report_rescue_bearing(site)
 	// the station hears which berth a hull has come to; ships set at their berths before the round are not news
 	if(slot && is_station_level(slot.z) && SSticker.HasRoundStarted())
 		minor_announce("Причал «[site.name]» — прибытие: [public_ship_label()].", "Диспетчерская станции")

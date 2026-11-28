@@ -157,7 +157,7 @@ GLOBAL_LIST_EMPTY(stationtrauma_map_connections)
 	return TRUE
 
 /** Recheck live gates, then open both directions in one non-yielding publication. */
-/datum/stationtrauma_map_connection/proc/activate(datum/stationtrauma_work_budget/budget, datum/callback/arrival_check)
+/datum/stationtrauma_map_connection/proc/activate(datum/stationtrauma_work_budget/budget, datum/callback/arrival_check, link_borders = TRUE)
 	if(QDELETED(src) || QDELETED(vessel) || !passages.len || prepared_revision != revision)
 		return FALSE
 	for(var/datum/component/stationtrauma_map_passage/passage as anything in passages)
@@ -171,7 +171,8 @@ GLOBAL_LIST_EMPTY(stationtrauma_map_connections)
 	active = TRUE
 	for(var/datum/component/stationtrauma_map_passage/passage as anything in passages)
 		passage.show_mirage()
-	INVOKE_ASYNC(src, PROC_REF(link_edges), revision)
+	if(link_borders)
+		INVOKE_ASYNC(src, PROC_REF(link_edges), revision)
 	return TRUE
 
 /**

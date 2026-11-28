@@ -100,6 +100,7 @@
 /datum/stationtrauma_overmap_sector/space/unregister(datum/stationtrauma_overmap/space/navigation)
 	if(navigation.sector == src)
 		navigation.clear_biosignature_course()
+		navigation.rescue_bearing = null
 		navigation.cancel_station_docking()
 		navigation.clear_worm_projections()
 	if(!..())

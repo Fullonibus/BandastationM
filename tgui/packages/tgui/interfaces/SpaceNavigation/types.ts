@@ -117,6 +117,8 @@ export type NavigationData = Position & {
   control_revision: number;
   can_approach_biosignature: BooleanLike;
   selected_biosignature: number | null;
+  /** Local EVA directions measured for one human contact on this helm. */
+  rescue_bearing: { contact_id: number; exit?: string; route: string } | null;
   autopilot: BooleanLike;
   preparing: BooleanLike;
   planning: BooleanLike;

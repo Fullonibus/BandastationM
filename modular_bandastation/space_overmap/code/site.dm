@@ -142,6 +142,9 @@
 			charted_zones[zone] = TRUE
 			found++
 	navigation_notice("Сканирование завершено: новых точек [found]. Дальность [reach * ST_SPACE_AU_SCALE] а.е.")
+	var/datum/stationtrauma_overmap_site/space/distress/casualty/rescue = local_rescue_site()
+	if(rescue)
+		report_rescue_bearing(rescue)
 	return TRUE
 
 /**
