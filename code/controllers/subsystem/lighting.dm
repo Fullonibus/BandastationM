@@ -50,7 +50,8 @@ SUBSYSTEM_DEF(lighting)
 	if(!init_tick_checks)
 		MC_SPLIT_TICK
 
-	if(!resumed)
+	// The MC can clear the paused state between init stages while this batch still has sources.
+	if(!resumed && !length(current_sources))
 		current_sources = sources_queue
 		sources_queue = list()
 

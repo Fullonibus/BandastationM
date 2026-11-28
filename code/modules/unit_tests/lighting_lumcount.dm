@@ -2,6 +2,27 @@
 	icon_state = "nothing"
 	light_system = COMPLEX_LIGHT
 
+/// Both an interrupted source and a newly queued source must reach the floor after a fresh fire.
+/datum/unit_test/lighting_source_queue_restart/Run()
+	var/turf/floor = get_step(run_loc_floor_bottom_left, NORTHEAST)
+	var/obj/effect/interrupted = allocate(/obj/effect/lighting_lumcount_static_test, floor)
+	var/obj/effect/incoming = allocate(/obj/effect/lighting_lumcount_static_test, floor)
+
+	var/deadline = world.time + 30 SECONDS
+	UNTIL(SSlighting.state == SS_IDLE || SSlighting.state == SS_QUEUED || world.time >= deadline)
+	TEST_ASSERT(SSlighting.state == SS_IDLE || SSlighting.state == SS_QUEUED, "Lighting did not finish its previous run.")
+	interrupted.set_light(3, 1, COLOR_WHITE)
+	incoming.set_light(3, 1, COLOR_WHITE)
+	// A change of MC init stage leaves the unfinished batch in place but clears the paused state.
+	SSlighting.sources_queue -= interrupted.light
+	SSlighting.current_sources += interrupted.light
+
+	deadline = world.time + 30 SECONDS
+	UNTIL(!incoming.light.needs_update || world.time >= deadline)
+	var/datum/lighting_corner/corner = floor.lighting_corner_NE
+	TEST_ASSERT(incoming.light.effect_str?[corner] > 0, "The new source did not illuminate the floor.")
+	TEST_ASSERT(interrupted.light.effect_str?[corner] > 0, "The interrupted source did not illuminate the floor.")
+
 /// Use real lighting corners and a native light source to keep their lifecycle valid.
 /datum/unit_test/lighting_lumcount
 	abstract_type = /datum/unit_test/lighting_lumcount
