@@ -13,7 +13,7 @@
 	icon_state = "bridge"
 
 /area/station/command/bridge_low
-	name = "Bridge lower level"
+	name = "Центр управления полетами"
 	icon_state = "bridge"
 
 /area/station/command/bridge_low2
@@ -103,11 +103,11 @@
 	icon_state = "qm_office"
 
 /area/station/command/heads_quarters/Bs
-	name = "bridge assistant Office"
+	name = "Асистенская мостика"
 	icon_state = "command"
 
 /area/station/command/heads_quarters/Jo
-	name = "junior officer"
+	name = "Младший офицер ЦК"
 	icon_state = "command"
 
 
