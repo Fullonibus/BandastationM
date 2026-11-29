@@ -1037,9 +1037,9 @@
 	var/obj/docking_port/stationary/stationtrauma_space_station/standard/runtime/berth = station_site?.berth
 	TEST_ASSERT(istype(berth), "Cyberiad's station ID must resolve to a standard controller-owned berth")
 	var/obj/machinery/computer/stationtrauma_dock_controller/medium/controller = berth.controller_ref?.resolve()
-	TEST_ASSERT(istype(controller) && controller.owned_slot == berth, "The mapped controller must own the only berth")
-	TEST_ASSERT_EQUAL(berth.x, 47, "The M berth must start west of the arrivals balcony")
-	TEST_ASSERT_EQUAL(berth.y, 99, "The M berth must keep its existing Y coordinate")
+	TEST_ASSERT(istype(controller) && controller.owned_slot == berth, "The mapped controller must own the station berth")
+	TEST_ASSERT_EQUAL(berth.x, 53, "The M1 berth must start east of the arrivals pier")
+	TEST_ASSERT_EQUAL(berth.y, 118, "The M1 berth must line up with the north end of the pier")
 	TEST_ASSERT_NOTNULL(SSshuttle.getDock("emergency_home"), "The native evacuation port must remain present")
 	var/datum/stationtrauma_overmap_site/space/cargo_site = home.sites["cyberiad_cargo_s_dock_2"]
 	var/obj/docking_port/stationary/stationtrauma_space_station/standard/runtime/cargo_slot = cargo_site?.berth
@@ -1069,6 +1069,7 @@
 	var/datum/team/nuclear/nuke_team
 	var/obj/docking_port/mobile/stationtrauma_space/unit_test_docking/berth_occupant
 	var/obj/docking_port/stationary/stationtrauma_space_site/standard/occupied_berth
+	var/datum/stationtrauma_overmap_site/space/reserved_arrivals_berth
 
 /datum/unit_test/overmap_nukeops/Run()
 	if(SSmapping.current_map.space_overmap?["station_id"] != "cyberiad")
@@ -1131,6 +1132,10 @@
 	TEST_ASSERT(navigation.select_site(station_dock.docking_target.id), "The pilot must be able to select Cyberiad")
 	navigation.pos_x = station_dock.pos_x
 	navigation.pos_y = station_dock.pos_y
+	var/datum/stationtrauma_overmap_site/space/other_berth = navigation.sector.sites["cyberiadm2"]
+	TEST_ASSERT(other_berth?.docking_target == station_dock.docking_target && !other_berth.docking_owner, "Cyberiad must have a second available arrivals berth")
+	reserved_arrivals_berth = other_berth
+	reserved_arrivals_berth.docking_owner = cargo
 	if(!exercise_drop_pod(navigation, station_dock))
 		return
 	clear_station_occupancy()
@@ -1254,7 +1259,7 @@
 /datum/unit_test/overmap_nukeops/proc/exercise_drop_pod(datum/stationtrauma_overmap/space/navigation, datum/stationtrauma_overmap_site/space/station_dock)
 	var/obj/docking_port/stationary/stationtrauma_space_station/standard/station_slot = station_dock.berth
 	var/target_id = station_dock.docking_target.id
-	TEST_ASSERT(!navigation.request_station_boarding(target_id), "A competing hull at M must prevent physical boarding")
+	TEST_ASSERT(!navigation.request_station_boarding(target_id), "Physical boarding must wait while both M berths are busy")
 
 	var/obj/machinery/computer/stationtrauma_drop_pod_console/console
 	for(var/obj/machinery/computer/stationtrauma_drop_pod_console/candidate as anything in SSmachines.get_machines_by_type(/obj/machinery/computer/stationtrauma_drop_pod_console))
@@ -1264,7 +1269,7 @@
 	TEST_ASSERT_NOTNULL(console, "The ship must carry a working launch console")
 	var/mob/living/carbon/human/consistent/operator = allocate(/mob/living/carbon/human/consistent, get_turf(console))
 	var/list/launch_data = console.ui_data(operator)
-	TEST_ASSERT(launch_data["launch_ready"] && (target_id in launch_data["drop_sites"]), "The drop console must offer Cyberiad while its M slot is occupied")
+	TEST_ASSERT(launch_data["launch_ready"] && (target_id in launch_data["drop_sites"]), "The drop console must offer Cyberiad while its M berths are busy")
 	TEST_ASSERT_EQUAL(length(shershen.drop_launchers), 5, "Five mapped racks must support the whole ten-person team")
 	var/obj/machinery/stationtrauma_drop_launcher/nukeops/rack = shershen.drop_launchers[1]
 	TEST_ASSERT(istype(rack) && rack.assemble_pod(), "A mapped assault rack must accept an assembly order with its shipped iron")
@@ -1389,6 +1394,9 @@
 
 /datum/unit_test/overmap_nukeops/proc/discard_shershen()
 	clear_station_occupancy()
+	if(reserved_arrivals_berth)
+		reserved_arrivals_berth.docking_owner = null
+		reserved_arrivals_berth = null
 	if(QDELETED(shershen))
 		return
 	var/datum/stationtrauma_overmap/space/navigation = shershen.overmap

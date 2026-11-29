@@ -123,7 +123,7 @@
 	icon_state = MAP_SWITCH("computer", "/obj/machinery/computer/cargo")
 	icon_screen = "supply"
 	circuit = /obj/item/circuitboard/computer/sector_trade_monitor
-	req_access = list(ACCESS_COMMAND)
+	req_one_access = list(ACCESS_CARGO, ACCESS_COMMAND)
 
 /** Match the configured station site to its actual native station berth. */
 /obj/machinery/computer/sector_trade_monitor/proc/resolve_station_sector()
@@ -140,31 +140,28 @@
 			return sector
 	return null
 
-/** Apply the installation and ID checks when reading or requesting a report. */
-/obj/machinery/computer/sector_trade_monitor/proc/can_operate(mob/user)
-	return !QDELETED(user) && anchored && is_operational && !panel_open && is_station_level(z) \
-		&& !istype(get_area(src), /area/shuttle) && can_interact(user) && allowed(user)
+/obj/machinery/computer/sector_trade_monitor/can_interact(mob/user)
+	return anchored && is_operational && !panel_open && is_station_level(z) \
+		&& !istype(get_area(src), /area/shuttle) && ..()
 
 /obj/machinery/computer/sector_trade_monitor/ui_interact(mob/user, datum/tgui/ui)
 	. = ..()
-	if(!ui && !allowed(user))
-		to_chat(user, span_warning("Для работы с консолью нужен доступ командования."))
-		return
 	open_overmap_console(user, ui, "SectorTradeMonitor")
 
 /obj/machinery/computer/sector_trade_monitor/ui_status(mob/user, datum/ui_state/state)
-	if(!can_operate(user))
+	if(!can_interact(user))
 		return UI_CLOSE
 	return overmap_console_status(user, ..())
 
 /obj/machinery/computer/sector_trade_monitor/ui_data(mob/user)
-	if(!can_operate(user))
+	if(!can_interact(user))
 		return list()
 	var/datum/stationtrauma_overmap_sector/space/sector = resolve_station_sector()
 	var/report_at = sector?.trade_report_at
 	return list(
 		"sector" = sector?.name,
 		"hubs" = sector?.trade_report_for(user),
+		"can_refresh" = allowed(user),
 		"age_seconds" = isnull(report_at) ? null : floor((world.time - report_at) / (1 SECONDS)),
 		"refresh_seconds" = isnull(report_at) ? 0 : max(0, ceil((report_at + SECTOR_TRADE_REPORT_INTERVAL - world.time) / (1 SECONDS))),
 	)
@@ -172,7 +169,7 @@
 /obj/machinery/computer/sector_trade_monitor/ui_act(action, list/params, datum/tgui/ui, datum/ui_state/state)
 	if(..())
 		return TRUE
-	if(action != "refresh" || ui_status(ui.user, state) != UI_INTERACTIVE)
+	if(action != "refresh" || ui_status(ui.user, state) != UI_INTERACTIVE || !allowed(ui.user))
 		return FALSE
 	var/datum/stationtrauma_overmap_sector/space/sector = resolve_station_sector()
 	return sector?.refresh_trade_report()

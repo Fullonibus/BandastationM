@@ -40,6 +40,7 @@ type TradeHub = {
 type TradeReport = {
   sector: string | null;
   hubs: TradeHub[] | null;
+  can_refresh: BooleanLike;
   age_seconds: number | null;
   refresh_seconds: number;
 };
@@ -64,7 +65,7 @@ function acceptance(request: TradeRequest, hubUnavailable: boolean) {
 
 export function SectorTradeMonitor() {
   const { act, data } = useBackend<TradeReport>();
-  const { sector, hubs, age_seconds, refresh_seconds } = data;
+  const { sector, hubs, can_refresh, age_seconds, refresh_seconds } = data;
   const [query, setQuery] = useState('');
   const [hubId, setHubId] = useState('');
   const [showOffers, setShowOffers] = useState(false);
@@ -116,18 +117,20 @@ export function SectorTradeMonitor() {
                 </small>
               )}
             </div>
-            <button
-              type="button"
-              disabled={!sector || refresh_seconds > 0}
-              onClick={() => act('refresh')}
-            >
-              <Icon aria-hidden="true" name="rotate" />{' '}
-              {age_seconds == null
-                ? 'Запросить сводку'
-                : refresh_seconds > 0
-                  ? `Обновить через ${clock(refresh_seconds)}`
-                  : 'Обновить сводку'}
-            </button>
+            {!!can_refresh && (
+              <button
+                type="button"
+                disabled={!sector || refresh_seconds > 0}
+                onClick={() => act('refresh')}
+              >
+                <Icon aria-hidden="true" name="rotate" />{' '}
+                {age_seconds == null
+                  ? 'Запросить сводку'
+                  : refresh_seconds > 0
+                    ? `Обновить через ${clock(refresh_seconds)}`
+                    : 'Обновить сводку'}
+              </button>
+            )}
           </div>
           {!!hubs?.length && (
             <>
@@ -195,7 +198,11 @@ export function SectorTradeMonitor() {
           {!sector ? (
             <p>Нет связи с сектором станции. Проверьте консоль позже.</p>
           ) : age_seconds == null ? (
-            <p>Запросите сводку, чтобы увидеть спрос и ассортимент узлов.</p>
+            <p>
+              {can_refresh
+                ? 'Запросите сводку, чтобы увидеть спрос и ассортимент узлов.'
+                : 'Сводка появится, когда её запросит карго или командование.'}
+            </p>
           ) : !hubs?.length ? (
             <p>В секторе нет торговых узлов, передавших сводку.</p>
           ) : !matchingHubs.length ? (
