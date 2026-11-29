@@ -178,8 +178,8 @@
 	if(!is_station_level(reserved_berth.berth.z))
 		return
 
-	var/message = "Корабль начал несанкционированную стыковку с причалом «[html_encode(reserved_berth.name)]». До захвата причала [ST_BOARDING_TIME / (1 SECONDS)] с."
-	stationtrauma_announce_hostile_approach(message)
+	var/message = "Корабль начал стыковку с причалом «[html_encode(reserved_berth.name)]». До захвата причала [ST_BOARDING_TIME / (1 SECONDS)] с."
+	stationtrauma_announce_hostile_approach(message, title = "Несанкционированная стыковка")
 
 /datum/stationtrauma_boarding_attempt/station/Destroy()
 	if(!QDELETED(reserved_berth) && reserved_berth.docking_owner == attacker && attacker?.docked != reserved_berth)

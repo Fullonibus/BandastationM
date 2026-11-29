@@ -263,9 +263,17 @@
 		"SHIP" = "will be replaced with the requesting ship: its transponder callsign, or an unknown vessel.",
 	)
 
-/// Warn players on the station of an unauthorized approach. The caller must HTML-encode interpolated names.
-/proc/stationtrauma_announce_hostile_approach(message)
-	var/announcement = create_announcement_div("[span_bold("Диспетчерская станции")]<br>[message]", "red")
+/**
+ * Warn players on the station of an unauthorized approach. A title uses the priority announcement layout.
+ * The caller must HTML-encode interpolated names in the message.
+ */
+/proc/stationtrauma_announce_hostile_approach(message, title)
+	var/sender = "Диспетчерская станции"
+	var/content = "[span_bold(sender)]<br>[message]"
+	if(title)
+		var/header = generate_unique_announcement_header(html_encode(title), sender)
+		content = span_announcement_header(header) + span_major_announcement_text(message)
+	var/announcement = create_announcement_div(content, "red")
 	for(var/mob/recipient as anything in GLOB.player_list)
 		var/turf/position = get_turf(recipient)
 		if(isnewplayer(recipient) || !position || !is_station_level(position.z))
