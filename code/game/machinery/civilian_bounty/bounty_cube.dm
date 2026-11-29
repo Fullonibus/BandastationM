@@ -87,7 +87,7 @@
 	AddComponent(/datum/component/gps, "[src]")
 
 	START_PROCESSING(SSobj, src)
-	COOLDOWN_START(src, next_nag_time, nag_cooldown)
+	COOLDOWN_START(src, next_nag_time, 10 MINUTES)
 	aas_config_announce(/datum/aas_config_entry/bounty_cube_created, list(
 		"LOCATION" = get_area_name(src),
 		"PERSON" = bounty_holder,
