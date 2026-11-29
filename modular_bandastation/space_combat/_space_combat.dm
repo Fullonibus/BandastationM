@@ -28,10 +28,10 @@
 /// Power required for a fully open set of drive regulators.
 #define ST_COMBAT_ENGINE_POWER (25 KILO WATTS)
 #define ST_SHIP_SHIELD_HOLD_POWER (5 KILO WATTS)
-#define ST_SHIP_SHIELD_CAPACITY (120 KILO JOULES)
-#define ST_SHIP_SHIELD_START_CHARGE (30 KILO JOULES)
+#define ST_SHIP_SHIELD_CAPACITY (2000 KILO JOULES)
+#define ST_SHIP_SHIELD_START_CHARGE (500 KILO JOULES)
 #define ST_SHIP_SHIELD_KINETIC_IMPACT (45 KILO JOULES)
-#define ST_SHIP_SHIELD_RECOVERY (4 SECONDS)
+#define ST_SHIP_SHIELD_RECOVERY (60 SECONDS)
 
 /// A pod can follow a ship within this distance from the launch point.
 #define ST_DROP_POD_RANGE 260
