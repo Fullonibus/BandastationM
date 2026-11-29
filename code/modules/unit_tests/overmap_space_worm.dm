@@ -43,13 +43,22 @@
 	navigation.pos_x = stopped_x - 75
 	var/turf/hull_edge = locate(ship.x + 1, ship.y + 1, ship.z)
 	hull_edge = hull_edge.ChangeTurf(/turf/closed/wall)
+	var/turf/adjacent_deck = get_step(hull_edge, NORTH)
+	var/turf/outside_deck = get_step(hull_edge, SOUTHEAST)
+	outside_deck = outside_deck.ChangeTurf(/turf/open/floor/plating)
 	TEST_ASSERT(navigation.set_engines_running(TRUE), "Restarting the engine in spitting range must attract the worm again.")
 	worm.process(1)
 	TEST_ASSERT_EQUAL(length(sector.kinetic_shots), 1, "The worm must launch a shot onto the sector map.")
 	TEST_ASSERT(navigation.set_engines_running(FALSE), "The target must be able to cut its engine after the shot.")
 	var/deadline = world.time + 12 SECONDS
 	UNTIL(hull_edge.GetComponent(/datum/component/acid) || world.time >= deadline)
-	TEST_ASSERT(hull_edge.GetComponent(/datum/component/acid), "The launched glob must reach and corrode actual hull plating after engine shutdown.")
+	var/datum/component/acid/direct_acid = hull_edge.GetComponent(/datum/component/acid)
+	TEST_ASSERT_NOTNULL(direct_acid, "The launched glob must reach and corrode actual hull plating after engine shutdown.")
+	var/datum/component/acid/splash_acid = adjacent_deck.GetComponent(/datum/component/acid)
+	TEST_ASSERT_NOTNULL(splash_acid, "The same glob must splash acid onto adjacent hull plating.")
+	TEST_ASSERT(direct_acid.acid_volume > 50 && direct_acid.acid_volume > splash_acid.acid_volume, "The direct hit must leave a heavier acid coating than the splash or the old glob.")
+	TEST_ASSERT(direct_acid.acid_power > splash_acid.acid_power, "The direct coating must corrode more strongly than the splash.")
+	TEST_ASSERT_NULL(outside_deck.GetComponent(/datum/component/acid), "Splash must stay within the targeted hull, even next to an acidable tile.")
 
 	worm.take_damage(worm.health)
 	navigation.next_scan = world.time

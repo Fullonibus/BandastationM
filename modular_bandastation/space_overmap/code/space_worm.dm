@@ -4,7 +4,7 @@
 /// Hunting reach relative to the target's current active sensor range.
 #define SPACE_WORM_DETECTION_MULTIPLIER 1.1
 /// Metres per second. Fast ships can pull away at full power.
-#define SPACE_WORM_SPEED 7
+#define SPACE_WORM_SPEED 6
 /// Closest distance in metres from the worm's centre to the hunted hull's plating.
 #define SPACE_WORM_HULL_CLEARANCE 4
 /// Distance from exposed plating at which a worm starts spitting.
@@ -110,12 +110,12 @@
 	shot.remaining = SPACE_WORM_SPIT_RANGE
 	shot.start_sector_travel(sector)
 
-/** A glob that keeps its bearing in space and corrodes the first exposed surface it strikes. */
+/** A glob that keeps its bearing in space and splashes corrosive bile around the impact. */
 /obj/projectile/bullet/stationtrauma_kinetic/worm_acid
 	name = "сгусток едкой желчи"
 	icon = /obj/projectile/bileworm_acid::icon
 	icon_state = /obj/projectile/bileworm_acid::icon_state
-	damage = 18
+	damage = 30
 	damage_type = BURN
 	armor_flag = ACID
 	shrapnel_type = null
@@ -128,11 +128,25 @@
 	hitsound = 'sound/items/weapons/sear.ogg'
 	hitsound_wall = 'sound/items/weapons/effects/searwall.ogg'
 	impact_effect_type = null
+	/// A forced piercing hit must not create another splash.
+	var/splashed = FALSE
 
 /obj/projectile/bullet/stationtrauma_kinetic/worm_acid/on_hit(atom/target, blocked = 0, pierce_hit)
+	var/turf/center = get_turf(target)
 	. = ..()
-	if(. == BULLET_ACT_HIT && blocked < 100 && !QDELETED(target))
-		target.acid_act(ACID_POWER_MELT_TURF, 50 * impact_strength * (1 - blocked / 100))
+	if(. != BULLET_ACT_HIT || blocked >= 100 || !center || impact_strength <= 0 || splashed)
+		return
+	splashed = TRUE
+	var/acid_fraction = impact_strength * (1 - blocked / 100)
+	if(!QDELETED(target))
+		target.acid_act(ACID_POWER_MELT_TURF * 1.25, 100 * acid_fraction)
+	var/obj/docking_port/mobile/stationtrauma_space/hull = target_hull_ref?.resolve()
+	for(var/turf/tile as anything in RANGE_TURFS(1, center))
+		if(tile == target)
+			continue
+		if(target_hull_ref && (QDELETED(hull) || !hull.is_in_shuttle_bounds(tile) || !hull.shuttle_areas[get_area(tile)]))
+			continue
+		tile.acid_act(ACID_POWER_MELT_TURF, 35 * acid_fraction)
 
 /obj/projectile/bullet/stationtrauma_kinetic/worm_acid/damage_wall(turf/closed/wall/wall)
 	// on_hit applies native acid corrosion to plating as well as to crew and fixtures.
