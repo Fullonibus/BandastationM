@@ -1,4 +1,98 @@
 //MAP CONVERTED BY dmm2tgm.py THIS HEADER COMMENT PREVENTS RECONVERSION, DO NOT REMOVE
+"ab" = (
+/turf/open/space/basic,
+/area/space)
+"ac" = (
+/obj/effect/turf_decal/trimline/brown/arrow_ccw{
+	dir = 4
+	},
+/turf/open/floor/iron,
+/area/ruin/space/has_grav/allamericandiner/operational)
+"ad" = (
+/obj/machinery/door/airlock/stationtrauma_docking/wall{
+	dir = 8
+	},
+/turf/open/floor/plating,
+/area/ruin/space/has_grav/allamericandiner/operational)
+"ae" = (
+/obj/machinery/door/airlock/stationtrauma_docking/wall{
+	dir = 4
+	},
+/turf/open/floor/plating,
+/area/ruin/space/has_grav/allamericandiner/operational)
+"af" = (
+/obj/machinery/light/directional/south,
+/turf/open/floor/iron,
+/area/ruin/space/has_grav/allamericandiner/operational)
+"ag" = (
+/obj/machinery/computer/stationtrauma_dock_controller/medium{
+	dir = 2;
+	dock_name = "Всеамериканская закусочная (M)";
+	site_id = "all_american_diner_m_2";
+	row_offset = 12
+	},
+/turf/open/floor/iron,
+/area/ruin/space/has_grav/allamericandiner/operational)
+"ah" = (
+/obj/effect/landmark/away_mission/diner/chef,
+/turf/open/floor/iron/kitchen/small,
+/area/ruin/space/has_grav/allamericandiner/operational)
+"ai" = (
+/obj/effect/landmark/away_mission/diner/waiter,
+/turf/open/floor/iron/kitchen,
+/area/ruin/space/has_grav/allamericandiner/operational)
+"aj" = (
+/obj/effect/landmark/away_mission/diner/janitor,
+/obj/effect/turf_decal/stripes/line{
+	dir = 4
+	},
+/obj/effect/turf_decal/stripes/line{
+	dir = 8
+	},
+/obj/effect/decal/cleanable/dirt,
+/turf/open/floor/plating,
+/area/ruin/space/has_grav/allamericandiner/operational)
+"ak" = (
+/obj/machinery/cryopod/away_mission{
+	dir = 8
+	},
+/obj/machinery/light/small/directional/east,
+/obj/effect/decal/cleanable/dirt,
+/obj/machinery/computer/cryopod{
+	req_one_access = null;
+	dir = 4;
+	pixel_x = 28
+	},
+/turf/open/floor/plating,
+/area/ruin/space/has_grav/allamericandiner/operational)
+"al" = (
+/obj/item/storage/toolbox/mechanical,
+/obj/structure/table,
+/obj/item/storage/toolbox/electrical{
+	pixel_x = 1;
+	pixel_y = -1
+	},
+/obj/item/multitool,
+/turf/open/floor/plating,
+/area/ruin/space/has_grav/allamericandiner/operational)
+"am" = (
+/obj/structure/cable/layer1,
+/obj/effect/decal/cleanable/dirt,
+/obj/effect/turf_decal/stripes/corner{
+	dir = 4
+	},
+/turf/open/floor/plating,
+/area/ruin/space/has_grav/allamericandiner/operational)
+"an" = (
+/obj/structure/cable,
+/obj/effect/spawner/structure/electrified_grille,
+/turf/open/floor/plating,
+/area/ruin/space/has_grav/allamericandiner/operational)
+"ao" = (
+/obj/structure/table/reinforced,
+/obj/structure/tipjar,
+/turf/open/floor/iron/kitchen/small,
+/area/ruin/space/has_grav/allamericandiner/operational)
 "aA" = (
 /obj/effect/turf_decal/trimline/dark_green/filled/line{
 	dir = 4
@@ -6,7 +100,9 @@
 /turf/open/floor/iron,
 /area/ruin/space/has_grav/allamericandiner/operational)
 "bA" = (
-/obj/machinery/power/rtg/advanced,
+/obj/machinery/power/rtg/advanced{
+	power_gen = 3000
+	},
 /obj/structure/cable,
 /turf/open/floor/plating,
 /area/ruin/space/has_grav/allamericandiner/operational)
@@ -14,6 +110,10 @@
 /obj/structure/curtain,
 /obj/machinery/light/small/directional/west,
 /turf/open/floor/iron/freezer,
+/area/ruin/space/has_grav/allamericandiner/operational)
+"bX" = (
+/obj/machinery/light/directional/north,
+/turf/open/floor/iron,
 /area/ruin/space/has_grav/allamericandiner/operational)
 "ce" = (
 /obj/effect/mapping_helpers/airlock/access/all/diner_staff,
@@ -435,13 +535,8 @@
 /area/ruin/space/has_grav/allamericandiner/operational)
 "vu" = (
 /obj/structure/fans/tiny,
-/obj/machinery/door/airlock/external/glass/ruin{
-	name = "Всеамериканская закусочная"
-	},
-/obj/effect/mapping_helpers/airlock/cyclelink_helper_multi{
-	cycle_id = "operational_all_american_diner"
-	},
-/turf/open/floor/plating,
+/obj/machinery/door/airlock,
+/turf/open/floor/iron,
 /area/ruin/space/has_grav/allamericandiner/operational)
 "vA" = (
 /obj/effect/decal/cleanable/dirt,
@@ -882,7 +977,13 @@
 /turf/open/floor/plating,
 /area/ruin/space/has_grav/allamericandiner/operational)
 "Mt" = (
-/turf/open/floor/plating,
+/obj/machinery/computer/stationtrauma_dock_controller/medium{
+	dir = 1;
+	dock_name = "Всеамериканская закусочная (M)";
+	site_id = "all_american_diner_m_1";
+	row_offset = 12
+	},
+/turf/open/floor/iron,
 /area/ruin/space/has_grav/allamericandiner/operational)
 "MJ" = (
 /obj/structure/urinal/directional/north,
@@ -1010,13 +1111,10 @@
 /turf/open/floor/plating,
 /area/ruin/space/has_grav/allamericandiner/operational)
 "Tv" = (
-/obj/machinery/door/airlock/external/glass/ruin{
-	name = "Всеамериканская закусочная"
+/obj/effect/turf_decal/trimline/brown/arrow_cw{
+	dir = 8
 	},
-/obj/effect/mapping_helpers/airlock/cyclelink_helper_multi{
-	cycle_id = "operational_all_american_diner"
-	},
-/turf/open/floor/plating,
+/turf/open/floor/iron,
 /area/ruin/space/has_grav/allamericandiner/operational)
 "Ty" = (
 /obj/structure/table/wood,
@@ -1048,8 +1146,10 @@
 /turf/open/floor/iron,
 /area/ruin/space/has_grav/allamericandiner/operational)
 "Uh" = (
-/obj/structure/cable,
-/obj/machinery/power/smes,
+/obj/structure/cable/layer1,
+/obj/machinery/power/smes{
+	cable_layer = 1
+	},
 /turf/open/floor/plating,
 /area/ruin/space/has_grav/allamericandiner/operational)
 "Ui" = (
@@ -1131,8 +1231,10 @@
 /turf/open/floor/iron/freezer,
 /area/ruin/space/has_grav/allamericandiner/operational)
 "WK" = (
-/obj/machinery/power/apc/auto_name/directional/east,
-/obj/structure/cable,
+/obj/machinery/power/apc/auto_name/directional/east{
+	cable_layer = 1
+	},
+/obj/structure/cable/layer1,
 /obj/effect/decal/cleanable/dirt,
 /obj/effect/turf_decal/stripes/line{
 	dir = 1
@@ -1254,101 +1356,6 @@
 	locked = 0
 	},
 /turf/open/floor/iron/freezer,
-/area/ruin/space/has_grav/allamericandiner/operational)
-"ab" = (
-/turf/open/space/basic,
-/area/space)
-"ac" = (
-/obj/machinery/light,
-/turf/open/floor/iron,
-/area/ruin/space/has_grav/allamericandiner/operational)
-"ad" = (
-/obj/machinery/door/airlock/stationtrauma_docking/wall{
-	dir = 8
-	},
-/turf/open/floor/plating,
-/area/ruin/space/has_grav/allamericandiner/operational)
-"ae" = (
-/obj/machinery/door/airlock/stationtrauma_docking/wall{
-	dir = 4
-	},
-/turf/open/floor/plating,
-/area/ruin/space/has_grav/allamericandiner/operational)
-"af" = (
-/obj/machinery/computer/stationtrauma_dock_controller{
-	dir = 1;
-	dock_name = "Всеамериканская закусочная (S)";
-	site_id = "all_american_diner_s";
-	row_offset = 8
-	},
-/turf/open/floor/iron,
-/area/ruin/space/has_grav/allamericandiner/operational)
-"ag" = (
-/obj/machinery/computer/stationtrauma_dock_controller/medium{
-	dir = 2;
-	dock_name = "Всеамериканская закусочная (M)";
-	site_id = "all_american_diner_m";
-	row_offset = 12
-	},
-/turf/open/floor/iron,
-/area/ruin/space/has_grav/allamericandiner/operational)
-"ah" = (
-/obj/effect/landmark/away_mission/diner/chef,
-/turf/open/floor/iron/kitchen/small,
-/area/ruin/space/has_grav/allamericandiner/operational)
-"ai" = (
-/obj/effect/landmark/away_mission/diner/waiter,
-/turf/open/floor/iron/kitchen,
-/area/ruin/space/has_grav/allamericandiner/operational)
-"aj" = (
-/obj/effect/landmark/away_mission/diner/janitor,
-/obj/effect/turf_decal/stripes/line{
-	dir = 4
-	},
-/obj/effect/turf_decal/stripes/line{
-	dir = 8
-	},
-/obj/effect/decal/cleanable/dirt,
-/turf/open/floor/plating,
-/area/ruin/space/has_grav/allamericandiner/operational)
-"ak" = (
-/obj/machinery/cryopod/away_mission{
-	dir = 8
-	},
-/obj/machinery/light/small/directional/east,
-/obj/effect/decal/cleanable/dirt,
-/turf/open/floor/plating,
-/area/ruin/space/has_grav/allamericandiner/operational)
-"al" = (
-/obj/item/storage/toolbox/mechanical,
-/obj/structure/table,
-/obj/item/storage/toolbox/electrical{
-	pixel_x = 1;
-	pixel_y = -1
-	},
-/obj/item/multitool,
-/turf/open/floor/plating,
-/area/ruin/space/has_grav/allamericandiner/operational)
-"am" = (
-/obj/machinery/computer/cryopod{
-	req_one_access = null
-	},
-/obj/structure/cable,
-/obj/effect/decal/cleanable/dirt,
-/obj/effect/turf_decal/stripes/corner{
-	dir = 4
-	},
-/turf/open/floor/plating,
-/area/ruin/space/has_grav/allamericandiner/operational)
-"an" = (
-/obj/structure/cable,
-/obj/effect/spawner/structure/electrified_grille,
-/turf/open/floor/plating,
-/area/ruin/space/has_grav/allamericandiner/operational)
-"ao" = (
-/obj/structure/table/reinforced,
-/obj/structure/tipjar,
-/turf/open/floor/iron/kitchen/small,
 /area/ruin/space/has_grav/allamericandiner/operational)
 
 (1,1,1) = {"
@@ -1837,7 +1844,6 @@ ab
 ab
 ab
 EK
-EK
 ad
 ad
 ad
@@ -1853,15 +1859,16 @@ ad
 ad
 ad
 ad
-EK
-EK
-EK
-EK
-EK
-EK
-EK
-EK
-EK
+ad
+ad
+ad
+ad
+ad
+ad
+ad
+ad
+ad
+ad
 EK
 "}
 (10,1,1) = {"
@@ -1946,35 +1953,35 @@ Gw
 yY
 Ud
 Ud
-Tv
-Mt
+WS
+WS
 vu
 WS
 WS
 WS
+Tv
 WS
 WS
+Tv
 WS
 WS
+EK
+bX
+WS
+Tv
+WS
+Mt
+WS
+Tv
 WS
 WS
-af
+EK
+bX
+WS
+Tv
 WS
 WS
-WS
-WS
-WS
-WS
-WS
-WS
-WS
-WS
-WS
-WS
-WS
-WS
-WS
-WS
+Tv
 WS
 EK
 "}
@@ -2003,35 +2010,35 @@ Qu
 DU
 DU
 DU
-Tv
-Mt
+WS
+WS
 vu
 WS
 WS
-ac
-WS
-WS
-WS
-WS
-WS
 WS
 ac
 WS
 WS
+ac
+WS
+af
+EK
 WS
 WS
+ac
+WS
+ag
+WS
+ac
+WS
+af
+EK
 WS
 WS
 ac
 WS
 WS
-WS
-WS
-WS
-WS
 ac
-WS
-WS
 WS
 EK
 "}
@@ -2077,7 +2084,7 @@ WS
 WS
 WS
 WS
-ag
+WS
 WS
 WS
 WS
@@ -2122,31 +2129,31 @@ ab
 ab
 ab
 EK
-WS
-WS
-WS
-WS
-WS
-WS
-WS
-WS
-WS
-WS
-WS
-WS
-WS
-WS
-WS
-WS
-WS
-WS
-WS
-WS
-WS
-WS
-WS
-WS
-WS
+ae
+ae
+ae
+ae
+ae
+ae
+ae
+ae
+ae
+ae
+ae
+ae
+ae
+ae
+ae
+ae
+ae
+ae
+ae
+ae
+ae
+ae
+ae
+ae
+ae
 EK
 "}
 (15,1,1) = {"
@@ -2178,33 +2185,33 @@ ab
 ab
 ab
 ab
-EK
-ae
-ae
-ae
-ae
-ae
-ae
-ae
-ae
-ae
-ae
-ae
-ae
-ae
-ae
-ae
-ae
-ae
-ae
-ae
-ae
-ae
-ae
-ae
-ae
-ae
-EK
+ab
+ab
+ab
+ab
+ab
+ab
+ab
+ab
+ab
+ab
+ab
+ab
+ab
+ab
+ab
+ab
+ab
+ab
+ab
+ab
+ab
+ab
+ab
+ab
+ab
+ab
+ab
 "}
 (16,1,1) = {"
 ab
