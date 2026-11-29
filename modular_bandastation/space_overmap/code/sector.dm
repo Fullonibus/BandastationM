@@ -83,6 +83,37 @@
 		qdel(configured_station_berth, force = TRUE)
 	configured_station_berth = null
 
+/// Place the diner inside the jump ring, near its point farthest from the station.
+/datum/stationtrauma_overmap_sector/space/home/proc/diner_position_near_jump(station_site_id, obj/docking_port/stationary/stationtrauma_space_station/main_berth, list/dock_controllers)
+	var/station_x = main_berth?.overmap_x || 0
+	var/station_y = main_berth?.overmap_y || 0
+	if(!main_berth)
+		for(var/obj/machinery/computer/stationtrauma_dock_controller/controller as anything in dock_controllers)
+			if(controller.site_id == station_site_id && is_station_level(controller.z))
+				station_x = controller.overmap_x
+				station_y = controller.overmap_y
+				break
+
+	var/datum/stationtrauma_overmap_site/space/jump_point/farthest
+	var/best_distance = -1
+	for(var/datum/stationtrauma_overmap_site/space/jump_point/jump as anything in jump_points)
+		var/distance = (jump.pos_x - station_x) ** 2 + (jump.pos_y - station_y) ** 2
+		if(distance > best_distance)
+			best_distance = distance
+			farthest = jump
+	if(!farthest)
+		return null
+
+	// Turn along the ring away from the station to leave a short flight between the diner and the jump.
+	var/turn = farthest.pos_x * station_y > farthest.pos_y * station_x ? -15 : 15
+	var/cosine = cos(turn)
+	var/sine = sin(turn)
+	var/radius = sqrt(farthest.pos_x ** 2 + farthest.pos_y ** 2)
+	var/scale = 1 - ST_SPACE_DOCK_RANGE / radius
+	var/diner_x = (farthest.pos_x * cosine - farthest.pos_y * sine) * scale
+	var/diner_y = (farthest.pos_x * sine + farthest.pos_y * cosine) * scale
+	return list(round(diner_x), round(diner_y))
+
 /** The sector retains each hull's static chart between visits, without retaining the hull itself. */
 /datum/stationtrauma_overmap_sector/space/register(id, datum/stationtrauma_overmap/space/navigation)
 	if(!istype(navigation) || !..())
@@ -199,7 +230,7 @@
 	if(ready || length(sites))
 		return ready
 	if(istype(src, /datum/stationtrauma_overmap_sector/space/home))
-		var/static/list/trade_maps = list(
+		var/list/outpost_maps = list(
 			"Концерн Sable" = 'modular_bandastation/space_overmap/maps/trade_outpost_industrial.dmm',
 			"Зелёная Экспансия" = 'modular_bandastation/space_overmap/maps/trade_outpost_medical.dmm',
 			"Ol Corp" = 'modular_bandastation/space_overmap/maps/trade_outpost_agricultural.dmm',
@@ -209,14 +240,16 @@
 			"Interdyne Pharmaceutics" = 'modular_bandastation/space_overmap/maps/trade_outpost_interdyne.dmm',
 			"NanoTrasen" = 'modular_bandastation/space_overmap/maps/trade_outpost_corporate.dmm',
 		)
+		if(SSmapping.current_map?.space_overmap)
+			outpost_maps[/datum/roundstart_away_mission/diner::name] = 'modular_bandastation/space_overmap/maps/all_american_diner.dmm'
 		var/list/trade_levels = list()
 		trade_outpost_names = list()
-		for(var/outpost_name in trade_maps)
-			var/datum/map_template/stationtrauma_space/outpost = new(trade_maps[outpost_name], outpost_name)
+		for(var/outpost_name in outpost_maps)
+			var/datum/map_template/stationtrauma_space/outpost = new(outpost_maps[outpost_name], outpost_name)
 			var/datum/space_level/trade_level = outpost.load_new_z()
 			qdel(outpost)
 			if(!trade_level)
-				log_mapping("Failed to load Epsilon Eridani trade outpost [outpost_name]")
+				log_mapping("Failed to load Epsilon Eridani outpost [outpost_name]")
 				return FALSE
 			trade_levels += trade_level.z_value
 			trade_outpost_names["[trade_level.z_value]"] = outpost_name
@@ -265,9 +298,14 @@
 			else
 				register_docking_berth(site, "traffic:site:[port.site_id]", site.name)
 			taken_positions += list(list(site.pos_x, site.pos_y))
-		for(var/obj/machinery/computer/stationtrauma_dock_controller/controller as anything in SSmachines.get_machines_by_type_and_subtypes(/obj/machinery/computer/stationtrauma_dock_controller))
+		var/list/dock_controllers = SSmachines.get_machines_by_type_and_subtypes(/obj/machinery/computer/stationtrauma_dock_controller)
+		var/list/diner_position = station_site_id ? home_sector.diner_position_near_jump(station_site_id, main_berth, dock_controllers) : null
+		for(var/obj/machinery/computer/stationtrauma_dock_controller/controller as anything in dock_controllers)
 			if(!controller.site_id || istype(controller, /obj/machinery/computer/stationtrauma_dock_controller/station) || istype(get_area(controller), /area/shuttle) || !(is_station_level(controller.z) || trade_outpost_names["[controller.z]"]))
 				continue
+			if(diner_position && trade_outpost_names["[controller.z]"] == /datum/roundstart_away_mission/diner::name)
+				controller.overmap_x = diner_position[1]
+				controller.overmap_y = diner_position[2]
 			var/problem = controller.publish_slot(initializing = TRUE)
 			if(problem)
 				log_mapping("Could not register dock [controller.site_id] at [COORD(controller)]: [problem]")

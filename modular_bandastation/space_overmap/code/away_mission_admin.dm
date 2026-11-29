@@ -13,10 +13,10 @@ ADMIN_VERB(configure_away_missions, R_ADMIN, "Авейки — управлен�
 
 	var/starting_state = SSticker.current_state
 	var/list/old_limits = SSjob.away_mission_limits
-	var/list/actions = list("Автоматический выбор", "Настроить количество", "Отключить все")
+	var/list/actions = list("Автоматический выбор", "Настроить количество", "Отключить корабельные авейки")
 	if(SSticker.IsRoundInProgress())
 		actions += "Загрузить корабли"
-	var/mode = isnull(old_limits) ? "автовыбор" : (length(old_limits) ? "ручная настройка" : "авейки отключены")
+	var/mode = isnull(old_limits) ? "автовыбор" : (length(old_limits) ? "ручная настройка" : "корабельные авейки отключены")
 	var/action = tgui_input_list(user, "Текущий режим: [mode].", "Спавн авеек", actions)
 	if(!(action in actions) || !SSjob.can_manage_away_missions(user) || SSticker.current_state != starting_state || SSjob.away_mission_limits != old_limits)
 		return
@@ -26,12 +26,14 @@ ADMIN_VERB(configure_away_missions, R_ADMIN, "Авейки — управлен�
 	switch(action)
 		if("Автоматический выбор")
 			summary = "включил автоматический выбор авеек"
-		if("Отключить все")
+		if("Отключить корабельные авейки")
 			new_limits = list()
-			summary = "отключил все авейки. Существующие корабли остаются в раунде"
+			summary = "отключил корабельные авейки. Существующие корабли остаются в раунде"
 		else
 			var/list/choices = list()
 			for(var/datum/roundstart_away_mission/mission as anything in roundstart_away_missions())
+				if(mission.fixed_site_area)
+					continue
 				var/limit = mission.get_instance_limit()
 				if(action != "Загрузить корабли" || limit)
 					choices["[mission.name] — лимит [limit]"] = mission

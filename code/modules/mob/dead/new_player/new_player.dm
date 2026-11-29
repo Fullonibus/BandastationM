@@ -292,7 +292,7 @@
 	if(QDELETED(character))
 		release_latejoin_assignment(job, request_mind, previous_mind_activity)
 		if(client && client == requester)
-			var/spawn_failure = is_away_job && !destination ? "Корабль или точка у криокапсулы сейчас недоступны. Попробуйте присоединиться снова." : "Не удалось создать персонажа. Выберите профессию повторно."
+			var/spawn_failure = is_away_job && !destination ? "Место прибытия сейчас недоступно. Попробуйте присоединиться снова." : "Не удалось создать персонажа. Выберите профессию повторно."
 			to_chat(src, span_warning(get_latejoin_block_message(skip_arrivals_checks = is_away_job) || spawn_failure))
 		return FALSE
 
@@ -419,7 +419,7 @@
 		var/datum/job/away_mission/away_job = job
 		var/datum/roundstart_away_mission/mission = away_job.get_away_mission()
 		var/obj/docking_port/mobile/stationtrauma_space/vessel = request_mind.away_mission_ship?.resolve()
-		invalid_body = !mission?.get_instance_limit() || !vessel?.is_in_shuttle_bounds(spawning_mob) || !vessel.shuttle_areas[get_area(spawning_mob)]
+		invalid_body = !mission?.get_instance_limit() || !mission.is_crew_destination(spawning_mob, vessel)
 
 	// AI initialization can already hand the client to the body.
 	var/client/player_client = src.client || spawning_mob?.client

@@ -2,9 +2,11 @@
 /datum/roundstart_away_mission
 	/// Name used in preferences and roundstart logs.
 	var/name
-	/// Trusted template loaded for a roundstart volunteer or an approved latejoin request.
+	/// Ship template loaded for a roundstart volunteer or an approved latejoin request.
 	var/map_path
-	/// Jobs offered on each hull. A full crew has at least one volunteer for each role.
+	/// Unique mapped area for a resident site whose crew never needs a ship loaded.
+	var/fixed_site_area
+	/// Jobs offered at the destination. A full crew has a volunteer for each role.
 	var/list/crew_jobs
 	/// Role in command of the crew.
 	var/commander_job
@@ -12,6 +14,21 @@
 	var/datum/memory/briefing_type
 	/// Short registration names suitable for this class of ship.
 	var/list/ship_names = list()
+
+/// A diner with a permanent location and one vacancy for each job.
+/datum/roundstart_away_mission/diner
+	name = "Всеамериканская закусочная"
+	fixed_site_area = /area/ruin/space/has_grav/allamericandiner/operational
+	commander_job = /datum/job/away_mission/diner/chef
+	crew_jobs = list(
+		/datum/job/away_mission/diner/chef,
+		/datum/job/away_mission/diner/waiter,
+		/datum/job/away_mission/diner/janitor,
+	)
+
+/// The staffed diner is loaded as a public outpost.
+/area/ruin/space/has_grav/allamericandiner/operational
+	name = /datum/roundstart_away_mission/diner::name
 
 /datum/roundstart_away_mission/nt_patrol
 	name = "Патрульный эсминец НТ"
@@ -45,6 +62,8 @@
 
 /// Return how many independent copies of this mission the round can host.
 /datum/roundstart_away_mission/proc/get_instance_limit()
+	if(fixed_site_area)
+		return !QDELETED(GLOB.areas_by_type[fixed_site_area])
 	if(isnull(SSjob.away_mission_limits))
 		return 1
 	return SSjob.away_mission_limits[type] || 0
@@ -64,7 +83,7 @@
 /// Resolve a registered mission's trusted map file.
 /proc/away_mission_for_template(map_path)
 	for(var/datum/roundstart_away_mission/mission as anything in roundstart_away_missions())
-		if(mission.map_path == map_path)
+		if(!mission.fixed_site_area && mission.map_path == map_path)
 			return mission
 	return null
 
@@ -90,8 +109,14 @@
 	for(var/datum/roundstart_away_mission/mission as anything in mission_pool)
 		if(!allow_all && popcap_reached())
 			break
+		if(!mission.fixed_site_area && !missions_remaining)
+			continue
 		var/list/candidates = mission.find_crew(antagonist_minds)
 		if(!candidates)
+			continue
+		if(mission.fixed_site_area)
+			if(mission.seat_crew(candidates, allow_all, optional_assignments))
+				log_game("Roundstart away site staffed: [mission.name]")
 			continue
 		var/datum/callback/seat_crew = CALLBACK(mission, TYPE_PROC_REF(/datum/roundstart_away_mission, seat_crew), candidates, allow_all, optional_assignments)
 		var/obj/docking_port/mobile/stationtrauma_space/vessel
@@ -108,11 +133,9 @@
 			continue
 		log_game("Roundstart away mission staffed: [mission.name] ([vessel.shuttle_id])")
 		missions_remaining--
-		if(!missions_remaining)
-			break
-	// Offer other hulls a crew before assigning the remaining volunteers to extra seats.
-	for(var/obj/docking_port/mobile/stationtrauma_space/vessel as anything in optional_assignments)
-		var/datum/callback/fill_seats = optional_assignments[vessel]
+	// Offer other destinations a crew before assigning the remaining volunteers to extra seats.
+	for(var/datum/destination as anything in optional_assignments)
+		var/datum/callback/fill_seats = optional_assignments[destination]
 		fill_seats.Invoke()
 
 /// Find eligible volunteers before allocating a level. The assignment is checked again after loading.
@@ -205,12 +228,19 @@
 			return TRUE
 	return FALSE
 
-/// Read distinct walkable crew landmarks from this hull's native shuttle areas.
+/// Check a crew position against the resident site's area or the moving hull's bounds and areas.
+/datum/roundstart_away_mission/proc/is_crew_destination(atom/position, obj/docking_port/mobile/stationtrauma_space/vessel)
+	var/area/compartment = get_area(position)
+	if(fixed_site_area)
+		return compartment && compartment == GLOB.areas_by_type[fixed_site_area]
+	return !QDELETED(vessel) && vessel.is_in_shuttle_bounds(position) && vessel.shuttle_areas[compartment]
+
+/// Read distinct walkable crew landmarks from the destination.
 /datum/roundstart_away_mission/proc/find_crew_spawns(obj/docking_port/mobile/stationtrauma_space/vessel)
 	var/list/spawns = list()
 	var/list/occupied = list()
 	for(var/obj/effect/landmark/away_mission/marker in GLOB.landmarks_list)
-		if(!(marker.job_type in crew_jobs) || !vessel.is_in_shuttle_bounds(marker) || !vessel.shuttle_areas[get_area(marker)])
+		if(!(marker.job_type in crew_jobs) || !is_crew_destination(marker, vessel))
 			continue
 		var/turf/tile = get_turf(marker)
 		if(!isfloorturf(tile) || occupied[tile] || tile.is_blocked_turf(exclude_mobs = TRUE))
@@ -245,12 +275,12 @@
 	if(isnull(optional_assignments))
 		fill_optional_seats(candidates, spawns, allow_all, vessel)
 	else
-		optional_assignments[vessel] = CALLBACK(src, PROC_REF(fill_optional_seats), candidates, spawns, allow_all, vessel)
+		optional_assignments[vessel || src] = CALLBACK(src, PROC_REF(fill_optional_seats), candidates, spawns, allow_all, vessel)
 	return TRUE
 
 /// Fill vacancies in preference order, optionally stopping once the hull has its first volunteer.
 /datum/roundstart_away_mission/proc/fill_optional_seats(list/candidates, list/spawns, allow_all, obj/docking_port/mobile/stationtrauma_space/vessel, first_only = FALSE)
-	if(QDELETED(vessel))
+	if(!fixed_site_area && QDELETED(vessel))
 		return
 	var/list/ranked = rank_crew_candidates(candidates)
 	for(var/priority in JP_HIGH to JP_LOW step -1)
@@ -262,7 +292,9 @@
 
 /// The ban check already ran in find_crew. Recheck readiness and the live profile without yielding here.
 /datum/roundstart_away_mission/proc/assign_seat(datum/job/away_mission/job, mob/dead/new_player/player, list/spawns, allow_all, obj/docking_port/mobile/stationtrauma_space/vessel)
-	if(!length(spawns) || job.current_positions >= job.total_positions || !vessel.has_away_vacancy(job) || (!allow_all && SSjob.popcap_reached()))
+	if(!length(spawns) || job.current_positions >= job.total_positions || (!allow_all && SSjob.popcap_reached()))
+		return FALSE
+	if(!fixed_site_area && (QDELETED(vessel) || !vessel.has_away_vacancy(job)))
 		return FALSE
 	if(QDELETED(player) || !player.is_ready_to_play() || !is_unassigned_job(player.mind?.assigned_role) || !(player in SSjob.unassigned))
 		return FALSE
@@ -271,7 +303,8 @@
 		return FALSE
 	LAZYSET(job.roundstart_spawns, player, spawns[length(spawns)])
 	spawns.len--
-	vessel.record_away_crew(player.mind)
+	if(vessel)
+		vessel.record_away_crew(player.mind)
 	return TRUE
 
 /obj/docking_port/mobile/stationtrauma_space
@@ -310,16 +343,24 @@
 		LAZYREMOVE(vessel.away_crew, WEAKREF(src))
 	away_mission_ship = null
 
-/// Find a walkable arrival tile on the same hull as its mapped cryopod.
+/// Find a walkable arrival tile next to the destination's mapped cryopod.
 /datum/roundstart_away_mission/proc/find_latejoin_spawn(obj/docking_port/mobile/stationtrauma_space/vessel)
-	if(QDELETED(vessel) || !vessel.overmap?.is_operational() || vessel.overmap.relocating)
-		return null
-	for(var/area/compartment as anything in vessel.shuttle_areas)
+	var/list/arrival_areas
+	if(fixed_site_area)
+		var/area/site = GLOB.areas_by_type[fixed_site_area]
+		if(QDELETED(site))
+			return null
+		arrival_areas = list(site)
+	else
+		if(QDELETED(vessel) || !vessel.overmap?.is_operational() || vessel.overmap.relocating)
+			return null
+		arrival_areas = vessel.shuttle_areas
+	for(var/area/compartment as anything in arrival_areas)
 		for(var/obj/machinery/cryopod/away_mission/pod in compartment)
-			if(QDELETED(pod) || !vessel.is_in_shuttle_bounds(pod))
+			if(QDELETED(pod) || !is_crew_destination(pod, vessel))
 				continue
 			var/turf/destination = get_step(pod, pod.dir)
-			if(isfloorturf(destination) && vessel.is_in_shuttle_bounds(destination) && !destination.is_blocked_turf(exclude_mobs = TRUE))
+			if(isfloorturf(destination) && is_crew_destination(destination, vessel) && !destination.is_blocked_turf(exclude_mobs = TRUE))
 				return destination
 	return null
 
@@ -337,6 +378,10 @@
 	var/datum/roundstart_away_mission/mission = job.get_away_mission()
 	if(!mission?.get_instance_limit())
 		return null
+	if(mission.fixed_site_area)
+		if((!isnull(away_target) && away_target != REF(mission)) || !is_away_latejoin_claim_current(job, requester, request_mind, editing_slot))
+			return null
+		return mission.find_latejoin_spawn()
 	// Another accepted claim may still be preparing or rejecting a copy.
 	UNTIL(!SSstationtrauma_space_voyage.loading_ship_template || !is_latejoin_request_current(requester, request_mind, editing_slot) || !SSticker.IsRoundInProgress())
 	if(!is_away_latejoin_claim_current(job, requester, request_mind, editing_slot))

@@ -227,7 +227,7 @@ function AwayJobs(props: { destinations: AwayDestination[] }) {
   return (
     <Stack vertical>
       <Stack.Item>
-        <div role="group" aria-label="Корабли вне станции">
+        <div role="group" aria-label="Места вне станции">
           <Stack wrap>
             {destinations.map(({ id, name }) => (
               <Stack.Item key={id} minWidth={0}>
@@ -256,7 +256,7 @@ function AwayJobs(props: { destinations: AwayDestination[] }) {
           </Box>
         ) : (
           <Box color="label" py={1}>
-            Выберите корабль, чтобы посмотреть роли и свободные места.
+            Выберите место, чтобы посмотреть роли и свободные места.
           </Box>
         )}
       </Stack.Item>
