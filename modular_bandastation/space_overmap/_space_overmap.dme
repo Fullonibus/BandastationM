@@ -39,6 +39,7 @@
 #include "code/encounters.dm"
 #include "code/asteroids.dm"
 #include "code/space_worm.dm"
+#include "code/space_worm_loot.dm"
 #include "code/biosignatures.dm"
 #include "code/space_worm_projection.dm"
 #include "code/landing.dm"

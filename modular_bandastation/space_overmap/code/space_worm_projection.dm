@@ -74,11 +74,39 @@
 	SIGNAL_HANDLER
 	var/static/icon/carcass = icon(/obj/structure/stationtrauma_space_worm::icon, /obj/structure/stationtrauma_space_worm::icon_state, frame = 1)
 	name = "труп космического глиста"
-	desc = "Мёртвый глист застыл с раскрытой пастью. Пластины панциря потускнели, кислотные железы обмякли."
+	desc = "Мёртвый глист застыл с раскрытой пастью. Под пластинами в середине туловища виден мягкий шов. Здесь тушу можно разделать ножом."
 	icon = carcass
 	icon_state = ""
 	color = COLOR_MATRIX_GRAYSCALE
 	set_density(FALSE)
+
+/** The crew can carve one set of organs and meat from the sector animal, from any deck. */
+/obj/structure/stationtrauma_space_worm/item_interaction(mob/living/user, obj/item/tool, list/modifiers)
+	var/datum/component/butchering/butchering = tool.GetComponent(/datum/component/butchering)
+	if(!can_carve(user, tool, butchering))
+		return ..()
+	balloon_alert(user, "разделываете тушу...")
+	playsound(src, butchering.butcher_sound, 50, TRUE, -1)
+	if(!do_after(user, butchering.speed, src) || !can_carve(user, tool, butchering))
+		return ITEM_INTERACT_BLOCKING
+
+	var/turf/drop_turf = get_turf(src)
+	balloon_alert(user, "туша разделана")
+	qdel(worm)
+	for(var/i in 1 to 3)
+		new /obj/item/food/meat/slab/space_worm(drop_turf)
+	new /obj/item/space_worm_acid_gland(drop_turf)
+	return ITEM_INTERACT_SUCCESS
+
+/** Recheck the held tool and the shared carcass when a timed cut finishes. */
+/obj/structure/stationtrauma_space_worm/proc/can_carve(mob/living/user, obj/item/tool, datum/component/butchering/butchering)
+	if(QDELETED(src) || QDELETED(worm) || worm.health > 0)
+		return FALSE
+	if(QDELETED(tool) || QDELETED(butchering) || butchering.parent != tool || !butchering.butchering_enabled)
+		return FALSE
+	if(!tool.get_sharpness() && !butchering.can_be_blunt)
+		return FALSE
+	return !QDELETED(user) && user.is_holding(tool) && user.can_perform_action(src, FORBID_TELEKINESIS_REACH)
 
 /obj/structure/stationtrauma_space_worm/proc/on_worm_deleted(datum/source)
 	SIGNAL_HANDLER

@@ -66,6 +66,57 @@
 	echoes = navigation.ship_echo_data()
 	TEST_ASSERT(length(echoes) == 1 && echoes[1]["id"] == echo["id"] && echoes[1]["fauna"]["dead"], "The same sonar contact must now identify the worm as dead.")
 
+/** Two crews cutting the same sector carcass must share a single harvest. */
+/datum/unit_test/overmap_space_worm_harvest
+	parent_type = /datum/unit_test/overmap_docking/ship_pair
+
+/datum/unit_test/overmap_space_worm_harvest/Run()
+	host_navigation.pos_x = navigation.pos_x
+	host_navigation.pos_y = navigation.pos_y
+	navigation.course = dir2angle(ship.preferred_direction)
+	host_navigation.course = dir2angle(host_ship.preferred_direction)
+	var/datum/stationtrauma_space_worm/worm = allocate(__IMPLIED_TYPE__, ship_sector, navigation.pos_x + 3, navigation.pos_y)
+	navigation.update_exterior_contacts()
+	host_navigation.update_exterior_contacts()
+	var/obj/structure/stationtrauma_space_worm/body = navigation.worm_projections?[worm]
+	var/obj/structure/stationtrauma_space_worm/peer_body = host_navigation.worm_projections?[worm]
+	TEST_ASSERT(body && peer_body && body.z != peer_body.z, "Both flight decks must show the same worm.")
+	var/turf/first_site = get_turf(body)
+	var/turf/second_site = get_turf(peer_body)
+
+	var/mob/living/carbon/human/consistent/slow/first_crew = allocate(__IMPLIED_TYPE__, first_site)
+	var/mob/living/carbon/human/consistent/second_crew = allocate(__IMPLIED_TYPE__, second_site)
+	var/obj/item/knife/kitchen/knife = allocate(__IMPLIED_TYPE__, first_site)
+	var/obj/item/knife/kitchen/peer_knife = allocate(__IMPLIED_TYPE__, second_site)
+	first_crew.put_in_active_hand(knife)
+	second_crew.put_in_active_hand(peer_knife)
+	click_wrapper(second_crew, peer_body)
+	TEST_ASSERT(!QDELETED(worm) && worm.health > 0 && worm.health < initial(worm.health), "A knife must still wound the living worm.")
+	worm.take_damage(worm.health)
+	INVOKE_ASYNC(src, PROC_REF(click_wrapper), first_crew, body)
+	TEST_ASSERT(DOING_INTERACTION_WITH_TARGET(first_crew, body), "The first crew must be cutting when the other ship reaches the carcass.")
+	click_wrapper(second_crew, peer_body)
+	var/deadline = world.time + 15 SECONDS
+	UNTIL(!length(first_crew.do_afters) || world.time >= deadline)
+	TEST_ASSERT(QDELETED(worm) && QDELETED(body) && QDELETED(peer_body) && !(worm in ship_sector.space_worms), "Harvest must consume the sector animal and both deck projections.")
+
+	var/list/slabs = first_site.get_all_contents_type(/obj/item/food/meat/slab/space_worm) + second_site.get_all_contents_type(/obj/item/food/meat/slab/space_worm)
+	var/list/glands = first_site.get_all_contents_type(/obj/item/space_worm_acid_gland) + second_site.get_all_contents_type(/obj/item/space_worm_acid_gland)
+	allocated += slabs + glands
+	TEST_ASSERT_EQUAL(length(slabs), 3, "Both attempts together must yield three cuts of meat.")
+	TEST_ASSERT_EQUAL(length(glands), 1, "There must be a single acid gland between the two decks.")
+	var/obj/item/space_worm_acid_gland/gland = glands[1]
+	for(var/obj/item/food/meat/slab/cut as anything in slabs)
+		TEST_ASSERT_EQUAL(cut.loc, gland.loc, "All meat must be recoverable alongside the gland.")
+
+	var/mob/living/carbon/human/butcher = gland.loc == first_site ? first_crew : second_crew
+	var/obj/item/reagent_containers/cup/mortar/mortar = allocate(__IMPLIED_TYPE__, gland.loc)
+	butcher.put_in_hands(gland)
+	gland.melee_attack_chain(butcher, mortar)
+	TEST_ASSERT_EQUAL(mortar.grinded, gland, "The harvested gland must fit into a mortar for processing.")
+	mortar.grind_item(gland, butcher)
+	TEST_ASSERT_EQUAL(mortar.reagents.get_reagent_amount(/datum/reagent/toxin/acid), 10, "Grinding the gland must recover ten units of acid.")
+
 /** A targeted admin spawn must give the selected hull a new sonar contact, even inside a nebula. */
 /datum/unit_test/overmap_space_worm_targeted_spawn
 	parent_type = /datum/unit_test/overmap_docking

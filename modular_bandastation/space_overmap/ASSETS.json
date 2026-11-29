@@ -11,6 +11,14 @@
 			"changes": "Original space worm artwork reduced to a pixel palette and animated in eight north-facing 96x192 frames."
 		},
 		{
+			"path": "modular_bandastation/space_overmap/icons/space_worm_loot.dmi",
+			"sha256": "52e50bd7181f58c011233a0dc21a304159e6087f0e272f152ebd4be136c3d784",
+			"license": "CC-BY-SA-3.0",
+			"authors": ["BandaStation contributors"],
+			"source": null,
+			"changes": "Original 32x32 pixel art for a cut worm segment and acid gland, using the palette of space_worm.dmi."
+		},
+		{
 			"path": "modular_bandastation/space_overmap/icons/bluespace_tunnel.dmi",
 			"sha256": "6a930708ab31418e937924ddddd0fa5e7b808f891509e90fecb906f8321d19f2",
 			"license": "CC-BY-SA-3.0",
