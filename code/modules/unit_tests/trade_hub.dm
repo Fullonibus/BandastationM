@@ -379,7 +379,7 @@
 	TEST_ASSERT_EQUAL(cargo_account.account_balance, 1400, "A duplicate submission paid twice.")
 	TEST_ASSERT_EQUAL(offered_goods.amount, 5, "A duplicate submission consumed excess goods.")
 
-/** A real scheduled batch pauses without power, then replenishes only its local group up to capacity. */
+/** A real scheduled batch pauses without power, then replenishes the whole local stock up to capacity. */
 /datum/unit_test/trade_hub/restock_timer
 
 /datum/unit_test/trade_hub/restock_timer/Run()
@@ -409,7 +409,7 @@
 	deadline = world.time + 5 SECONDS
 	UNTIL(core.stock[/datum/supply_pack/engineering/tools] == 9 || world.time >= deadline)
 	TEST_ASSERT_EQUAL(core.stock[/datum/supply_pack/engineering/tools], 9, "The due batch did not replenish after power returned, or exceeded capacity.")
-	TEST_ASSERT_EQUAL(core.stock[/datum/supply_pack/engineering/power], 1, "Iron replenished the unrelated electronics group.")
+	TEST_ASSERT_EQUAL(core.stock[/datum/supply_pack/engineering/power], 3, "The due batch did not replenish electronics alongside tools.")
 	TEST_ASSERT_EQUAL(other_core.stock[/datum/supply_pack/engineering/tools], 3, "A delivery replenished another core's inventory.")
 	TEST_ASSERT_EQUAL(request.delivered, 0, "The completed batch did not reopen acceptance.")
 	TEST_ASSERT_EQUAL(request.remaining, 40, "Replenishment restored exhausted demand.")
@@ -421,7 +421,7 @@
 	deadline = world.time + 5 SECONDS
 	UNTIL(core.stock[/datum/supply_pack/engineering/tools] == 4 || world.time >= deadline)
 	TEST_ASSERT_EQUAL(core.stock[/datum/supply_pack/engineering/tools], 4, "The live timer did not replenish a continuously powered core exactly once.")
-	TEST_ASSERT_EQUAL(core.stock[/datum/supply_pack/engineering/power], 1, "The live timer replenished an unrelated group.")
+	TEST_ASSERT_EQUAL(core.stock[/datum/supply_pack/engineering/power], 5, "The live timer did not replenish electronics exactly once.")
 	TEST_ASSERT_EQUAL(other_core.stock[/datum/supply_pack/engineering/tools], 3, "The live timer replenished another core.")
 	TEST_ASSERT_EQUAL(request.remaining, 20, "The next batch did not preserve the finite quota.")
 	TEST_ASSERT_EQUAL(cargo_account.account_balance, 1800, "The next batch was not paid exactly once.")
@@ -474,7 +474,7 @@
 			request_items[request.item_type] = TRUE
 		for(var/pack_id in hub.stock)
 			assigned_ids[pack_id] = TRUE
-			TEST_ASSERT(hub.groups[pack_id] in request_groups, "[hub.type] cannot replenish the assigned offer [pack_id].")
+			TEST_ASSERT(hub.groups[pack_id] in request_groups, "[hub.type] has no active demand in the catalogue group for [pack_id].")
 
 	// The normal cargo console, rather than the hub's classifier, supplies the visibility oracle.
 	var/obj/machinery/computer/cargo/cargo_console = allocate(/obj/machinery/computer/cargo)
@@ -846,7 +846,7 @@
 		var/deadline = world.time + 5 SECONDS
 		UNTIL(expired.renew_at || world.time >= deadline)
 		TEST_ASSERT(expired.renew_at > world.time, "The last parallel batch did not reach its renewal cooldown.")
-		TEST_ASSERT_EQUAL(hub.stock[stock_type], expected_stock, "The final parallel batch did not replenish its group exactly once.")
+		TEST_ASSERT_EQUAL(hub.stock[stock_type], expected_stock, "The final parallel batch did not replenish the offer exactly once.")
 		deadline = expired.renew_at + 5 SECONDS
 		UNTIL(QDELETED(expired) || world.time >= deadline)
 		TEST_ASSERT(QDELETED(expired), "The exhausted parallel quota did not rotate through its real timer.")

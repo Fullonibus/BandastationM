@@ -22,13 +22,13 @@
 	var/const/premium_percent = 50
 	/// Category used for independent price and selection-frequency modifiers.
 	var/category = "Оборудование"
-	/// Relative selection weight within the replenishment group's pool.
+	/// Relative selection weight within the demand group's pool.
 	var/selection_weight = 1
 	/// Hub's fixed price multiplier for this particular quota.
 	var/price_multiplier = 1
-	/// Inventory group supplied by this request.
+	/// Demand group used to select and rotate this request.
 	var/group
-	/// Crates added to each offer of this group, subject to capacity.
+	/// Crates added to each offer in the hub's stock, subject to capacity.
 	var/restock_amount = 2
 	/// Delay after a complete batch; prototype balance value.
 	var/restock_delay = 30 SECONDS
@@ -82,14 +82,14 @@
 	batches_per_quota = 0
 	restock_amount = 0
 
-/** Industrial iron shipments replenish tools. */
+/** Iron sheets for the industrial toolmaking demand pool. */
 /datum/trade_hub_request/industrial_iron
 	name = "Железные листы"
 	item_type = /obj/item/stack/sheet/iron
 	category = "Сырьё"
 	group = "Инструменты"
 
-/** Industrial glass shipments replenish electronics. */
+/** Glass sheets for the industrial electronics demand pool. */
 /datum/trade_hub_request/industrial_glass
 	name = "Стеклянные листы"
 	item_type = /obj/item/stack/sheet/glass
@@ -97,7 +97,7 @@
 	group = "Электроника"
 	restock_amount = 1
 
-/** Manufactured rods replenish emergency supplies separately from toolmaking iron. */
+/** Manufactured rods for the industrial emergency supplies demand pool. */
 /datum/trade_hub_request/industrial_extra
 	name = "Металлические прутья"
 	item_type = /obj/item/stack/rods
@@ -105,14 +105,14 @@
 	category = "Сырьё"
 	group = "Аварийное снабжение"
 
-/** Medical glass shipments replenish medical equipment. */
+/** Glass sheets for the medical equipment demand pool. */
 /datum/trade_hub_request/medical_glass
 	name = "Стеклянные листы"
 	item_type = /obj/item/stack/sheet/glass
 	category = "Сырьё"
 	group = "Медоборудование"
 
-/** Medical crop shipments replenish medication. */
+/** Hydroponic crops for the medication demand pool. */
 /datum/trade_hub_request/medical_tomato
 	name = "Томаты"
 	item_type = /obj/item/food/grown/tomato
@@ -122,7 +122,7 @@
 	group = "Медикаменты"
 	restock_amount = 1
 
-/** Agricultural wheat shipments replenish food supplies. */
+/** Wheat for the agricultural food demand pool. */
 /datum/trade_hub_request/agricultural_wheat
 	name = "Пшеница"
 	item_type = /obj/item/food/grown/wheat
@@ -130,7 +130,7 @@
 	category = "Продукция"
 	group = "Продукты"
 
-/** Agricultural tomato shipments replenish livestock supplies. */
+/** Tomatoes for the agricultural livestock demand pool. */
 /datum/trade_hub_request/agriculture_tomato
 	name = "Томаты"
 	item_type = /obj/item/food/grown/tomato
@@ -138,14 +138,14 @@
 	category = "Продукция"
 	group = "Животноводство"
 
-/** Industrial production replenishes the local tool inventory. */
+/** Industrial equipment for the toolmaking demand pool. */
 /datum/trade_hub_request/industrial_power_tools
 	name = "Челюсти жизни"
 	item_type = /obj/item/crowbar/power
 	unit_reward = 350
 	group = "Инструменты"
 
-/** Advanced surgical tools replenish medical equipment. */
+/** Advanced surgical tools for the medical equipment demand pool. */
 /datum/trade_hub_request/medical_laser_scalpels
 	name = "Лазерные скальпели"
 	item_type = /obj/item/scalpel/advanced
@@ -160,7 +160,7 @@
 	category = "Продукция"
 	group = "Гидропоника"
 
-/** Researched scanning modules replenish scientific supplies. */
+/** Researched scanning modules for the scientific supply demand pool. */
 /datum/trade_hub_request/research_phasic_scanners
 	name = "Фазовые сканирующие модули"
 	item_type = /obj/item/stock_parts/scanning_module/phasic
@@ -168,7 +168,7 @@
 	category = "Компоненты"
 	group = "Научные товары"
 
-/** Manufactured shields replenish general security equipment. */
+/** Manufactured shields for the security equipment demand pool. */
 /datum/trade_hub_request/security_telescopic_shields
 	name = "Телескопические щиты"
 	item_type = /obj/item/shield/riot/tele
@@ -542,7 +542,7 @@
 	category = "Продукция"
 	group = "Сервисное снабжение"
 
-/** Baked muffins replenish service supplies. */
+/** Baked muffins for the service supply demand pool. */
 /datum/trade_hub_request/service_muffins
 	name = "Маффины"
 	item_type = /obj/item/food/muffin

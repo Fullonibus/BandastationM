@@ -991,8 +991,8 @@ function RequestRow({
               </div>
               <small>Остаток квоты — {remaining} ед.</small>
               <small>
-                Полная партия добавит до {request.restock_amount} ящ. каждого
-                товара группы «{request.group}», пока на складе есть место.
+                Полная партия добавит до {request.restock_amount} ящ. на каждую
+                позицию склада узла.
               </small>
             </details>
           )}
