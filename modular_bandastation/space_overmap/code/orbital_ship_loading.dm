@@ -71,9 +71,9 @@
 	if(!bounds)
 		discard_loaded_ship()
 		return null
-	// ChangeTurf inherits the empty level's baseturf. Restore the deck material before turf and mapping-helper initialization.
+	// ChangeTurf can inherit vacuum from the destination instead of the mapped deck material.
 	for(var/turf/tile as anything in block(bounds[MAP_MINX], bounds[MAP_MINY], bounds[MAP_MINZ], bounds[MAP_MAXX], bounds[MAP_MAXY], bounds[MAP_MAXZ]))
-		if(tile.baseturfs == /turf/baseturf_bottom)
+		if(tile.baseturfs == /turf/baseturf_bottom || tile.baseturfs == /turf/open/space)
 			tile.baseturfs = initial(tile.baseturfs)
 		CHECK_TICK
 	require_area_resort()
