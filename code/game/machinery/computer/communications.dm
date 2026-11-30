@@ -405,9 +405,9 @@
 				return
 			if (!(params["state"] in approved_states))
 				return
-			if (state == STATE_BUYING_SHUTTLE && can_buy_shuttles(user) != TRUE)
+			if (params["state"] == STATE_BUYING_SHUTTLE && can_buy_shuttles(user) != TRUE)
 				return
-			set_state(usr, params["state"])
+			set_state(user, params["state"])
 		if ("setStatusMessage")
 			if (!authenticated(user))
 				return
@@ -558,6 +558,9 @@
 			data["safeCodeDeliveryArea"] = null
 
 	if (authenticated || HAS_SILICON_ACCESS(user))
+		// Operators share the selected page. Check the viewer before sending the cargo balance.
+		if (ui_state == STATE_BUYING_SHUTTLE && can_buy_shuttles(user) == FALSE)
+			ui_state = STATE_MAIN
 		data["authenticated"] = TRUE
 		data["canLogOut"] = !HAS_SILICON_ACCESS(user)
 		data["page"] = ui_state
