@@ -24,8 +24,11 @@
 	var/obj/docking_port/mobile/overmap_ship/ship = SSshuttle.get_containing_shuttle(location)
 	return istype(ship) ? ship.get_navigation() : null
 
+/datum/overmap/navigation/proc/carrier_host()
+	return null
+
 /** Direct parent only; loose reservations and approaching ships are not cargo. */
-/datum/overmap/navigation/space/proc/carrier_host()
+/datum/overmap/navigation/space/carrier_host()
 	var/datum/overmap/navigation/space/owner = docked?.host
 	return !QDELETED(owner) && docked.berth_reservation?.ship == src ? owner : null
 
@@ -83,8 +86,6 @@
 	var/datum/overmap/site/space/site = new
 	site.id = slot.site_id
 	site.name = slot.station_name || slot.name
-	site.sector_x = motion.sector_x
-	site.sector_y = motion.sector_y
 	site.physical_docking = TRUE
 	site.discovered = FALSE
 	site.needs_scan = TRUE
@@ -95,6 +96,7 @@
 	slot.carrier_site = site
 	carrier_docks |= slot
 	sector.sites[site.id] = site
+	sector.place_carrier_site(site, motion.sector_x, motion.sector_y)
 	var/datum/overmap/sector/space/home = sector
 	if(home.register_docking_berth(site, "traffic:carrier:[vessel.shuttle_id]", vessel.name))
 		return TRUE
@@ -126,29 +128,41 @@
 			qdel(site)
 	return ..()
 
-/** Docks and moored hulls share their owner's virtual motion, without advancing a second helm. */
 /datum/overmap/navigation/space/proc/sync_carrier(update_displays = TRUE)
-	for(var/obj/docking_port/stationary/overmap_berth/slot as anything in carrier_docks)
+	sector?.sync_carrier(src, update_displays)
+
+/// Update the exact chart entry even when a carrier has multiple berths on the same display target.
+/datum/overmap/sector/proc/place_carrier_site(datum/overmap/site/space/site, x, y)
+	if(QDELETED(site) || sites[site.id] != site)
+		return FALSE
+	site.sector_x = x
+	site.sector_y = y
+	return TRUE
+
+/// Derive every moored hull and berth from its immediate host at the host's motion timestamp.
+/datum/overmap/sector/proc/sync_carrier(datum/overmap/navigation/space/host, update_displays)
+	if(QDELETED(host) || host.sector != src)
+		return
+	var/datum/overmap/motion/state = host.motion
+	for(var/obj/docking_port/stationary/overmap_berth/slot as anything in host.carrier_docks)
 		var/datum/overmap/site/space/site = slot.carrier_site
-		if(QDELETED(site))
+		if(!place_carrier_site(site, state.sector_x, state.sector_y))
 			continue
-		site.sector_x = motion.sector_x
-		site.sector_y = motion.sector_y
-		if(site.docking_target)
-			site.docking_target.sector_x = motion.sector_x
-			site.docking_target.sector_y = motion.sector_y
-			site.docking_target.name = vessel.name
+		if(place_carrier_site(site.docking_target, state.sector_x, state.sector_y))
+			site.docking_target.name = host.vessel.name
 		var/datum/overmap/navigation/space/guest = site.berth_reservation?.ship
-		if(QDELETED(guest) || guest.carrier_host() != src)
+		if(QDELETED(guest) || guest.carrier_host() != host)
 			continue
-		guest.encounter_x = motion.sector_x
-		guest.encounter_y = motion.sector_y
-		guest.requested_heading = WRAP(motion.heading + guest.carrier_heading_offset, 0, 360)
-		guest.motion.place(motion.sector_x, motion.sector_y, guest.requested_heading, motion.velocity_x, motion.velocity_y, motion.last_update)
-		guest.jump_phase = jump_phase
+		var/heading = WRAP(state.heading + guest.carrier_heading_offset, 0, 360)
+		if(!place_ship_at_boundary(guest, state.sector_x, state.sector_y, heading, state.velocity_x, state.velocity_y, state.last_update))
+			continue
+		guest.encounter_x = state.sector_x
+		guest.encounter_y = state.sector_y
+		guest.requested_heading = heading
+		guest.jump_phase = host.jump_phase
 		if(update_displays)
 			guest.update_parallax()
-		guest.sync_carrier(update_displays)
+		sync_carrier(guest, update_displays)
 
 /** The owner or an actually moored crew knows its own bays; visitors need a non-expired sensor/radio contact. */
 /datum/overmap/navigation/space/proc/can_use_carrier_site(datum/overmap/site/space/site)
@@ -294,8 +308,7 @@
 	for(var/datum/overmap/site/space/site as anything in moving_sites)
 		origin.sites -= site.id
 		target.sites[site.id] = site
-		site.sector_x = arrival[1]
-		site.sector_y = arrival[2]
+		target.place_carrier_site(site, arrival[1], arrival[2])
 	for(var/datum/overmap/site/space/docking_target/destination in moving_sites)
 		destination.docking_service.sector = target
 	for(var/datum/overmap/navigation/space/member as anything in assembly)
@@ -306,7 +319,7 @@
 		member.sites = target.sites
 		member.contacts = target.contacts
 		target.bind_ship_chart(id, member, visiting = TRUE)
-		member.motion.place(arrival[1], arrival[2], member.motion.heading)
+		target.place_ship_at_boundary(member, arrival[1], arrival[2], member.motion.heading)
 		member.encounter_x = arrival[1]
 		member.encounter_y = arrival[2]
 		var/datum/overmap/site/space/destination = member.docked?.docking_target || member.docked

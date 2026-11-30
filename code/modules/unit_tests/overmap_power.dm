@@ -12,8 +12,7 @@
 	var/turf/bay_tile = get_step(ship, NORTH)
 	bay_tile.change_area(get_area(bay_tile), engine_bay)
 	ship.shuttle_areas[engine_bay] = TRUE
-	navigation.motion.speed = 1
-	navigation.motion.velocity_x = 1
+	navigation.sector.set_ship_velocity(navigation, 1, 0)
 
 /// An unmetered engine bay cannot energize the emergency thrusters of a dead ship grid.
 /datum/unit_test/overmap_docking/power/dead_grid
@@ -42,22 +41,33 @@
 
 /datum/unit_test/overmap_docking/unmetered_power/Run()
 	hull_area.power_equip = FALSE
-	navigation.motion.set_velocity(1, 0)
+	navigation.sector.set_ship_velocity(navigation, 1, 0)
 	var/list/passive_step = navigation.propulsion_step(1, 0)
 	var/passive_velocity = passive_step[3]
-	navigation.motion.velocity_x = 1
 	TEST_ASSERT(navigation.command_emergency_brake(), "A hull without any metered compartments must retain free emergency-thruster power")
 	var/list/powered_step = navigation.propulsion_step(1, 0)
 	TEST_ASSERT(powered_step[3] < passive_velocity, "The free-power hull must actually gain emergency-thruster deceleration")
 
 /// A powered helm's limited forecast and its physical exterior must follow the same sector step.
 /datum/unit_test/overmap_docking/sector_flight/Run()
-	var/datum/overmap/sector/space/chart = allocate(/datum/overmap/sector/space)
+	var/datum/overmap/sector/space/chart = navigation.sector
 	navigation.sites.Cut()
 	navigation.selected_site_id = null
 	navigation.prepared_site = null
 	ship.measure_hull()
-	TEST_ASSERT(chart.register(ship.shuttle_id, navigation), "The flight must run through a registered hull.")
+	var/datum/overmap/sector/space/other = allocate(__IMPLIED_TYPE__)
+	var/datum/overmap/motion/state = navigation.motion
+	var/start_x = state.sector_x
+	var/start_y = state.sector_y
+	var/heading = state.heading
+	var/timestamp = state.last_update
+	TEST_ASSERT(!other.place_ship(navigation, start_x + 10, start_y + 20, heading + 90), "A different sector cannot place the hull.")
+	TEST_ASSERT(!other.set_ship_velocity(navigation, 3, 4) && !other.start_motion_interval(navigation, timestamp + 1), "A different sector cannot change the impulse or the flight clock.")
+	TEST_ASSERT(state.sector_x == start_x && state.sector_y == start_y && state.heading == heading && state.last_update == timestamp, "A rejected placement must preserve the pose and its timestamp.")
+	TEST_ASSERT(state.velocity_x == 0 && state.velocity_y == 0 && state.speed == 0, "A rejected impulse must leave the hull at rest.")
+	TEST_ASSERT(chart.set_ship_velocity(navigation, 3, 4), "The owning sector must accept the hull's impulse.")
+	TEST_ASSERT(state.velocity_x == 3 && state.velocity_y == 4 && state.speed == 5 && state.last_update == world.time, "Both components and their magnitude must describe the same instant.")
+	chart.set_ship_velocity(navigation, 0, 0)
 	exterior.navigation_ref = WEAKREF(navigation)
 	var/turf/adjacent = get_step(ship, WEST)
 	adjacent = adjacent.ChangeTurf(/turf/open/space)

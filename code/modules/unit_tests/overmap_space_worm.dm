@@ -6,9 +6,8 @@
 	navigation.sites.Cut()
 	navigation.selected_site_id = null
 	navigation.prepared_site = null
-	var/datum/overmap/sector/space/sector = allocate(__IMPLIED_TYPE__)
+	var/datum/overmap/sector/space/sector = navigation.sector
 	sector.ready = TRUE
-	TEST_ASSERT(sector.register(ship.shuttle_id, navigation), "The hull must be in its own sector for the hunt.")
 	var/obj/machinery/computer/overmap_navigation/helm = allocate(__IMPLIED_TYPE__, get_turf(ship))
 	helm.connect_to_shuttle(FALSE, ship)
 	helm.set_machine_stat(helm.machine_stat & ~NOPOWER)
@@ -20,10 +19,10 @@
 	TEST_ASSERT_EQUAL(length(navigation.observer.ship_echo_data()), 0, "The worm outside sonar range must stay off the crew's chart.")
 
 	TEST_ASSERT(navigation.set_engines_running(TRUE), "The working engine must start from the helm.")
-	navigation.motion.sector_x -= navigation.sensor_range
+	navigation.sector.place_ship(navigation, navigation.motion.sector_x - navigation.sensor_range, navigation.motion.sector_y, navigation.motion.heading)
 	sector.step_kinetics(world.time - 1 SECONDS, world.time, list())
 	TEST_ASSERT_EQUAL(worm.sector_x, initial_x, "A distant engine must stay beyond the worm's reach.")
-	navigation.motion.sector_x = initial_x - navigation.sensor_range - 1
+	navigation.sector.place_ship(navigation, initial_x - navigation.sensor_range - 1, navigation.motion.sector_y, navigation.motion.heading)
 	sector.step_kinetics(world.time - 1 SECONDS, world.time, list())
 	TEST_ASSERT(worm.sector_x < initial_x, "A running engine just beyond passive sensor range must draw the worm toward the ship.")
 	TEST_ASSERT(navigation.set_engines_running(FALSE), "The helm must accept the order to cut the engine.")
@@ -31,7 +30,7 @@
 	sector.step_kinetics(world.time - 1 SECONDS, world.time, list())
 	TEST_ASSERT_EQUAL(worm.sector_x, stopped_x, "Cutting the engine must stop the pursuit.")
 
-	navigation.motion.sector_x = stopped_x - navigation.active_radar_range() + 1
+	navigation.sector.place_ship(navigation, stopped_x - navigation.active_radar_range() + 1, navigation.motion.sector_y, navigation.motion.heading)
 	navigation.observer.next_scan = world.time
 	TEST_ASSERT(navigation.scan_sector(), "A fresh sonar pulse must cover the new position.")
 	var/list/echoes = navigation.observer.ship_echo_data()
@@ -42,8 +41,7 @@
 	TEST_ASSERT(echo["mode"] == "active" && echo["x"] == stopped_x, "The active contact must report the worm at its measured position.")
 
 	// Align chart east with deck east so the shot enters through this wall at the centre of the hull's east face.
-	navigation.motion.heading = dir2angle(ship.preferred_direction)
-	navigation.motion.sector_x = stopped_x - 75
+	navigation.sector.place_ship(navigation, stopped_x - 75, navigation.motion.sector_y, dir2angle(ship.preferred_direction))
 	var/turf/hull_edge = locate(ship.x + 1, ship.y + 1, ship.z)
 	hull_edge = hull_edge.ChangeTurf(/turf/closed/wall)
 	var/turf/adjacent_deck = get_step(hull_edge, NORTH)
@@ -74,10 +72,9 @@
 	parent_type = /datum/unit_test/overmap_docking/ship_pair
 
 /datum/unit_test/overmap_space_worm_harvest/Run()
-	host_navigation.motion.sector_x = navigation.motion.sector_x
-	host_navigation.motion.sector_y = navigation.motion.sector_y
-	navigation.motion.heading = dir2angle(ship.preferred_direction)
-	host_navigation.motion.heading = dir2angle(host_ship.preferred_direction)
+	host_navigation.sector.place_ship(host_navigation, navigation.motion.sector_x, navigation.motion.sector_y, host_navigation.motion.heading)
+	navigation.sector.place_ship(navigation, navigation.motion.sector_x, navigation.motion.sector_y, dir2angle(ship.preferred_direction))
+	host_navigation.sector.place_ship(host_navigation, host_navigation.motion.sector_x, host_navigation.motion.sector_y, dir2angle(host_ship.preferred_direction))
 	var/datum/overmap/space_worm/worm = allocate(__IMPLIED_TYPE__, ship_sector, navigation.motion.sector_x + 3, navigation.motion.sector_y)
 	navigation.update_exterior_contacts()
 	host_navigation.update_exterior_contacts()
@@ -125,15 +122,11 @@
 	parent_type = /datum/unit_test/overmap_docking
 
 /datum/unit_test/overmap_space_worm_targeted_spawn/Run()
-	var/datum/overmap/sector/space/sector = allocate(__IMPLIED_TYPE__)
+	var/datum/overmap/sector/space/sector = navigation.sector
 	sector.ready = TRUE
-	navigation.sites -= site.id
-	sector.sites[site.id] = site
-	TEST_ASSERT(sector.register(ship.shuttle_id, navigation), "The selected hull must start in the spawn sector.")
 	var/obj/machinery/computer/overmap_navigation/helm = allocate(__IMPLIED_TYPE__, get_turf(ship))
 	helm.connect_to_shuttle(FALSE, ship)
-	navigation.motion.sector_x = 2400
-	navigation.motion.sector_y = -1400
+	navigation.sector.place_ship(navigation, 2400, -1400, navigation.motion.heading)
 	var/clear_range = navigation.sensor_range
 	sector.zones += new /datum/overmap/zone("Test nebula", "nebula", navigation.motion.sector_x, navigation.motion.sector_y, 200)
 	navigation.process_encounters()
@@ -170,14 +163,13 @@
 	return ..()
 
 /datum/unit_test/overmap_biosignature_rescue/Run()
-	rescue_sector = allocate(/datum/overmap/sector/space)
+	rescue_sector = navigation.sector
 	rescue_sector.ready = TRUE
 	rescue_sector.id = "unit_test_biosignature_rescue"
 	SSovermap.register_sector(rescue_sector)
 	navigation.sites -= site.id
 	navigation.selected_site_id = null
 	navigation.prepared_site = null
-	TEST_ASSERT(rescue_sector.register(ship.shuttle_id, navigation), "The rescue ship must have a working sector.")
 	var/obj/machinery/computer/overmap_navigation/helm = allocate(__IMPLIED_TYPE__, get_turf(ship))
 	helm.connect_to_shuttle(FALSE, ship)
 	helm.set_machine_stat(helm.machine_stat & ~NOPOWER)
@@ -189,8 +181,7 @@
 	console.vessel = ship
 	ADD_TRAIT(survivor, TRAIT_GODMODE, TRAIT_SOURCE_UNIT_TESTS)
 	ADD_TRAIT(rescuer, TRAIT_GODMODE, TRAIT_SOURCE_UNIT_TESTS)
-	navigation.motion.sector_x = 315
-	navigation.motion.sector_y = -280
+	navigation.sector.place_ship(navigation, 315, -280, navigation.motion.heading)
 	// Use a fresh physical level without removing other incidents from the subsystem.
 	loss = SSovermap.allocate_rescue_level(rescue_sector, navigation.motion.sector_x, navigation.motion.sector_y, navigation)
 	TEST_ASSERT_NOTNULL(loss, "The rescue fixture must have a dedicated level.")
@@ -241,7 +232,7 @@
 	number = body_fix["id"]
 	navigation.observer.record_contact_observation("ship_only", loss.sector_x, loss.sector_y, "active")
 	TEST_ASSERT(!navigation.approach_biosignature(navigation.observer.ship_observations["ship_only"]["id"]), "A ship's sensor fix must not launch a biological approach.")
-	navigation.motion.sector_x -= 80
+	navigation.sector.place_ship(navigation, navigation.motion.sector_x - 80, navigation.motion.sector_y, navigation.motion.heading)
 	TEST_ASSERT(navigation.approach_biosignature(number), "The helm must accept a fresh human contact with its engines running.")
 	var/datum/overmap/site/space/distress/casualty/target = loss.rescue_site(body)
 	TEST_ASSERT(navigation.autopilot && navigation.selected_docking_site() == target, "The helm must select this body's real destination and engage autopilot.")
@@ -262,10 +253,9 @@
 	TEST_ASSERT_NOTNULL(ship_edge, "The rescue fixture must have a valid ship-side passage.")
 	for(var/turf/tile as anything in block(locate(ship_edge - 1, 1, ship.z), locate(ship_edge, world.maxy, ship.z)))
 		borrow_space(tile)
+	var/start = world.time
 	for(var/tick in 1 to 240)
-		navigation.motion.last_update = world.time - 0.5 SECONDS
-		rescue_sector.simulated_until = navigation.motion.last_update
-		navigation.advance()
+		rescue_sector.advance_to(start + tick * (0.5 SECONDS))
 		if(!navigation.helm_engaged)
 			break
 	TEST_ASSERT(!navigation.helm_engaged && navigation.in_arrival_range(target), "Autopilot must actually reach and stop beside the lost body.")

@@ -232,8 +232,18 @@
 	var/vx = (a.motion.velocity_x * a_mass + b.motion.velocity_x * b_mass) / (a_mass + b_mass)
 	var/vy = (a.motion.velocity_y * a_mass + b.motion.velocity_y * b_mass) / (a_mass + b_mass)
 	..(a, b)
-	first.motion.set_velocity(vx, vy)
-	second.motion.set_velocity(vx, vy)
+	a.sector?.capture_pair(src, vx, vy)
+
+/// Both helms have stopped for docking. Restore the pair's combined momentum at that same boundary.
+/datum/overmap/sector/proc/capture_pair(datum/overmap/ship_docking/boarding/pair, vx, vy)
+	if(!pair.holds_pair() || pair.first.sector != src)
+		return
+	var/datum/overmap/motion/first_state = pair.first.motion
+	var/datum/overmap/motion/second_state = pair.second.motion
+	place_ship_at_boundary(pair.first, first_state.sector_x, first_state.sector_y, first_state.heading, vx, vy)
+	place_ship_at_boundary(pair.second, second_state.sector_x, second_state.sector_y, second_state.heading, vx, vy)
+	pair.first.sync_passengers()
+	pair.second.sync_passengers()
 
 /datum/overmap/ship_docking/boarding/Destroy()
 	release_helm = null
@@ -242,7 +252,7 @@
 	for(var/datum/overmap/navigation/space/ship as anything in hulls)
 		if(!QDELETED(ship) && !ship.ship_docking)
 			ship.helm_engaged = ship.motion.speed > OVERMAP_NAV_STOPPED_SPEED
-			ship.motion.last_update = world.time
+			ship.sector?.start_motion_interval(ship)
 			ship.update_parallax()
 
 /datum/overmap/ship_docking/boarding/proc/can_start_release(datum/overmap/navigation/space/helm)
@@ -302,7 +312,8 @@
 	if(QDELETED(first) || QDELETED(second) || first.sector != src || second.sector != src)
 		return
 	var/seconds = max(0, timestamp - first.motion.last_update) / (1 SECONDS)
-	first.motion.last_update = second.motion.last_update = timestamp
+	start_motion_interval(first, timestamp)
+	start_motion_interval(second, timestamp)
 	if(!pair.flush || pair.closing || !seconds || !first.motion.speed)
 		return
 	var/dx = first.motion.velocity_x * seconds
@@ -322,4 +333,4 @@
 		effects += CALLBACK(struck, TYPE_PROC_REF(/datum/overmap/navigation, on_collision), obstacle, first.motion.speed)
 	for(var/datum/overmap/navigation/space/ship as anything in hulls)
 		var/datum/overmap/motion/state = ship.motion
-		state.place(state.sector_x + dx * fraction, state.sector_y + dy * fraction, state.heading, obstacle ? 0 : state.velocity_x, obstacle ? 0 : state.velocity_y, timestamp)
+		place_ship_at_boundary(ship, state.sector_x + dx * fraction, state.sector_y + dy * fraction, state.heading, obstacle ? 0 : state.velocity_x, obstacle ? 0 : state.velocity_y, timestamp)

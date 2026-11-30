@@ -26,41 +26,40 @@
 /// A station behind a hull must let a shot reach it across multiple processing steps.
 /datum/unit_test/overmap_kinetic_station_cover
 	parent_type = /datum/unit_test/overmap_docking
+	standalone_fixture_berth = TRUE
 
 /datum/unit_test/overmap_kinetic_station_cover/Run()
 	navigation.sites.Cut()
 	navigation.selected_site_id = null
 	navigation.prepared_site = null
-	var/datum/overmap/sector/space/sector = allocate(__IMPLIED_TYPE__)
+	var/datum/overmap/sector/space/sector = navigation.sector
 	sector.ready = TRUE
-	TEST_ASSERT(sector.register(ship.shuttle_id, navigation), "The target ship must be registered in the test sector.")
 	TEST_ASSERT(navigation.kinetic_exposed(), "The target ship must be exposed to sector fire.")
 	site.sector_x = 200
 	site.sector_y = 0
 	sector.sites[site.id] = site
 	sector.register_docking_berth(site, "traffic:unit_test", "Test station")
 
-	navigation.motion.sector_x = 170
-	navigation.motion.sector_y = 0
+	sector.place_ship(navigation, 170, 0, navigation.motion.heading)
 	var/datum/overmap/kinetic_shot/shot = launch_test_shot(sector)
 	TEST_ASSERT_NULL(shot.finished_at, "Entering the station's approach radius must leave the shot in flight.")
 	step_shot(sector, shot, 1 SECONDS)
 	TEST_ASSERT_NOTNULL(shot.finished_at, "The shot must contact the ship in front of the station.")
 	TEST_ASSERT(abs(shot.sector_x - (navigation.motion.sector_x - navigation.radius)) < 0.05, "The contact must be with the near edge of the ship.")
 
-	navigation.motion.sector_x = 230
+	sector.place_ship(navigation, 230, navigation.motion.sector_y, navigation.motion.heading)
 	shot = launch_test_shot(sector)
 	step_shot(sector, shot, 2 SECONDS)
 	TEST_ASSERT_NOTNULL(shot.finished_at, "The station must intercept a shot at a ship behind it.")
 	TEST_ASSERT(abs(shot.sector_x - site.sector_x) < 0.05, "The shot must stop at the station before reaching the hull.")
 
 	// The station still has width on the chart, and a shot beyond it can reach a ship behind it.
-	navigation.motion.sector_y = 40
+	sector.place_ship(navigation, navigation.motion.sector_x, 40, navigation.motion.heading)
 	shot = launch_test_shot(sector, navigation.motion.sector_y)
 	step_shot(sector, shot, 2 SECONDS)
 	TEST_ASSERT(abs(shot.sector_x - site.sector_x) < 0.05, "A shot within the station's lateral extent must still hit it.")
 
-	navigation.motion.sector_y = 90
+	sector.place_ship(navigation, navigation.motion.sector_x, 90, navigation.motion.heading)
 	shot = launch_test_shot(sector, navigation.motion.sector_y)
 	step_shot(sector, shot, 2 SECONDS)
 	TEST_ASSERT(abs(shot.sector_x - (navigation.motion.sector_x - navigation.radius)) < 0.05, "A shot outside that extent must reach the ship behind the station.")
@@ -109,15 +108,12 @@
 		if(reverse)
 			// Reinsert the first hull last through the production registry.
 			TEST_ASSERT(ship_sector.unregister(navigation) && ship_sector.register(ship.shuttle_id, navigation), "Reversing registration must keep both hulls in the sector.")
-		var/from_time = world.time - duration
-		navigation.motion.sector_x = crossing_x
-		navigation.motion.sector_y = 40
-		navigation.motion.set_velocity(0, -initial_speed)
+		var/from_time = max(ship_sector.simulated_until, world.time)
+		ship_sector.advance_to(from_time)
+		ship_sector.place_ship_at_boundary(navigation, crossing_x, 40, navigation.motion.heading, 0, -initial_speed, from_time)
 		navigation.request_brake()
-		host_navigation.motion.sector_x = crossing_x + 40
-		host_navigation.motion.sector_y = 0
-		ship_sector.simulated_until = from_time
-		navigation.motion.last_update = host_navigation.motion.last_update = from_time
+		ship_sector.start_motion_interval(navigation, from_time)
+		ship_sector.place_ship_at_boundary(host_navigation, crossing_x + 40, 0, host_navigation.motion.heading, timestamp = from_time)
 		var/datum/overmap/kinetic_shot/unit_test_crossing/hit = make_shot(0, 0, shot_range)
 		var/datum/overmap/kinetic_shot/miss = make_shot(0, 70, shot_range)
 		var/datum/overmap/kinetic_shot/short = make_shot(crossing_x - 10, 0, 20)
@@ -135,7 +131,7 @@
 			else if(shot == glob_hit || shot == glob_miss)
 				released_at += duration / 2 - 1.5 SECONDS
 			shot.start_sector_travel(ship_sector, released_at)
-		ship_sector.advance_to(world.time)
+		ship_sector.advance_to(from_time + duration)
 		TEST_ASSERT(abs(navigation.motion.sector_y + 40) < 0.05 && navigation.motion.speed == 0, "The crossing must use the native movement and finish at rest.")
 		TEST_ASSERT_NOTNULL(hit.finished_at, "The crossing hull must intercept the shot before the distant stationary hull.")
 		TEST_ASSERT_EQUAL(hit.hit_ref?.resolve(), navigation, "The nearer moving ship must receive the physical hit.")

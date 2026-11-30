@@ -58,8 +58,7 @@
 	site = carrier_sector.sites[bay.site_id]
 	TEST_ASSERT_NOTNULL(site, "Attachment must publish the berth on the carrier's other deck")
 	operator.forceMove(get_step(traffic, NORTH))
-	navigation.motion.sector_x = host_navigation.motion.sector_x
-	navigation.motion.sector_y = host_navigation.motion.sector_y
+	carrier_sector.place_ship(navigation, host_navigation.motion.sector_x, host_navigation.motion.sector_y, navigation.motion.heading)
 	TEST_ASSERT(host_navigation.set_engines_running(TRUE), "Mapped engines must power the complete orbital carrier")
 
 /datum/unit_test/overmap_carrier_multideck/Destroy()
@@ -141,9 +140,8 @@
 	TEST_ASSERT_EQUAL(navigation.carrier_host(), host_navigation, "The upper-deck mooring must form the normal carrier relation")
 	host_navigation.helm_engaged = TRUE
 	host_navigation.throttle = 50
-	carrier_sector.simulated_until = host_navigation.motion.last_update = world.time - 1 SECONDS
 	var/previous_x = host_navigation.motion.sector_x
-	carrier_sector.advance_to(world.time)
+	carrier_sector.advance_to(world.time + 1 SECONDS)
 	TEST_ASSERT_NOTEQUAL(host_navigation.motion.sector_x, previous_x, "Orbital restriction must still allow actual virtual carrier motion")
 	TEST_ASSERT_EQUAL(navigation.motion.sector_x, host_navigation.motion.sector_x, "The upper-deck guest must follow virtual host movement")
 	host_navigation.stop()

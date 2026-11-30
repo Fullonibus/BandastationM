@@ -1,4 +1,4 @@
-/// A sector position in metres, with a clockwise heading and velocity in metres per second.
+/// Ship kinematics, in metres and metres per second. The bound sector writes this record.
 /datum/overmap/motion
 	var/sector_x = 0
 	var/sector_y = 0
@@ -12,25 +12,58 @@
 /datum/overmap/motion/New()
 	last_update = world.time
 
-/// Assign the full inertial vector together so observers always see its corresponding speed.
-/datum/overmap/motion/proc/set_velocity(vx, vy)
-	velocity_x = vx
-	velocity_y = vy
-	speed = sqrt(vx ** 2 + vy ** 2)
-
 /// Place a hull without treating its previous sector coordinates as a flight path.
-/datum/overmap/sector/proc/place_ship(datum/overmap/navigation/ship, x, y, heading)
+/datum/overmap/sector/proc/place_ship(datum/overmap/navigation/ship, x, y, heading, vx = 0, vy = 0)
+	if(!owns_motion(ship))
+		return FALSE
 	advance_to(world.time)
-	if(QDELETED(ship) || ship.sector != src)
-		return
-	ship.motion.place(x, y, heading)
+	if(!owns_motion(ship) || ship.carrier_host() || !place_ship_at_boundary(ship, x, y, heading, vx, vy))
+		return FALSE
+	ship.sync_passengers()
+	return TRUE
 
-/datum/overmap/motion/proc/place(x, y, heading, vx = 0, vy = 0, timestamp = world.time)
-	sector_x = x
-	sector_y = y
-	src.heading = heading
-	last_update = timestamp
-	set_velocity(vx, vy)
+/// Apply an impulse after integrating the previous velocity to the time of the command.
+/datum/overmap/sector/proc/set_ship_velocity(datum/overmap/navigation/ship, vx, vy)
+	if(!owns_motion(ship))
+		return FALSE
+	advance_to(world.time)
+	if(!owns_motion(ship) || ship.carrier_host())
+		return FALSE
+	write_velocity(ship.motion, vx, vy, world.time)
+	ship.sync_passengers()
+	return TRUE
+
+/// Publish a position within an already synchronized sector tick or an atomic fleet transfer.
+/datum/overmap/sector/proc/place_ship_at_boundary(datum/overmap/navigation/ship, x, y, heading, vx = 0, vy = 0, timestamp = world.time)
+	SHOULD_NOT_SLEEP(TRUE)
+	if(!owns_motion(ship))
+		return FALSE
+	var/datum/overmap/motion/state = ship.motion
+	state.sector_x = x
+	state.sector_y = y
+	state.heading = heading
+	write_velocity(state, vx, vy, timestamp)
+	return TRUE
+
+/// A hull must not accrue travel time while waiting for a physical manoeuvre or registration.
+/datum/overmap/sector/proc/start_motion_interval(datum/overmap/navigation/ship, timestamp = world.time)
+	SHOULD_NOT_SLEEP(TRUE)
+	if(!owns_motion(ship))
+		return FALSE
+	ship.motion.last_update = timestamp
+	return TRUE
+
+/// A loader binds geography before it publishes a ship in the resident registry.
+/datum/overmap/sector/proc/owns_motion(datum/overmap/navigation/ship)
+	PRIVATE_PROC(TRUE)
+	return !QDELETED(src) && !QDELETED(ship) && ship.sector == src && !QDELETED(ship.motion)
+
+/datum/overmap/sector/proc/write_velocity(datum/overmap/motion/state, vx, vy, timestamp)
+	PRIVATE_PROC(TRUE)
+	state.velocity_x = vx
+	state.velocity_y = vy
+	state.speed = sqrt(vx ** 2 + vy ** 2)
+	state.last_update = timestamp
 
 /datum/overmap/sector
 	/// End of the last common interval, shared by hulls and projectiles.
@@ -88,6 +121,8 @@
 
 /// Ships supply orders and available thrust. The sector applies their displacement against its terrain.
 /datum/overmap/sector/proc/fly_ship(datum/overmap/navigation/ship, timestamp, list/effects)
+	if(!owns_motion(ship))
+		return
 	var/datum/overmap/motion/state = ship.motion
 	var/seconds = max(0, timestamp - state.last_update) / (1 SECONDS)
 	state.last_update = timestamp
@@ -108,11 +143,11 @@
 	var/list/impact = trace_terrain(state.sector_x, state.sector_y, step[1], step[2], ship.radius)
 	var/distance = sqrt(step[1] ** 2 + step[2] ** 2)
 	var/fraction = impact && impact[2] < 1 ? max(0, impact[2] - 1 / max(1, distance)) : 1
-	state.place(state.sector_x + step[1] * fraction, state.sector_y + step[2] * fraction, state.heading, step[3], step[4], timestamp)
+	place_ship_at_boundary(ship, state.sector_x + step[1] * fraction, state.sector_y + step[2] * fraction, state.heading, step[3], step[4], timestamp)
 	ship.travelled += distance * fraction
 	if(impact)
 		effects += CALLBACK(ship, TYPE_PROC_REF(/datum/overmap/navigation, finish_collision), impact[1], state.speed)
-		state.set_velocity(0, 0)
+		write_velocity(state, 0, 0, timestamp)
 	else if(site && state.speed <= OVERMAP_NAV_STOPPED_SPEED && (!ship.braking || ship.autopilot) && ship.prepared_site == site && !ship.preparing && ship.in_arrival_range(site))
 		ship.arrival_pending = TRUE
 		effects += CALLBACK(ship, TYPE_PROC_REF(/datum/overmap/navigation, arrive), site)

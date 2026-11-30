@@ -139,6 +139,7 @@
 
 /// Native hull and berth fixtures for standard docks, with a one-tile vacuum gap along the wall.
 /datum/unit_test/overmap_standard_dock
+	parent_type = /datum/unit_test/overmap_berth_fixture
 	abstract_type = /datum/unit_test/overmap_standard_dock
 	/// Physical width of the fixture hull.
 	var/hull_width = 7
@@ -152,7 +153,7 @@
 	var/hatch_y = 3
 	/// Empty private levels shared across these cases. Each fixture restores its changed cells.
 	var/static/list/datum/space_level/test_levels
-	/// Real overmap navigation with its periodic processing stopped during the test.
+	/// Real overmap navigation registered in the fixture sector.
 	var/datum/overmap/navigation/space/navigation
 	/// Real overmap mobile port on the southwest corner of the departure footprint.
 	var/obj/docking_port/mobile/overmap_ship/unit_test_docking/ship
@@ -219,6 +220,8 @@
 	navigation = entity.navigation
 	navigation.exterior = exterior
 	navigation.preparing = FALSE
+	var/datum/overmap/sector/space/fixture_sector = allocate(__IMPLIED_TYPE__)
+	TEST_ASSERT(fixture_sector.register(ship.shuttle_id, navigation), "The fixture hull must join its private sector.")
 	var/turf/pad_corner = locate(4, 4, station_z)
 	bay = allocate(/obj/docking_port/stationary/overmap_berth/standard_s, pad_corner)
 	for(var/turf/tile as anything in block(locate(bay.x + 8, bay.y, station_z), locate(bay.x + 9, bay.y + 14, station_z)))
@@ -228,14 +231,7 @@
 			var/obj/machinery/door/airlock/overmap_docking/wall/segment = allocate(/obj/machinery/door/airlock/overmap_docking/wall, tile)
 			segment.setDir(WEST)
 			station_objects += segment
-	site = allocate(/datum/overmap/site/space)
-	site.id = "unit_test_standard_dock"
-	site.name = "Unit test standard S dock"
-	site.physical_docking = TRUE
-	site.berth = bay
-	site.sector_x = navigation.motion.sector_x
-	site.sector_y = navigation.motion.sector_y
-	navigation.sites[site.id] = site
+	site = chart_berth(navigation, bay, "unit_test_standard_dock", "Unit test standard S dock")
 
 /// Use initialized vacuum on the private levels so map edges cannot relocate a fixture.
 /datum/unit_test/overmap_standard_dock/proc/prepare_vacuum(turf/bottom_left, turf/top_right, area/exterior)
@@ -597,6 +593,7 @@
 
 /// A real registered station berth requires a pilot clearance before accepting the hull.
 /datum/unit_test/overmap_standard_dock/station_clearance
+	standalone_fixture_berth = TRUE
 	/// Original sector restored after exercising the station console.
 	var/datum/overmap/sector/space/home/original_home
 	/// The private fixture deck temporarily counts as part of the station.
@@ -633,6 +630,7 @@
 	traffic_level.traits[ZTRAIT_STATION] = TRUE
 	GLOB.station_levels_cache[bay.z] = null
 	navigation.sites -= site.id
+	navigation.sector.unregister(navigation)
 	TEST_ASSERT(home.register(ship.shuttle_id, navigation), "The hull must be a member of the station sector")
 	home.sites[site.id] = site
 	home.register_docking_berth(site, "traffic:station", "Test station")
@@ -749,11 +747,11 @@
 	TEST_ASSERT(!approval.release(request) && site.berth_reservation == approval, "A late cleanup by the former dispatcher must leave the mooring intact.")
 
 /// A hostile approach to a fixed chart contact must claim exactly one real berth and use its native gangway.
+/datum/unit_test/overmap_standard_dock/fixed_site_boarding
+	standalone_fixture_berth = TRUE
+
 /datum/unit_test/overmap_standard_dock/fixed_site_boarding/Run()
-	var/datum/overmap/sector/space/home = allocate(/datum/overmap/sector/space)
-	navigation.sites -= site.id
-	TEST_ASSERT(home.register(ship.shuttle_id, navigation), "Register the hull with the installation's sector")
-	home.sites[site.id] = site
+	var/datum/overmap/sector/space/home = navigation.sector
 	home.register_docking_berth(site, "traffic:unit_test", "Test installation")
 	var/target_id = site.docking_target.id
 	TEST_ASSERT(navigation.select_site(target_id), "Select the public installation on the helm chart")
@@ -766,9 +764,9 @@
 	engine.connect_to_shuttle(TRUE, ship)
 	TEST_ASSERT(navigation.set_engines_running(TRUE), "Start the boarding ship's engine before it takes the berth")
 	TEST_ASSERT(!helm.navigation_command("board_site", site.id), "A private berth ID must never authorize boarding")
-	navigation.motion.sector_x = site.sector_x + 2000
+	navigation.sector.place_ship(navigation, site.sector_x + 2000, navigation.motion.sector_y, navigation.motion.heading)
 	TEST_ASSERT(!helm.navigation_command("board_site", target_id), "Boarding cannot bring a distant ship to the installation")
-	navigation.motion.sector_x = site.sector_x
+	navigation.sector.place_ship(navigation, site.sector_x, navigation.motion.sector_y, navigation.motion.heading)
 	TEST_ASSERT(helm.navigation_command("board_site", target_id), "Start a boarding countdown on the selected installation")
 	TEST_ASSERT_EQUAL(site.berth_reservation?.ship, navigation, "Traffic must see the claimed berth during the countdown")
 	TEST_ASSERT(!helm.navigation_command("request_station_dock", target_id), "An active capture cannot acquire a second clearance")
@@ -794,6 +792,7 @@
 
 /// A public dock answers after a delay and preserves one reservation at a time.
 /datum/unit_test/overmap_standard_dock/automatic_clearance
+	standalone_fixture_berth = TRUE
 	/// Second pilot's mobile port, kept apart from the main fixture's hull.
 	var/obj/docking_port/mobile/overmap_ship/unit_test_docking/second_ship
 	/// The second pilot's real sector navigation.
@@ -814,6 +813,7 @@
 /datum/unit_test/overmap_standard_dock/automatic_clearance/Run()
 	var/datum/overmap/sector/space/home/home = allocate(/datum/overmap/sector/space/home)
 	navigation.sites -= site.id
+	navigation.sector.unregister(navigation)
 	TEST_ASSERT(home.register(ship.shuttle_id, navigation), "The first pilot must join the station sector")
 	home.sites[site.id] = site
 	bay.auto_approve_docking = TRUE
@@ -1087,9 +1087,9 @@
 	var/medium_id = medium_site.id
 	TEST_ASSERT_EQUAL(home_sector.sites[medium_id], medium_site, "The M destination must be visible in the home sector")
 	navigation.sites -= site.id
+	navigation.sector.unregister(navigation)
 	TEST_ASSERT(home_sector.register(ship.shuttle_id, navigation), "The real ship must join the published destination's sector")
-	navigation.motion.sector_x = medium_site.sector_x
-	navigation.motion.sector_y = medium_site.sector_y
+	navigation.sector.place_ship(navigation, medium_site.sector_x, medium_site.sector_y, navigation.motion.heading)
 	TEST_ASSERT(navigation.select_site(medium_id), "The runtime M berth must be selectable")
 	var/area/hull_area = get_area(flight_anchor)
 	var/turf/extension = locate(ship.x + 19, ship.y + 1, ship.z)
@@ -1282,8 +1282,7 @@
 		return
 	navigation.stop()
 	TEST_ASSERT(navigation.select_site(station_dock.docking_target.id), "The pilot must be able to select Cyberiad")
-	navigation.motion.sector_x = station_dock.sector_x
-	navigation.motion.sector_y = station_dock.sector_y
+	navigation.sector.place_ship(navigation, station_dock.sector_x, station_dock.sector_y, navigation.motion.heading)
 	var/datum/overmap/site/space/other_berth = navigation.sector.sites["cyberiadm2"]
 	TEST_ASSERT(other_berth?.docking_target == station_dock.docking_target && !other_berth.berth_reservation, "Cyberiad must have a second available arrivals berth")
 	reserved_arrivals_berth = other_berth
@@ -1310,8 +1309,7 @@
 	TEST_ASSERT(leave_berth(navigation), "The same ship must be able to leave Cyberiad. [navigation.status]. [engine_status()]")
 
 	navigation.stop()
-	navigation.motion.sector_x = base_dock.sector_x
-	navigation.motion.sector_y = base_dock.sector_y
+	navigation.sector.place_ship(navigation, base_dock.sector_x, base_dock.sector_y, navigation.motion.heading)
 	TEST_ASSERT(navigation.select_site(base_dock.id), "The pilot must be able to select home for the return")
 	TEST_ASSERT(navigation.dock(instant = TRUE), "The Shershen must return to the real base berth. [navigation.status]")
 	TEST_ASSERT(is_infiltrator_docked_at_syndiebase(nuke_team), "Returning the same ship must satisfy the evacuation check")
@@ -1327,8 +1325,7 @@
 	for(var/turf/tile as anything in eva_berth.return_turfs())
 		TEST_ASSERT(isspaceturf(tile), "Before arrival, the entire EVA footprint must be open space")
 	TEST_ASSERT(navigation.select_site(eva_site.id), "The nuke crew must be able to select the EVA site")
-	navigation.motion.sector_x = eva_site.sector_x
-	navigation.motion.sector_y = eva_site.sector_y
+	navigation.sector.place_ship(navigation, eva_site.sector_x, eva_site.sector_y, navigation.motion.heading)
 	if(!exercise_station_radar(navigation))
 		return
 	TEST_ASSERT(!navigation.dock(), "The EVA fallback must stay unavailable while the station's M berth is free")

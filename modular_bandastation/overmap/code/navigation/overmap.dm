@@ -183,14 +183,12 @@
 
 /** Immediate stop; pilot controls use request_brake() for gradual braking. */
 /datum/overmap/navigation/proc/stop(reason = "Стоп-машина")
-	advance()
+	sector?.set_ship_velocity(src, 0, 0)
 	control_revision++
 	autopilot = FALSE
 	autopilot_path = null
 	braking = FALSE
 	helm_engaged = FALSE
-	motion.set_velocity(0, 0)
-	motion.last_update = world.time
 	if(!is_operational())
 		return
 	status = reason
@@ -204,8 +202,9 @@
 	var/datum/overmap/site/site = flight_destination()
 	if(site && (!knows_site(site) || site.failed))
 		return FALSE
+	if(!sector?.start_motion_interval(src))
+		return FALSE
 	helm_engaged = TRUE
-	motion.last_update = world.time
 	return TRUE
 
 /** Select registered IDs only; never retarget an in-flight preparation or arrival. */
@@ -229,8 +228,8 @@
 
 /** Environment adapters must validate and activate their physical connection before calling the parent. */
 /datum/overmap/navigation/proc/arrive(datum/overmap/site/site)
-	if(can_arrive(site))
-		motion.place(site.sector_x, site.sector_y, motion.heading)
+	advance()
+	if(can_arrive(site) && sector?.place_ship_at_boundary(src, site.sector_x, site.sector_y, motion.heading))
 		visited_sites[site.id] = TRUE
 		selected_site_id = null
 		stop("Стоянка: [site.name]")

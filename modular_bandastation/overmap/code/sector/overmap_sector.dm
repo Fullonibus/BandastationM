@@ -27,7 +27,7 @@
 	if(navigation.sector != src && !bind_geography(navigation))
 		return FALSE
 	ships[id] = navigation
-	navigation.motion.last_update = world.time
+	start_motion_interval(navigation)
 	wake_simulation()
 	return TRUE
 

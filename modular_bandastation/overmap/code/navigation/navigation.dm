@@ -292,7 +292,7 @@
 /** Casting off takes time, so a moored hull departs asynchronously and engages the helm once clear. */
 /datum/overmap/navigation/space/sail()
 	var/datum/overmap/navigation/space/owner = carrier_host()
-	if((owner && (owner.preparing || owner.relocating || owner.jump_target)) || carrier_busy())
+	if(QDELETED(sector) || (owner && (owner.preparing || owner.relocating || owner.jump_target)) || carrier_busy())
 		return FALSE
 	if(docked || ship_docking)
 		if(approach_started || preparing || relocating || arrival_pending || !vessel.engines_running || engine_fraction() <= 0)
@@ -396,6 +396,7 @@
 	connection.disconnect_cooperatively(new /datum/overmap/work_budget)
 	if(QDELETED(src))
 		return FALSE
+	advance()
 	departing_claim?.release(src)
 	docked = null
 	update_parallax()
@@ -504,7 +505,7 @@
 
 /** Revalidate the selected site, berth ownership, proximity and helm order revision. */
 /datum/overmap/navigation/space/proc/can_dock(datum/overmap/site/space/site, revision, datum/overmap/berth_reservation/claim)
-	if(claim && site?.berth_reservation != claim)
+	if(QDELETED(sector) || (claim && site?.berth_reservation != claim))
 		return FALSE
 	var/datum/overmap/site/space/selected = sites[selected_site_id]
 	if(!selected || (site != selected && site?.docking_target != selected && site?.pad_parent != selected) || !carrier_arrival_ready(site) || carrier_busy())
@@ -538,6 +539,7 @@
  * * station_authorized - Trusted round-start placement or station-initiated delivery.
  */
 /datum/overmap/navigation/space/proc/dock(instant = FALSE, station_authorized = FALSE)
+	var/datum/overmap/sector/chart = sector
 	var/datum/overmap/site/space/site = selected_docking_site()
 	if(preparing || docked || helm_engaged || motion.speed > OVERMAP_NAV_STOPPED_SPEED || !can_dock(site, control_revision))
 		return FALSE
@@ -606,10 +608,12 @@
 	catch(var/exception/failure)
 		diagnostic["reason"] = "ошибка при выполнении манёвра"
 		stack_trace("Space prototype docking failed: [failure]")
+	if(ready && !QDELETED(chart))
+		chart.advance_to(world.time)
 	if(QDELETED(src))
 		return FALSE
 	// Relocation has already verified this exact destination. Publish occupation before ending its visual effects.
-	ready = ready && (physical_docking || can_dock(site, revision, claim)) && claim?.occupy(src)
+	ready = ready && !QDELETED(chart) && sector == chart && (physical_docking || can_dock(site, revision, claim)) && claim?.occupy(src)
 	end_approach()
 	var/clearance_lost = controlled && !station_authorized && site?.berth_reservation != claim
 	if(!ready)
@@ -645,13 +649,13 @@
 	if(site.host)
 		carrier_heading_offset = WRAP(motion.heading - site.host.motion.heading, 0, 360)
 		site.host.sync_carrier()
+	else
+		chart.place_ship(src, site.sector_x, site.sector_y, motion.heading)
 	visited_sites[site.id] = TRUE
 	if(!QDELETED(site.docking_target))
 		visited_sites[site.docking_target.id] = TRUE
 	if(!QDELETED(site.pad_parent))
 		visited_sites[site.pad_parent.id] = TRUE
-	if(!site.host)
-		motion.place(site.sector_x, site.sector_y, motion.heading)
 	status = (site.landing || hangar) ? "Посадка: [site.name]" : "Стыковка: [site.name]"
 	report_rescue_bearing(site)
 	// the station hears which berth a hull has come to; ships set at their berths before the round are not news

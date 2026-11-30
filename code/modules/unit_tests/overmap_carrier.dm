@@ -1,6 +1,7 @@
 /** A real standard berth carried by a separate native hull, with private flight levels for both ships. */
 /datum/unit_test/overmap_carrier
 	parent_type = /datum/unit_test/overmap_standard_dock
+	standalone_fixture_berth = TRUE
 	abstract_type = /datum/unit_test/overmap_carrier
 	/// Carrier hull surrounding the inherited guest's destination.
 	var/obj/docking_port/mobile/overmap_ship/unit_test_docking/host_ship
@@ -44,11 +45,10 @@
 	empty_hull_air(host_ship)
 	start_engine(ship, locate(ship.x + 3, ship.y + 8, ship.z))
 	start_engine(host_ship, locate(bay.x + 9, bay.y + 11, bay.z))
-	carrier_sector = allocate(/datum/overmap/sector/space)
+	carrier_sector = navigation.sector
 	carrier_sector.id = "unit_test_carrier_origin"
 	carrier_sector.ready = TRUE
 	navigation.sites.Cut()
-	TEST_ASSERT(carrier_sector.register(ship.shuttle_id, navigation), "The guest must register in the carrier's sector")
 	TEST_ASSERT(carrier_sector.register(host_ship.shuttle_id, host_navigation), "The carrier must register independently")
 	bay.site_id = "unit_test_carrier_slot"
 	bay.host_ship_id = host_ship.shuttle_id
@@ -153,17 +153,14 @@
 	navigation.selected_site_id = site.docking_target.id
 	TEST_ASSERT(!navigation.request_station_docking(site.docking_target.id), "A forged destination ID must not bypass carrier detection")
 	navigation.selected_site_id = null
-	host_navigation.motion.sector_x = 12
-	host_navigation.motion.sector_y = 16
-	host_navigation.sync_carrier()
+	carrier_sector.place_ship(host_navigation, 12, 16, host_navigation.motion.heading)
 	var/obj/machinery/computer/overmap_navigation/helm = allocate(__IMPLIED_TYPE__, get_turf(ship))
 	helm.connect_to_shuttle(FALSE, ship)
 	TEST_ASSERT(navigation.scan_sector(), "The real active sensor must scan nearby registered hulls")
 	TEST_ASSERT(navigation.knows_site(site), "A fresh carrier observation must reveal its hosted berth")
 	var/list/observation = navigation.observer.ship_observations[host_ship.shuttle_id]
 	TEST_ASSERT_NOTNULL(observation, "The active scan must record the host itself")
-	host_navigation.motion.sector_x += 400
-	host_navigation.sync_carrier()
+	carrier_sector.place_ship(host_navigation, host_navigation.motion.sector_x + 400, host_navigation.motion.sector_y, host_navigation.motion.heading)
 	var/list/remembered_position = navigation.site_position(site)
 	TEST_ASSERT_EQUAL(remembered_position[1], 12, "A hosted destination must use its last observed easting")
 	TEST_ASSERT_EQUAL(remembered_position[2], 16, "A hosted destination must use its last observed northing")
@@ -189,8 +186,7 @@
 	TEST_ASSERT_EQUAL(length(helm_data["routes"]), 0, "The pilot chart must hide the expired carrier berth")
 	var/list/clearance_data = helm_data["station_docking"]
 	TEST_ASSERT(!clearance_data["canRequest"] && !helm_data["can_dock"], "Expired controls must not permit requests or native docking")
-	host_navigation.motion.sector_x = 12
-	host_navigation.sync_carrier()
+	carrier_sector.place_ship(host_navigation, 12, host_navigation.motion.sector_y, host_navigation.motion.heading)
 	navigation.observer.observe_ships(navigation.sensor_range)
 	TEST_ASSERT(approve_guest(), "A fresh observation and the carrier's command approval must authorize the guest")
 	TEST_ASSERT(navigation.dock(instant = TRUE), "The approved guest must perform real native docking. Status: [navigation.status]")
@@ -210,11 +206,16 @@
 	var/obj/item/cabin_item = allocate(/obj/item, get_step(hatch, WEST))
 	var/host_area_count = length(host_ship.shuttle_areas)
 	var/guest_area_count = length(ship.shuttle_areas)
+	carrier_sector.place_ship(host_navigation, 32, 24, host_navigation.motion.heading)
+	TEST_ASSERT(navigation.motion.sector_x == 32 && navigation.motion.sector_y == 24 && site.sector_x == 32 && site.sector_y == 24, "Moving the carrier must immediately place both the moored guest and its berth.")
+	carrier_sector.set_ship_velocity(host_navigation, 3, 4)
+	TEST_ASSERT(navigation.motion.velocity_x == 3 && navigation.motion.velocity_y == 4 && navigation.motion.speed == 5, "A carrier impulse must reach the guest before another sector tick.")
+	navigation.stop()
+	TEST_ASSERT_EQUAL(navigation.motion.speed, 5, "Stopping a moored guest's helm must preserve the carrier's velocity.")
 	host_navigation.helm_engaged = TRUE
 	host_navigation.throttle = 50
-	carrier_sector.simulated_until = host_navigation.motion.last_update = world.time - 1 SECONDS
 	var/previous_x = host_navigation.motion.sector_x
-	carrier_sector.advance_to(world.time)
+	carrier_sector.advance_to(world.time + 1 SECONDS)
 	TEST_ASSERT_NOTEQUAL(host_navigation.motion.sector_x, previous_x, "The host must actually advance through virtual space")
 	TEST_ASSERT_EQUAL(navigation.motion.sector_x, host_navigation.motion.sector_x, "A moored guest must follow virtual carrier movement")
 	TEST_ASSERT_EQUAL(navigation.motion.sector_y, host_navigation.motion.sector_y, "The guest must inherit the carrier's virtual northing")
@@ -358,8 +359,7 @@
 	var/turf/physical_slot = get_turf(bay)
 	var/datum/overmap/navigation/space/radar_test_target/witness = allocate(__IMPLIED_TYPE__)
 	TEST_ASSERT(carrier_sector.register("jump-observer", witness), "A local observer should register in the departure sector")
-	witness.motion.sector_x = host_navigation.motion.sector_x
-	witness.motion.sector_y = host_navigation.motion.sector_y
+	carrier_sector.place_ship(witness, host_navigation.motion.sector_x, host_navigation.motion.sector_y, witness.motion.heading)
 	var/datum/overmap/observer/observer = witness.observer
 	observer.observe_ships(host_navigation.sensor_range, passive = TRUE)
 	TEST_ASSERT(observer.ship_observations[host_ship.shuttle_id] && observer.ship_observations[ship.shuttle_id], "The observer must see both hulls before the jump")

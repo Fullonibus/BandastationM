@@ -234,11 +234,13 @@
 
 /** Fly the remaining departure with normal physics after physical release, keeping manual orders locked until it finishes. */
 /datum/overmap/navigation/space/proc/departure_flight(revision)
+	advance()
 	if(revision != control_revision || !is_operational() || !vessel.engines_running || engine_fraction() <= 0)
 		return FALSE
 	// Public sail() refuses a preparing or coupled hull; this phase has already committed its physical release.
+	if(!sector?.start_motion_interval(src))
+		return FALSE
 	helm_engaged = TRUE
-	motion.last_update = world.time
 	update_parallax()
 	while(world.time - approach_started < approach_duration)
 		shake_crew()

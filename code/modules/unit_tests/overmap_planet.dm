@@ -52,12 +52,11 @@
 	return ..()
 
 /datum/unit_test/overmap_docking/planet_debug_replace/Run()
-	sector = new
+	sector = navigation.sector
 	sector.id = "planet-test-[REF(src)]"
 	TEST_ASSERT(SSovermap.register_sector(sector), "The private planet chart must be discoverable by physical endpoints.")
 	sector.ready = TRUE
-	navigation.sites = list()
-	TEST_ASSERT(sector.register(ship.shuttle_id, navigation), "The real ship must borrow the sector's destination list.")
+	navigation.sites.Cut()
 	for(var/key in SSmapping.ruins_templates)
 		var/datum/map_template/ruin/template = SSmapping.ruins_templates[key]
 		ruin_loads[template] = template.loaded
@@ -395,7 +394,7 @@
 	planet.failed = TRUE
 	TEST_ASSERT_NULL(navigation.parallax_planet(), "A failed destination must not leave an orbital image")
 	planet.failed = FALSE
-	navigation.motion.speed = 1
+	navigation.sector.set_ship_velocity(navigation, 1, 0)
 	navigation.update_parallax()
 	TEST_ASSERT_EQUAL(hull_area.space_parallax_planet, planet.parallax_layer, "The ship must publish its nearby world to the viewers' area")
 	TEST_ASSERT_EQUAL(hull_area.parallax_movedir, ship.preferred_direction, "The ordinary space layers must keep scrolling beside a fixed planet")

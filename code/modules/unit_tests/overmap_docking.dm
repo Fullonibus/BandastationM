@@ -34,8 +34,33 @@
 /area/shuttle/overmap_ship/unit_test_docking
 	area_flags_mapping = NONE
 
-/// Shared fixture: a two-by-three shuttle with a real engine, a station bay and a docking site in reserved space.
+/// A free physical berth belongs to a charted destination. Dispatcher tests publish the berth itself.
+/datum/unit_test/overmap_berth_fixture
+	abstract_type = /datum/unit_test/overmap_berth_fixture
+	/// Set when the scenario registers its own receiving facility or supplies its own pad parent.
+	var/standalone_fixture_berth = FALSE
+
+/datum/unit_test/overmap_berth_fixture/proc/chart_berth(datum/overmap/navigation/space/navigation, obj/docking_port/stationary/bay, id, label)
+	RETURN_TYPE(/datum/overmap/site/space)
+	var/datum/overmap/sector/space/chart = navigation.sector
+	var/datum/overmap/site/space/destination = allocate(__IMPLIED_TYPE__)
+	destination.id = id
+	destination.name = label
+	destination.sector_x = navigation.motion.sector_x
+	destination.sector_y = navigation.motion.sector_y
+	chart.sites[id] = destination
+	var/datum/overmap/site/space/berth = destination
+	if(!standalone_fixture_berth)
+		chart.add_pads(destination, 1)
+		berth = destination.pads[1]
+		allocated += berth
+	berth.physical_docking = TRUE
+	berth.berth = bay
+	return berth
+
+/// Shared fixture: a two-by-three shuttle with a real engine and a physical bay in reserved space.
 /datum/unit_test/overmap_docking
+	parent_type = /datum/unit_test/overmap_berth_fixture
 	abstract_type = /datum/unit_test/overmap_docking
 	/// Reserved space holding the fixture; released in Destroy().
 	var/datum/turf_reservation/space
@@ -45,7 +70,7 @@
 	var/obj/docking_port/stationary/overmap_berth/bay
 	/// Native evacuation home port on the same turf as the bay.
 	var/obj/docking_port/stationary/home
-	/// Overmap navigation of the fixture ship; its processing is stopped for determinism.
+	/// Overmap navigation of the fixture ship, registered in its own sector.
 	var/datum/overmap/navigation/space/navigation
 	/// Docking site backed by the bay.
 	var/datum/overmap/site/space/site
@@ -92,20 +117,15 @@
 	navigation = entity.navigation
 	navigation.exterior = exterior
 	navigation.preparing = FALSE
+	var/datum/overmap/sector/space/fixture_sector = allocate(__IMPLIED_TYPE__)
+	TEST_ASSERT(fixture_sector.register(ship.shuttle_id, navigation), "The fixture hull must join its private sector.")
 	var/turf/destination = locate(corner.x + 11, corner.y + 5, corner.z)
 	bay = allocate(/obj/docking_port/stationary/overmap_berth, destination)
 	bay.width = ship.width
 	bay.height = ship.height
 	bay.setDir(EAST)
 	home = allocate(/obj/docking_port/stationary, destination)
-	site = allocate(/datum/overmap/site/space)
-	site.id = "unit_test_dock"
-	site.name = "Unit test bay"
-	site.physical_docking = TRUE
-	site.berth = bay
-	site.sector_x = navigation.motion.sector_x
-	site.sector_y = navigation.motion.sector_y
-	navigation.sites[site.id] = site
+	site = chart_berth(navigation, bay, "unit_test_dock", "Unit test bay")
 	navigation.selected_site_id = site.id
 	navigation.prepared_site = site
 
@@ -218,6 +238,7 @@
 
 /// Losing a fixed port during native runway cleanup must leave the physically arrived hull able to depart.
 /datum/unit_test/overmap_docking/lost_occupied_berth
+	standalone_fixture_berth = TRUE
 	var/saw_native_commit = FALSE
 
 /datum/unit_test/overmap_docking/lost_occupied_berth/Destroy()
@@ -225,10 +246,7 @@
 	return ..()
 
 /datum/unit_test/overmap_docking/lost_occupied_berth/Run()
-	var/datum/overmap/sector/space/sector = allocate(__IMPLIED_TYPE__)
-	navigation.sites -= site.id
-	TEST_ASSERT(sector.register(ship.shuttle_id, navigation), "The test hull must enter its sector")
-	sector.sites[site.id] = site
+	var/datum/overmap/sector/space/sector = navigation.sector
 	TEST_ASSERT(sector.register_docking_berth(site, "traffic:test_installation", "Test installation"), "The fixed receiver must publish its real bay")
 	var/datum/overmap/docking_service/service = site.docking_target.docking_service
 	TEST_ASSERT(navigation.select_site(service.target.id) && navigation.request_station_docking(service.target.id), "The pilot must request this installation through its chart target")
@@ -319,10 +337,6 @@
 	var/departed = FALSE
 
 /datum/unit_test/overmap_docking/early_departure/Run()
-	var/datum/overmap/sector/space/chart = allocate(/datum/overmap/sector/space)
-	navigation.sites.Cut()
-	chart.sites[site.id] = site
-	TEST_ASSERT(chart.register(ship.shuttle_id, navigation), "The departure must be integrated by the same sector that owns the departure berth.")
 	site.landing = planetary
 	TEST_ASSERT(navigation.set_engines_running(TRUE), "The departure fixture needs its real engine")
 	TEST_ASSERT(navigation.dock(instant = TRUE, station_authorized = TRUE), "Place the hull at its real starting berth with station clearance")
@@ -596,7 +610,7 @@
 /// The jump effect follows the native drive phases without using the fast star field.
 /datum/unit_test/overmap_docking/bluespace_parallax/Run()
 	ship.preferred_direction = EAST
-	navigation.motion.speed = 1
+	navigation.sector.set_ship_velocity(navigation, 1, 0)
 	navigation.update_parallax()
 	TEST_ASSERT_EQUAL(hull_area.parallax_movedir, ship.preferred_direction, "Ordinary movement must scroll the stars")
 	var/destination = "unit_test_jump"
@@ -629,6 +643,7 @@
 
 /// Exercise one landing and launch at a cardinally rotated berth through native movement.
 /datum/unit_test/overmap_docking/planet_flight_picture
+	standalone_fixture_berth = TRUE
 	var/obj/docking_port/stationary/planet_berth
 
 /datum/unit_test/overmap_docking/planet_flight_picture/Destroy()
@@ -663,15 +678,15 @@
 	planet_berth = new(run_loc_floor_top_right)
 	planet.berth = planet_berth
 	TEST_ASSERT(navigation.set_engines_running(TRUE), "The fixture needs main propulsion to land")
-	navigation.motion.sector_x = site.sector_x + 150
+	navigation.sector.place_ship(navigation, site.sector_x + 150, navigation.motion.sector_y, navigation.motion.heading)
 	TEST_ASSERT(!navigation.can_dock(site, navigation.control_revision), "A planet must not be landed on before this ship has surveyed it")
 	var/datum/overmap/planet_survey/survey = ship.overmap_ship.get_planet_survey(planet, begin = TRUE)
 	// covered and mapped long enough ago; never zero, which reads as not covered
 	survey.covered_at = (world.time - 3 MINUTES) || -1
 	TEST_ASSERT(navigation.can_dock(site, navigation.control_revision), "A landing must be available on the helm ring")
-	navigation.motion.sector_x++
+	navigation.sector.place_ship(navigation, navigation.motion.sector_x + 1, navigation.motion.sector_y, navigation.motion.heading)
 	TEST_ASSERT(!navigation.can_dock(site, navigation.control_revision), "A landing past the helm ring must be out of range")
-	navigation.motion.sector_x = site.sector_x
+	navigation.sector.place_ship(navigation, site.sector_x, navigation.motion.sector_y, navigation.motion.heading)
 
 	// A generated planet supplies a clearing, then fits a separate native port for the ship.
 	var/obj/docking_port/stationary/overmap_berth/standard/planet_pad/clearing = allocate(/obj/docking_port/stationary/overmap_berth/standard/planet_pad, locate(corner.x + 9, corner.y + 2, corner.z))

@@ -1,9 +1,10 @@
 /** Two real hulls, airlocks and sector registrations on existing levels for voluntary docking regressions. */
 /datum/unit_test/overmap_docking/ship_pair
 	abstract_type = /datum/unit_test/overmap_docking/ship_pair
+	standalone_fixture_berth = TRUE
 	/// Peer hull on the existing unit-test level.
 	var/obj/docking_port/mobile/overmap_ship/unit_test_docking/host_ship
-	/// Navigation of the peer hull; fast processing stays disabled in this fixture.
+	/// Navigation of the peer hull registered in the same sector as the guest.
 	var/datum/overmap/navigation/space/host_navigation
 	/// Shared real sector registry used by the voluntary docking checks.
 	var/datum/overmap/sector/space/ship_sector
@@ -72,8 +73,7 @@
 	navigation.sites.Cut()
 	navigation.selected_site_id = null
 	navigation.prepared_site = null
-	ship_sector = allocate(/datum/overmap/sector/space)
-	TEST_ASSERT(ship_sector.register(ship.shuttle_id, navigation), "The guest must join the real sector registry")
+	ship_sector = navigation.sector
 	TEST_ASSERT(ship_sector.register(host_ship.shuttle_id, host_navigation), "The host must join the same sector registry")
 	TEST_ASSERT(navigation.set_engines_running(TRUE), "The guest's real engine must start before docking")
 	TEST_ASSERT(navigation.can_join_ship(host_navigation), "The real voluntary docking checks must accept the two free hulls")
@@ -171,11 +171,11 @@
 
 /datum/unit_test/overmap_docking/committed_ship_docking/Run()
 	var/starting_x = host_navigation.motion.sector_x
-	host_navigation.motion.sector_x = navigation.motion.sector_x + 150
+	ship_sector.place_ship(host_navigation, navigation.motion.sector_x + 150, host_navigation.motion.sector_y, host_navigation.motion.heading)
 	TEST_ASSERT(navigation.can_join_ship(host_navigation), "A stationary peer on the helm ring must be in docking range")
-	host_navigation.motion.sector_x++
+	ship_sector.place_ship(host_navigation, host_navigation.motion.sector_x + 1, host_navigation.motion.sector_y, host_navigation.motion.heading)
 	TEST_ASSERT(!navigation.can_join_ship(host_navigation), "A peer past the helm ring must be out of range")
-	host_navigation.motion.sector_x = starting_x
+	ship_sector.place_ship(host_navigation, starting_x, host_navigation.motion.sector_y, host_navigation.motion.heading)
 	var/host_z = host_ship.z
 	RegisterSignal(ship, COMSIG_ATOM_AFTER_SHUTTLE_MOVE, PROC_REF(stop_after_native_move))
 	var/datum/overmap/ship_docking/link = allocate(/datum/overmap/ship_docking, navigation, host_navigation)

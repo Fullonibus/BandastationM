@@ -55,11 +55,9 @@
 		pod.opened = FALSE
 		var/original_x = source.motion.sector_x
 		var/original_y = source.motion.sector_y
-		source.motion.sector_x = site.sector_x - 5
-		source.motion.sector_y = site.sector_y
+		home.place_ship(source, site.sector_x - 5, site.sector_y, source.motion.heading, source.motion.velocity_x, source.motion.velocity_y)
 		var/launched = console.launch_pod(source, pod, site.id, "site", operator)
-		source.motion.sector_x = original_x
-		source.motion.sector_y = original_y
+		home.place_ship(source, original_x, original_y, source.motion.heading, source.motion.velocity_x, source.motion.velocity_y)
 		TEST_ASSERT(launched, "The console must launch a loaded capsule at [site.name].")
 		var/datum/overmap/drop_flight/flight = pod.flight
 		allocated += flight
@@ -88,6 +86,7 @@
 /// The receiver outlives one berth. A capsule already in flight to its final withdrawn contact needs rescue.
 /datum/unit_test/overmap_drop_pod_site_loss
 	parent_type = /datum/unit_test/overmap_docking
+	standalone_fixture_berth = TRUE
 	var/obj/docking_port/stationary/overmap_berth/second_port
 	var/datum/overmap/sector/space/test_sector
 
@@ -97,12 +96,11 @@
 	return ..()
 
 /datum/unit_test/overmap_drop_pod_site_loss/Run()
-	test_sector = allocate(__IMPLIED_TYPE__)
+	test_sector = navigation.sector
 	test_sector.id = "unit_test_drop_pod_territory"
 	test_sector.ready = TRUE
 	TEST_ASSERT(SSovermap.register_sector(test_sector), "The rescue registry needs the test sector.")
 	navigation.sites -= site.id
-	TEST_ASSERT(test_sector.register(ship.shuttle_id, navigation), "The launch ship must be registered.")
 	var/turf/ground = get_step(bay, NORTH)
 	ground = ground.ChangeTurf(/turf/open/floor/plating)
 	var/area/overmap_site/unit_test_standard_dock/deck = new
