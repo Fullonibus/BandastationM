@@ -120,9 +120,32 @@ export const ShuttleManipulatorTemplates = (props) => {
                 {template.port_id}
               </Tabs.Tab>
             ))}
+            {!!data.overmap_ships?.length && (
+              <Tabs.Tab
+                selected={selectedTemplateId === 'overmap'}
+                onClick={() => setSelectedTemplateId('overmap')}
+              >
+                Overmap ships
+              </Tabs.Tab>
+            )}
           </Tabs>
         </Flex.Item>
         <Flex.Item grow={1} basis={0}>
+          {selectedTemplateId === 'overmap' &&
+            data.overmap_ships?.map((template) => (
+              <Section
+                key={template}
+                title={template.replace(/^Overmap . /, '')}
+                level={2}
+                buttons={
+                  <Button
+                    content="Load"
+                    tooltip="Load into the overmap or reuse a ship already in the round"
+                    onClick={() => act('load_overmap_ship', { template })}
+                  />
+                }
+              />
+            ))}
           {actualTemplates.map((actualTemplate) => {
             const isSelected =
               actualTemplate.shuttle_id === selected.shuttle_id;

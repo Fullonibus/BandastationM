@@ -146,7 +146,7 @@
 	require_area_resort()
 
 /** Keep loading and optional midround sector attachment inside the same rejected-template cleanup boundary. */
-/proc/load_stationtrauma_space_ship(map_path, attach_to_sector = FALSE, datum/callback/place_ship, datum/callback/validate_ship, list/pending_templates, away_instance_slot = 0)
+/proc/load_stationtrauma_space_ship(map_path, attach_to_sector = FALSE, datum/callback/place_ship, datum/callback/validate_ship, list/pending_templates, away_instance_slot = 0, spawn_in_flight = FALSE)
 	var/datum/map_template/stationtrauma_space/ship/template = new(map_path, "Overmap ship")
 	template.reuse_dispatch_level = !!(place_ship || validate_ship)
 	var/datum/roundstart_away_mission/mission = away_instance_slot ? away_mission_for_template(map_path) : null
@@ -168,7 +168,7 @@
 				if((slot.z in vessel.owned_z_levels) && slot.host_ship_id && slot.host_ship_id != vessel.shuttle_id)
 					valid_hosts = FALSE
 					break
-			if(!valid_hosts || !sector?.ready || !sector.attach(vessel, defer_starting_dock = !!place_ship))
+			if(!valid_hosts || !sector?.ready || !sector.attach(vessel, defer_starting_dock = spawn_in_flight || !!place_ship))
 				log_mapping("Could not attach overmap ship [map_path]: unavailable sector, conflicting carrier IDs or invalid hull")
 				vessel = null
 			else if(place_ship && !place_ship.Invoke(vessel))
@@ -211,7 +211,7 @@
 	return choices
 
 /** Reuse a live template instance or load and attach it after sectors are ready. */
-/datum/controller/subsystem/stationtrauma_space_voyage/proc/load_ship_template(map_path, datum/callback/validate_ship, list/pending_templates, new_instance = FALSE)
+/datum/controller/subsystem/stationtrauma_space_voyage/proc/load_ship_template(map_path, datum/callback/validate_ship, list/pending_templates, new_instance = FALSE, admin_spawn = FALSE)
 	var/allowed = FALSE
 	var/list/choices = ship_template_choices()
 	for(var/label in choices)
@@ -220,7 +220,8 @@
 			break
 	if(!allowed || loading_ship_template || !initialized || loading || !length(sectors))
 		return null
-	var/datum/roundstart_away_mission/mission = away_mission_for_template(map_path)
+	// Explicit admin loads are independent of the round's away-mission selection.
+	var/datum/roundstart_away_mission/mission = admin_spawn ? null : away_mission_for_template(map_path)
 	var/instance_slot = 0
 	if(mission)
 		var/limit = mission.get_instance_limit()
@@ -258,7 +259,7 @@
 	loading_ship_template = TRUE
 	var/obj/docking_port/mobile/stationtrauma_space/vessel
 	try
-		vessel = load_stationtrauma_space_ship(map_path, attach_to_sector = TRUE, validate_ship = validate_ship, pending_templates = pending_templates, away_instance_slot = instance_slot)
+		vessel = load_stationtrauma_space_ship(map_path, attach_to_sector = TRUE, validate_ship = validate_ship, pending_templates = pending_templates, away_instance_slot = instance_slot, spawn_in_flight = admin_spawn)
 	catch(var/exception/failure)
 		loading_ship_template = FALSE
 		throw failure

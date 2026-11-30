@@ -1062,6 +1062,11 @@ SUBSYSTEM_DEF(shuttle)
 /datum/controller/subsystem/shuttle/ui_data(mob/user)
 	var/list/data = list()
 	data["tabs"] = list("Status", "Templates", "Modification")
+	var/list/overmap_ships = list()
+	var/list/overmap_choices = SSstationtrauma_space_voyage.ship_template_choices()
+	for(var/label in overmap_choices)
+		overmap_ships += label
+	data["overmap_ships"] = overmap_ships
 
 	// Templates panel
 	data["templates"] = list()
@@ -1134,6 +1139,33 @@ SUBSYSTEM_DEF(shuttle)
 	var/datum/map_template/shuttle/S = SSmapping.shuttle_templates[shuttle_id]
 
 	switch(action)
+		if("load_overmap_ship")
+			if(!check_rights_for(ui.user.client, R_ADMIN) || !istext(params["template"]))
+				return FALSE
+			var/list/choices = SSstationtrauma_space_voyage.ship_template_choices()
+			var/map_path = choices[params["template"]]
+			if(!map_path)
+				return FALSE
+			if(!length(SSstationtrauma_space_voyage.sectors) || SSstationtrauma_space_voyage.loading)
+				to_chat(ui.user, span_warning("Овермапа этого раунда ещё не готова или не инициализирована."))
+				return FALSE
+			if(SSstationtrauma_space_voyage.loading_ship_template)
+				to_chat(ui.user, span_warning("Другой корабль уже загружается."))
+				return FALSE
+			var/admin_name = key_name(ui.user)
+			var/admin_notice = key_name_admin(ui.user)
+			var/obj/docking_port/mobile/stationtrauma_space/ship
+			try
+				ship = SSstationtrauma_space_voyage.load_ship_template(map_path, admin_spawn = TRUE)
+			catch(var/exception/failure)
+				log_mapping("Shuttle manipulator overmap load failed for [map_path]: [failure] at [failure.file]:[failure.line]")
+			if(QDELETED(ship))
+				to_chat(ui.user, span_warning("Не удалось загрузить корабль овермапы. Проверьте журнал загрузки карт."))
+				return FALSE
+			log_admin("[admin_name] loaded or reused [ship] ([ship.shuttle_id]) with the shuttle manipulator.")
+			message_admins("[admin_notice] loaded or reused [ship] ([ship.shuttle_id]) with the shuttle manipulator.")
+			to_chat(ui.user, span_notice("[ship.name] доступен во вкладке Status."))
+			return TRUE
 		if("select_template")
 			if(S)
 				existing_shuttle = getShuttle(S.port_id)
