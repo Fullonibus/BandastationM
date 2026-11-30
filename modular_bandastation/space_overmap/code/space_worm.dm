@@ -123,7 +123,7 @@
 	wound_falloff_tile = 0
 	embed_falloff_tile = 0
 	sector_speed = 36
-	shield_impact = 15 KILO JOULES
+	shield_impact = 300 KILO JOULES
 	plot_color = COLOR_LIME
 	hitsound = 'sound/items/weapons/sear.ogg'
 	hitsound_wall = 'sound/items/weapons/effects/searwall.ogg'
