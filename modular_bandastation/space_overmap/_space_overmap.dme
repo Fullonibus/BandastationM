@@ -60,6 +60,8 @@
 #include "code/startup.dm"
 #include "code/away_missions.dm"
 #include "code/diner_crew.dm"
+#include "code/diner_clothing.dm"
+#include "code/diner_envirosuits.dm"
 #include "code/away_mission_admin.dm"
 #include "code/nt_patrol_ship.dm"
 #include "code/away_ship_names.dm"

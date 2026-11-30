@@ -83,8 +83,8 @@
 		qdel(configured_station_berth, force = TRUE)
 	configured_station_berth = null
 
-/// Place the diner inside the jump ring, near its point farthest from the station.
-/datum/stationtrauma_overmap_sector/space/home/proc/diner_position_near_jump(station_site_id, obj/docking_port/stationary/stationtrauma_space_station/main_berth, list/dock_controllers)
+/// Place the diner 0.8 AU from the station toward its farthest jump.
+/datum/stationtrauma_overmap_sector/space/home/proc/diner_position_near_station(station_site_id, obj/docking_port/stationary/stationtrauma_space_station/main_berth, list/dock_controllers)
 	var/station_x = main_berth?.overmap_x || 0
 	var/station_y = main_berth?.overmap_y || 0
 	if(!main_berth)
@@ -101,18 +101,33 @@
 		if(distance > best_distance)
 			best_distance = distance
 			farthest = jump
-	if(!farthest)
+	if(best_distance <= 0)
 		return null
 
-	// Turn along the ring away from the station to leave a short flight between the diner and the jump.
-	var/turn = farthest.pos_x * station_y > farthest.pos_y * station_x ? -15 : 15
-	var/cosine = cos(turn)
-	var/sine = sin(turn)
-	var/radius = sqrt(farthest.pos_x ** 2 + farthest.pos_y ** 2)
-	var/scale = 1 - ST_SPACE_DOCK_RANGE / radius
-	var/diner_x = (farthest.pos_x * cosine - farthest.pos_y * sine) * scale
-	var/diner_y = (farthest.pos_x * sine + farthest.pos_y * cosine) * scale
-	return list(round(diner_x), round(diner_y))
+	var/list/occupied_positions = taken_positions.Copy()
+	for(var/obj/machinery/computer/stationtrauma_dock_controller/controller as anything in dock_controllers)
+		var/outpost_name = trade_outpost_names["[controller.z]"]
+		if(controller.site_id && outpost_name && outpost_name != /datum/roundstart_away_mission/diner::name)
+			occupied_positions += list(list(controller.overmap_x, controller.overmap_y))
+
+	var/scale = 800 / sqrt(best_distance)
+	var/offset_x = (farthest.pos_x - station_x) * scale
+	var/offset_y = (farthest.pos_y - station_y) * scale
+	var/minimum_gap_squared = (2 * ST_SPACE_DOCK_RANGE) ** 2
+	// Try nearby bearings so the approach circles stay apart at the same distance from Cyberiad.
+	for(var/turn in list(0, 15, -15, 30, -30, 45, -45))
+		var/cosine = cos(turn)
+		var/sine = sin(turn)
+		var/diner_x = round(station_x + offset_x * cosine - offset_y * sine)
+		var/diner_y = round(station_y + offset_x * sine + offset_y * cosine)
+		var/clear = TRUE
+		for(var/list/occupied as anything in occupied_positions)
+			if((diner_x - occupied[1]) ** 2 + (diner_y - occupied[2]) ** 2 < minimum_gap_squared)
+				clear = FALSE
+				break
+		if(clear)
+			return list(diner_x, diner_y)
+	return null
 
 /** The sector retains each hull's static chart between visits, without retaining the hull itself. */
 /datum/stationtrauma_overmap_sector/space/register(id, datum/stationtrauma_overmap/space/navigation)
@@ -298,8 +313,10 @@
 			else
 				register_docking_berth(site, "traffic:site:[port.site_id]", site.name)
 			taken_positions += list(list(site.pos_x, site.pos_y))
+		for(var/list/body as anything in celestial_bodies)
+			taken_positions += list(list(body["x"], body["y"]))
 		var/list/dock_controllers = SSmachines.get_machines_by_type_and_subtypes(/obj/machinery/computer/stationtrauma_dock_controller)
-		var/list/diner_position = station_site_id ? home_sector.diner_position_near_jump(station_site_id, main_berth, dock_controllers) : null
+		var/list/diner_position = station_site_id ? home_sector.diner_position_near_station(station_site_id, main_berth, dock_controllers) : null
 		for(var/obj/machinery/computer/stationtrauma_dock_controller/controller as anything in dock_controllers)
 			if(!controller.site_id || istype(controller, /obj/machinery/computer/stationtrauma_dock_controller/station) || istype(get_area(controller), /area/shuttle) || !(is_station_level(controller.z) || trade_outpost_names["[controller.z]"]))
 				continue
@@ -313,8 +330,6 @@
 			taken_positions += list(list(controller.overmap_x, controller.overmap_y))
 		if(!length(sites))
 			return FALSE
-		for(var/list/body as anything in celestial_bodies)
-			taken_positions += list(list(body["x"], body["y"]))
 		// A few charted wrecks around the station for short runs and for crew lost overboard.
 		load_ruin_sector(4)
 		ready = TRUE

@@ -17,12 +17,14 @@
 
 /// A diner with a permanent location and one vacancy for each job.
 /datum/roundstart_away_mission/diner
-	name = "Всеамериканская закусочная"
+	name = "Хряк Форсаж"
 	fixed_site_area = /area/ruin/space/has_grav/allamericandiner/operational
-	commander_job = /datum/job/away_mission/diner/chef
+	commander_job = /datum/job/away_mission/diner/manager
 	crew_jobs = list(
+		/datum/job/away_mission/diner/manager,
 		/datum/job/away_mission/diner/chef,
 		/datum/job/away_mission/diner/waiter,
+		/datum/job/away_mission/diner/musician,
 		/datum/job/away_mission/diner/janitor,
 	)
 

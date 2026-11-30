@@ -27,7 +27,7 @@
 "ag" = (
 /obj/machinery/computer/stationtrauma_dock_controller/medium{
 	dir = 2;
-	dock_name = "Всеамериканская закусочная (M)";
+	dock_name = "Хряк Форсаж (M)";
 	site_id = "all_american_diner_m_2";
 	row_offset = 12
 	},
@@ -93,6 +93,39 @@
 /obj/structure/tipjar,
 /turf/open/floor/iron/kitchen/small,
 /area/ruin/space/has_grav/allamericandiner/operational)
+"ap" = (
+/obj/effect/landmark/away_mission/diner/manager,
+/obj/effect/turf_decal/siding/dark_green{
+	dir = 1
+	},
+/turf/open/floor/wood,
+/area/ruin/space/has_grav/allamericandiner/operational)
+"aq" = (
+/obj/machinery/concert_player,
+/obj/effect/turf_decal/siding/brown{
+	dir = 4
+	},
+/turf/open/floor/iron,
+/area/ruin/space/has_grav/allamericandiner/operational)
+"ar" = (
+/obj/structure/table/wood,
+/obj/item/clipboard{
+	pixel_x = -6;
+	pixel_y = 4
+	},
+/obj/item/stamp/granted{
+	pixel_x = 7;
+	pixel_y = 9
+	},
+/obj/item/stamp/denied{
+	pixel_x = 7;
+	pixel_y = 4
+	},
+/obj/effect/turf_decal/siding/dark_green{
+	dir = 1
+	},
+/turf/open/floor/wood,
+/area/ruin/space/has_grav/allamericandiner/operational)
 "aA" = (
 /obj/effect/turf_decal/trimline/dark_green/filled/line{
 	dir = 4
@@ -118,7 +151,7 @@
 "ce" = (
 /obj/effect/mapping_helpers/airlock/access/all/diner_staff,
 /obj/machinery/door/airlock{
-	name = "Freezer Room"
+	name = "Морозильная камера"
 	},
 /turf/open/floor/iron/freezer,
 /area/ruin/space/has_grav/allamericandiner/operational)
@@ -448,7 +481,7 @@
 "rb" = (
 /obj/effect/mapping_helpers/airlock/access/all/diner_staff,
 /obj/machinery/door/airlock/maintenance_hatch{
-	name = "Janitorial Closet"
+	name = "Кладовая уборщика"
 	},
 /turf/open/floor/plating,
 /area/ruin/space/has_grav/allamericandiner/operational)
@@ -591,11 +624,11 @@
 /turf/open/floor/iron/kitchen,
 /area/ruin/space/has_grav/allamericandiner/operational)
 "yB" = (
-/obj/machinery/door/airlock/command,
-/obj/effect/mapping_helpers/airlock/access/all/diner_office,
-/turf/open/floor/wood{
-	name = "Boss's Room"
+/obj/machinery/door/airlock/command{
+	name = "Кабинет управляющего"
 	},
+/obj/effect/mapping_helpers/airlock/access/all/diner_office,
+/turf/open/floor/wood,
 /area/ruin/space/has_grav/allamericandiner/operational)
 "yE" = (
 /obj/structure/table,
@@ -683,7 +716,7 @@
 "Cr" = (
 /obj/structure/table/reinforced,
 /obj/structure/transmitter/service{
-	display_name = "Всеамериканская закусочная";
+	display_name = "Хряк Форсаж";
 	pixel_y = 6
 	},
 /obj/effect/decal/cleanable/dirt,
@@ -728,7 +761,7 @@
 /area/ruin/space/has_grav/allamericandiner/operational)
 "DZ" = (
 /obj/machinery/door/window/left/directional/east{
-	name = "Kitchen"
+	name = "Кухня"
 	},
 /obj/effect/decal/cleanable/dirt,
 /turf/open/floor/iron/kitchen/small,
@@ -836,17 +869,9 @@
 /area/ruin/space/has_grav/allamericandiner/operational)
 "HB" = (
 /obj/structure/table/wood,
-/obj/item/clipboard{
-	pixel_x = -6;
-	pixel_y = 4
-	},
-/obj/item/stamp/granted{
-	pixel_x = 7;
-	pixel_y = 9
-	},
-/obj/item/stamp/denied{
-	pixel_x = 7;
-	pixel_y = 4
+/obj/structure/transmitter/command{
+	display_name = "Хряк Форсаж — Управляющий";
+	pixel_y = 6
 	},
 /turf/open/floor/iron/grimy,
 /area/ruin/space/has_grav/allamericandiner/operational)
@@ -870,7 +895,7 @@
 /turf/open/floor/iron,
 /area/ruin/space/has_grav/allamericandiner/operational)
 "Ie" = (
-/obj/structure/billboard/american_diner,
+/obj/structure/billboard/hog_overdrive,
 /turf/open/misc/asteroid/airless,
 /area/ruin/space)
 "Im" = (
@@ -958,7 +983,7 @@
 "Lu" = (
 /obj/effect/mapping_helpers/airlock/access/all/diner_staff,
 /obj/machinery/door/airlock{
-	name = "Kitchen Access"
+	name = "Служебный вход на кухню"
 	},
 /turf/open/floor/iron,
 /area/ruin/space/has_grav/allamericandiner/operational)
@@ -979,7 +1004,7 @@
 "Mt" = (
 /obj/machinery/computer/stationtrauma_dock_controller/medium{
 	dir = 1;
-	dock_name = "Всеамериканская закусочная (M)";
+	dock_name = "Хряк Форсаж (M)";
 	site_id = "all_american_diner_m_1";
 	row_offset = 12
 	},
@@ -1081,6 +1106,7 @@
 /turf/open/floor/iron/kitchen/small,
 /area/ruin/space/has_grav/allamericandiner/operational)
 "Qu" = (
+/obj/effect/landmark/away_mission/diner/musician,
 /obj/effect/turf_decal/siding/green{
 	dir = 1
 	},
@@ -2007,7 +2033,7 @@ Xw
 rG
 rd
 Qu
-DU
+aq
 DU
 DU
 WS
@@ -2509,7 +2535,7 @@ EK
 ep
 TF
 HB
-Go
+ar
 EK
 ue
 eN
@@ -2623,7 +2649,7 @@ EK
 tg
 YW
 Ui
-Go
+ap
 EK
 Xs
 WS

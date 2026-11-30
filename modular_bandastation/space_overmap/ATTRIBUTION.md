@@ -6,6 +6,18 @@
 [overmap_ships/ATTRIBUTION.md](../overmap_ships/ATTRIBUTION.md), руины — в
 [overmap_ruins/ATTRIBUTION.md](../overmap_ruins/ATTRIBUTION.md).
 
+## Закусочная «Хряк Форсаж»
+
+Графика закусочной и её игровые иллюстрации распространяются по CC BY-SA 3.0. Исходные спрайты принадлежат участникам /tg/station, BandaStation и Primera. [Лицензия графики сборки](../../README.md#license) · [Текст CC BY-SA 3.0](LICENSE-ASSETS-CC-BY-SA-3.0.txt)
+
+- **Вывеска** (`icons/diner_billboard.dmi`). Рама и опоры взяты из состояния `overlay`. Исходный спрайт билборда нарисовал MMMiracles, в /tg/station его добавил EOBGames. Компоновка строки меню восходит к вывеске All-American Diner из руины Singul0. Для «Хряк Форсаж» заново нарисованы хряк, облачко и пиксельные буквы. [Исходный щит](../../icons/obj/fluff/billboard.dmi) · [Poster Pack, EOBGames](https://github.com/tgstation/tgstation/pull/63865) · [The All-American Diner, Singul0](https://github.com/tgstation/tgstation/pull/74460)
+- **Эмблема.** Визуальными ориентирами послужили два эмодзи Twemoji от Twitter и участников проекта, показанные в Discord. Оригинальная графика Twemoji распространяется по CC BY 4.0. Для игровых спрайтов нарисованы собственные пиксельные варианты мотива. [Pig](https://github.com/twitter/twemoji/blob/v14.0.2/assets/svg/1f416.svg) · [Dashing Away](https://github.com/twitter/twemoji/blob/v14.0.2/assets/svg/1f4a8.svg) · [Лицензия графики Twemoji](https://github.com/twitter/twemoji/blob/v14.0.2/LICENSE-GRAPHICS)
+- **Пропуска** (`icons/diner_id.dmi`). Основа карты, эмблема и пять должностных значков нарисованы для закусочной. Маски `department` и `subdepartment` сохранены из штатного атласа. [Исходные ID-карты](../../icons/obj/card.dmi)
+- **Форма** (`icons/diner_clothing.dmi`, `diner_clothing_worn.dmi`, `diner_clothing_lefthand.dmi`, `diner_clothing_righthand.dmi`). Фасоны взяты из атласов `under/suits`, `under/shorts_pants_shirts`, `under/misc`, `under/civilian`, `suits/jacket` и `head/utility`. Для спрайтов предметов, надетой формы и одежды в руках изменены цвета и детали кроя, добавлены фирменные нашивки. [Предметы](../../icons/obj/clothing/) · [Надетая одежда](../../icons/mob/clothing/) · [Одежда в руках](../../icons/mob/inhands/clothing/)
+- **Гермокомплекты** (`icons/diner_enviro_items.dmi`, `diner_enviro_worn.dmi`, `diner_enviro_lefthand.dmi`, `diner_enviro_righthand.dmi`). Пять расцветок и нашивки нанесены на штатные гермокомбинезоны. Шлем, забрало, фонарь и кадры для рук адаптированы из той же серии. [Комбинезоны](../../icons/mob/clothing/under/plasmaman.dmi) · [Шлемы](../../icons/mob/clothing/head/plasmaman_head.dmi) · [Предметы](../../icons/obj/clothing/) · [Кадры для рук](../../icons/mob/inhands/clothing/)
+
+Вывеска показана на карте закусочной. Изображения пяти сотрудников собраны из игровых обликов с перечисленными выше спрайтами и штатным снаряжением. [Вывеска на карте](docs/diner-billboard.png) · [Экипировка сотрудников](docs/diner-crew.png)
+
 ## Космический глист
 
 Исходный рисунок глиста создан для BandaStation генератором изображений OpenAI.
