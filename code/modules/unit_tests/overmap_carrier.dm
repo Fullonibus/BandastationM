@@ -417,7 +417,7 @@
 	TEST_ASSERT(host_navigation.request_jump(destination_sector.id), "Releasing the conflicting reservation must allow a complete retry")
 	var/obj/machinery/computer/overmap_navigation/host_helm = allocate(__IMPLIED_TYPE__, get_turf(host_ship))
 	host_helm.connect_to_shuttle(FALSE, host_ship)
-	// Both charts sent an origin payload; the client has yet to acknowledge it.
+	// Both chart sessions are opening when the transfer broadcasts its sector change.
 	var/datum/tgui/overmap_chart/host_chart_window = allocate(__IMPLIED_TYPE__, operator, host_helm, "SpaceNavigation")
 	var/datum/tgui/overmap_chart/guest_chart_window = allocate(__IMPLIED_TYPE__, operator, guest_helm, "SpaceNavigation")
 	LAZYADD(host_helm.open_uis, host_chart_window)

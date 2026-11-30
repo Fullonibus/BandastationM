@@ -346,7 +346,7 @@ function Navigation({ data }: { data: NavigationData }) {
                 <Chart
                   zoom={chartZoom}
                   hoveredTarget={hoveredTarget}
-                  data={{ ...data, target_lock: null }}
+                  data={data}
                   rangeGrid={
                     rangeGrid && data.weapon_range
                       ? { ...data.weapon_range, detailed: rangeGrid === 2 }

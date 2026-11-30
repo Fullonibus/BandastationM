@@ -730,7 +730,7 @@ export function Chart({
               return (
                 <g
                   key={contact.id}
-                  className={`SpaceNavigation__marker SpaceNavigation__map-motion ${contact.id === focusedContact ? 'is-selected' : ''} ${hoveredTarget === `contact:${contact.id}` ? 'is-hovered' : ''}`}
+                  className={`SpaceNavigation__marker SpaceNavigation__map-motion ${locked ? 'is-locked' : ''} ${contact.id === focusedContact ? 'is-selected' : ''} ${hoveredTarget === `contact:${contact.id}` ? 'is-hovered' : ''}`}
                   style={{ transform: `translate(${p.x}px, ${p.y}px)` }}
                   role="button"
                   tabIndex={0}

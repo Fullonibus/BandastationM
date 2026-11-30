@@ -12,7 +12,7 @@
 	var/chart_refresh_pending = FALSE
 
 /datum/tgui/overmap_chart/send_full_update(custom_data, force, always_instant)
-	chart_refresh_pending = !initialized
+	chart_refresh_pending = TRUE
 	return ..()
 
 /datum/tgui/overmap_chart/send_update(custom_data, force)
@@ -20,12 +20,31 @@
 		return send_full_update(custom_data, force)
 	return ..()
 
-/// A forced refresh or deferred sector change can arrive after the last ordinary UI status check.
+/// A new browser reports ready. A reused pooled browser acknowledges its ping instead.
+/datum/tgui/overmap_chart/on_message(type, list/payload, list/href_list)
+	if(type != "ready" && type != "ping/reply")
+		return ..()
+	process_status()
+	if(status <= UI_CLOSE)
+		close(can_be_suspended = FALSE)
+		return TRUE
+	var/first_handshake = !initialized
+	. = ..()
+	if(first_handshake && chart_refresh_pending)
+		send_full_update(always_instant = TRUE)
+
+/// A new page flushes queued messages before ready. A pooled page confirms its new user with a ping.
 /datum/tgui/overmap_chart/get_payload(custom_data, with_data, with_static_data)
 	if(custom_data || with_data || with_static_data)
 		process_status()
-		if(status < UI_UPDATE)
+		if(status < UI_UPDATE || !initialized)
+			if(with_static_data)
+				chart_refresh_pending = TRUE
 			return ..(null, FALSE, FALSE)
+		if(with_static_data)
+			chart_refresh_pending = FALSE
+			// Status may have recovered since the sender decided whether to request live data.
+			return ..(custom_data, TRUE, TRUE)
 	return ..()
 
 /// Always update an existing window so TGUI can close it after a change in access.

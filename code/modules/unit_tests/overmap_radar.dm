@@ -324,7 +324,14 @@
 	helm.set_machine_stat(helm.machine_stat & ~NOPOWER)
 	var/obj/machinery/computer/overmap_weapon_console/gunnery = allocate(__IMPLIED_TYPE__, get_turf(ship))
 	gunnery.connect_to_shuttle(FALSE, ship)
+	gunnery.set_machine_stat(gunnery.machine_stat & ~NOPOWER)
 	var/mob/living/carbon/human/consistent/operator = allocate(__IMPLIED_TYPE__, get_turf(ship))
+	ADD_TRAIT(operator, TRAIT_PRESERVE_UI_WITHOUT_CLIENT, TRAIT_SOURCE_UNIT_TESTS)
+	var/datum/tgui/overmap_chart/bridge_window = allocate(__IMPLIED_TYPE__, operator, helm, "SpaceNavigation")
+	var/datum/tgui/overmap_chart/weapon_window = allocate(__IMPLIED_TYPE__, operator, gunnery, "ShipWeapons")
+	bridge_window.process_status()
+	weapon_window.process_status()
+	TEST_ASSERT(bridge_window.status == UI_INTERACTIVE && weapon_window.status == UI_INTERACTIVE, "Both chart windows must accept the operator's commands.")
 	TEST_ASSERT(navigation.radar_online(), "The actual helm must supply the shared receiver")
 	var/target_id = host_ship.shuttle_id
 	host_navigation.sector.place_ship(host_navigation, navigation.motion.sector_x + 375, navigation.motion.sector_y, host_navigation.motion.heading)
@@ -380,14 +387,23 @@
 	var/list/gunnery_return = gunnery_data["ship_contacts"][1]
 	TEST_ASSERT(helm_return["id"] == gunnery_return["id"] && helm_return["x"] == sample["x"] && gunnery_return["x"] == sample["x"], "Both consoles must present the same sampled position")
 	TEST_ASSERT(gunnery_return["trackable"], "An active fix must remain usable until it expires")
-	TEST_ASSERT(navigation.lock_radar_contact(sample["id"]), "A fresh anonymous return must allow a fire-control lock.")
-	var/list/solution = navigation.radar_lock_data()
-	TEST_ASSERT(solution && solution["x"] == sample["x"] && solution["x"] != host_navigation.motion.sector_x, "The lock must publish the sampled position of a moving hull.")
+	TEST_ASSERT(gunnery.ui_act("radar_lock", list("id" = sample["id"]), weapon_window, weapon_window.state), "The weapons console must lock the sampled anonymous contact.")
+	helm_data = helm.ui_data(operator)
+	gunnery_data = gunnery.ui_data(operator)
+	var/list/solution = gunnery_data["target_lock"]
+	TEST_ASSERT(solution && solution["id"] == sample["id"] && solution["x"] == sample["x"] && solution["x"] != host_navigation.motion.sector_x, "The lock must publish the sampled position of a moving hull.")
+	TEST_ASSERT_EQUAL(json_encode(helm_data["target_lock"]), json_encode(solution), "The bridge must receive the same complete lock as fire control.")
+	TEST_ASSERT(helm.ui_act("radar_unlock", list(), bridge_window, bridge_window.state), "The bridge must be able to release the shared lock.")
+	gunnery_data = gunnery.ui_data(operator)
+	TEST_ASSERT_NULL(gunnery_data["target_lock"], "Fire control must see a release from the bridge.")
+	TEST_ASSERT(helm.ui_act("radar_lock", list("value" = sample["id"]), bridge_window, bridge_window.state), "The bridge must be able to reacquire the return.")
 	sample["seen"] = world.time - 9 SECONDS
 	TEST_ASSERT_NULL(navigation.radar_lock_data(), "An expired lock must withdraw its firing coordinates before the next instrument update.")
-	TEST_ASSERT(!navigation.lock_radar_contact(sample["id"]), "An expired active fix must reject a lock action")
+	TEST_ASSERT(!gunnery.ui_act("radar_lock", list("id" = sample["id"]), weapon_window, weapon_window.state), "A stale contact number from the weapons window must be rejected.")
 	navigation.listen()
+	helm_data = helm.ui_data(operator)
 	gunnery_data = gunnery.ui_data(operator)
+	TEST_ASSERT(!helm_data["target_lock"] && !gunnery_data["target_lock"] && helm_data["target_lost"] && gunnery_data["target_lost"], "Both consoles must withdraw the expired solution and report its loss.")
 	gunnery_return = gunnery_data["ship_contacts"][1]
 	TEST_ASSERT(!gunnery_return["trackable"] && gunnery_return["x"] == sample["x"], "Only the historical position may survive loss of the fix")
 

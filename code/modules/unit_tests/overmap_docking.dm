@@ -621,25 +621,26 @@
 	console.vessel = ship
 	var/mob/living/carbon/human/consistent/pilot = allocate(/mob/living/carbon/human/consistent, get_step(console_turf, NORTH))
 	ADD_TRAIT(pilot, TRAIT_PRESERVE_UI_WITHOUT_CLIENT, TRAIT_SOURCE_UNIT_TESTS)
-	var/datum/tgui/pilot_window = allocate(/datum/tgui, pilot, console, "SpaceNavigation")
+	var/datum/tgui/overmap_chart/pilot_window = allocate(__IMPLIED_TYPE__, pilot, console, "SpaceNavigation")
 	pilot_window.process_status()
 	TEST_ASSERT_EQUAL(pilot_window.status, UI_INTERACTIVE, "A pilot adjacent to the helm should be able to operate it")
 
 	pilot.forceMove(locate(console_turf.x, console_turf.y + 2, console_turf.z))
-	console.ui_interact(pilot, pilot_window)
-	TEST_ASSERT(pilot_window.closing, "Refreshing the helm after the pilot steps away should close the existing window")
+	pilot_window.on_message("ready", null, list())
+	TEST_ASSERT(pilot_window.closing && !pilot_window.initialized, "A pilot who stepped away before ready must lose the opening chart")
 
 	var/mob/dead/observer/observer = allocate(/mob/dead/observer)
 	observer.mock_client = allocate(/datum/client_interface)
 	observer.forceMove(get_step(console_turf, NORTH))
-	var/datum/tgui/observer_window = allocate(/datum/tgui, observer, console, "SpaceNavigation")
-	observer_window.process_status()
+	var/datum/tgui/overmap_chart/observer_window = allocate(__IMPLIED_TYPE__, observer, console, "SpaceNavigation")
+	observer_window.on_message("ping/reply", null, list())
+	TEST_ASSERT(observer_window.initialized && !observer_window.closing, "A pooled chart must accept its authorized observer's handshake")
 	TEST_ASSERT_EQUAL(observer_window.status, UI_UPDATE, "An observer nearby should receive helm updates without control")
 	TEST_ASSERT(console.ui_act("interface_click", list(), observer_window, observer_window.state), "The UI action should be consumed by the read-only check")
 
 	observer.forceMove(console_turf.z == 1 ? locate(console_turf.x, console_turf.y, 2) : locate(console_turf.x, console_turf.y, 1))
-	observer_window.process_status()
-	TEST_ASSERT_EQUAL(observer_window.status, UI_CLOSE, "An observer on a different deck should not keep a helm window open")
+	console.ui_interact(observer, observer_window)
+	TEST_ASSERT(observer_window.closing && observer_window.status == UI_CLOSE, "Refreshing after an observer leaves this deck must close the open helm window")
 
 /// The jump effect follows the native drive phases without using the fast star field.
 /datum/unit_test/overmap_docking/bluespace_parallax/Run()

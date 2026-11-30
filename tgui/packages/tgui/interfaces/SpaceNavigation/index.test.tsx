@@ -10,6 +10,26 @@ import type { NavigationData } from './types';
 
 afterEach(resetStore);
 
+it('shows and clears the shared radar lock on an open helm chart', () => {
+  const contact = fixture.data.ship_contacts[0];
+  const chart = { ...fixture.data, target_lock: null };
+  store.set(gameDataAtom, chart);
+  const view = render(<SpaceNavigation />);
+
+  const marker = screen.getByRole('button', {
+    name: new RegExp(`^Контакт ${contact.id} ·`),
+  });
+  expect(marker.textContent).not.toContain('ЗАХВАТ');
+  store.set(gameDataAtom, { ...chart, target_lock: contact });
+  view.rerender(<SpaceNavigation />);
+  expect(marker.classList.contains('is-locked')).toBe(true);
+  expect(marker.textContent).toContain('ЗАХВАТ');
+  store.set(gameDataAtom, chart);
+  view.rerender(<SpaceNavigation />);
+  expect(marker.classList.contains('is-locked')).toBe(false);
+  expect(marker.textContent).not.toContain('ЗАХВАТ');
+});
+
 it('distinguishes throttle buttons from the lever and sounds local tabs', () => {
   const sendAct = spyOn(actions, 'sendAct').mockImplementation(() => {});
   try {

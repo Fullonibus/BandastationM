@@ -1143,6 +1143,7 @@
   }
   &__marker:hover .nav-object-label,
   &__marker:focus-visible .nav-object-label,
+  &__marker.is-locked .nav-object-label,
   &__marker.is-selected .nav-object-label,
   &__marker.is-hovered .nav-object-label,
   &__map-feature:hover .nav-feature-label {
