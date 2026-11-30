@@ -161,10 +161,15 @@
 		cells[source] = cell
 	return validate()
 
-/** Never reach native's destructive overflow fallback or reuse a changed layer boundary. */
+/** Reject incomplete hulls and stacks that would reach native's destructive overflow fallback. */
 /datum/stationtrauma_docking_layers/proc/validate()
-	for(var/turf/source as anything in cells)
+	for(var/turf/source as anything in source_tiles)
 		var/datum/stationtrauma_docking_layer_cell/cell = cells[source]
+		if(!cell)
+			// Vacuum inside the hull rectangle can be a genuine opening. Solid tiles still in a ship area need an owned layer.
+			if(!isspaceturf(source) && areas[get_area(source)])
+				return FALSE
+			continue
 		if(source.type != cell.source_type || cell.destination.type != cell.target_type || !islist(source.baseturfs) \
 			|| length(source.baseturfs) != length(cell.source_bases))
 			return FALSE

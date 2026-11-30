@@ -182,7 +182,8 @@
 	var/missing_nodes = FALSE
 	for(var/index in 1 to device_type)
 		var/obj/machinery/atmospherics/node = nodes[index]
-		if(node && get_turf(node) != get_ranged_target_turf(src, directions[index], port_reach))
+		var/turf/port_turf = get_ranged_target_turf(src, directions[index], port_reach)
+		if(node && (QDELETED(node) || get_turf(node) != port_turf || !(src in node.nodes) || !can_be_node(node)))
 			var/datum/gas_mixture/stored = airs[index]
 			nullify_node(index)
 			// Disconnect the pipe without losing the core's internal tank.
@@ -192,12 +193,20 @@
 	if(!missing_nodes)
 		update_appearance()
 		return
-	atmos_init()
-	for(var/obj/machinery/atmospherics/node in pipeline_expansion())
-		node.atmos_init()
-		if(node.return_pipenet())
+	atmos_init(directions)
+	for(var/index in 1 to device_type)
+		var/obj/machinery/atmospherics/node = nodes[index]
+		if(!node)
+			continue
+		if(!(src in node.nodes))
+			node.atmos_init()
+		if(!(src in node.nodes))
+			nodes[index] = null
+			continue
+		if(!parents[index] && node.return_pipenet(src))
 			node.add_member(src)
 	SSair.add_to_rebuild_queue(src)
+	update_appearance()
 
 /obj/machinery/atmospherics/components/binary/stationtrauma_fusion_core/update_overlays()
 	. = ..()
