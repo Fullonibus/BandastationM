@@ -31,7 +31,7 @@
 
 /datum/overmap/quiet_running/proc/can_run_quiet()
 	var/datum/overmap/navigation/space/navigation = vessel?.get_navigation()
-	if(!navigation?.is_operational() || navigation.preparing || navigation.relocating || navigation.planning || navigation.jump || navigation.berth_operation || navigation.arrival_pending || navigation.ship_docking || navigation.planet_ascent)
+	if(!navigation?.is_operational() || navigation.preparing || navigation.relocating || navigation.autopilot.planning || navigation.jump || navigation.berth_operation || navigation.arrival_pending || navigation.ship_docking || navigation.planet_ascent)
 		return FALSE
 	for(var/area/compartment as anything in vessel.shuttle_areas)
 		if(compartment.requires_power && compartment.apc?.area == compartment)

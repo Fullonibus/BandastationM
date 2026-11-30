@@ -129,11 +129,11 @@
 	if(!seconds || !ship.helm_engaged || ship.arrival_pending)
 		return
 	var/datum/overmap/site/site = ship.flight_destination()
-	if(ship.autopilot)
+	if(ship.autopilot.is_active())
 		if(QDELETED(site))
 			effects += CALLBACK(ship, TYPE_PROC_REF(/datum/overmap/navigation, stop), "Точка назначения недоступна")
 			return
-		ship.steer_autopilot()
+		ship.autopilot.steer(ship)
 		if(!ship.helm_engaged)
 			return
 	var/turn = WRAP(ship.requested_heading - state.heading + 180, 0, 360) - 180
@@ -148,10 +148,10 @@
 	if(impact)
 		effects += CALLBACK(ship, TYPE_PROC_REF(/datum/overmap/navigation, finish_collision), impact[1], state.speed)
 		write_velocity(state, 0, 0, timestamp)
-	else if(site && state.speed <= OVERMAP_NAV_STOPPED_SPEED && (!ship.braking || ship.autopilot) && ship.prepared_site == site && !ship.preparing && ship.in_arrival_range(site))
+	else if(site && state.speed <= OVERMAP_NAV_STOPPED_SPEED && (!ship.braking || ship.autopilot.is_active()) && ship.prepared_site == site && !ship.preparing && ship.in_arrival_range(site))
 		ship.arrival_pending = TRUE
 		effects += CALLBACK(ship, TYPE_PROC_REF(/datum/overmap/navigation, arrive), site)
-	else if(ship.braking && !ship.autopilot && state.speed <= OVERMAP_NAV_STOPPED_SPEED)
+	else if(ship.braking && !ship.autopilot.is_active() && state.speed <= OVERMAP_NAV_STOPPED_SPEED)
 		effects += CALLBACK(ship, TYPE_PROC_REF(/datum/overmap/navigation, stop), "Движение остановлено")
 	else
 		ship.status = ship.braking ? "Торможение" : "В пути"

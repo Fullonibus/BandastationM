@@ -67,6 +67,45 @@
 	echoes = navigation.observer.ship_echo_data()
 	TEST_ASSERT(length(echoes) == 1 && echoes[1]["id"] == echo["id"] && echoes[1]["fauna"]["dead"], "The same sonar contact must now identify the worm as dead.")
 
+/// A sonar fix moves the final waypoint of a pursuit until the pilot takes control.
+/datum/unit_test/overmap_docking/biosignature_pursuit/Run()
+	var/datum/overmap/sector/space/chart = navigation.sector
+	chart.ready = TRUE
+	chart.contacts += new /datum/overmap/terrain(240, -20, 240, 20)
+	var/datum/overmap/space_worm/worm = allocate(__IMPLIED_TYPE__, chart, 480, 0)
+	var/obj/machinery/computer/overmap_navigation/helm = allocate(__IMPLIED_TYPE__, get_turf(ship))
+	helm.connect_to_shuttle(FALSE, ship)
+	helm.set_machine_stat(helm.machine_stat & ~NOPOWER)
+	TEST_ASSERT(helm.navigation_command("engine", 1) && helm.navigation_command("throttle", 50), "The pursuit must start under powered helm control.")
+	TEST_ASSERT(navigation.scan_sector(), "The helm must receive the first sonar fix.")
+	var/list/fix = navigation.observer.ship_sensor_observation(WEAKREF(worm))
+	TEST_ASSERT(fix && helm.navigation_command("approach_biosignature", fix["id"], navigation.control_revision), "The helm must engage pursuit of its numbered contact.")
+	var/list/path = navigation.navigation_chart_data()["path"]
+	var/node_count = length(path)
+	TEST_ASSERT(node_count > 1, "The obstacle must require a bend before the measured position.")
+	var/list/first_node = path[1]
+	var/list/bend = first_node.Copy()
+	var/list/last_node = path[node_count]
+	var/initial_x = last_node[1]
+	first_node[1] += 1000
+	path.Cut()
+
+	chart.step_kinetics(world.time - 1 SECONDS, world.time, list())
+	TEST_ASSERT(worm.sector_x < initial_x, "The sector must move the observed worm before the second pulse.")
+	path = navigation.navigation_chart_data()["path"]
+	TEST_ASSERT(length(path) == node_count && compare_list(path[1], bend) && path[node_count][1] == initial_x, "The helm must retain the plotted bend and the previous fix between pulses after a chart reader edits its copy.")
+	navigation.observer.next_scan = world.time
+	TEST_ASSERT(navigation.scan_sector(), "The next sonar pulse must sample the moving contact.")
+	path = navigation.navigation_chart_data()["path"]
+	TEST_ASSERT(length(path) == node_count && compare_list(path[1], bend) && compare_list(path[node_count], list(worm.sector_x, worm.sector_y)), "The next fix must move the pursuit endpoint while preserving the plotted bend.")
+
+	TEST_ASSERT(chart.set_ship_velocity(navigation, 15, 0) && helm.navigation_command("stop"), "The helm must accept manual braking while pursuing the worm.")
+	TEST_ASSERT(navigation.braking && navigation.motion.speed == 15 && !navigation.autopilot.is_active(), "The pilot must take control immediately and keep the hull's momentum.")
+	chart.advance_to(world.time + 1 SECONDS)
+	navigation.observer.next_scan = world.time
+	TEST_ASSERT(navigation.scan_sector() && navigation.motion.speed > 0 && navigation.motion.speed < 15, "The next sonar fix must arrive while the hull is slowing.")
+	TEST_ASSERT_NULL(navigation.navigation_chart_data()["path"], "A new fix after manual braking must leave the pursuit cancelled.")
+
 /** Two crews cutting the same sector carcass must share a single harvest. */
 /datum/unit_test/overmap_space_worm_harvest
 	parent_type = /datum/unit_test/overmap_docking/ship_pair
@@ -235,7 +274,7 @@
 	navigation.sector.place_ship(navigation, navigation.motion.sector_x - 80, navigation.motion.sector_y, navigation.motion.heading)
 	TEST_ASSERT(navigation.approach_biosignature(number), "The helm must accept a fresh human contact with its engines running.")
 	var/datum/overmap/site/space/distress/casualty/target = loss.rescue_site(body)
-	TEST_ASSERT(navigation.autopilot && navigation.selected_docking_site() == target, "The helm must select this body's real destination and engage autopilot.")
+	TEST_ASSERT(navigation.autopilot.is_active() && navigation.selected_docking_site() == target, "The helm must select this body's real destination and engage autopilot.")
 	var/datum/overmap/site/space/distress/casualty/other_target = loss.rescue_site(survivor)
 	TEST_ASSERT(target && other_target && target != other_target, "People separated on the same level must have independent approaches.")
 	other_target.load_map()

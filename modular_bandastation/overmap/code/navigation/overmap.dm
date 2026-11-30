@@ -95,12 +95,8 @@
 	var/arrival_pending = FALSE
 	/// Manual helm, stop and site changes invalidate any yielded pathfinding request.
 	var/control_revision = 0
-	/// A yielding course search is in progress.
-	var/planning = FALSE
-	/// Whether the current path is driven automatically.
-	var/autopilot = FALSE
-	/// Ordered virtual coordinate pairs remaining in the current path.
-	var/list/autopilot_path
+	/// The helm's retained route and pending course search.
+	var/datum/overmap/autopilot/autopilot = new
 	/// Direction changes alone notify native parallax listeners.
 	var/parallax_direction = NONE
 	/// Crew-local observations and pulse schedule shared by every instrument.
@@ -115,6 +111,7 @@
 
 /datum/overmap/navigation/Destroy()
 	sector?.unregister(src)
+	QDEL_NULL(autopilot)
 	QDEL_NULL(motion)
 	QDEL_LIST_ASSOC_VAL(sites)
 	QDEL_LIST(contacts)
@@ -160,22 +157,12 @@
 	stop("Столкновение: [obstacle.name]")
 	on_collision(obstacle, impact_speed)
 
-/// The autopilot requests a speed within the ship's current braking envelope.
+/// The helm supplies the throttle order, bounded by the next waypoint during automatic flight.
 /datum/overmap/navigation/proc/flight_speed_order(datum/overmap/site/site, turn)
-	var/available = get_target_speed()
-	if(autopilot && length(autopilot_path))
-		var/list/node = autopilot_path[1]
-		var/distance = sqrt((node[1] - motion.sector_x) ** 2 + (node[2] - motion.sector_y) ** 2)
-		var/margin = length(autopilot_path) == 1 ? max(0, radius + site.radius - 2) : 10
-		if(length(autopilot_path) == 1 && (prepared_site != site || preparing))
-			margin += OVERMAP_NAV_APPROACH + 4
-		var/remaining = max(0, distance - margin)
-		available = min(available, 0.7 * sqrt(2 * get_braking_acceleration() * remaining), remaining)
-		if(abs(turn) > 5 || remaining == 0)
-			available = 0
 	if(braking)
-		available = 0
-	return available
+		return 0
+	var/available = get_target_speed()
+	return autopilot.is_active() ? min(available, autopilot.waypoint_speed_limit(src, site, turn)) : available
 
 /** Degrees per second the heading can change; environment adapters may scale it by hull mass. */
 /datum/overmap/navigation/proc/turn_rate()
@@ -184,9 +171,7 @@
 /** Immediate stop; pilot controls use request_brake() for gradual braking. */
 /datum/overmap/navigation/proc/stop(reason = "Стоп-машина")
 	sector?.set_ship_velocity(src, 0, 0)
-	control_revision++
-	autopilot = FALSE
-	autopilot_path = null
+	cancel_autopilot()
 	braking = FALSE
 	helm_engaged = FALSE
 	if(!is_operational())
@@ -213,9 +198,7 @@
 	var/datum/overmap/site/site = sites[id]
 	if(!site || !knows_site(site) || preparing || arrival_pending || site.failed)
 		return FALSE
-	control_revision++
-	autopilot = FALSE
-	autopilot_path = null
+	cancel_autopilot()
 	selected_site_id = id
 	trip_distance = distance_to(site)
 	travelled = 0
@@ -224,7 +207,7 @@
 
 /** Recheck after any yielded preparation; a stop invalidates pending arrival. */
 /datum/overmap/navigation/proc/can_arrive(datum/overmap/site/site)
-	return knows_site(site) && is_operational() && helm_engaged && arrival_pending && (!braking || autopilot) && motion.speed <= OVERMAP_NAV_STOPPED_SPEED && !preparing && prepared_site == site && flight_destination() == site && in_arrival_range(site)
+	return knows_site(site) && is_operational() && helm_engaged && arrival_pending && (!braking || autopilot.is_active()) && motion.speed <= OVERMAP_NAV_STOPPED_SPEED && !preparing && prepared_site == site && flight_destination() == site && in_arrival_range(site)
 
 /** Environment adapters must validate and activate their physical connection before calling the parent. */
 /datum/overmap/navigation/proc/arrive(datum/overmap/site/site)

@@ -14,7 +14,7 @@
 
 /** Whether this free hull may reserve or accept a voluntary ship connection. */
 /datum/overmap/navigation/space/proc/available_for_ship_docking(datum/overmap/boarding_attempt/allowed_boarding)
-	return !QDELETED(src) && is_operational() && !vessel.orbital_only && sector?.has_ship_navigation(vessel.shuttle_id, src) && !preparing && (allowed_boarding || !planning) && !relocating && !arrival_pending && !docked && !ship_docking && boarding_attempt == allowed_boarding && !connection.active && vessel.z == flight_berth.z
+	return !QDELETED(src) && is_operational() && !vessel.orbital_only && sector?.has_ship_navigation(vessel.shuttle_id, src) && !preparing && (allowed_boarding || !autopilot.planning) && !relocating && !arrival_pending && !docked && !ship_docking && boarding_attempt == allowed_boarding && !connection.active && vessel.z == flight_berth.z
 
 /** Check two available hulls for common sector, proximity and low relative speed. */
 /datum/overmap/navigation/space/proc/can_join_ship(datum/overmap/navigation/space/other)

@@ -89,7 +89,7 @@
 	if(QDELETED(map))
 		return FALSE
 	var/datum/overmap/sector/space/sector = map.sector
-	return map.helm_engaged || map.autopilot || map.planning || map.preparing || map.relocating \
+	return map.helm_engaged || map.autopilot.is_active() || map.autopilot.planning || map.preparing || map.relocating \
 		|| map.berth_operation || map.arrival_pending || map.current_jump() || map.ship_docking \
 		|| map.motion.speed > OVERMAP_NAV_STOPPED_SPEED || map.observer.active_radar_enabled || map.observer.next_scan > world.time \
 		|| !!map.boarding_attempt || !!map.docked?.landing || !!map.quiet_running.phase \
@@ -122,7 +122,7 @@
 		"vx" = motion.velocity_x, "vy" = motion.velocity_y, "trajectory" = include_navigation ? predict_trajectory() : list(),
 		"course" = motion.heading,
 		"preparing" = preparing, "relocating" = relocating,
-		"routes" = include_navigation ? known_sites(helm = TRUE) : list(), "path" = include_navigation ? autopilot_path : null,
+		"routes" = include_navigation ? known_sites(helm = TRUE) : list(), "path" = include_navigation ? autopilot.chart_path() : null,
 		"zones" = include_navigation ? encounter_data() : list(), "terrain" = include_navigation ? terrain_data() : list(),
 		"ship_contacts" = snapshot["ship_contacts"],
 		"kinetic_shots" = include_weapon_effects ? snapshot["kinetic_shots"] : null,
@@ -195,8 +195,8 @@
 		"fuel" = vessel.fuel_gauges(),
 		"engine_fault" = engine_fault,
 		"can_start_engines" = engine_fraction > 0,
-		"helm" = map.helm_engaged, "autopilot" = map.autopilot,
-		"planning" = map.planning,
+		"helm" = map.helm_engaged, "autopilot" = map.autopilot.is_active(),
+		"planning" = map.autopilot.planning,
 		"landed" = !!map.docked?.landing,
 		"selected" = target?.docking_target?.id || target?.id, "docked" = map.docked?.docking_target?.id || map.docked?.pad_parent?.id || map.docked?.id,
 		"coupled" = !!map.ship_docking,
@@ -262,7 +262,7 @@
 			"pads" = map.landing_pad_data(planet),
 		)
 	// the scanner reads out the site looked up, else the destination; fields are sent even empty, as one left out would keep the last site's
-	var/datum/overmap/site/space/inspected = inspected_site && map.autopilot ? map.sites[inspected_site] : null
+	var/datum/overmap/site/space/inspected = inspected_site && map.autopilot.is_active() ? map.sites[inspected_site] : null
 	if(inspected && !map.knows_site(inspected))
 		inspected = null
 	data["inspected"] = inspected?.docking_target?.id || inspected?.id
@@ -346,7 +346,7 @@
 			if(!istype(site, /datum/overmap/site/space/docking_target) && map.station_clearance_required(site))
 				return FALSE
 			// looking a site up must not throw the autopilot off its course: the next autopilot order takes it as the destination
-			if(map.autopilot && value != map.selected_site_id)
+			if(map.autopilot.is_active() && value != map.selected_site_id)
 				if(!map.knows_site(site))
 					return FALSE
 				inspected_site = value
@@ -368,7 +368,7 @@
 			return map.sail()
 		if("autopilot")
 			var/next = inspected_site || map.flight_destination()?.id
-			if(!next || map.preparing || map.ship_docking || map.planning || map.throttle <= 0 || map.docked?.id == next || map.docked?.docking_target?.id == next || map.docked?.pad_parent?.id == next)
+			if(!next || map.preparing || map.ship_docking || map.autopilot.planning || map.throttle <= 0 || map.docked?.id == next || map.docked?.docking_target?.id == next || map.docked?.pad_parent?.id == next)
 				return FALSE
 			if(inspected_site)
 				inspected_site = null

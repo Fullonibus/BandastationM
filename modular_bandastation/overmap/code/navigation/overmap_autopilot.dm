@@ -15,10 +15,37 @@
 /datum/overmap/navigation/proc/path_clear(ax, ay, bx, by)
 	return !overmap_terrain_contact(contacts, ax, ay, bx - ax, by - ay, radius + OVERMAP_NAV_PATH_MARGIN)
 
+/// Retained course of a single helm, in flight order.
+/datum/overmap/autopilot
+	VAR_PRIVATE/list/waypoints
+	/// The current search can yield while checking terrain.
+	var/planning = FALSE
+
+/datum/overmap/autopilot/proc/is_active()
+	return length(waypoints) > 0
+
+/datum/overmap/autopilot/proc/cancel()
+	waypoints = null
+
+/// Fresh sensor fixes move the destination without discarding the corners of the route.
+/datum/overmap/autopilot/proc/update_destination(x, y)
+	if(is_active())
+		waypoints[length(waypoints)] = list(x, y)
+
+/// The chart receives its own coordinate pairs and may retain them across steering ticks.
+/datum/overmap/autopilot/proc/chart_path()
+	if(!is_active())
+		return null
+	var/list/result = list()
+	for(var/list/point as anything in waypoints)
+		result += list(point.Copy())
+	return result
+
 /** A retained path is computed once per request, not by UI refreshes or every steering tick. */
-/datum/overmap/navigation/proc/plan_course(dest_x, dest_y)
-	var/start_x = round(motion.sector_x / OVERMAP_NAV_GRID)
-	var/start_y = round(motion.sector_y / OVERMAP_NAV_GRID)
+/datum/overmap/autopilot/proc/plan_course(datum/overmap/navigation/navigation, dest_x, dest_y, revision)
+	PRIVATE_PROC(TRUE)
+	var/start_x = round(navigation.motion.sector_x / OVERMAP_NAV_GRID)
+	var/start_y = round(navigation.motion.sector_y / OVERMAP_NAV_GRID)
 	var/goal_x = round(dest_x / OVERMAP_NAV_GRID)
 	var/goal_y = round(dest_y / OVERMAP_NAV_GRID)
 	var/start_key = "[start_x],[start_y]"
@@ -58,6 +85,8 @@
 		expansions++
 		if(expansions % 16 == 0)
 			CHECK_TICK
+			if(QDELETED(navigation) || navigation.control_revision != revision)
+				return null
 		var/bearing_x = sign(goal_x - current_x)
 		var/bearing_y = sign(goal_y - current_y)
 		var/list/steps_x = bearing_x ? list(-bearing_x, 0, bearing_x) : list(-1, 1, 0)
@@ -74,7 +103,7 @@
 				var/new_cost = current_cost + 1
 				if(!isnull(cost_so_far[next_key]) && cost_so_far[next_key] <= new_cost)
 					continue
-				if(!path_clear(current_x * OVERMAP_NAV_GRID, current_y * OVERMAP_NAV_GRID, nx * OVERMAP_NAV_GRID, ny * OVERMAP_NAV_GRID))
+				if(!navigation.path_clear(current_x * OVERMAP_NAV_GRID, current_y * OVERMAP_NAV_GRID, nx * OVERMAP_NAV_GRID, ny * OVERMAP_NAV_GRID))
 					continue
 				cost_so_far[next_key] = new_cost
 				came_from[next_key] = current
@@ -104,12 +133,12 @@
 	path += list(list(dest_x, dest_y))
 	// Keep only visible corners; straight legs need no stop at every grid centre.
 	var/list/simplified = list()
-	var/anchor_x = motion.sector_x
-	var/anchor_y = motion.sector_y
-	var/list/previous = list(motion.sector_x, motion.sector_y)
+	var/anchor_x = navigation.motion.sector_x
+	var/anchor_y = navigation.motion.sector_y
+	var/list/previous = list(navigation.motion.sector_x, navigation.motion.sector_y)
 	for(var/list/node as anything in path)
-		if(!path_clear(anchor_x, anchor_y, node[1], node[2]))
-			if(!path_clear(previous[1], previous[2], node[1], node[2]))
+		if(!navigation.path_clear(anchor_x, anchor_y, node[1], node[2]))
+			if(!navigation.path_clear(previous[1], previous[2], node[1], node[2]))
 				return null
 			simplified += list(previous)
 			anchor_x = previous[1]
@@ -119,49 +148,60 @@
 	return simplified
 
 /** A yielded plan cannot revive a manually stopped or retargeted vessel. */
-/datum/overmap/navigation/proc/engage_autopilot()
-	var/datum/overmap/site/site = flight_destination()
-	if(!site || !knows_site(site) || site.failed || planning || arrival_pending || throttle <= 0 || !propulsion_available())
+/datum/overmap/autopilot/proc/engage(datum/overmap/navigation/navigation)
+	var/datum/overmap/site/site = navigation.flight_destination()
+	if(!site || !navigation.knows_site(site) || site.failed || planning || navigation.arrival_pending || navigation.throttle <= 0 || !navigation.propulsion_available())
 		return FALSE
 	planning = TRUE
-	var/revision = control_revision
-	var/list/position = site_position(site)
-	var/list/path = position ? plan_course(position[1], position[2]) : null
+	var/revision = navigation.control_revision
+	var/list/position = navigation.site_position(site)
+	var/list/path = position ? plan_course(navigation, position[1], position[2], revision) : null
 	planning = FALSE
-	advance()
-	if(QDELETED(src) || !is_operational() || revision != control_revision || site != flight_destination() || !knows_site(site))
+	if(QDELETED(navigation))
 		return FALSE
-	if(!length(path) || !path_clear(motion.sector_x, motion.sector_y, path[1][1], path[1][2]))
-		stop("Автопилот: безопасный маршрут не найден")
+	navigation.advance()
+	if(QDELETED(navigation) || !navigation.is_operational() || revision != navigation.control_revision || site != navigation.flight_destination() || !navigation.knows_site(site))
 		return FALSE
-	autopilot_path = path
-	autopilot = TRUE
-	braking = motion.speed > OVERMAP_NAV_STOPPED_SPEED
-	return sail()
+	// A moving contact may have been measured again while the search yielded.
+	if(length(path))
+		position = navigation.site_position(site)
+		if(!position)
+			return FALSE
+		path[length(path)] = position
+	if(!length(path) || !navigation.path_clear(navigation.motion.sector_x, navigation.motion.sector_y, path[1][1], path[1][2]))
+		navigation.stop("Автопилот: безопасный маршрут не найден")
+		return FALSE
+	waypoints = path
+	navigation.braking = navigation.motion.speed > OVERMAP_NAV_STOPPED_SPEED
+	return navigation.sail()
 
-/** Manual steering always takes control back from the autopilot. */
-/datum/overmap/navigation/proc/command_course(heading)
-	advance()
-	control_revision++
-	autopilot = FALSE
-	autopilot_path = null
-	requested_heading = WRAP(heading, 0, 360)
+/// Limit thrust by the stopping distance before the next turn or the final approach.
+/datum/overmap/autopilot/proc/waypoint_speed_limit(datum/overmap/navigation/navigation, datum/overmap/site/site, turn)
+	var/list/node = waypoints[1]
+	var/distance = sqrt((node[1] - navigation.motion.sector_x) ** 2 + (node[2] - navigation.motion.sector_y) ** 2)
+	var/margin = 10
+	if(length(waypoints) == 1)
+		margin = max(0, navigation.radius + site.radius - 2)
+		if(navigation.prepared_site != site || navigation.preparing)
+			margin += OVERMAP_NAV_APPROACH + 4
+	var/remaining = max(0, distance - margin)
+	if(abs(turn) > 5 || !remaining)
+		return 0
+	return min(0.7 * sqrt(2 * navigation.get_braking_acceleration() * remaining), remaining)
 
 /** Follow saved waypoints with ordinary helm and propulsion; a newly blocked leg stops the vessel. */
-/datum/overmap/navigation/proc/steer_autopilot()
-	if(!length(autopilot_path))
+/datum/overmap/autopilot/proc/steer(datum/overmap/navigation/navigation)
+	if(!is_active() || (navigation.braking && navigation.motion.speed > OVERMAP_NAV_STOPPED_SPEED))
 		return
-	if(braking && motion.speed > OVERMAP_NAV_STOPPED_SPEED)
+	navigation.braking = FALSE
+	var/list/node = waypoints[1]
+	if((node[1] - navigation.motion.sector_x) ** 2 + (node[2] - navigation.motion.sector_y) ** 2 <= 20 ** 2 && length(waypoints) > 1 && navigation.motion.speed <= OVERMAP_NAV_STOPPED_SPEED)
+		waypoints.Cut(1, 2)
+		node = waypoints[1]
+	if(!navigation.path_clear(navigation.motion.sector_x, navigation.motion.sector_y, node[1], node[2]))
+		navigation.request_brake()
+		navigation.status = "Автопилот: путь перекрыт, торможение"
 		return
-	braking = FALSE
-	var/list/node = autopilot_path[1]
-	if((node[1] - motion.sector_x) ** 2 + (node[2] - motion.sector_y) ** 2 <= 20 ** 2 && length(autopilot_path) > 1 && motion.speed <= OVERMAP_NAV_STOPPED_SPEED)
-		autopilot_path.Cut(1, 2)
-		node = autopilot_path[1]
-	if(!path_clear(motion.sector_x, motion.sector_y, node[1], node[2]))
-		request_brake()
-		status = "Автопилот: путь перекрыт, торможение"
-		return
-	requested_heading = delta_to_angle(node[1] - motion.sector_x, node[2] - motion.sector_y)
-	if(abs(WRAP(requested_heading - motion.heading + 180, 0, 360) - 180) > 5 && motion.speed > OVERMAP_NAV_STOPPED_SPEED)
-		braking = TRUE
+	navigation.requested_heading = delta_to_angle(node[1] - navigation.motion.sector_x, node[2] - navigation.motion.sector_y)
+	if(abs(WRAP(navigation.requested_heading - navigation.motion.heading + 180, 0, 360) - 180) > 5 && navigation.motion.speed > OVERMAP_NAV_STOPPED_SPEED)
+		navigation.braking = TRUE

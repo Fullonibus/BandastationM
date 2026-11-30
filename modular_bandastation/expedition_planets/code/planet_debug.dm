@@ -133,7 +133,7 @@ ADMIN_VERB(inspect_expedition_planets, R_DEBUG, "Overmap - Планеты сис
 			return FALSE
 	for(var/datum/overmap/navigation/space/navigation as anything in get_ship_navigations())
 		if(navigation.docked == planet || navigation.berth_operation?.site == planet || navigation.docked?.pad_parent == planet || navigation.berth_operation?.site?.pad_parent == planet \
-			|| (navigation.selected_site_id == planet.id && (navigation.helm_engaged || navigation.planning || navigation.preparing || navigation.relocating || navigation.arrival_pending)))
+			|| (navigation.selected_site_id == planet.id && (navigation.helm_engaged || navigation.autopilot.planning || navigation.preparing || navigation.relocating || navigation.arrival_pending)))
 			return FALSE
 	return TRUE
 

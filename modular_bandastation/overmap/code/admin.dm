@@ -70,7 +70,7 @@ ADMIN_VERB(overmap_jump, R_DEBUG, "Overmap - Переместить корабл
 	var/datum/overmap/site/space/site = navigation ? navigation.sites[destinations[choice]] : null
 	if(QDELETED(navigation) || QDELETED(site))
 		return
-	if(navigation.preparing || navigation.relocating || navigation.planning || navigation.arrival_pending)
+	if(navigation.preparing || navigation.relocating || navigation.autopilot.planning || navigation.arrival_pending)
 		to_chat(user, span_warning("Дождись завершения текущего манёвра."), confidential = TRUE)
 		return
 	navigation.stop()
@@ -85,7 +85,7 @@ ADMIN_VERB(overmap_jump, R_DEBUG, "Overmap - Переместить корабл
 
 /** A non-yielding debug effect; the admin verb revalidates permissions after its dialogs and departure. */
 /datum/overmap/navigation/space/proc/debug_reposition(datum/overmap/site/space/site)
-	if(!is_operational() || preparing || relocating || planning || arrival_pending || docked || ship_docking || QDELETED(site) || sites[site.id] != site || (!site.berth && !site.awaits_map() && !istype(site, /datum/overmap/site/space/jump_point)) || site.failed)
+	if(!is_operational() || preparing || relocating || autopilot.planning || arrival_pending || docked || ship_docking || QDELETED(site) || sites[site.id] != site || (!site.berth && !site.awaits_map() && !istype(site, /datum/overmap/site/space/jump_point)) || site.failed)
 		return FALSE
 	stop("Движение остановлено")
 	clear_biosignature_course()

@@ -22,8 +22,7 @@
 		if(biosignature_waypoint && !selected_site_id && observer.ship_observations[key]["id"] == selected_biosignature)
 			biosignature_waypoint.sector_x = worm.sector_x
 			biosignature_waypoint.sector_y = worm.sector_y
-			if(autopilot && length(autopilot_path))
-				autopilot_path[length(autopilot_path)] = list(worm.sector_x, worm.sector_y)
+			autopilot.update_destination(worm.sector_x, worm.sector_y)
 	for(var/datum/overmap/lost_space/loss as anything in SSovermap.get_sector_rescue_levels(here.id))
 		if((loss.sector_x - motion.sector_x) ** 2 + (loss.sector_y - motion.sector_y) ** 2 > reach_squared)
 			continue
@@ -36,7 +35,7 @@
 
 /** The helm uses the normal engine and manoeuvre interlocks for a sonar approach. */
 /datum/overmap/navigation/space/proc/can_approach_biosignature()
-	return is_operational() && !relocating && !planning && !arrival_pending && !berth_operation && !jump && throttle > 0 && propulsion_available() && !carrier_busy()
+	return is_operational() && !relocating && !autopilot.planning && !arrival_pending && !berth_operation && !jump && throttle > 0 && propulsion_available() && !carrier_busy()
 
 /** Resolve a crew-local sensor fix, then fly to the animal or the real rescue berth. */
 /datum/overmap/navigation/space/proc/approach_biosignature(number)
@@ -65,9 +64,7 @@
 				return FALSE
 			clear_biosignature_course()
 			cancel_station_docking()
-			control_revision++
-			autopilot = FALSE
-			autopilot_path = null
+			cancel_autopilot()
 			selected_site_id = null
 			biosignature_waypoint = new
 			biosignature_waypoint.name = record["fauna"]["name"]

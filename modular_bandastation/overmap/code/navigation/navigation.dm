@@ -93,7 +93,7 @@
 		selected_site_id = null
 		prepared_site = null
 		cancel_station_docking()
-		if(autopilot || !QDELETED(target))
+		if(autopilot.is_active() || !QDELETED(target))
 			stop(QDELETED(target) ? "Точка назначения недоступна" : "Контакт с носителем потерян")
 	return ..()
 
@@ -187,11 +187,12 @@
 
 /** Manual thrust retains lateral drift; the autopilot uses the same bounded acceleration to brake. */
 /datum/overmap/navigation/space/propulsion_step(seconds, available)
-	return motion.thrust_step(seconds, available, maneuver_direction, motion.heading, motion.velocity_x, motion.velocity_y, drift_damping(), get_braking_acceleration(), (autopilot || braking) ? 0 : max_speed(), autopilot, braking)
+	var/automatic = autopilot.is_active()
+	return motion.thrust_step(seconds, available, maneuver_direction, motion.heading, motion.velocity_x, motion.velocity_y, drift_damping(), get_braking_acceleration(), (automatic || braking) ? 0 : max_speed(), automatic, braking)
 
 /** Retain a validated lateral thrust order independently of navigation window focus. */
 /datum/overmap/navigation/space/proc/command_maneuver(direction)
-	if(!(direction in list(NONE, EAST, WEST)) || !vessel.engines_running || preparing || relocating || docked || ship_docking || autopilot || braking)
+	if(!(direction in list(NONE, EAST, WEST)) || !vessel.engines_running || preparing || relocating || docked || ship_docking || autopilot.is_active() || braking)
 		return FALSE
 	if(direction && !helm_engaged && !sail())
 		return FALSE
@@ -261,12 +262,13 @@
 	var/rate = turn_rate()
 	// Hardware and power do not change during a synchronous forecast.
 	var/acceleration = get_braking_acceleration()
-	var/speed_limit = (autopilot || braking) ? 0 : max_speed()
+	var/automatic = autopilot.is_active()
+	var/speed_limit = (automatic || braking) ? 0 : max_speed()
 	// Forecast holds the current order; future autopilot decisions and collisions can change it.
 	for(var/second in 1 to 60)
 		var/turn = WRAP(requested_heading - heading + 180, 0, 360) - 180
 		heading = WRAP(heading + clamp(turn, -rate, rate), 0, 360)
-		var/list/step = motion.thrust_step(1, available, maneuver_direction, heading, vx, vy, damping, acceleration, speed_limit, autopilot, braking)
+		var/list/step = motion.thrust_step(1, available, maneuver_direction, heading, vx, vy, damping, acceleration, speed_limit, automatic, braking)
 		x += step[1]
 		y += step[2]
 		vx = step[3]
@@ -333,7 +335,7 @@
 
 /** Stop the autopilot at its destination; manual flight remains unrestricted. */
 /datum/overmap/navigation/space/arrive(datum/overmap/site/site)
-	if(autopilot && can_arrive(site))
+	if(autopilot.is_active() && can_arrive(site))
 		stop("Точка назначения достигнута: [site_label(site)]")
 		report_rescue_bearing(site)
 	arrival_pending = FALSE
