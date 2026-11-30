@@ -8,7 +8,7 @@
 /datum/unit_test/stationtrauma_fixed_site_combat/Run()
 	if(SSmapping.current_map.space_overmap?["station_id"] != "cyberiad")
 		return
-	var/datum/stationtrauma_overmap_sector/space/home/home = SSstationtrauma_space_voyage.sectors["epsilon_eridani"]
+	var/datum/stationtrauma_overmap_sector/space/home/home = SSovermap.get_sector("epsilon_eridani")
 	var/datum/stationtrauma_overmap/space/source = home.ships["overmap_cargo_s"]
 	var/datum/stationtrauma_overmap_site/space/docking_target/station = home.sites["traffic:station"]
 	TEST_ASSERT_NOTNULL(source, "The mapped cargo shuttle must have a chart.")
@@ -35,11 +35,12 @@
 		shot.pos_x = site.pos_x - (site.radius + 2) * shot.direction_x
 		shot.pos_y = site.pos_y - (site.radius + 2) * shot.direction_y
 		shot.remaining = site.radius + 4
-		shot.last_update = world.time - 2 SECONDS
 		var/previous_impact = home.next_kinetic_impact
-		shot.process(2)
-		TEST_ASSERT_NOTNULL(shot.finished_at, "The sector path must intersect [site.name].")
+		shot.start_sector_travel(home)
 		var/timeout = world.time + 12 SECONDS
+		UNTIL(!isnull(shot.finished_at) || world.time >= timeout)
+		TEST_ASSERT_NOTNULL(shot.finished_at, "The sector path must intersect [site.name].")
+		timeout = world.time + 12 SECONDS
 		UNTIL(home.next_kinetic_impact > previous_impact || world.time >= timeout)
 		TEST_ASSERT(home.next_kinetic_impact > previous_impact, "The incoming round must collide on [site.name]'s physical map.")
 		var/list/impact = home.kinetic_impacts[length(home.kinetic_impacts)]
@@ -51,13 +52,13 @@
 		if(site == station)
 			passenger.forceMove(pod)
 		pod.opened = FALSE
-		var/original_x = source.pos_x
-		var/original_y = source.pos_y
-		source.pos_x = site.pos_x - 5
-		source.pos_y = site.pos_y
+		var/original_x = source.motion.pos_x
+		var/original_y = source.motion.pos_y
+		source.motion.pos_x = site.pos_x - 5
+		source.motion.pos_y = site.pos_y
 		var/launched = console.launch_pod(source, pod, site.id, "site", operator)
-		source.pos_x = original_x
-		source.pos_y = original_y
+		source.motion.pos_x = original_x
+		source.motion.pos_y = original_y
 		TEST_ASSERT(launched, "The console must launch a loaded capsule at [site.name].")
 		var/datum/stationtrauma_drop_flight/flight = pod.flight
 		allocated += flight

@@ -18,12 +18,13 @@
 
 /datum/stationtrauma_overmap/space/New(obj/docking_port/mobile/stationtrauma_space/owner)
 	vessel = owner
+	motion = owner.get_overmap_ship().motion
 	radius = max(12, sqrt(owner.width ** 2 + owner.height ** 2) / 2)
 	preparing = TRUE
 	connection = new(owner, 1, WEST)
 	prepare_flight_berth()
 	refresh_radar_signature()
-	return ..(TRUE)
+	return ..()
 
 /datum/stationtrauma_overmap/space/Destroy()
 	restore_quiet_channels()
@@ -52,7 +53,6 @@
 	cancel_jump()
 	clear_encounters()
 	zones = null
-	charted_zones.Cut()
 	for(var/id in sites)
 		var/datum/stationtrauma_overmap_site/space/site = sites[id]
 		if(site.docking_owner == src)
@@ -64,26 +64,25 @@
 	if(flight_berth)
 		qdel(flight_berth, force = TRUE)
 		flight_berth = null
-	if(vessel?.overmap == src)
-		vessel.overmap = null
+	var/datum/overmap/ship/ship = vessel?.overmap_ship
+	if(vessel)
+		motion = null
+	if(ship?.navigation == src)
+		ship.navigation = null
+		qdel(ship)
 	vessel = null
 	exterior = null
 	docked = null
 	console_snapshot = null
 	return ..()
 
-/datum/stationtrauma_overmap/space/process(seconds_per_tick)
-	if(!is_operational())
-		engine_sound?.silence()
-		return PROCESS_KILL
-	if(quiet_phase)
-		process_quiet_running()
+/datum/stationtrauma_overmap/space/step_in_sector(datum/stationtrauma_overmap_sector/chart, timestamp, list/effects)
 	if(carrier_host())
-		// The parent's processing advances the whole assembly, including its passengers.
-		last_update = world.time
-		refresh_engine_audio(seconds_per_tick)
-		if(!preparing && !relocating && world.time >= next_listen)
-			listen()
+		return
+	var/datum/stationtrauma_ship_docking/boarding/pair = ship_docking
+	if(istype(pair))
+		if(pair.first == src)
+			chart.drift_pair(pair, timestamp, effects)
 		return
 	var/datum/stationtrauma_overmap_site/space/target = sites[selected_destination]
 	if(selected_destination && (QDELETED(target) || (target.host && !knows_site(target))))
@@ -93,13 +92,29 @@
 		cancel_station_docking()
 		if(autopilot || !QDELETED(target))
 			stop(QDELETED(target) ? "Точка назначения недоступна" : "Контакт с носителем потерян")
-	advance()
-	sync_carrier()
-	// Drag or the emergency thrusters ended an unpowered drift.
-	if(helm_engaged && !vessel.engines_running && !arrival_pending && !jump_target && speed <= ST_NAV_STOPPED_SPEED)
-		stop("Дрейф погашен")
+	return ..()
+
+/datum/stationtrauma_overmap/space/sync_passengers()
+	if(length(carrier_docks) && !carrier_host())
+		sync_carrier(update_displays = FALSE)
+
+/datum/stationtrauma_overmap/space/motion_published()
+	if(carrier_host())
+		update_parallax()
+	else
+		..()
+	boarding_attempt?.check_approach()
+
+/datum/stationtrauma_overmap/space/update_instruments(seconds_per_tick)
+	if(QDELETED(vessel))
+		return
+	if(quiet_phase)
+		process_quiet_running()
+	if(!carrier_host())
+		if(helm_engaged && !vessel.engines_running && !arrival_pending && !jump_target && motion.speed <= ST_NAV_STOPPED_SPEED)
+			stop("Дрейф погашен")
+		process_encounters()
 	refresh_engine_audio(seconds_per_tick)
-	process_encounters()
 	if(!preparing && !relocating && world.time >= next_listen)
 		listen()
 
@@ -123,23 +138,13 @@
 /datum/stationtrauma_overmap/space/is_operational()
 	return !QDELETED(vessel)
 
-/** Apply the single ship-wide regulator to the combined output of the working nozzles. */
-/datum/stationtrauma_overmap/space/proc/delivered_engine_power(regulated = TRUE)
-	var/limit = regulated ? vessel.combat_engine_limit(available = !vessel.engines_running) : 1
-	if(!limit)
-		return 0
-	var/power = 0
-	for(var/obj/machinery/power/shuttle_engine/engine as anything in vessel.engine_list)
-		power += engine.engine_power * engine_output(engine, regulated = FALSE)
-	return power * limit
-
 /** Available fraction of the native engine registry's nominal power. */
 /datum/stationtrauma_overmap/space/proc/engine_fraction(regulated = TRUE)
-	return clamp(delivered_engine_power(regulated) / max(1, vessel.initial_engine_power), 0, 1)
+	return clamp(vessel.delivered_engine_power(regulated) / max(1, vessel.initial_engine_power), 0, 1)
 
 /** Engine power actually delivered per hull tile: the heavier the hull, the weaker the same engines. */
 /datum/stationtrauma_overmap/space/proc/thrust_ratio()
-	return delivered_engine_power() / max(1, vessel.hull_mass)
+	return vessel.delivered_engine_power() / max(1, vessel.hull_mass)
 
 /** Top speed from the delivered thrust ratio; it grows with its square root and is capped. */
 /datum/stationtrauma_overmap/space/proc/max_speed()
@@ -147,16 +152,6 @@
 
 /datum/stationtrauma_overmap/space/turn_rate()
 	return ST_NAV_TURN_RATE * clamp(sqrt(ST_SPACE_REFERENCE_MASS / max(1, vessel.hull_mass)), 0.5, 2)
-
-/** Share of one intact engine's nominal power; gas-fed nozzles depend on their delivered feed. */
-/datum/stationtrauma_overmap/space/proc/engine_output(obj/machinery/power/shuttle_engine/engine, regulated = TRUE)
-	if(QDELETED(engine) || !engine.crew_enabled || !engine.anchored || engine.engine_state != initial(engine.engine_state) || (engine.machine_stat & BROKEN) || engine.get_integrity() <= 0)
-		return 0
-	var/limit = regulated ? vessel.combat_engine_limit(available = !vessel.engines_running) : 1
-	if(!engine.requires_combustion)
-		return limit
-	var/obj/machinery/atmospherics/components/unary/ship_engine_heater/feed = engine.combustion_feed?.resolve()
-	return (feed?.propulsion_fraction() || 0) * limit
 
 /datum/stationtrauma_overmap/space/propulsion_available()
 	return !preparing && !ship_docking && vessel.engines_running && engine_fraction() > 0
@@ -173,7 +168,7 @@
 
 /datum/stationtrauma_overmap/space/get_braking_distance()
 	var/acceleration = get_braking_acceleration() + drift_damping()
-	return acceleration ? speed ** 2 / (2 * acceleration) : null
+	return acceleration ? motion.speed ** 2 / (2 * acceleration) : null
 
 /** Deceleration applied regardless of the main engines: constant drag plus powered emergency thrusters. */
 /datum/stationtrauma_overmap/space/proc/drift_damping()
@@ -181,18 +176,15 @@
 
 /** Brake on the powered emergency thrusters; works with the main engines off or destroyed. */
 /datum/stationtrauma_overmap/space/proc/command_emergency_brake()
-	if(preparing || relocating || docked || ship_docking || speed <= ST_NAV_STOPPED_SPEED || !vessel.has_power())
+	if(preparing || relocating || docked || ship_docking || motion.speed <= ST_NAV_STOPPED_SPEED || !vessel.has_power())
 		return FALSE
 	request_brake()
 	emergency_braking = TRUE
 	return TRUE
 
 /** Manual thrust retains lateral drift; the autopilot uses the same bounded acceleration to brake. */
-/datum/stationtrauma_overmap/space/integrate_velocity(seconds, available)
-	var/list/step = thrust_step(seconds, available, maneuver_direction, course, velocity_x, velocity_y, drift_damping())
-	velocity_x = step[3]
-	velocity_y = step[4]
-	return step
+/datum/stationtrauma_overmap/space/propulsion_step(seconds, available)
+	return motion.thrust_step(seconds, available, maneuver_direction, motion.course, motion.velocity_x, motion.velocity_y, drift_damping(), get_braking_acceleration(), (autopilot || braking) ? 0 : max_speed(), autopilot, braking)
 
 /** Retain a validated lateral thrust order independently of navigation window focus. */
 /datum/stationtrauma_overmap/space/proc/command_maneuver(direction)
@@ -232,6 +224,7 @@
 	update_stealth_field()
 
 /datum/stationtrauma_overmap/space/stop(reason = "Корабль остановлен")
+	advance()
 	if(biosignature_waypoint)
 		clear_biosignature_course()
 	cancel_jump()
@@ -244,72 +237,22 @@
 	refresh_engine_audio()
 
 /datum/stationtrauma_overmap/space/request_brake()
+	advance()
 	cancel_jump()
 	maneuver_direction = NONE
 	. = ..()
 	update_stealth_field()
-
-/**
- * Return displacement and final velocity without mutating the live ship, also used by the chart forecast.
- *
- * Arguments:
- * * damping - Deceleration per second that acts whatever the engines do
- * * acceleration - Acceleration available from the engines at the time of the step or forecast
- * * speed_limit - Maximum powered speed for manual flight at that same time
- */
-/datum/stationtrauma_overmap/space/proc/thrust_step(seconds, available, direction, heading, vx, vy, damping = 0, acceleration = get_braking_acceleration(), speed_limit = (autopilot || braking) ? 0 : max_speed())
-	var/heading_x = sin(heading)
-	var/heading_y = cos(heading)
-	var/change_x = heading_x * available - vx
-	var/change_y = heading_y * available - vy
-	if(!autopilot && !braking)
-		var/forward_speed = heading_x * vx + heading_y * vy
-		var/budget = acceleration * seconds
-		var/forward_change = clamp(available - forward_speed, -budget, budget)
-		var/side_change = budget * (!!(direction & EAST) - !!(direction & WEST))
-		var/requested = sqrt(forward_change ** 2 + side_change ** 2)
-		var/budget_scale = requested > budget ? budget / requested : 1
-		var/next_x = vx + (heading_x * forward_change + heading_y * side_change) * budget_scale
-		var/next_y = vy + (heading_y * forward_change - heading_x * side_change) * budget_scale
-		var/next_speed = sqrt(next_x ** 2 + next_y ** 2)
-		// Permit steering at the cap, and preserve existing drift after engine damage.
-		var/limit = max(speed_limit, sqrt(vx ** 2 + vy ** 2))
-		var/scale = next_speed > limit ? limit / next_speed : 1
-		change_x = next_x * scale - vx
-		change_y = next_y * scale - vy
-	else
-		if(braking)
-			change_x = -vx
-			change_y = -vy
-	var/change_length = sqrt(change_x ** 2 + change_y ** 2)
-	var/duration = acceleration ? min(seconds, change_length / acceleration) : 0
-	var/fraction = change_length ? acceleration * duration / change_length : 0
-	if(autopilot || braking)
-		change_x *= fraction
-		change_y *= fraction
-	var/next_x = vx + change_x
-	var/next_y = vy + change_y
-	var/step_x = vx * seconds + change_x * (seconds - duration / 2)
-	var/step_y = vy * seconds + change_y * (seconds - duration / 2)
-	var/next_speed = sqrt(next_x ** 2 + next_y ** 2)
-	if(damping > 0 && next_speed > 0)
-		var/loss = min(next_speed, damping * seconds)
-		step_x -= next_x / next_speed * loss * seconds / 2
-		step_y -= next_y / next_speed * loss * seconds / 2
-		next_x *= (next_speed - loss) / next_speed
-		next_y *= (next_speed - loss) / next_speed
-	return list(step_x, step_y, next_x, next_y)
 
 /** Forecast 20/40/60 seconds under the present thrust order; do not advance time or reveal terrain. */
 /datum/stationtrauma_overmap/space/proc/predict_trajectory()
 	var/list/points = list()
 	if(!helm_engaged || docked || ship_docking || relocating || jump_target)
 		return points
-	var/x = pos_x
-	var/y = pos_y
-	var/vx = velocity_x
-	var/vy = velocity_y
-	var/heading = course
+	var/x = motion.pos_x
+	var/y = motion.pos_y
+	var/vx = motion.velocity_x
+	var/vy = motion.velocity_y
+	var/heading = motion.course
 	var/available = braking ? 0 : get_target_speed()
 	var/damping = drift_damping()
 	var/rate = turn_rate()
@@ -320,7 +263,7 @@
 	for(var/second in 1 to 60)
 		var/turn = WRAP(ordered_course - heading + 180, 0, 360) - 180
 		heading = WRAP(heading + clamp(turn, -rate, rate), 0, 360)
-		var/list/step = thrust_step(1, available, maneuver_direction, heading, vx, vy, damping, acceleration, speed_limit)
+		var/list/step = motion.thrust_step(1, available, maneuver_direction, heading, vx, vy, damping, acceleration, speed_limit, autopilot, braking)
 		x += step[1]
 		y += step[2]
 		vx = step[3]
@@ -566,7 +509,7 @@
 	var/datum/stationtrauma_overmap_site/space/planet/planet = site?.pad_parent || site
 	if(istype(planet) && !surveyed(planet))
 		return FALSE
-	if(site?.host && sqrt((site.pos_x - pos_x) ** 2 + (site.pos_y - pos_y) ** 2) > ST_SPACE_DOCK_RANGE)
+	if(site?.host && sqrt((site.pos_x - motion.pos_x) ** 2 + (site.pos_y - motion.pos_y) ** 2) > ST_SPACE_DOCK_RANGE)
 		return FALSE
 	if(!is_operational() || ship_docking || !knows_site(site) || (QDELETED(site.berth) && !site.awaits_map()) || site.failed || !vessel.permits_docking(site) || site.shuttle_order || (site.docking_owner && site.docking_owner != src) || revision != control_revision || helm_engaged || distance_to(site) > ST_SPACE_DOCK_RANGE)
 		return FALSE
@@ -590,7 +533,7 @@
  */
 /datum/stationtrauma_overmap/space/proc/dock(instant = FALSE, station_authorized = FALSE)
 	var/datum/stationtrauma_overmap_site/space/site = selected_docking_site()
-	if(preparing || docked || helm_engaged || speed > ST_NAV_STOPPED_SPEED || !can_dock(site, control_revision))
+	if(preparing || docked || helm_engaged || motion.speed > ST_NAV_STOPPED_SPEED || !can_dock(site, control_revision))
 		return FALSE
 	var/controlled = station_clearance_required(site)
 	if(controlled && !station_authorized && !has_station_clearance(site))
@@ -684,15 +627,15 @@
 		return FALSE
 	docked = site
 	if(site.host)
-		carrier_heading_offset = WRAP(course - site.host.course, 0, 360)
+		carrier_heading_offset = WRAP(motion.course - site.host.motion.course, 0, 360)
 		site.host.sync_carrier()
 	visited_sites[site.id] = TRUE
 	if(!QDELETED(site.docking_target))
 		visited_sites[site.docking_target.id] = TRUE
 	if(!QDELETED(site.pad_parent))
 		visited_sites[site.pad_parent.id] = TRUE
-	pos_x = site.pos_x
-	pos_y = site.pos_y
+	if(!site.host)
+		motion.place(site.pos_x, site.pos_y, motion.course)
 	status = (site.landing || hangar) ? "Посадка: [site.name]" : "Стыковка: [site.name]"
 	report_rescue_bearing(site)
 	// the station hears which berth a hull has come to; ships set at their berths before the round are not news
@@ -734,7 +677,7 @@
 		var/obj/docking_port/stationary/physical_berth = vessel.get_docked()
 		moored = physical_berth && physical_berth != flight_berth
 	// Spooling up does not move the hull; departure flight starts only after the physical release.
-	var/moving = speed > ST_NAV_STOPPED_SPEED || (approach_started && !approach_departing) || (helm_engaged && (approach_departing || throttle > 0)) || jump_phase >= HYPERSPACE_LAUNCH
+	var/moving = motion.speed > ST_NAV_STOPPED_SPEED || (approach_started && !approach_departing) || (helm_engaged && (approach_departing || throttle > 0)) || jump_phase >= HYPERSPACE_LAUNCH
 	var/direction = !moored && moving ? vessel.preferred_direction : NONE
 	// Keep real drift independent of the camera effect shown during landings and jumps.
 	parallax_direction = direction

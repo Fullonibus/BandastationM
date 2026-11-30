@@ -91,14 +91,14 @@
 	if(source == src || !radar_online() || sector != source.sector)
 		return
 	var/datum/stationtrauma_overmap_sector/space/space_sector = sector
-	if(istype(space_sector) && (space_sector.zone_kind_at(pos_x, pos_y) == "nebula" || space_sector.zone_kind_at(source.pos_x, source.pos_y) == "nebula"))
+	if(istype(space_sector) && (space_sector.zone_kind_at(motion.pos_x, motion.pos_y) == "nebula" || space_sector.zone_kind_at(source.motion.pos_x, source.motion.pos_y) == "nebula"))
 		return
 	var/reach = radar_emission_range()
-	if((pos_x - source.pos_x) ** 2 + (pos_y - source.pos_y) ** 2 > reach ** 2)
+	if((motion.pos_x - source.motion.pos_x) ** 2 + (motion.pos_y - source.motion.pos_y) ** 2 > reach ** 2)
 		return
 	// Send the centre of the coarse cell, with no emitter key or live position.
-	var/x = floor(source.pos_x / ST_RADAR_EMISSION_CELL) * ST_RADAR_EMISSION_CELL + ST_RADAR_EMISSION_CELL / 2
-	var/y = floor(source.pos_y / ST_RADAR_EMISSION_CELL) * ST_RADAR_EMISSION_CELL + ST_RADAR_EMISSION_CELL / 2
+	var/x = floor(source.motion.pos_x / ST_RADAR_EMISSION_CELL) * ST_RADAR_EMISSION_CELL + ST_RADAR_EMISSION_CELL / 2
+	var/y = floor(source.motion.pos_y / ST_RADAR_EMISSION_CELL) * ST_RADAR_EMISSION_CELL + ST_RADAR_EMISSION_CELL / 2
 	radar_emissions[REF(source)] = list("x" = x, "y" = y, "expires" = world.time + ST_RADAR_EMISSION_MEMORY)
 	return TRUE
 
@@ -187,7 +187,7 @@
 
 /datum/stationtrauma_overmap/space/radar_can_emit()
 	var/datum/stationtrauma_overmap_sector/space/space_sector = sector
-	if(istype(space_sector) && space_sector.zone_kind_at(pos_x, pos_y) == "nebula")
+	if(istype(space_sector) && space_sector.zone_kind_at(motion.pos_x, motion.pos_y) == "nebula")
 		return FALSE
 	return !quiet_phase && !preparing && !relocating && !approach_started && ..()
 

@@ -1,6 +1,6 @@
 /// Mapped vessel ports opt into the shared sector without checking a primary map name.
-SUBSYSTEM_DEF(stationtrauma_space_voyage)
-	name = "StationTrauma space voyage"
+SUBSYSTEM_DEF(overmap)
+	name = "Overmap"
 	ss_flags = SS_NO_FIRE
 	dependencies = list(
 		/datum/controller/subsystem/lighting,
@@ -9,23 +9,94 @@ SUBSYSTEM_DEF(stationtrauma_space_voyage)
 	)
 
 	/// Owned sector ID to resident sector instance mapping.
-	var/list/sectors = list()
-	/// Prevents overlapping sector preparation.
-	var/loading = FALSE
+	VAR_PRIVATE/list/sectors_by_id = list()
+	/// A replacement subsystem must observe preparation that has already yielded in its predecessor.
+	VAR_PRIVATE/static/loading_sectors = FALSE
+	/// Outcome of this round's single fleet initialization, shared across MC recovery.
+	VAR_PRIVATE/static/round_init_result
+	VAR_PRIVATE/static/initializing_fleet = FALSE
+
+/datum/controller/subsystem/overmap/Recover()
+	initialized = SSovermap.initialized
+	sectors_by_id = SSovermap.sectors_by_id
+	map_connections = SSovermap.map_connections
+	rescue_levels = SSovermap.rescue_levels
+	next_rescue_level_number = SSovermap.next_rescue_level_number
+	distress_beacons = SSovermap.distress_beacons
+	charted_ruin_templates = SSovermap.charted_ruin_templates
+	survey_delay_enabled = SSovermap.survey_delay_enabled
+	used_away_ship_names = SSovermap.used_away_ship_names
+	away_ship_serial = SSovermap.away_ship_serial
+	planet_air_by_z = SSovermap.planet_air_by_z
+	expedition_surfaces_by_z = SSovermap.expedition_surfaces_by_z
+
+/** Resolve a sector by its mapped ID, including during initialization. */
+/datum/controller/subsystem/overmap/proc/get_sector(sector_id)
+	RETURN_TYPE(/datum/stationtrauma_overmap_sector/space)
+	return sectors_by_id[sector_id]
+
+/** Return the resident sectors in registration order without exposing the registry to mutation. */
+/datum/controller/subsystem/overmap/proc/get_sectors()
+	return assoc_to_values(sectors_by_id)
+
+/** Collect the current fleet for equipment that needs hulls from every sector. */
+/datum/controller/subsystem/overmap/proc/get_ships()
+	. = list()
+	for(var/sector_id in sectors_by_id)
+		var/datum/stationtrauma_overmap_sector/space/sector = sectors_by_id[sector_id]
+		for(var/ship_id in sector.ships)
+			var/datum/overmap/ship/ship = sector.get_ship(ship_id)
+			if(ship)
+				. += ship
+
+/** Mapped vessels can initialize the sector network even without a fleet profile. */
+/datum/controller/subsystem/overmap/proc/has_sectors()
+	return length(sectors_by_id) > 0
+
+/** Ready sectors have finished preparing the destinations shared by all ships. */
+/datum/controller/subsystem/overmap/proc/are_sectors_ready()
+	if(loading_sectors || !has_sectors())
+		return FALSE
+	for(var/sector_id in sectors_by_id)
+		var/datum/stationtrauma_overmap_sector/space/sector = sectors_by_id[sector_id]
+		if(!sector.ready)
+			return FALSE
+	return TRUE
+
+/** Publish a sector under its stable ID without replacing a resident instance. */
+/datum/controller/subsystem/overmap/proc/register_sector(datum/stationtrauma_overmap_sector/space/sector)
+	if(QDELETED(sector) || !istext(sector.id) || !length(sector.id) || sectors_by_id[sector.id])
+		return FALSE
+	sectors_by_id[sector.id] = sector
+	return TRUE
+
+/** Remove only the instance that owns this ID. */
+/datum/controller/subsystem/overmap/proc/unregister_sector(datum/stationtrauma_overmap_sector/space/sector)
+	if(!sector || sectors_by_id[sector.id] != sector)
+		return
+	sectors_by_id -= sector.id
 
 /** All small destinations are resident before any vessel can enter the sector network. */
-/datum/controller/subsystem/stationtrauma_space_voyage/proc/load_sectors()
-	if(loading)
-		return FALSE
-	if(length(sectors))
-		for(var/id in sectors)
-			var/datum/stationtrauma_overmap_sector/space/sector = sectors[id]
-			if(!sector.ready)
-				return FALSE
-		return TRUE
-	loading = TRUE
+/datum/controller/subsystem/overmap/proc/load_sectors()
+	if(loading_sectors || has_sectors())
+		return are_sectors_ready()
+	loading_sectors = TRUE
+	var/prepared
+	try
+		prepared = prepare_sectors()
+	catch(var/exception/failure)
+		loading_sectors = FALSE
+		throw failure
+	loading_sectors = FALSE
+	return prepared
+
+/** Generate the home system before its frontiers so each jump can find its origin. */
+/datum/controller/subsystem/overmap/proc/prepare_sectors()
+	PRIVATE_PROC(TRUE)
 	var/datum/stationtrauma_overmap_sector/space/home/home = new
-	sectors[home.id] = home
+	if(!register_sector(home))
+		qdel(home)
+		return FALSE
 	if(!home.load_locations())
 		return FALSE
 	// Three unexplored systems a jump from Epsilon Eridani, one large and two smaller, out in the uncharted space of the galaxy map.
@@ -51,14 +122,77 @@ SUBSYSTEM_DEF(stationtrauma_space_voyage)
 		for(var/key in away_homes)
 			if(away_homes[key] == index)
 				frontier.away_sites += key
-		sectors[frontier.id] = frontier
+		if(!register_sector(frontier))
+			qdel(frontier)
+			return FALSE
 		home.jump_routes += frontier.id
 		if(!frontier.load_locations())
 			return FALSE
-	loading = FALSE
 	return TRUE
 
-/datum/controller/subsystem/stationtrauma_space_voyage/Initialize()
+/datum/controller/subsystem/overmap/Initialize()
+	if(initializing_fleet)
+		UNTIL(!initializing_fleet)
+	if(!isnull(round_init_result))
+		return round_init_result
+	initializing_fleet = TRUE
+	try
+		round_init_result = initialize_fleet()
+	catch(var/exception/failure)
+		round_init_result = SS_INIT_FAILURE
+		initializing_fleet = FALSE
+		throw failure
+	initializing_fleet = FALSE
+	// The MC publishes completion on the instance it called, even if a replacement took over mid-load.
+	if(SSovermap != src && Master.current_initializing_subsystem == src && round_init_result != SS_INIT_FAILURE && !SSovermap.initialized)
+		SSovermap.initialized = TRUE
+		SEND_SIGNAL(SSovermap, COMSIG_SUBSYSTEM_POST_INITIALIZE)
+	return round_init_result
+
+/// Startup owns only the native registrations, ship entities and templates it creates.
+/datum/controller/subsystem/overmap/proc/initialize_fleet()
+	PRIVATE_PROC(TRUE)
+	var/list/templates = list()
+	var/list/registered_ships = list()
+	var/list/registered_ports = list()
+	var/exception/problem
+	try
+		. = load_fleet(templates, registered_ships, registered_ports)
+	catch(var/exception/failure)
+		problem = failure
+		. = SS_INIT_FAILURE
+	if(. == SS_INIT_FAILURE)
+		for(var/datum/overmap/ship/ship as anything in registered_ships)
+			if(!QDELETED(ship))
+				ship.withdraw()
+		for(var/obj/docking_port/mobile/stationtrauma_space/port as anything in registered_ports)
+			if(!QDELETED(port) && port.registered)
+				port.unregister()
+		// Restore guests before their carriers and keep the mapped hulls for their native owners.
+		for(var/index in length(registered_ships) to 1 step -1)
+			var/datum/overmap/ship/ship = registered_ships[index]
+			if(QDELETED(ship))
+				continue
+			try
+				if(!return_ship_to_flight_berth(templates, ship.port))
+					log_mapping("Could not return startup ship [ship.port.shuttle_id] to its flight berth")
+			catch(var/exception/return_failure)
+				log_mapping("Could not return startup ship [ship.port.shuttle_id]: [return_failure]")
+			try
+				var/area/space/stationtrauma_space_home/exterior = ship.navigation.exterior
+				qdel(ship)
+				exterior?.release_flight_space()
+			catch(var/exception/cleanup_failure)
+				log_mapping("Could not release startup ship resources: [cleanup_failure]")
+		rollback_ship_templates(templates)
+		if(problem)
+			throw problem
+	else
+		QDEL_LIST(templates)
+
+/** Load mapped and configured hulls. Defer each guest until its actual starting berth is published. */
+/datum/controller/subsystem/overmap/proc/load_fleet(list/templates, list/registered_ships, list/registered_ports)
+	PRIVATE_PROC(TRUE)
 	var/list/vessels = list()
 	var/list/config = SSmapping.current_map.space_overmap
 	var/station_id
@@ -77,7 +211,7 @@ SUBSYSTEM_DEF(stationtrauma_space_voyage)
 			if(!istext(map_path) || !fexists(map_path))
 				log_mapping("Missing expedition ship template [map_path]")
 				return SS_INIT_FAILURE
-			var/obj/docking_port/mobile/stationtrauma_space/ship = load_stationtrauma_space_ship(map_path)
+			var/obj/docking_port/mobile/stationtrauma_space/ship = create_ship_from_template(map_path, pending_templates = templates)
 			if(!ship)
 				log_mapping("Failed to load expedition ship [map_path]")
 				return SS_INIT_FAILURE
@@ -89,48 +223,61 @@ SUBSYSTEM_DEF(stationtrauma_space_voyage)
 	for(var/obj/docking_port/mobile/stationtrauma_space/vessel in world)
 		if(!vessel.registered)
 			vessel.register()
+			registered_ports += vessel
 		vessels += vessel
 	if(!length(vessels))
 		return SS_INIT_NO_NEED
 	for(var/obj/effect/landmark/stationtrauma_space_sector/scenario in GLOB.landmarks_list)
 		for(var/map_path in scenario.ship_templates)
-			var/obj/docking_port/mobile/stationtrauma_space/extra = load_stationtrauma_space_ship(map_path)
+			var/obj/docking_port/mobile/stationtrauma_space/extra = create_ship_from_template(map_path, pending_templates = templates)
 			if(!extra)
 				log_mapping("Failed to load sector ship [map_path]")
 				return SS_INIT_FAILURE
-			extra.register()
+			if(!extra.registered)
+				extra.register()
+				registered_ports += extra
 			vessels += extra
 	if(!load_sectors())
 		log_mapping("Failed to load sector destinations")
 		return SS_INIT_FAILURE
 	if(station_id)
-		var/datum/stationtrauma_overmap_sector/space/home/home_sector = sectors["epsilon_eridani"]
+		var/datum/stationtrauma_overmap_sector/space/home/home_sector = get_sector("epsilon_eridani")
 		var/datum/stationtrauma_overmap_site/space/station = home_sector.sites[station_id]
 		if(QDELETED(station?.berth) || !is_station_level(station.berth.z) || station.berth.get_docked())
 			log_mapping("Overmap station site [station_id] requires a free mapped station berth")
 			return SS_INIT_FAILURE
-		// Each station deck loops onto itself without the border mirage, which would show the far side's buildings at every edge.
-		for(var/z_level in SSmapping.levels_by_trait(ZTRAIT_STATION))
-			for(var/side in GLOB.cardinals)
-				stationtrauma_set_edge(z_level, side, z_level, mirage = FALSE)
-	for(var/obj/docking_port/mobile/stationtrauma_space/vessel as anything in vessels)
-		var/datum/stationtrauma_overmap_sector/space/sector = sectors[vessel.overmap_sector]
-		if(!sector?.ready)
-			stack_trace("Unknown or unavailable sector [vessel.overmap_sector]")
+	var/list/waiting = vessels.Copy()
+	while(length(waiting))
+		var/count_before = length(waiting)
+		for(var/obj/docking_port/mobile/stationtrauma_space/vessel as anything in waiting.Copy())
+			var/datum/stationtrauma_overmap_sector/space/sector = get_sector(vessel.overmap_sector)
+			if(!sector?.ready)
+				log_mapping("Unknown or unavailable sector [vessel.overmap_sector]")
+				return SS_INIT_FAILURE
+			if(vessel.starting_dock && !sector.sites[vessel.starting_dock])
+				continue
+			var/was_registered = vessel.overmap_ship?.is_registered()
+			var/datum/overmap/ship/ship = register_ship(vessel, sector, undo_placement = CALLBACK(src, PROC_REF(return_ship_to_flight_berth), templates))
+			if(!ship)
+				log_mapping("Failed to register sector ship [vessel.shuttle_id] at [vessel.starting_dock]")
+				return SS_INIT_FAILURE
+			if(!was_registered)
+				registered_ships += ship
+			waiting -= vessel
+		if(length(waiting) == count_before)
+			var/obj/docking_port/mobile/stationtrauma_space/guest = waiting[1]
+			log_mapping("Starting berth [guest.starting_dock] is unavailable for [guest.shuttle_id]")
 			return SS_INIT_FAILURE
-		if(!sector.attach(vessel, defer_starting_dock = TRUE))
-			stack_trace("Failed to register sector ship [vessel.shuttle_id]")
-			return SS_INIT_FAILURE
-	// A guest may be listed before its carrier in the fleet configuration.
 	for(var/obj/docking_port/stationary/stationtrauma_space_station/port in SSshuttle.stationary_docking_ports)
 		if(port.host_ship_id && QDELETED(port.host))
 			log_mapping("Overmap berth [port.site_id] has no registered carrier [port.host_ship_id]")
 			return SS_INIT_FAILURE
-	for(var/obj/docking_port/mobile/stationtrauma_space/vessel as anything in vessels)
-		if(!vessel.overmap.place_starting_dock())
-			stack_trace("Failed to place sector ship [vessel.shuttle_id] at [vessel.starting_dock]")
-			return SS_INIT_FAILURE
-	var/datum/stationtrauma_overmap_sector/space/home/worm_sector = sectors["epsilon_eridani"]
+	if(station_id)
+		// Install station edge links only once the whole fleet and its berths are ready.
+		for(var/z_level in SSmapping.levels_by_trait(ZTRAIT_STATION))
+			for(var/side in GLOB.cardinals)
+				stationtrauma_set_edge(z_level, side, z_level, mirage = FALSE)
+	var/datum/stationtrauma_overmap_sector/space/home/worm_sector = get_sector("epsilon_eridani")
 	worm_sector.spawn_space_worm()
-	log_mapping("Space sectors ready: [length(sectors)] sectors, [length(vessels)] ships")
+	log_mapping("Space sectors ready: [length(sectors_by_id)] sectors, [length(vessels)] ships")
 	return SS_INIT_SUCCESS

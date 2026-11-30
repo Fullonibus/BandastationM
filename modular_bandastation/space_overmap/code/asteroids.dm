@@ -74,10 +74,10 @@
 	var/list/bounds = vessel.return_coords()
 	var/cx = round((bounds[1] + bounds[3]) / 2)
 	var/cy = round((bounds[2] + bounds[4]) / 2)
-	var/rotation = course - dir2angle(vessel.preferred_direction)
+	var/rotation = motion.course - dir2angle(vessel.preferred_direction)
 	for(var/datum/stationtrauma_overmap_terrain/asteroid/rock in contacts)
-		var/dx = (rock.pos_x + rock.end_x) / 2 - pos_x
-		var/dy = (rock.pos_y + rock.end_y) / 2 - pos_y
+		var/dx = (rock.pos_x + rock.end_x) / 2 - motion.pos_x
+		var/dy = (rock.pos_y + rock.end_y) / 2 - motion.pos_y
 		if(!rock.blocking || dx ** 2 + dy ** 2 > 55 ** 2)
 			rock.hide(src)
 			continue

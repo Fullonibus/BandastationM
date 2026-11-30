@@ -1,10 +1,10 @@
 ADMIN_VERB(stationtrauma_planet_system, R_DEBUG, "Overmap - Планеты системы", "Посмотреть выпавшие планеты и заменить отдельные до высадки.", ADMIN_CATEGORY_DEBUG)
-	SSstationtrauma_space_voyage.ui_interact(user.mob)
+	SSovermap.ui_interact(user.mob)
 
-/datum/controller/subsystem/stationtrauma_space_voyage/ui_status(mob/user, datum/ui_state/state)
+/datum/controller/subsystem/overmap/ui_status(mob/user, datum/ui_state/state)
 	return check_rights_for(user?.client, R_DEBUG) ? UI_INTERACTIVE : UI_CLOSE
 
-/datum/controller/subsystem/stationtrauma_space_voyage/ui_interact(mob/user, datum/tgui/ui)
+/datum/controller/subsystem/overmap/ui_interact(mob/user, datum/tgui/ui)
 	if(ui_status(user) != UI_INTERACTIVE)
 		ui?.close()
 		return
@@ -13,7 +13,7 @@ ADMIN_VERB(stationtrauma_planet_system, R_DEBUG, "Overmap - Планеты си�
 		ui = new(user, src, "OvermapPlanetDebug", "Планеты системы")
 		ui.open()
 
-/datum/controller/subsystem/stationtrauma_space_voyage/ui_static_data(mob/user)
+/datum/controller/subsystem/overmap/ui_static_data(mob/user)
 	var/list/profiles = list()
 	for(var/datum/stationtrauma_overmap_site/space/planet/profile as anything in typesof(/datum/stationtrauma_overmap_site/space/planet))
 		var/generator_type = initial(profile.generator_type)
@@ -26,15 +26,14 @@ ADMIN_VERB(stationtrauma_planet_system, R_DEBUG, "Overmap - Планеты си�
 		profiles += list(list("id" = "[profile]", "name" = initial(profile.name), "modifiers" = options))
 	return list("profiles" = profiles)
 
-/datum/controller/subsystem/stationtrauma_space_voyage/ui_data(mob/user)
+/datum/controller/subsystem/overmap/ui_data(mob/user)
 	var/list/systems = list()
-	for(var/sector_id in sectors)
-		var/datum/stationtrauma_overmap_sector/space/sector = sectors[sector_id]
+	for(var/datum/stationtrauma_overmap_sector/space/sector as anything in get_sectors())
 		if(!QDELETED(sector) && sector.ready)
-			systems += list(list("id" = sector_id, "name" = sector.name, "planets" = sector.debug_planet_overview()))
+			systems += list(list("id" = sector.id, "name" = sector.name, "planets" = sector.debug_planet_overview()))
 	return list("systems" = systems)
 
-/datum/controller/subsystem/stationtrauma_space_voyage/ui_act(action, list/params, datum/tgui/ui, datum/ui_state/state)
+/datum/controller/subsystem/overmap/ui_act(action, list/params, datum/tgui/ui, datum/ui_state/state)
 	. = ..()
 	if(.)
 		return
@@ -45,7 +44,7 @@ ADMIN_VERB(stationtrauma_planet_system, R_DEBUG, "Overmap - Планеты си�
 	var/planet_id = params["planet"]
 	if(!istext(sector_id) || !istext(planet_id))
 		return FALSE
-	var/datum/stationtrauma_overmap_sector/space/sector = sectors[sector_id]
+	var/datum/stationtrauma_overmap_sector/space/sector = get_sector(sector_id)
 	if(QDELETED(sector) || !sector.ready)
 		return FALSE
 	var/datum/stationtrauma_overmap_site/space/planet/planet = sector.sites[planet_id]
@@ -108,7 +107,7 @@ ADMIN_VERB(stationtrauma_planet_system, R_DEBUG, "Overmap - Планеты си�
 			message_admins("[key_name_admin(user)] заменил планету [html_encode(replacement.name)] ([planet_id]) в [html_encode(sector.name)] до высадки.")
 			return TRUE
 
-/datum/controller/subsystem/stationtrauma_space_voyage/proc/debug_generate_surface(client/user, sector_id, datum/stationtrauma_overmap_site/space/planet/planet)
+/datum/controller/subsystem/overmap/proc/debug_generate_surface(client/user, sector_id, datum/stationtrauma_overmap_site/space/planet/planet)
 	set waitfor = FALSE
 	var/planet_id = planet.id
 	log_admin("[key_name(user)] requested advance surface generation of planet [planet_id] in sector [sector_id]")

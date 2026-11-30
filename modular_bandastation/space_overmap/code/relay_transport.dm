@@ -39,7 +39,7 @@
 	if(!istext(site_id) || !is_link_ready(relay))
 		return null
 	var/obj/docking_port/mobile/stationtrauma_space/ship = relay.linked_ship()
-	var/datum/stationtrauma_overmap/space/navigation = ship.overmap
+	var/datum/stationtrauma_overmap/space/navigation = ship.get_navigation()
 	if(QDELETED(navigation) || !navigation.is_operational())
 		return null
 	for(var/datum/stationtrauma_overmap/space/hull = navigation; hull; hull = hull.carrier_host())
@@ -317,8 +317,6 @@
 	SIGNAL_HANDLER
 	qdel(src)
 
-GLOBAL_LIST_EMPTY(relay_beacons)
-
 /// Portable marker; only its bound relay can use a transmission from the ground.
 /obj/item/relay_beacon
 	name = "маяк высадки дроидов"
@@ -335,23 +333,31 @@ GLOBAL_LIST_EMPTY(relay_beacons)
 	light_on = FALSE
 	/// Owning relay network, if paired.
 	var/datum/weakref/relay_ref
+	/// Preserve the display order even when an older beacon is paired to this relay later.
+	var/registration_order
 	/// Whether the transmitter is switched on.
 	var/active = FALSE
 
 /obj/item/relay_beacon/Initialize(mapload)
 	. = ..()
-	GLOB.relay_beacons += src
+	var/static/next_order = 0
+	registration_order = ++next_order
 
 /obj/item/relay_beacon/Destroy()
-	GLOB.relay_beacons -= src
+	var/obj/machinery/overmap_droid_relay/relay = relay_ref?.resolve()
+	relay?.deployment_beacons.Remove(src)
 	relay_ref = null
 	return ..()
 
 /// A new pairing resets the transmitter so an old placement cannot carry over to another relay.
 /obj/item/relay_beacon/proc/bind(obj/machinery/overmap_droid_relay/relay)
-	if(relay_ref?.resolve() == relay)
+	var/obj/machinery/overmap_droid_relay/previous = relay_ref?.resolve()
+	if(previous == relay || (relay && QDELETED(relay)))
 		return
-	relay_ref = WEAKREF(relay)
+	previous?.deployment_beacons.Remove(src)
+	relay_ref = relay ? WEAKREF(relay) : null
+	if(relay)
+		BINARY_INSERT(src, relay.deployment_beacons, /obj/item/relay_beacon, src, registration_order, COMPARE_KEY)
 	active = FALSE
 	set_light_on(FALSE)
 

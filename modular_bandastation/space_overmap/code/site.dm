@@ -44,7 +44,7 @@
 /datum/stationtrauma_overmap_site/space/proc/distress_callsigns()
 	if(landing || physical_docking || QDELETED(berth))
 		return list()
-	return stationtrauma_distress_callsigns(berth.z)
+	return SSovermap.get_distress_callsigns(berth.z)
 
 /** Whether docking may begin before the berth exists because the approach loads the destination. */
 /datum/stationtrauma_overmap_site/space/proc/awaits_map()
@@ -100,7 +100,7 @@
 			var/list/observation = ship_observations[site.host.vessel.shuttle_id]
 			record["x"] = observation["x"]
 			record["y"] = observation["y"]
-			record["distance"] = round(sqrt((pos_x - observation["x"]) ** 2 + (pos_y - observation["y"]) ** 2))
+			record["distance"] = round(sqrt((motion.pos_x - observation["x"]) ** 2 + (motion.pos_y - observation["y"]) ** 2))
 		. += list(record)
 
 /** Crew-facing name: space objects stay unidentified; planets and stations are charted. */
@@ -130,7 +130,7 @@
 		var/datum/stationtrauma_overmap_site/space/site = sites[id]
 		if(QDELETED(site) || site.host || site.pad_parent || site.failed || istype(site, /datum/stationtrauma_overmap_site/space/nukeops_berth) || istype(site, /datum/stationtrauma_overmap_site/space/distress/casualty) || knows_site(site))
 			continue
-		if((site.pos_x - pos_x) ** 2 + (site.pos_y - pos_y) ** 2 > reach_squared)
+		if((site.pos_x - motion.pos_x) ** 2 + (site.pos_y - motion.pos_y) ** 2 > reach_squared)
 			continue
 		discover_site(site)
 		if(announce && (!site.needs_scan || length(site.distress_callsigns())))
@@ -149,7 +149,7 @@
 	emit_radar_pulse()
 	found += observe_radar_sites(reach)
 	for(var/datum/stationtrauma_overmap_zone/zone as anything in zones)
-		if(!charted_zones[zone] && (pos_x - zone.pos_x) ** 2 + (pos_y - zone.pos_y) ** 2 <= (reach + zone.radius) ** 2)
+		if(!charted_zones[zone] && (motion.pos_x - zone.pos_x) ** 2 + (motion.pos_y - zone.pos_y) ** 2 <= (reach + zone.radius) ** 2)
 			charted_zones[zone] = TRUE
 			found++
 	if(!automatic || found)

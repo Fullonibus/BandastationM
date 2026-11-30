@@ -206,7 +206,7 @@ GLOBAL_LIST_EMPTY(jam_on_wardec)
 		if(!ship)
 			to_chat(user, span_boldwarning("Your shuttle is no longer available."))
 			return FALSE
-		if(overmap_team.overmap_has_departed || ship.overmap?.approach_departing || ship.overmap?.relocating)
+		if(overmap_team.overmap_has_departed || ship.get_navigation()?.approach_departing || ship.get_navigation()?.relocating)
 			to_chat(user, span_boldwarning("The shuttle has already been moved! You have forfeit the right to declare war."))
 			return FALSE
 		if(!isnull(overmap_team.overmap_war_declared_at))

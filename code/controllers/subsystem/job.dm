@@ -573,9 +573,7 @@ SUBSYSTEM_DEF(job)
 			if(!assign_role(player, get_job_type(overflow_role))) //If everything is already filled, make them an assistant
 				job_debug("DO: Forced antagonist could not be assigned any random job or the overflow role. divide_occupations failed.")
 				job_debug("---------------------------------------------------")
-				for(var/datum/map_template/stationtrauma_space/ship/template as anything in pending_away_templates)
-					template.discard_loaded_ship()
-					qdel(template)
+				SSovermap.rollback_ship_templates(pending_away_templates)
 				run_divide_occupation_pure = FALSE
 				return FALSE //Living on the edge, the forced antagonist couldn't be assigned to overflow role (bans, client age) - just reroll
 	job_debug("DO: Ending handle unrejectable unassigned")

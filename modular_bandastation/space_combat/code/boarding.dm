@@ -2,24 +2,16 @@
 	/// A hostile reservation, separate from helm locks and the eventual physical connection.
 	var/datum/stationtrauma_boarding_attempt/boarding_attempt
 
-/datum/stationtrauma_overmap/space/advance()
-	var/datum/stationtrauma_ship_docking/boarding/link = ship_docking
-	if(istype(link))
-		link.advance_drift()
-		return
-	. = ..()
-	boarding_attempt?.check_approach()
-
 /** Reuse the voluntary docking footprint checks while retaining both pilots' normal controls. */
 /datum/stationtrauma_overmap/space/proc/boarding_problem(datum/stationtrauma_overmap/space/defender, datum/stationtrauma_boarding_attempt/attempt)
 	if(QDELETED(defender) || defender == src || sector != defender.sector || !available_for_ship_docking(attempt) || !defender.available_for_ship_docking(attempt) \
 		|| jump_target || defender.jump_target || approach_started || defender.approach_started)
 		return "один из кораблей вышел из свободного полёта"
-	if(defender.speed > ST_BOARDING_SPEED)
+	if(defender.motion.speed > ST_BOARDING_SPEED)
 		return "цель разогналась выше [ST_BOARDING_SPEED] км/с"
-	if(speed > ST_BOARDING_SPEED)
+	if(motion.speed > ST_BOARDING_SPEED)
 		return "наш корабль разогнался выше [ST_BOARDING_SPEED] км/с"
-	if((pos_x - defender.pos_x) ** 2 + (pos_y - defender.pos_y) ** 2 > ST_SPACE_DOCK_RANGE ** 2)
+	if((motion.pos_x - defender.motion.pos_x) ** 2 + (motion.pos_y - defender.motion.pos_y) ** 2 > ST_SPACE_DOCK_RANGE ** 2)
 		return "корабли вне дистанции захвата"
 	return null
 
@@ -60,7 +52,7 @@
 /** Choose a compatible berth at the selected fixed installation, or revalidate the exact berth already claimed. */
 /datum/stationtrauma_overmap/space/proc/station_boarding_berth(datum/stationtrauma_overmap_site/space/docking_target/target, datum/stationtrauma_boarding_attempt/station/attempt)
 	if(!istype(target) || target.host || target.failed || !knows_site(target) || selected_destination != target.id || !available_for_ship_docking(attempt) \
-		|| jump_target || approach_started || speed > ST_BOARDING_SPEED || distance_to(target) > ST_SPACE_DOCK_RANGE || get_station_docking_request() || carrier_busy())
+		|| jump_target || approach_started || motion.speed > ST_BOARDING_SPEED || distance_to(target) > ST_SPACE_DOCK_RANGE || get_station_docking_request() || carrier_busy())
 		return null
 	if(attempt)
 		var/datum/stationtrauma_overmap_site/space/held = attempt.reserved_berth
@@ -218,18 +210,15 @@
 	var/release_at
 	/// Distinguishes a cancelled order from a new one issued before its sleeping worker wakes.
 	var/release_order = 0
-	var/drift_updated
 
 /datum/stationtrauma_ship_docking/boarding/New(datum/stationtrauma_overmap/space/a, datum/stationtrauma_overmap/space/b)
 	var/a_mass = max(1, a.vessel.hull_mass)
 	var/b_mass = max(1, b.vessel.hull_mass)
-	var/vx = (a.velocity_x * a_mass + b.velocity_x * b_mass) / (a_mass + b_mass)
-	var/vy = (a.velocity_y * a_mass + b.velocity_y * b_mass) / (a_mass + b_mass)
+	var/vx = (a.motion.velocity_x * a_mass + b.motion.velocity_x * b_mass) / (a_mass + b_mass)
+	var/vy = (a.motion.velocity_y * a_mass + b.motion.velocity_y * b_mass) / (a_mass + b_mass)
 	..(a, b)
-	drift_updated = world.time
-	first.velocity_x = second.velocity_x = vx
-	first.velocity_y = second.velocity_y = vy
-	first.speed = second.speed = sqrt(vx ** 2 + vy ** 2)
+	first.motion.set_velocity(vx, vy)
+	second.motion.set_velocity(vx, vy)
 
 /datum/stationtrauma_ship_docking/boarding/Destroy()
 	release_helm = null
@@ -237,8 +226,8 @@
 	. = ..()
 	for(var/datum/stationtrauma_overmap/space/ship as anything in hulls)
 		if(!QDELETED(ship) && !ship.ship_docking)
-			ship.helm_engaged = ship.speed > ST_NAV_STOPPED_SPEED
-			ship.last_update = world.time
+			ship.helm_engaged = ship.motion.speed > ST_NAV_STOPPED_SPEED
+			ship.motion.last_update = world.time
 			ship.update_parallax()
 
 /datum/stationtrauma_ship_docking/boarding/proc/can_start_release(datum/stationtrauma_overmap/space/helm)
@@ -274,7 +263,7 @@
 			release_at = null
 			announce_release("Расстыковка прервана: потеря тяги или сброс команды на мостике. Захваты удерживаются.")
 			return FALSE
-	advance_drift()
+	first.advance()
 	if(QDELETED(src))
 		return FALSE
 	closing = TRUE
@@ -298,40 +287,31 @@
 /datum/stationtrauma_ship_docking/boarding/proc/commit_boarding_release(datum/stationtrauma_overmap/space/departing, revision)
 	return closing && releasable(departing, revision) && (!collar || collar.clear_for_release())
 
-/** Advance the shared drift once per timestamp, stopping both hulls at the first obstacle. */
-/datum/stationtrauma_ship_docking/boarding/proc/advance_drift()
-	if(QDELETED(first) || QDELETED(second))
-		qdel(src)
+/// A boarded pair sweeps both footprints to the same fraction of its shared displacement.
+/datum/stationtrauma_overmap_sector/proc/drift_pair(datum/stationtrauma_ship_docking/boarding/pair, timestamp, list/effects)
+	var/datum/stationtrauma_overmap/space/first = pair.first
+	var/datum/stationtrauma_overmap/space/second = pair.second
+	if(QDELETED(first) || QDELETED(second) || first.sector != src || second.sector != src)
 		return
-	if(!flush || closing)
+	var/seconds = max(0, timestamp - first.motion.last_update) / (1 SECONDS)
+	first.motion.last_update = second.motion.last_update = timestamp
+	if(!pair.flush || pair.closing || !seconds || !first.motion.speed)
 		return
-	var/seconds = (world.time - drift_updated) / (1 SECONDS)
-	drift_updated = world.time
-	if(seconds <= 0 || !first.speed)
-		return
-	var/dx = first.velocity_x * seconds
-	var/dy = first.velocity_y * seconds
+	var/dx = first.motion.velocity_x * seconds
+	var/dy = first.motion.velocity_y * seconds
 	var/fraction = 1
 	var/datum/stationtrauma_overmap/space/struck
 	var/datum/stationtrauma_overmap_terrain/obstacle
 	var/list/hulls = list(first, second)
 	for(var/datum/stationtrauma_overmap/space/ship as anything in hulls)
-		for(var/datum/stationtrauma_overmap_terrain/terrain as anything in ship.contacts)
-			if(!terrain.blocking)
-				continue
-			var/hit = stationtrauma_terrain_hit(ship.pos_x, ship.pos_y, dx, dy, terrain.pos_x, terrain.pos_y, terrain.end_x, terrain.end_y, ship.radius)
-			if(!isnull(hit) && hit <= fraction)
-				fraction = hit
-				struck = ship
-				obstacle = terrain
+		var/list/impact = trace_terrain(ship.motion.pos_x, ship.motion.pos_y, dx, dy, ship.radius)
+		if(impact && impact[2] <= fraction)
+			fraction = impact[2]
+			struck = ship
+			obstacle = impact[1]
 	if(obstacle)
 		fraction = max(0, fraction - 1 / max(1, sqrt(dx ** 2 + dy ** 2)))
-		first.velocity_x = second.velocity_x = first.velocity_y = second.velocity_y = 0
-		var/impact_speed = first.speed
-		first.speed = second.speed = 0
-		struck.on_collision(obstacle, impact_speed)
+		effects += CALLBACK(struck, TYPE_PROC_REF(/datum/stationtrauma_overmap, on_collision), obstacle, first.motion.speed)
 	for(var/datum/stationtrauma_overmap/space/ship as anything in hulls)
-		if(!QDELETED(ship))
-			ship.pos_x += dx * fraction
-			ship.pos_y += dy * fraction
-			ship.last_update = world.time
+		var/datum/overmap/motion/state = ship.motion
+		state.place(state.pos_x + dx * fraction, state.pos_y + dy * fraction, state.course, obstacle ? 0 : state.velocity_x, obstacle ? 0 : state.velocity_y, timestamp)

@@ -179,7 +179,7 @@
 			var/obj/docking_port/stationary/stationtrauma_space_site/standard/berth = slot.active_berth
 			if(!berth)
 				continue
-			if(!add_port(berth) || !(berth.ship.overmap in members))
+			if(!add_port(berth) || !(berth.ship.overmap_ship?.navigation in members))
 				return FALSE
 			for(var/datum/stationtrauma_dock_route/route as anything in berth.routes)
 				var/list/path = list()
@@ -396,7 +396,8 @@
 
 /** Compound enumeration is scoped to the root's current native operation. */
 /obj/docking_port/mobile/stationtrauma_space/return_ordered_turfs(_x, _y, _z, _dir)
-	var/datum/stationtrauma_carrier_movement/movement = overmap?.carrier_relocation
+	var/datum/stationtrauma_overmap/space/navigation = overmap_ship?.navigation
+	var/datum/stationtrauma_carrier_movement/movement = navigation?.carrier_relocation
 	if(movement?.root.vessel == src && movement.native_enumeration)
 		if(_x == movement.origin.x && _y == movement.origin.y && _z == movement.origin.z && _dir == movement.direction)
 			return movement.source.Copy()
@@ -405,21 +406,23 @@
 	return ..()
 
 /obj/docking_port/mobile/stationtrauma_space/preflight_check(list/old_turfs, list/new_turfs, list/areas_to_move, list/underlying_areas, rotation)
-	var/datum/stationtrauma_docking_layers/layers = overmap?.docking_relocation
+	var/datum/stationtrauma_overmap/space/navigation = overmap_ship?.navigation
+	var/datum/stationtrauma_docking_layers/layers = navigation?.docking_relocation
 	if(layers)
 		return layers.preflight(old_turfs, new_turfs, areas_to_move, underlying_areas, rotation)
 	return ..()
 
 /obj/docking_port/mobile/stationtrauma_space/takeoff(list/old_turfs, list/new_turfs, list/moved_atoms, rotation, movement_direction, obj/docking_port/stationary/old_dock, area/fallback_area, list/shuttle_depths)
-	var/datum/stationtrauma_docking_layers/layers = overmap?.docking_relocation
+	var/datum/stationtrauma_overmap/space/navigation = overmap_ship?.navigation
+	var/datum/stationtrauma_docking_layers/layers = navigation?.docking_relocation
 	layers?.capture()
 	. = ..()
 	layers?.after_copy()
-	var/datum/stationtrauma_carrier_movement/movement = overmap?.carrier_relocation
+	var/datum/stationtrauma_carrier_movement/movement = navigation?.carrier_relocation
 	if(movement?.root.vessel == src)
 		movement.after_takeoff()
-	if(overmap?.planet_flight?.departing)
-		overmap.planet_flight.moved(layers?.target)
+	if(navigation?.planet_flight?.departing)
+		navigation.planet_flight.moved(layers?.target)
 
 /** Retain one native move, independent ownership and the existing movement callback contract. */
 /datum/stationtrauma_overmap/space/proc/relocate_carrier(obj/docking_port/stationary/target, datum/callback/before_takeoff)

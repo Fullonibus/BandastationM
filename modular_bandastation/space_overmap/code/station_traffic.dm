@@ -134,7 +134,7 @@
 /// Used by both consoles and the server to reject a stale request or expired clearance.
 /datum/stationtrauma_station_docking_request/proc/is_current()
 	return world.time < expires_at && !QDELETED(sector) && !QDELETED(requester) && !QDELETED(requester.vessel) \
-		&& requester.sector == sector && requester.vessel.overmap == requester && requester.vessel.shuttle_id == ship_id \
+		&& requester.sector == sector && requester.vessel.get_navigation() == requester && requester.vessel.shuttle_id == ship_id \
 		&& sector.ships[ship_id] == requester && sector.station_docking_requests[ship_id] == src \
 		&& !QDELETED(target) && requester.selected_destination == target.id && requester.knows_site(target) \
 		&& (!assigned_berth || (sector.is_station_berth(assigned_berth) && !assigned_berth.failed && assigned_berth.docking_target == target && assigned_berth.docking_owner == requester))
@@ -214,7 +214,7 @@
 /// A request follows a charted object. A busy compatible berth can become free before the dispatcher answers.
 /datum/stationtrauma_overmap/space/proc/can_request_station_docking(datum/stationtrauma_overmap_site/space/docking_target/target)
 	var/datum/stationtrauma_overmap_sector/space/home = sector
-	if(!istype(target) || !istype(home) || !knows_site(target) || target.failed || QDELETED(vessel) || vessel.overmap != src \
+	if(!istype(target) || !istype(home) || !knows_site(target) || target.failed || QDELETED(vessel) || vessel.get_navigation() != src \
 		|| home.ships[vessel.shuttle_id] != src || target.id != selected_destination || docked || preparing || relocating || ship_docking || jump_target \
 		|| istype(boarding_attempt, /datum/stationtrauma_boarding_attempt/station))
 		return FALSE

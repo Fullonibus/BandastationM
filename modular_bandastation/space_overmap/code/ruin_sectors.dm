@@ -5,11 +5,12 @@
 	/// Crew-facing chart name for this imported ruin.
 	var/overmap_name
 
-/// Ruin template keys already charted by any sector; templates load only on approach, so `loaded` cannot guard this round.
-GLOBAL_LIST_EMPTY(stationtrauma_charted_ruins)
+/datum/controller/subsystem/overmap
+	/// Templates charted across all sectors; the physical map loads on approach.
+	VAR_PRIVATE/list/charted_ruin_templates = list()
 
 /** Only reviewed local templates participate; native blacklists and round duplicate limits still apply. */
-/datum/stationtrauma_overmap_sector/space/proc/load_ruin_sector(count = 6)
+/datum/controller/subsystem/overmap/proc/chart_ruins(datum/stationtrauma_overmap_sector/space/sector, count)
 	var/list/approved = list(
 		/datum/map_template/ruin/space/oldstation = "Древняя космическая станция",
 		/datum/map_template/ruin/space/deep_storage = "Автономный бункер",
@@ -31,7 +32,7 @@ GLOBAL_LIST_EMPTY(stationtrauma_charted_ruins)
 		if(istype(template, /datum/map_template/ruin/space/expedition))
 			var/datum/map_template/ruin/space/expedition/imported = template
 			approved[template.type] = imported.overmap_name
-		if(approved[template.type] && !template.unpickable && (!template.loaded || template.allow_duplicates) && !GLOB.stationtrauma_charted_ruins[key])
+		if(approved[template.type] && !template.unpickable && (!template.loaded || template.allow_duplicates) && !charted_ruin_templates[key])
 			candidates[key] = template
 	if(!length(candidates))
 		stack_trace("No eligible expedition ruins; check space ruin blacklists and already loaded templates")
@@ -42,21 +43,25 @@ GLOBAL_LIST_EMPTY(stationtrauma_charted_ruins)
 		var/key = pick(candidates)
 		var/datum/map_template/ruin/template = candidates[key]
 		candidates -= key
-		GLOB.stationtrauma_charted_ruins[key] = TRUE
-		var/datum/stationtrauma_overmap_site/space/site = new
-		// prefixed: site IDs stay unique across systems, which share research markers and contracts
-		site.id = "[id]_expedition_[index]"
-		site.name = approved[template.type]
-		var/list/position = random_position(600, 1700, 350)
-		site.pos_x = position[1]
-		site.pos_y = position[2]
-		site.discovered = FALSE
-		site.needs_scan = TRUE
-		site.map_loader = CALLBACK(src, PROC_REF(load_ruin_site), site, index, key, template)
-		sites[site.id] = site
-		// Reserve separate moorings around the ruin for standard hulls.
-		add_pads(site, 4)
+		charted_ruin_templates[key] = TRUE
+		sector.chart_ruin(index, key, template, approved[template.type])
 	return TRUE
+
+/** Place a reserved ruin and its approaches on this sector's chart. */
+/datum/stationtrauma_overmap_sector/space/proc/chart_ruin(index, key, datum/map_template/ruin/template, chart_name)
+	var/datum/stationtrauma_overmap_site/space/site = new
+	// prefixed: site IDs stay unique across systems, which share research markers and contracts
+	site.id = "[id]_expedition_[index]"
+	site.name = chart_name
+	var/list/position = random_position(600, 1700, 350)
+	site.pos_x = position[1]
+	site.pos_y = position[2]
+	site.discovered = FALSE
+	site.needs_scan = TRUE
+	site.map_loader = CALLBACK(src, PROC_REF(load_ruin_site), site, index, key, template)
+	sites[site.id] = site
+	// Reserve separate moorings around the ruin for standard hulls.
+	add_pads(site, 4)
 
 /** Load one charted ruin on its own level, berthing the approach right beside it, level with its entrance airlock. */
 /datum/stationtrauma_overmap_sector/space/proc/load_ruin_site(datum/stationtrauma_overmap_site/space/site, index, key, datum/map_template/ruin/template)

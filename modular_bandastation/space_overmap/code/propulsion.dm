@@ -469,7 +469,7 @@
 	var/obj/docking_port/mobile/stationtrauma_space/ship = engine.connected_ship
 	if(!ship.engines_running)
 		return
-	var/datum/stationtrauma_overmap/space/map = ship.overmap
+	var/datum/stationtrauma_overmap/space/map = ship.get_navigation()
 	var/load = map?.commanded_thrust() || 0
 	var/obj/machinery/atmospherics/components/binary/stationtrauma_fusion_core/reactor = core?.resolve()
 	var/gas_type = reactor?.propellant_gas || /datum/gas/plasma
@@ -564,12 +564,12 @@
 
 /obj/machinery/computer/stationtrauma_engine_console/ui_data(mob/user)
 	var/obj/docking_port/mobile/stationtrauma_space/ship = vessel()
-	if(!ship?.overmap)
+	if(!ship?.get_navigation())
 		return list("missing" = TRUE)
 	var/list/engines = list()
 	for(var/obj/machinery/power/shuttle_engine/engine as anything in sortTim(ship.engine_list.Copy(), GLOBAL_PROC_REF(cmp_stationtrauma_engine_position)))
 		var/obj/machinery/atmospherics/components/unary/ship_engine_heater/feed = engine.combustion_feed?.resolve()
-		var/thrust = round(ship.overmap.engine_output(engine) * 100)
+		var/thrust = round(ship.engine_output(engine) * 100)
 		var/status
 		if(!engine.crew_enabled)
 			status = "Отключено с пульта"
@@ -594,7 +594,7 @@
 		))
 	return list(
 		"engines_running" = ship.engines_running,
-		"total" = round(ship.overmap.engine_fraction() * 100),
+		"total" = round(ship.get_navigation().engine_fraction() * 100),
 		"engines" = engines,
 	)
 
@@ -606,5 +606,26 @@
 	var/obj/machinery/power/shuttle_engine/engine = locate(params["id"]) in ship?.engine_list
 	if(!engine)
 		return FALSE
+	ship.get_navigation()?.advance()
 	engine.crew_enabled = !engine.crew_enabled
 	return TRUE
+
+/** Apply the single ship-wide regulator to the combined output of the working nozzles. */
+/obj/docking_port/mobile/stationtrauma_space/proc/delivered_engine_power(regulated = TRUE)
+	var/limit = regulated ? combat_engine_limit(available = !engines_running) : 1
+	if(!limit)
+		return 0
+	var/power = 0
+	for(var/obj/machinery/power/shuttle_engine/engine as anything in engine_list)
+		power += engine.engine_power * engine_output(engine, regulated = FALSE)
+	return power * limit
+
+/** Share of one intact engine's nominal power; gas-fed nozzles depend on their delivered feed. */
+/obj/docking_port/mobile/stationtrauma_space/proc/engine_output(obj/machinery/power/shuttle_engine/engine, regulated = TRUE)
+	if(QDELETED(engine) || !engine.crew_enabled || !engine.anchored || engine.engine_state != initial(engine.engine_state) || (engine.machine_stat & BROKEN) || engine.get_integrity() <= 0)
+		return 0
+	var/limit = regulated ? combat_engine_limit(available = !engines_running) : 1
+	if(!engine.requires_combustion)
+		return limit
+	var/obj/machinery/atmospherics/components/unary/ship_engine_heater/feed = engine.combustion_feed?.resolve()
+	return (feed?.propulsion_fraction() || 0) * limit

@@ -1,25 +1,29 @@
 /datum/stationtrauma_overmap/space
 	/// Stoppable completion timer for the current bluespace jump.
 	var/jump_timer
-	/// Destination sector ID while a bluespace jump is pending.
-	var/jump_target
+	/// Exact resident system selected when the drive began warming up.
+	var/datum/stationtrauma_overmap_sector/space/jump_target
+	/// Helm order and moored hulls whose radar returns were withdrawn at warmup.
+	var/jump_revision
+	var/list/jump_members
 	/// Native hyperspace effect phase, or NONE outside a jump.
 	var/jump_phase = NONE
 	/// Owned stoppable timers for intermediate hyperspace effects.
 	var/list/jump_effect_timers = list()
 
 /** Only charted links between resident sectors can be used; a physical dock must first be released. */
-/datum/stationtrauma_overmap/space/proc/can_jump(id)
+/datum/stationtrauma_overmap/space/proc/can_jump(id, completing = FALSE, list/assembly, list/moving_sites)
 	if(quiet_phase)
 		return FALSE
 	if(!istext(id))
 		return FALSE
 	var/datum/stationtrauma_overmap_sector/space/origin = sector
-	var/datum/stationtrauma_overmap_sector/space/target = SSstationtrauma_space_voyage.sectors[id]
+	var/datum/stationtrauma_overmap_sector/space/target = SSovermap.get_sector(id)
 	return istype(origin) && !QDELETED(target) && target != origin && origin.ready && target.ready \
-		&& SSstationtrauma_space_voyage.sectors[origin.id] == origin && (id in origin.jump_routes) \
-		&& is_operational() && origin.ships[vessel.shuttle_id] == src && !target.ships[vessel.shuttle_id] \
-		&& !preparing && !relocating && !docked && !ship_docking && !connection.active && carrier_transfer_ready(target) \
+		&& SSovermap.get_sector(origin.id) == origin && (id in origin.jump_routes) \
+		&& is_operational() && (completing ? preparing && jump_target == target : !preparing && !jump_target) \
+		&& !relocating && !docked && !ship_docking && !connection.active && !carrier_busy() \
+		&& SSovermap.can_transfer_ships(origin, target, assembly || carrier_tree(), moving_sites) \
 		&& !QDELETED(flight_berth) && vessel.z == flight_berth.z && jump_drive()
 
 /** Serialize charted resident sectors available from the current jump network node. */
@@ -27,7 +31,7 @@
 	var/list/routes = list()
 	var/datum/stationtrauma_overmap_sector/space/current = sector
 	for(var/id in current?.jump_routes)
-		var/datum/stationtrauma_overmap_sector/space/target = SSstationtrauma_space_voyage.sectors[id]
+		var/datum/stationtrauma_overmap_sector/space/target = SSovermap.get_sector(id)
 		if(!QDELETED(target) && target.ready)
 			routes += list(list("id" = id, "name" = target.name, "available" = jump_ready(id)))
 	return routes
@@ -39,11 +43,12 @@
 	command_course(ordered_course)
 	braking = FALSE
 	arrival_pending = FALSE
-	status = "Зарядка блюспейс-привода"
 	preparing = TRUE
-	jump_target = id
+	jump_target = SSovermap.get_sector(id)
+	jump_revision = control_revision
+	jump_members = carrier_tree()
 	set_jump_phase(HYPERSPACE_WARMUP, id, control_revision)
-	for(var/datum/stationtrauma_overmap/space/member as anything in carrier_tree())
+	for(var/datum/stationtrauma_overmap/space/member as anything in jump_members)
 		sector.purge_sensor_traces(member.vessel.shuttle_id, member)
 	start_bluespace_ambience()
 	jump_effect_timers += addtimer(CALLBACK(src, PROC_REF(set_jump_phase), HYPERSPACE_LAUNCH, id, control_revision), ST_SPACE_JUMP_WARMUP, TIMER_STOPPABLE)
@@ -53,9 +58,16 @@
 
 /** Reuse native shuttle audio, ripples and acceleration feedback on the current hull only. */
 /datum/stationtrauma_overmap/space/proc/set_jump_phase(phase, id, revision)
-	if(jump_target != id || revision != control_revision || !is_operational())
+	if(jump_target?.id != id || revision != control_revision || !is_operational())
 		return FALSE
 	jump_phase = phase
+	switch(phase)
+		if(HYPERSPACE_WARMUP)
+			status = "Зарядка блюспейс-привода"
+		if(HYPERSPACE_LAUNCH)
+			status = "Полёт в блюспейсе"
+		if(HYPERSPACE_END)
+			status = "Выход из блюспейса"
 	vessel.remove_ripples()
 	if(phase != HYPERSPACE_LAUNCH)
 		vessel.create_ripples(flight_berth, phase == HYPERSPACE_WARMUP ? ST_SPACE_JUMP_WARMUP : HYPERSPACE_END_TIME)
@@ -88,6 +100,8 @@
 
 /** Cancel owned jump timers and restore the current hull visual state. */
 /datum/stationtrauma_overmap/space/proc/cancel_jump()
+	if(!jump_target && isnull(jump_revision))
+		return
 	if(jump_timer)
 		deltimer(jump_timer)
 		jump_timer = null
@@ -99,42 +113,33 @@
 			vessel.hyperspace_sound(HYPERSPACE_END, vessel.shuttle_areas)
 		vessel?.remove_ripples()
 		jump_phase = NONE
-	if(jump_target)
-		jump_target = null
-		preparing = FALSE
+	jump_target = null
+	jump_revision = null
+	jump_members = null
+	preparing = FALSE
 	if(is_operational())
 		update_parallax()
+		sync_carrier()
 
-/** No yield between registry removal and arrival: peers can never see the hull in both sectors. */
+/// A stopped or superseded timer cannot finish a newer order to the same system.
 /datum/stationtrauma_overmap/space/proc/finish_jump(id, revision)
-	if(jump_target != id)
+	if(isnull(jump_revision) || jump_revision != revision || (jump_target && jump_target.id != id))
 		return FALSE
-	jump_timer = null
-	preparing = FALSE
-	if(control_revision != revision || !can_jump(id))
+	if(!QDELETED(jump_target) && SSovermap.transfer_ships(src, jump_target, revision))
+		return TRUE
+	if(jump_revision == revision)
 		stop("Блюспейс-прыжок отменён")
-		return FALSE
-	cancel_jump()
-	var/datum/stationtrauma_overmap_sector/space/target = SSstationtrauma_space_voyage.sectors[id]
-	var/list/arrival = target.arrival_point(sector)
-	clear_encounters()
-	if(!transfer_carrier_sector(target))
-		stop("Блюспейс-прыжок не выполнен")
-		return FALSE
-	var/obj/machinery/stationtrauma_bluespace_drive/drive = jump_drive()
-	drive?.spend_charge()
-	selected_destination = null
-	prepared_site = null
-	pos_x = encounter_x = arrival ? arrival[1] : target.entry_x
-	pos_y = encounter_y = arrival ? arrival[2] : target.entry_y
-	trip_distance = travelled = 0
-	stop("Блюспейс-переход завершён: [target.name]")
-	sync_carrier()
-	for(var/datum/stationtrauma_overmap/space/member as anything in carrier_tree())
-		for(var/obj/machinery/console as anything in member.vessel.overmap_consoles)
-			console.update_static_data_for_all_viewers()
-	navigation_notice("Прибытие в систему: [target.name].")
-	return TRUE
+	return FALSE
+
+/// Only an initiator owns timers. A moored helm follows its physical carrier chain for telemetry.
+/datum/stationtrauma_overmap/space/proc/jump_owner()
+	RETURN_TYPE(/datum/stationtrauma_overmap/space)
+	if(!jump_phase)
+		return null
+	var/datum/stationtrauma_overmap/space/owner = src
+	while(owner && !owner.jump_target)
+		owner = owner.carrier_host()
+	return owner
 
 /** Powered, charged bluespace drive aboard the hull, or null. */
 /datum/stationtrauma_overmap/space/proc/jump_drive()
@@ -226,3 +231,7 @@
 /datum/stationtrauma_overmap/space/proc/jump_progress()
 	var/left = jump_timer ? timeleft(jump_timer) : null
 	return isnull(left) ? null : clamp(1 - left / ST_SPACE_JUMP_TIME, 0, 1)
+
+/// Console countdowns use seconds, while the native drive timer measures deciseconds.
+/datum/stationtrauma_overmap/space/proc/jump_seconds_left()
+	return jump_timer ? max(0, timeleft(jump_timer)) / (1 SECONDS) : null

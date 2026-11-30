@@ -57,11 +57,11 @@
 	if(istype(ship) && istype(target))
 		if(ship == target)
 			return TRUE
-		return ship.overmap?.ship_in_sensor_contact(target.overmap, established)
+		return ship.get_navigation()?.ship_in_sensor_contact(target.get_navigation(), established)
 	if(istype(ship) && target_is_bridge)
-		return !!ship.overmap?.sector
+		return !!ship.get_navigation()?.sector
 	if(istype(target) && is_station_level(z) && istype(get_area(src), /area/station/command/bridge))
-		return !!target.overmap?.sector
+		return !!target.get_navigation()?.sector
 	return stationtrauma_comms_sector(src) == stationtrauma_comms_sector(pad)
 
 /**
@@ -70,7 +70,7 @@
  * An established link needs only the range: two silent hulls would otherwise lose a call once the contact ages out.
  */
 /datum/stationtrauma_overmap/space/proc/ship_in_sensor_contact(datum/stationtrauma_overmap/space/other, established)
-	if(QDELETED(other) || !sector || other.sector != sector || (other.pos_x - pos_x) ** 2 + (other.pos_y - pos_y) ** 2 > sensor_range ** 2)
+	if(QDELETED(other) || !sector || other.sector != sector || (other.motion.pos_x - motion.pos_x) ** 2 + (other.motion.pos_y - motion.pos_y) ** 2 > sensor_range ** 2)
 		return FALSE
 	if(established)
 		return TRUE
@@ -86,16 +86,15 @@
 	if(!position)
 		return null
 	if(is_station_level(position.z))
-		return SSstationtrauma_space_voyage.sectors["epsilon_eridani"]
+		return SSovermap.get_sector("epsilon_eridani")
 	if(istype(get_area(position), /area/shuttle/stationtrauma_space))
 		var/obj/docking_port/mobile/stationtrauma_space/ship = SSshuttle.get_containing_shuttle(position)
 		if(istype(ship))
-			return ship.overmap?.sector || ship
-	for(var/datum/stationtrauma_lost_space/loss as anything in GLOB.stationtrauma_lost_spaces)
-		if(loss.level?.z_value == position.z)
-			return SSstationtrauma_space_voyage.sectors[loss.sector_id]
-	for(var/sector_id in SSstationtrauma_space_voyage.sectors)
-		var/datum/stationtrauma_overmap_sector/space/sector = SSstationtrauma_space_voyage.sectors[sector_id]
+			return ship.get_navigation()?.sector || ship
+	var/datum/stationtrauma_lost_space/loss = SSovermap.get_rescue_level(position.z)
+	if(loss)
+		return SSovermap.get_sector(loss.sector_id)
+	for(var/datum/stationtrauma_overmap_sector/space/sector as anything in SSovermap.get_sectors())
 		for(var/ship_id in sector.ships)
 			var/datum/stationtrauma_overmap/space/navigation = sector.ships[ship_id]
 			if(position.z in navigation.flight_levels)
@@ -116,7 +115,7 @@
 		return FALSE
 	if(origin_turf.z == destination_turf.z)
 		return TRUE
-	var/datum/home = SSstationtrauma_space_voyage.sectors["epsilon_eridani"]
+	var/datum/home = SSovermap.get_sector("epsilon_eridani")
 	return (stationtrauma_comms_sector(origin_turf) || home) == (stationtrauma_comms_sector(destination_turf) || home)
 
 /** A call that drifted out of reach drops like a lost connection. */
@@ -135,7 +134,8 @@
  */
 /obj/item/extraction_pack/interact_with_atom(atom/interacting_with, mob/living/user, list/modifiers)
 	var/atom/movable/beacon = beacon_ref?.resolve()
-	if(beacon && ismovable(interacting_with) && isturf(interacting_with.loc) && SSmapping.current_map?.space_overmap 		&& (stationtrauma_planet_air(interacting_with.z) || !stationtrauma_comms_in_range(interacting_with, beacon)))
+	if(beacon && ismovable(interacting_with) && isturf(interacting_with.loc) && SSmapping.current_map?.space_overmap \
+		&& (SSovermap?.get_planet_level_air(interacting_with.z) || !stationtrauma_comms_in_range(interacting_with, beacon)))
 		balloon_alert(user, "маяк вне досягаемости!")
 		return ITEM_INTERACT_BLOCKING
 	return ..()
@@ -155,7 +155,7 @@
 	if(!station_pad)
 		return
 	aas_config_announce(/datum/aas_config_entry/stationtrauma_ship_holocall, list(
-		"SHIP" = ship.overmap?.public_ship_label() || "неизвестное судно",
+		"SHIP" = ship.get_navigation()?.public_ship_label() || "неизвестное судно",
 		"LOCATION" = get_area_name(station_pad, TRUE),
 	), station_pad, list(RADIO_CHANNEL_COMMAND, RADIO_CHANNEL_EXPEDITION))
 

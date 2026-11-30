@@ -83,7 +83,7 @@ ADMIN_VERB(configure_away_missions, R_ADMIN, "Авейки — управлен�
 			break
 		var/obj/docking_port/mobile/stationtrauma_space/vessel
 		try
-			vessel = SSstationtrauma_space_voyage.load_ship_template(map_path, check, new_instance = TRUE)
+			vessel = SSovermap.load_ship_template(map_path, check, new_instance = TRUE)
 		catch(var/exception/failure)
 			log_mapping("Admin away mission [name] failed to load: [failure]")
 		if(QDELETED(vessel))
@@ -97,6 +97,6 @@ ADMIN_VERB(configure_away_missions, R_ADMIN, "Авейки — управлен�
 
 /** Recheck authorization and the live limit after native map loading has yielded. */
 /datum/roundstart_away_mission/proc/validate_admin_away_spawn(client/administrator, obj/docking_port/mobile/stationtrauma_space/vessel)
-	return SSjob.can_manage_away_missions(administrator) && SSticker.IsRoundInProgress() && length(get_loaded_ships()) <= get_instance_limit() && find_latejoin_spawn(vessel)
+	return SSjob.can_manage_away_missions(administrator) && SSticker.IsRoundInProgress() && length(get_loaded_ships()) < get_instance_limit() && find_latejoin_spawn(vessel)
 
 #undef MAX_AWAY_MISSION_COPIES

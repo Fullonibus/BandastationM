@@ -50,31 +50,32 @@
 	return ..()
 
 /obj/docking_port/mobile/stationtrauma_space/initiate_docking(obj/docking_port/stationary/new_dock, movement_direction, force = FALSE, datum/callback/before_takeoff)
-	if(orbital_only || !overmap?.relocating || overmap.docking_relocation \
-		|| (overmap.carrier_relocation && overmap.carrier_relocation.root.vessel != src))
+	var/datum/stationtrauma_overmap/space/navigation = overmap_ship?.navigation
+	if(orbital_only || !navigation?.relocating || navigation.docking_relocation \
+		|| (navigation.carrier_relocation && navigation.carrier_relocation.root.vessel != src))
 		return DOCKING_BLOCKED
-	var/datum/stationtrauma_overmap_site/space/site = overmap.selected_docking_site()
+	var/datum/stationtrauma_overmap_site/space/site = navigation.selected_docking_site()
 	// A ship pair's own anchor is the first hull's flush berth; a seam anchor never receives a hull.
-	var/pair_berth = overmap.ship_docking && new_dock == overmap.ship_docking.anchor
+	var/pair_berth = navigation.ship_docking && new_dock == navigation.ship_docking.anchor
 	var/obj/docking_port/stationary/selected_berth = site?.berth
 	if(istype(selected_berth, /obj/docking_port/stationary/stationtrauma_space_station/standard))
 		var/obj/docking_port/stationary/stationtrauma_space_station/standard/slot = selected_berth
 		selected_berth = slot.active_berth
-	if(new_dock != overmap.flight_berth && !pair_berth && ((!site?.landing && !site?.physical_docking) || selected_berth != new_dock || !permits_docking(site)))
+	if(new_dock != navigation.flight_berth && !pair_berth && ((!site?.landing && !site?.physical_docking) || selected_berth != new_dock || !permits_docking(site)))
 		return DOCKING_BLOCKED
 	var/datum/stationtrauma_docking_layers/layers = new(src, new_dock, before_takeoff)
 	if(!layers.build())
 		qdel(layers)
 		return DOCKING_BLOCKED
-	overmap.docking_relocation = layers
+	navigation.docking_relocation = layers
 	var/result
 	var/exception/movement_failure
 	try
 		result = ..(new_dock, movement_direction, FALSE, CALLBACK(layers, TYPE_PROC_REF(/datum/stationtrauma_docking_layers, commit)))
 	catch(var/exception/failure)
 		movement_failure = failure
-	if(!QDELETED(overmap))
-		overmap.docking_relocation = null
+	if(!QDELETED(navigation))
+		navigation.docking_relocation = null
 	qdel(layers)
 	if(movement_failure)
 		throw movement_failure
@@ -82,16 +83,17 @@
 
 /** Reused by native docking before and after its yielding preflight; never trample players or their construction. */
 /obj/docking_port/mobile/stationtrauma_space/check_dock(obj/docking_port/stationary/target, silent = FALSE)
+	var/datum/stationtrauma_overmap/space/navigation = overmap_ship?.navigation
 	if(orbital_only || !..())
 		return FALSE
-	if(overmap?.docking_relocation && !overmap.docking_relocation.validate())
+	if(navigation?.docking_relocation && !navigation.docking_relocation.validate())
 		return FALSE
 	if(istype(target, /obj/docking_port/stationary/stationtrauma_space_site/standard))
 		var/obj/docking_port/stationary/stationtrauma_space_site/standard/berth = target
 		berth.preflight_problem = berth.route_problem(src)
 		if(berth.preflight_problem)
 			return FALSE
-	var/datum/stationtrauma_carrier_movement/movement = overmap?.carrier_relocation
+	var/datum/stationtrauma_carrier_movement/movement = navigation?.carrier_relocation
 	if(movement?.root.vessel == src)
 		return movement.validate()
 	if(istype(target, /obj/docking_port/stationary/stationtrauma_space_site/standard))
@@ -233,7 +235,7 @@
 		return FALSE
 	// Public sail() refuses a preparing or coupled hull; this phase has already committed its physical release.
 	helm_engaged = TRUE
-	last_update = world.time
+	motion.last_update = world.time
 	update_parallax()
 	while(world.time - approach_started < approach_duration)
 		shake_crew()
@@ -241,7 +243,6 @@
 		if(QDELETED(src) || revision != control_revision || !is_operational() || !vessel.engines_running || engine_fraction() <= 0)
 			return FALSE
 		advance()
-		sync_carrier()
 	return revision == control_revision
 
 /** Strength of atmospheric flight from 0 to 1: it builds through the middle half of a descent or ascent and peaks halfway. */

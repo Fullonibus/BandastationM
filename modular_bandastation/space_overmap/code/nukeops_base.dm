@@ -72,17 +72,21 @@
 	sites[approach.id] = approach
 
 /// Load the flight hull only after the corresponding lazy base and its private approach are available.
-/datum/controller/subsystem/stationtrauma_space_voyage/proc/load_nukeops_shershen()
+/datum/controller/subsystem/overmap/proc/load_nukeops_shershen()
 	RETURN_TYPE(/obj/docking_port/mobile/stationtrauma_space/nukeops)
-	var/datum/stationtrauma_overmap_sector/space/home/home = sectors["epsilon_eridani"]
+	var/datum/stationtrauma_overmap_sector/space/home/home = get_sector("epsilon_eridani")
 	if(!SSmapping.current_map?.space_overmap?["nukeops"] || !home?.ready)
 		return null
 	var/datum/turf_reservation/base = SSmapping.lazy_load_template(LAZY_TEMPLATE_KEY_NUKIEBASE)
 	var/load_deadline = world.time + 30 SECONDS
-	UNTIL(!loading_ship_template || QDELETED(home) || world.time >= load_deadline)
-	if(QDELETED(base) || QDELETED(home) || loading_ship_template)
+	UNTIL(!is_loading_ship() || QDELETED(home) || world.time >= load_deadline)
+	if(QDELETED(base) || QDELETED(home))
 		return null
+	return run_ship_load(CALLBACK(src, PROC_REF(prepare_nukeops_shershen), home, base))
 
+/// Reserve the base berth and either reuse its live ship or place a new hull in it.
+/datum/controller/subsystem/overmap/proc/prepare_nukeops_shershen(datum/stationtrauma_overmap_sector/space/home/home, datum/turf_reservation/base)
+	PRIVATE_PROC(TRUE)
 	var/obj/machinery/computer/stationtrauma_dock_controller/medium/nukeops_base/berth_controller
 	for(var/obj/machinery/computer/stationtrauma_dock_controller/medium/nukeops_base/controller as anything in SSmachines.get_machines_by_type(/obj/machinery/computer/stationtrauma_dock_controller/medium/nukeops_base))
 		if(get_turf(controller) in base.reserved_turfs)
@@ -94,7 +98,7 @@
 
 	var/datum/stationtrauma_overmap_site/space/nukeops_base/site = berth_controller.owned_slot?.published_site
 	var/obj/docking_port/mobile/stationtrauma_space/nukeops/ship = site?.ship_ref?.resolve()
-	if(!QDELETED(ship) && !QDELETED(ship.overmap))
+	if(!QDELETED(ship) && ship.overmap_ship?.is_registered())
 		return ship
 	ship = null
 	if(QDELETED(site))
@@ -105,16 +109,14 @@
 			log_mapping("The overmap Syndicate base could not publish its berth: [problem]")
 			return null
 
-	loading_ship_template = TRUE
 	try
-		ship = load_stationtrauma_space_ship(
+		ship = load_new_ship(
 			"_maps/map_files/overmap_ships/syndi.dmm",
 			attach_to_sector = TRUE,
 			place_ship = CALLBACK(src, PROC_REF(dock_nukeops_shershen), site),
 		)
 	catch(var/exception/failure)
 		log_mapping("Could not load the overmap Syndicate ship: [failure]")
-	loading_ship_template = FALSE
 	if(QDELETED(ship))
 		if(!QDELETED(berth_controller.owned_slot) && !berth_controller.owned_slot.active_berth)
 			qdel(berth_controller.owned_slot, force = TRUE)
@@ -123,9 +125,10 @@
 		home.register_nukeops_eva(ship)
 	return ship
 
-/datum/controller/subsystem/stationtrauma_space_voyage/proc/dock_nukeops_shershen(datum/stationtrauma_overmap_site/space/nukeops_base/site, obj/docking_port/mobile/stationtrauma_space/nukeops/ship)
-	if(QDELETED(site) || !istype(ship) || QDELETED(ship.overmap))
+/datum/controller/subsystem/overmap/proc/dock_nukeops_shershen(datum/stationtrauma_overmap_site/space/nukeops_base/site, obj/docking_port/mobile/stationtrauma_space/nukeops/ship)
+	var/datum/stationtrauma_overmap/space/navigation = ship?.overmap_ship?.navigation
+	if(QDELETED(site) || !istype(ship) || QDELETED(navigation))
 		return FALSE
 	site.ship_ref = WEAKREF(ship)
 	ship.starting_dock = site.id
-	return ship.overmap.place_starting_dock()
+	return navigation.place_starting_dock()

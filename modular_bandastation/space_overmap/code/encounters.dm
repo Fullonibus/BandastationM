@@ -33,7 +33,7 @@
 			return null
 		var/distance = clearance + (reach - clearance) * rand(50, 75) / 100
 		var/bearing = rand(0, 359)
-		return new /datum/stationtrauma_space_worm(src, ship.pos_x + sin(bearing) * distance, ship.pos_y + cos(bearing) * distance)
+		return new /datum/stationtrauma_space_worm(src, ship.motion.pos_x + sin(bearing) * distance, ship.motion.pos_y + cos(bearing) * distance)
 	var/list/point = random_position(700, 1400, 180, reserve = FALSE)
 	return new /datum/stationtrauma_space_worm(src, point[1], point[2])
 
@@ -64,7 +64,7 @@
 	interference = 0
 	encounter_status = "Маршрут свободен"
 	for(var/datum/stationtrauma_overmap_zone/zone as anything in zones)
-		var/inside = zone.crosses(encounter_x, encounter_y, pos_x, pos_y)
+		var/inside = zone.crosses(encounter_x, encounter_y, motion.pos_x, motion.pos_y)
 		if(!inside)
 			zone_timers -= zone
 			if(zone.kind == "corona")
@@ -86,13 +86,13 @@
 		if(world.time >= zone_timers[zone])
 			var/is_stream = zone.kind == "meteors"
 			// a hull crawling through the belt rarely meets a rock; at full speed (5 units/s) every pass throws one
-			if(is_stream || prob(clamp(20 + speed * 16, 20, 100)))
-				launch_debris(is_stream || prob(10), is_stream ? zone.direction : course)
-			var/interval = is_stream ? rand(35, 70) : rand(60, 110) / clamp(1 + speed / 5, 1, 3)
+			if(is_stream || prob(clamp(20 + motion.speed * 16, 20, 100)))
+				launch_debris(is_stream || prob(10), is_stream ? zone.direction : motion.course)
+			var/interval = is_stream ? rand(35, 70) : rand(60, 110) / clamp(1 + motion.speed / 5, 1, 3)
 			zone_timers[zone] = world.time + interval SECONDS
 		encounter_status = "[zone.name]: опасность столкновения с обломками"
-	encounter_x = pos_x
-	encounter_y = pos_y
+	encounter_x = motion.pos_x
+	encounter_y = motion.pos_y
 	update_exterior_contacts()
 
 /** Notify the crew. Optional shipboard alarms play in the vessel's own compartments. */
@@ -118,23 +118,23 @@
 /datum/stationtrauma_overmap/space/proc/terrain_data()
 	var/list/chart = list()
 	for(var/datum/stationtrauma_overmap_terrain/terrain as anything in contacts)
-		var/list/point = terrain.nearest(pos_x, pos_y)
-		if(terrain.blocking && (point[1] - pos_x) ** 2 + (point[2] - pos_y) ** 2 <= sensor_range ** 2)
+		var/list/point = terrain.nearest(motion.pos_x, motion.pos_y)
+		if(terrain.blocking && (point[1] - motion.pos_x) ** 2 + (point[2] - motion.pos_y) ** 2 <= sensor_range ** 2)
 			chart += list(list("x" = terrain.pos_x, "y" = terrain.pos_y, "end_x" = terrain.end_x, "end_y" = terrain.end_y))
 	return chart
 
 /** Cancel objects before a native relocation or safe docking, retaining chart and salvage state. */
-/datum/stationtrauma_overmap/space/proc/clear_encounters()
+/datum/stationtrauma_overmap/space/proc/clear_encounters(list/departing_contacts = contacts)
 	clear_worm_projections()
 	for(var/obj/effect/meteor/meteor as anything in live_meteors)
 		UnregisterSignal(meteor, COMSIG_QDELETING)
 	QDEL_LIST(live_meteors)
-	for(var/datum/stationtrauma_overmap_terrain/asteroid/rock in contacts)
+	for(var/datum/stationtrauma_overmap_terrain/asteroid/rock in departing_contacts)
 		rock.hide(src)
 	zone_timers.Cut()
 	set_solar_glow(0)
-	encounter_x = pos_x
-	encounter_y = pos_y
+	encounter_x = motion.pos_x
+	encounter_y = motion.pos_y
 	sensor_range = 600
 	interference = 0
 	encounter_status = "Маршрут свободен"
@@ -144,8 +144,8 @@
  * The plating takes the native weldable wall tearing, so three scorches on one plate open a breach.
  */
 /datum/stationtrauma_overmap/space/proc/solar_heat(datum/stationtrauma_overmap_zone/corona)
-	var/dx = corona.pos_x - pos_x
-	var/dy = corona.pos_y - pos_y
+	var/dx = corona.pos_x - motion.pos_x
+	var/dy = corona.pos_y - motion.pos_y
 	var/heat = clamp(1 - sqrt(dx ** 2 + dy ** 2) / corona.radius, 0, 1)
 	// the light floods in long before the heat bites: blinding at a third of the way in
 	set_solar_glow(min(255, round(255 * heat * 3, 15)))
@@ -172,7 +172,7 @@
 		return
 	// Starlight falls on the whole sun-facing side, so the scorched plate wanders along it.
 	var/spread = rand(-35, 35)
-	var/atom/plate = stationtrauma_navigation_hull_target(vessel, course, 1, dx * cos(spread) - dy * sin(spread), dx * sin(spread) + dy * cos(spread), vessel.preferred_direction)
+	var/atom/plate = stationtrauma_navigation_hull_target(vessel, motion.course, 1, dx * cos(spread) - dy * sin(spread), dx * sin(spread) + dy * cos(spread), vessel.preferred_direction)
 	if(iswallturf(plate))
 		plate.AddComponent(/datum/component/torn_wall)
 	else if(isobj(plate))
@@ -193,7 +193,7 @@
 	var/list/bounds = vessel.return_coords()
 	var/cx = round((bounds[1] + bounds[3]) / 2)
 	var/cy = round((bounds[2] + bounds[4]) / 2)
-	var/rotation = bearing - course + dir2angle(vessel.preferred_direction)
+	var/rotation = bearing - motion.course + dir2angle(vessel.preferred_direction)
 	var/dx = sin(rotation)
 	var/dy = cos(rotation)
 	var/reach = max(vessel.width, vessel.height) / 2 + 10

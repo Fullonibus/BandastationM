@@ -34,9 +34,9 @@
 	host_ship.register()
 	for(var/turf/tile as anything in host_ship.return_turfs())
 		host_ship.underlying_areas_by_turf[tile] = navigation.exterior
-	host_navigation = allocate(/datum/stationtrauma_overmap/space, host_ship)
-	host_ship.overmap = host_navigation
-	STOP_PROCESSING(SSfastprocess, host_navigation)
+	var/datum/overmap/ship/entity = allocate(/datum/overmap/ship, host_ship)
+	entity.navigation = allocate(/datum/stationtrauma_overmap/space, host_ship)
+	host_navigation = entity.navigation
 	host_navigation.exterior = navigation.exterior
 	host_navigation.preparing = FALSE
 	// Movement is the contract here; balanced vacuum prevents unrelated decompression from moving the actors.
@@ -87,7 +87,7 @@
 	engine.anchored = TRUE
 	engine.engine_state = initial(engine.engine_state)
 	engine.connect_to_shuttle(TRUE, vessel)
-	TEST_ASSERT(vessel.overmap.set_engines_running(TRUE), "The real engine must enable the fixture's helm")
+	TEST_ASSERT(vessel.get_navigation().set_engines_running(TRUE), "The real engine must enable the fixture's helm")
 
 /** Remove the actual gas from both hulls so their open test decks cannot produce a decompression gust. */
 /datum/unit_test/overmap_carrier/proc/empty_hull_air(obj/docking_port/mobile/stationtrauma_space/vessel)
@@ -153,8 +153,8 @@
 	navigation.selected_destination = site.docking_target.id
 	TEST_ASSERT(!navigation.request_station_docking(site.docking_target.id), "A forged destination ID must not bypass carrier detection")
 	navigation.selected_destination = null
-	host_navigation.pos_x = 12
-	host_navigation.pos_y = 16
+	host_navigation.motion.pos_x = 12
+	host_navigation.motion.pos_y = 16
 	host_navigation.sync_carrier()
 	var/obj/machinery/computer/stationtrauma_space_navigation/helm = allocate(__IMPLIED_TYPE__, get_turf(ship))
 	helm.connect_to_shuttle(FALSE, ship)
@@ -162,7 +162,7 @@
 	TEST_ASSERT(navigation.knows_site(site), "A fresh carrier observation must reveal its hosted berth")
 	var/list/observation = navigation.ship_observations[host_ship.shuttle_id]
 	TEST_ASSERT_NOTNULL(observation, "The active scan must record the host itself")
-	host_navigation.pos_x += 400
+	host_navigation.motion.pos_x += 400
 	host_navigation.sync_carrier()
 	var/list/remembered_position = navigation.site_position(site)
 	TEST_ASSERT_EQUAL(remembered_position[1], 12, "A hosted destination must use its last observed easting")
@@ -189,7 +189,7 @@
 	TEST_ASSERT_EQUAL(length(helm_data["routes"]), 0, "The pilot chart must hide the expired carrier berth")
 	var/list/clearance_data = helm_data["station_docking"]
 	TEST_ASSERT(!clearance_data["canRequest"] && !helm_data["can_dock"], "Expired controls must not permit requests or native docking")
-	host_navigation.pos_x = 12
+	host_navigation.motion.pos_x = 12
 	host_navigation.sync_carrier()
 	navigation.observe_ships(navigation.sensor_range)
 	TEST_ASSERT(approve_guest(), "A fresh observation and the carrier's command approval must authorize the guest")
@@ -212,13 +212,13 @@
 	var/guest_area_count = length(ship.shuttle_areas)
 	host_navigation.helm_engaged = TRUE
 	host_navigation.throttle = 50
-	host_navigation.last_update = world.time - 1 SECONDS
-	var/previous_x = host_navigation.pos_x
-	host_navigation.process(1)
-	TEST_ASSERT_NOTEQUAL(host_navigation.pos_x, previous_x, "The host must actually advance through virtual space")
-	TEST_ASSERT_EQUAL(navigation.pos_x, host_navigation.pos_x, "A moored guest must follow virtual carrier movement")
-	TEST_ASSERT_EQUAL(navigation.pos_y, host_navigation.pos_y, "The guest must inherit the carrier's virtual northing")
-	TEST_ASSERT_EQUAL(site.pos_x, host_navigation.pos_x, "The berth must follow its moving carrier on the chart")
+	carrier_sector.simulated_until = host_navigation.motion.last_update = world.time - 1 SECONDS
+	var/previous_x = host_navigation.motion.pos_x
+	carrier_sector.advance_to(world.time)
+	TEST_ASSERT_NOTEQUAL(host_navigation.motion.pos_x, previous_x, "The host must actually advance through virtual space")
+	TEST_ASSERT_EQUAL(navigation.motion.pos_x, host_navigation.motion.pos_x, "A moored guest must follow virtual carrier movement")
+	TEST_ASSERT_EQUAL(navigation.motion.pos_y, host_navigation.motion.pos_y, "The guest must inherit the carrier's virtual northing")
+	TEST_ASSERT_EQUAL(site.pos_x, host_navigation.motion.pos_x, "The berth must follow its moving carrier on the chart")
 	host_navigation.stop()
 	var/obj/docking_port/stationary/target = position_carrier_target()
 	var/list/projected = project_assembly(target)
@@ -322,10 +322,8 @@
 	var/datum/stationtrauma_overmap_sector/space/destination_sector
 
 /datum/unit_test/overmap_carrier/sector_transfer/Destroy()
-	if(carrier_sector && SSstationtrauma_space_voyage.sectors[carrier_sector.id] == carrier_sector)
-		SSstationtrauma_space_voyage.sectors -= carrier_sector.id
-	if(destination_sector && SSstationtrauma_space_voyage.sectors[destination_sector.id] == destination_sector)
-		SSstationtrauma_space_voyage.sectors -= destination_sector.id
+	SSovermap.unregister_sector(carrier_sector)
+	SSovermap.unregister_sector(destination_sector)
 	destination_sector = null
 	return ..()
 
@@ -344,8 +342,8 @@
 	destination_sector.ready = TRUE
 	destination_sector.entry_x = 870
 	destination_sector.entry_y = 420
-	SSstationtrauma_space_voyage.sectors[carrier_sector.id] = carrier_sector
-	SSstationtrauma_space_voyage.sectors[destination_sector.id] = destination_sector
+	SSovermap.register_sector(carrier_sector)
+	SSovermap.register_sector(destination_sector)
 	carrier_sector.jump_routes = list(destination_sector.id)
 	var/obj/machinery/stationtrauma_bluespace_drive/drive = allocate(/obj/machinery/stationtrauma_bluespace_drive, locate(host_ship.x, host_ship.y + 2, host_ship.z))
 	drive.charges = 1
@@ -355,8 +353,8 @@
 	var/turf/physical_slot = get_turf(bay)
 	var/datum/stationtrauma_overmap/space/radar_test_target/observer = allocate(__IMPLIED_TYPE__)
 	TEST_ASSERT(carrier_sector.register("jump-observer", observer), "A local observer should register in the departure sector")
-	observer.pos_x = host_navigation.pos_x
-	observer.pos_y = host_navigation.pos_y
+	observer.motion.pos_x = host_navigation.motion.pos_x
+	observer.motion.pos_y = host_navigation.motion.pos_y
 	observer.observe_ships(host_navigation.sensor_range, passive = TRUE)
 	TEST_ASSERT(observer.ship_observations[host_ship.shuttle_id] && observer.ship_observations[ship.shuttle_id], "The observer must see both hulls before the jump")
 	TEST_ASSERT(host_navigation.request_jump(destination_sector.id), "A carrier with a fully moored child and a charged native drive must begin its normal jump")
@@ -368,6 +366,43 @@
 	var/list/guest_data = guest_helm.ui_data()
 	TEST_ASSERT(guest_data["jumping"] && guest_data["jump_eta"] > 0 && !isnull(guest_data["jump_progress"]), "A moored helm must show the carrier's live jump timer")
 	TEST_ASSERT(!guest_data["can_cancel_jump"] && !guest_helm.navigation_command("stop"), "A guest must not cancel the carrier's jump")
+	var/obj/machinery/computer/stationtrauma_bluespace/guest_terminal = allocate(__IMPLIED_TYPE__, get_turf(ship))
+	var/list/terminal_data = guest_terminal.ui_data()
+	TEST_ASSERT_EQUAL(terminal_data["target"], destination_sector.id, "The guest's bluespace terminal must follow its carrier's destination")
+	TEST_ASSERT(!isnull(terminal_data["progress"]) && terminal_data["jump_eta"] > 0 && !terminal_data["can_cancel"], "The guest's terminal must report time and progress without granting drive control")
+	host_navigation.set_jump_phase(HYPERSPACE_LAUNCH, destination_sector.id, host_navigation.control_revision)
+	terminal_data = guest_terminal.ui_data()
+	TEST_ASSERT(terminal_data["jump_status"] == host_navigation.status && terminal_data["jump_status"] != guest_data["status"], "The guest must see the drive change from warmup to flight")
+	var/first_revision = host_navigation.control_revision
+	host_navigation.request_brake()
+	TEST_ASSERT(!host_navigation.jump_target && !navigation.jump_phase, "Cancelling at the carrier must end the guest's warmup")
+	TEST_ASSERT_EQUAL(drive.charges, 1, "Cancellation must leave the charge in the physical drive")
+	TEST_ASSERT(host_navigation.request_jump(destination_sector.id), "The same destination must be selectable after cancellation")
+	var/next_timer = host_navigation.jump_timer
+	TEST_ASSERT(!host_navigation.finish_jump(destination_sector.id, first_revision), "A superseded timer must not finish a new order to the same destination")
+	TEST_ASSERT(host_navigation.jump_timer == next_timer && host_navigation.preparing && navigation.jump_phase, "The new carrier and guest warmup must outlast the stale callback")
+
+	// Another registration claims just the child's ID while the drive is warming up.
+	var/list/guest_chart = navigation.discovered_sites
+	guest_chart |= "departure discovery"
+	destination_sector.pending_ship_levels[ship.shuttle_id] = list(relocation_level.z_value)
+	TEST_ASSERT(!host_navigation.finish_jump(destination_sector.id, host_navigation.control_revision), "A late reservation for the guest must reject the entire assembly")
+	TEST_ASSERT_EQUAL(carrier_sector.get_ship(host_ship.shuttle_id), host_ship.overmap_ship, "Rejected transfer must retain the origin carrier")
+	TEST_ASSERT_EQUAL(carrier_sector.get_ship(ship.shuttle_id), ship.overmap_ship, "Rejected transfer must retain the origin guest")
+	TEST_ASSERT(carrier_sector.sites[site.id] == site && carrier_sector.sites[origin_target.id] == origin_target && site.docking_owner == navigation, "Rejected transfer must retain the origin bay, destination and mooring")
+	TEST_ASSERT(!length(destination_sector.ships) && !length(destination_sector.sites) && !length(destination_sector.ship_charts), "A rejected assembly must not create even a transient destination chart")
+	TEST_ASSERT(navigation.discovered_sites == guest_chart && drive.charges == 1, "The rejected guest must keep its discoveries and the drive its charge")
+	destination_sector.pending_ship_levels -= ship.shuttle_id
+	var/list/remembered_chart = list("destination discovery")
+	destination_sector.ship_charts[ship.shuttle_id] = list(remembered_chart, list(), list())
+	TEST_ASSERT(host_navigation.request_jump(destination_sector.id), "Releasing the conflicting reservation must allow a complete retry")
+	var/obj/machinery/computer/stationtrauma_space_navigation/host_helm = allocate(__IMPLIED_TYPE__, get_turf(host_ship))
+	host_helm.connect_to_shuttle(FALSE, host_ship)
+	// Both charts sent an origin payload; the client has yet to acknowledge it.
+	var/datum/tgui/overmap_chart/host_chart_window = allocate(__IMPLIED_TYPE__, operator, host_helm, "SpaceNavigation")
+	var/datum/tgui/overmap_chart/guest_chart_window = allocate(__IMPLIED_TYPE__, operator, guest_helm, "SpaceNavigation")
+	LAZYADD(host_helm.open_uis, host_chart_window)
+	LAZYADD(guest_helm.open_uis, guest_chart_window)
 	// The four-minute timer is unchanged; invoke its real validated completion without delaying the regression suite.
 	deltimer(host_navigation.jump_timer)
 	TEST_ASSERT(host_navigation.finish_jump(destination_sector.id, host_navigation.control_revision), "The genuine jump completion must transfer the moored assembly")
@@ -386,9 +421,18 @@
 	TEST_ASSERT_EQUAL(get_turf(host_ship), physical_host, "A virtual sector jump must leave the host's physical hull in place")
 	TEST_ASSERT_EQUAL(get_turf(ship), physical_guest, "A virtual sector jump must preserve the carried child's physical hull")
 	TEST_ASSERT_EQUAL(get_turf(bay), physical_slot, "A virtual sector jump must preserve the native berth")
-	TEST_ASSERT_EQUAL(navigation.pos_x, destination_sector.entry_x, "The carried child must inherit the arrival easting")
-	TEST_ASSERT_EQUAL(navigation.pos_y, destination_sector.entry_y, "The carried child must inherit the arrival northing")
+	TEST_ASSERT_EQUAL(navigation.motion.pos_x, destination_sector.entry_x, "The carried child must inherit the arrival easting")
+	TEST_ASSERT_EQUAL(navigation.motion.pos_y, destination_sector.entry_y, "The carried child must inherit the arrival northing")
 	TEST_ASSERT_EQUAL(drive.charges, 0, "One compound jump must spend one carrier drive charge")
+	TEST_ASSERT(navigation.discovered_sites == remembered_chart && !("departure discovery" in navigation.discovered_sites), "A returning guest must restore only its private destination chart")
+	TEST_ASSERT_EQUAL(carrier_sector.ship_charts[ship.shuttle_id][1], guest_chart, "The origin sector must retain the guest's discoveries for its next visit")
+	TEST_ASSERT(!("destination discovery" in host_navigation.discovered_sites), "The carrier must not inherit the guest's discoveries")
+	TEST_ASSERT(host_chart_window.chart_refresh_pending && guest_chart_window.chart_refresh_pending, "Both opening chart windows must retain a full refresh through the ready handshake")
+	var/list/guest_static = guest_helm.ui_static_data()
+	var/list/host_static = host_helm.ui_static_data()
+	TEST_ASSERT(guest_static["sector"] == destination_sector.id && host_static["sector"] == destination_sector.id, "Both consoles must now supply static geography for the destination")
+	LAZYREMOVE(host_helm.open_uis, host_chart_window)
+	LAZYREMOVE(guest_helm.open_uis, guest_chart_window)
 	TEST_ASSERT_EQUAL(traffic.traffic_sector(), destination_sector, "The same physical traffic console must follow its carrier's new sector")
 	TEST_ASSERT(navigation.depart(instant = TRUE), "The carried child must still be able to depart after the sector transfer")
 	navigation.stop()

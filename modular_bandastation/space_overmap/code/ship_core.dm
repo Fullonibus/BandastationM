@@ -1,6 +1,8 @@
-GLOBAL_VAR_INIT(stationtrauma_ship_commissioning, FALSE)
-/// Reuse a flight level if a construction order is cancelled after the level is allocated.
-GLOBAL_VAR_INIT(stationtrauma_available_flight_z, 0)
+/datum/controller/subsystem/overmap
+	/// Only one frame may claim the construction flight level at a time.
+	VAR_PRIVATE/static/commissioning_ship = FALSE
+	/// Reserved until a player-built hull has successfully attached to its sector.
+	VAR_PRIVATE/static/construction_flight_z = 0
 
 /// A player-built ship needs its own APC and power grid.
 /area/shuttle/stationtrauma_space/player
@@ -25,6 +27,12 @@ GLOBAL_VAR_INIT(stationtrauma_available_flight_z, 0)
 	name = "Строительная стоянка"
 	shuttle_id = "stationtrauma_space_construction"
 	hidden = TRUE
+
+/// A converted frame may still own this berth after its overmap registration was rejected.
+/obj/docking_port/stationary/stationtrauma_space_construction/proc/on_hull_deleting(datum/source, force)
+	SIGNAL_HANDLER
+	if(force)
+		qdel(src, force = TRUE)
 
 /datum/stationtrauma_overmap/space
 	/// The construction berth is private to this ship and is never published to the sector.
@@ -69,14 +77,19 @@ GLOBAL_VAR_INIT(stationtrauma_available_flight_z, 0)
 	category = list(RND_CATEGORY_COMPUTER + RND_SUBCATEGORY_COMPUTER_ENGINEERING)
 	departmental_flags = DEPARTMENT_BITFLAG_ENGINEERING
 
-/obj/machinery/computer/stationtrauma_space_navigation
-	circuit = /obj/item/circuitboard/computer/stationtrauma_space_navigation
+/// Flight displays bind to the native hull even before it has a published overmap ship.
+/obj/machinery/computer/overmap_ship_console
+	abstract_type = /obj/machinery/computer/overmap_ship_console
+	generate_map_preview = FALSE
+	/// Both the console and the physical port withdraw this link during teardown.
+	var/obj/docking_port/mobile/stationtrauma_space/vessel
+	/// Powered helms also supply the hull's radar.
+	var/provides_radar = FALSE
 
-/obj/machinery/computer/stationtrauma_space_navigation/on_construction(mob/user)
-	. = ..()
-	var/obj/docking_port/mobile/stationtrauma_space/ship = SSshuttle.get_containing_shuttle(src)
-	if(istype(ship))
-		vessel = ship
+/obj/machinery/computer/stationtrauma_space_navigation
+	parent_type = /obj/machinery/computer/overmap_ship_console
+	generate_map_preview = TRUE
+	circuit = /obj/item/circuitboard/computer/stationtrauma_space_navigation
 
 /// Activates a completed frame or replaces an absent core on a hull of the same class.
 /obj/machinery/computer/stationtrauma_ship_core
@@ -129,15 +142,12 @@ GLOBAL_VAR_INIT(stationtrauma_available_flight_z, 0)
 		if(installed && installed != src)
 			balloon_alert(user, "на корабле уже есть ядро")
 			return null
-		if(commissioned.overmap)
+		if(commissioned.overmap_ship?.is_registered())
 			commissioned.ship_core = WEAKREF(src)
 			balloon_alert(user, "ядро подключено")
 			return commissioned
-	if(GLOB.stationtrauma_ship_commissioning)
-		balloon_alert(user, "уже активируется другой корабль")
-		return null
 	var/turf/origin = get_turf(src)
-	var/datum/stationtrauma_overmap_sector/space/home/sector = SSstationtrauma_space_voyage.sectors["epsilon_eridani"]
+	var/datum/stationtrauma_overmap_sector/space/home/sector = SSovermap.get_sector("epsilon_eridani")
 	if(!isfloorturf(origin) || !is_station_level(origin.z) || !sector?.ready || !SSmapping.current_map.allow_custom_shuttles)
 		balloon_alert(user, "стройте корабль у станции")
 		return null
@@ -148,14 +158,7 @@ GLOBAL_VAR_INIT(stationtrauma_available_flight_z, 0)
 		if(problem)
 			balloon_alert(user, problem)
 			return null
-	GLOB.stationtrauma_ship_commissioning = TRUE
-	var/obj/docking_port/mobile/stationtrauma_space/player/ship
-	try
-		ship = complete_commission(user, origin, sector, commissioned)
-	catch(var/exception/failure)
-		GLOB.stationtrauma_ship_commissioning = FALSE
-		throw failure
-	GLOB.stationtrauma_ship_commissioning = FALSE
+	var/obj/docking_port/mobile/stationtrauma_space/player/ship = SSovermap.commission_ship(src, user, origin, sector, commissioned)
 	if(!QDELETED(src) && !QDELETED(user) && ship)
 		balloon_alert(user, "корабль зарегистрирован")
 	return ship
@@ -212,13 +215,29 @@ GLOBAL_VAR_INIT(stationtrauma_available_flight_z, 0)
 			outside = get_step(outside, hatch.dir)
 	return "нужен внешний шлюз со свободным выходом с борта"
 
-/// Prepare the flight level before any frame mutation, and recheck after that work yields.
-/obj/machinery/computer/stationtrauma_ship_core/proc/complete_commission(mob/user, turf/origin, datum/stationtrauma_overmap_sector/space/home/sector, obj/docking_port/mobile/stationtrauma_space/player/ship)
-	if(!GLOB.stationtrauma_available_flight_z)
-		var/datum/space_level/flight_level = SSmapping.add_new_zlevel("Орбита построенного корабля", ZTRAITS_AWAY)
-		GLOB.stationtrauma_available_flight_z = flight_level.z_value
-		stationtrauma_space_vacuum(flight_level.z_value)
-	if(!can_commission(user) || get_turf(src) != origin || QDELETED(sector) || !sector.ready || !SSmapping.current_map.allow_custom_shuttles)
+/** Reserve a flight level while the core validates and converts its frame. A rejected frame leaves the level reusable. */
+/datum/controller/subsystem/overmap/proc/commission_ship(obj/machinery/computer/stationtrauma_ship_core/core, mob/user, turf/origin, datum/stationtrauma_overmap_sector/space/home/sector, obj/docking_port/mobile/stationtrauma_space/player/ship)
+	if(commissioning_ship)
+		core.balloon_alert(user, "уже активируется другой корабль")
+		return null
+	commissioning_ship = TRUE
+	try
+		if(!construction_flight_z)
+			var/datum/space_level/level = SSmapping.add_new_zlevel("Орбита построенного корабля", ZTRAITS_AWAY)
+			construction_flight_z = level.z_value
+			stationtrauma_space_vacuum(level.z_value)
+		if(!QDELETED(core))
+			. = core.complete_commission(user, origin, sector, ship, construction_flight_z)
+		if(.)
+			construction_flight_z = 0
+	catch(var/exception/failure)
+		commissioning_ship = FALSE
+		throw failure
+	commissioning_ship = FALSE
+
+/// Recheck the frame after allocating the flight level yielded.
+/obj/machinery/computer/stationtrauma_ship_core/proc/complete_commission(mob/user, turf/origin, datum/stationtrauma_overmap_sector/space/home/sector, obj/docking_port/mobile/stationtrauma_space/player/ship, flight_z)
+	if(!can_commission_at(user, origin, sector))
 		return null
 	if(ship)
 		if(QDELETED(ship) || SSshuttle.get_containing_shuttle(src) != ship)
@@ -231,13 +250,13 @@ GLOBAL_VAR_INIT(stationtrauma_available_flight_z, 0)
 			balloon_alert(user, problem)
 			return null
 		ship = create_hull(user, origin, turfs, areas)
-	if(QDELETED(ship))
+	if(QDELETED(ship) || QDELETED(src) || ship.ship_class != hull_class || ship.overmap_ship?.registration_locked || ship.get_navigation())
 		return null
-	if(!QDELETED(src))
-		ship.ship_core = WEAKREF(src)
 	var/obj/docking_port/stationary/stationtrauma_space_construction/berth = ship.get_docked()
-	if(!istype(berth))
+	var/obj/machinery/computer/stationtrauma_ship_core/installed = ship.ship_core?.resolve()
+	if(!istype(berth) || (installed && installed != src))
 		return null
+	ship.ship_core = WEAKREF(src)
 	var/list/config = SSmapping.current_map.space_overmap
 	var/datum/stationtrauma_overmap_site/space/station = sector.sites[config?["station_id"]]
 	if(!QDELETED(station))
@@ -247,19 +266,30 @@ GLOBAL_VAR_INIT(stationtrauma_available_flight_z, 0)
 	construction.name = berth.name
 	construction.physical_docking = TRUE
 	construction.berth = berth
-	var/turf/flight_position = locate(round(world.maxx / 2), round(world.maxy / 2), GLOB.stationtrauma_available_flight_z)
-	if(!sector.attach(ship, construction, flight_position))
-		var/datum/stationtrauma_overmap/space/navigation = ship.overmap
-		if(navigation?.construction_site == construction)
-			navigation.construction_site = null
-			navigation.docked = null
-			qdel(navigation)
+	var/turf/flight_position = locate(round(world.maxx / 2), round(world.maxy / 2), flight_z)
+	var/datum/callback/validate = CALLBACK(src, PROC_REF(can_finish_commission), user, origin, sector, berth)
+	var/datum/overmap/ship/commissioned
+	try
+		commissioned = SSovermap.register_ship(ship, sector, construction, flight_position, validate_ship = validate)
+	catch(var/exception/failure)
+		qdel(construction)
+		throw failure
+	if(!commissioned)
 		qdel(construction)
 		if(!QDELETED(src) && !QDELETED(user))
 			balloon_alert(user, "регистрация прервана, попробуйте снова")
 		return null
-	GLOB.stationtrauma_available_flight_z = 0
 	return ship
+
+/// The core and its builder must remain together on the same active construction site.
+/obj/machinery/computer/stationtrauma_ship_core/proc/can_commission_at(mob/user, turf/origin, datum/stationtrauma_overmap_sector/space/home/sector)
+	return can_commission(user) && get_turf(src) == origin && is_station_level(origin.z) && !QDELETED(sector) \
+		&& sector.ready && SSovermap.get_sector(sector.id) == sector && SSmapping.current_map.allow_custom_shuttles
+
+/// Recheck the native hull and its private berth just before overmap registration commits.
+/obj/machinery/computer/stationtrauma_ship_core/proc/can_finish_commission(mob/user, turf/origin, datum/stationtrauma_overmap_sector/space/home/sector, obj/docking_port/stationary/stationtrauma_space_construction/berth, obj/docking_port/mobile/stationtrauma_space/player/ship)
+	return can_commission_at(user, origin, sector) && !QDELETED(ship) && ship.ship_core?.resolve() == src \
+		&& ship.ship_class == hull_class && SSshuttle.get_containing_shuttle(src) == ship && !QDELETED(berth) && ship.get_docked() == berth
 
 /// Apply native frame conversion with a local berth at the original anchor.
 /obj/machinery/computer/stationtrauma_ship_core/proc/create_hull(mob/user, turf/origin, list/turfs, list/areas)
@@ -279,6 +309,7 @@ GLOBAL_VAR_INIT(stationtrauma_available_flight_z, 0)
 	if(QDELETED(ship))
 		qdel(berth, force = TRUE)
 		return null
+	berth.RegisterSignal(ship, COMSIG_QDELETING, TYPE_PROC_REF(/obj/docking_port/stationary/stationtrauma_space_construction, on_hull_deleting))
 	ship.ship_class = hull_class
 	berth.width = ship.width
 	berth.height = ship.height

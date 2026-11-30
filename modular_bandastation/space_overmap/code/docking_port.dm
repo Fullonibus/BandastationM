@@ -3,8 +3,8 @@
 	name = "Корабль"
 	shuttle_id = "overmap_ship"
 	area_type = /area/shuttle/stationtrauma_space
-	/// Owned virtual navigation instance attached to this physical hull.
-	var/datum/stationtrauma_overmap/space/overmap
+	/// Overmap identity of this native hull, retained through docking and sector changes.
+	var/datum/overmap/ship/overmap_ship
 	/// Navigation metres and heading; physical coordinates are supplied by the native port.
 	var/overmap_x = 0
 	/// Mapped starting northing in virtual sector units.
@@ -38,8 +38,6 @@
 	var/hull_mass = 0
 	/// Physical deck reservations owned by this vessel, retained independently from native guest movement.
 	var/list/owned_z_levels = list()
-	/// Source DMM used to find an already loaded template, including ships from the startup fleet.
-	var/source_template
 	/// Multideck hulls stay on their orbital maps and cannot use one-deck native relocation.
 	var/orbital_only = FALSE
 
@@ -122,7 +120,7 @@
  */
 /obj/docking_port/mobile/stationtrauma_space/proc/has_power()
 	var/requires_grid = FALSE
-	var/control_channel = overmap?.quiet_phase ? AREA_USAGE_ENVIRON : AREA_USAGE_EQUIP
+	var/control_channel = overmap_ship?.navigation?.quiet_phase ? AREA_USAGE_ENVIRON : AREA_USAGE_EQUIP
 	for(var/area/ship_area as anything in shuttle_areas)
 		if(!ship_area.requires_power)
 			continue
@@ -155,14 +153,15 @@
 	for(var/obj/machinery/computer/stationtrauma_transponder/device as anything in transponders)
 		device.vessel = null
 	transponders.Cut()
-	for(var/obj/machinery/computer/stationtrauma_space_navigation/helm as anything in radar_consoles)
-		helm.vessel = null
+	for(var/obj/machinery/computer/overmap_ship_console/console as anything in overmap_consoles)
+		if(console.vessel == src)
+			console.vessel = null
 	radar_consoles.Cut()
 	stealth_devices.Cut()
 	overmap_consoles.Cut()
 	owned_z_levels.Cut()
 	fusion_core = null
-	QDEL_NULL(overmap)
+	QDEL_NULL(overmap_ship)
 	QDEL_LIST_ASSOC_VAL(docking_surfaces)
 	docking_layer_indices.Cut()
 	return ..()

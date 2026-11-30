@@ -130,9 +130,7 @@
 	var/station_id = SSmapping.current_map.space_overmap?["station_id"]
 	if(!station_id)
 		return null
-	var/list/sectors = SSstationtrauma_space_voyage.sectors
-	for(var/sector_id in sectors)
-		var/datum/stationtrauma_overmap_sector/space/sector = sectors[sector_id]
+	for(var/datum/stationtrauma_overmap_sector/space/sector as anything in SSovermap.get_sectors())
 		if(!sector.ready)
 			continue
 		var/datum/stationtrauma_overmap_site/space/site = sector.sites[station_id]

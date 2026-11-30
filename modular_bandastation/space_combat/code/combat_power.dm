@@ -78,11 +78,13 @@
 
 /// Revoke every live grant when the distributor loses its hull or its supply.
 /obj/machinery/stationtrauma_combat_power/proc/cut_power(obj/docking_port/mobile/stationtrauma_space/ship)
+	if(engine_limit)
+		ship?.get_navigation()?.advance()
 	bus_watts = available_watts = shield_watts = system_watts = weapon_watts = 0
 	engine_limit = start_engine_limit = passive_radar_fraction = active_radar_fraction = radar_charge = 0
 	var/obj/machinery/stationtrauma_ship_shield/shield = ship?.combat_shield_ref?.resolve()
 	shield?.set_raised(FALSE)
-	var/obj/machinery/computer/stationtrauma_stealth/cloak = ship?.overmap?.stealth_equipment(requested_only = TRUE)
+	var/obj/machinery/computer/stationtrauma_stealth/cloak = ship?.get_navigation()?.stealth_equipment(requested_only = TRUE)
 	if(cloak && !cloak.admin_cloak)
 		cloak.disable_cloak()
 
@@ -103,7 +105,7 @@
 	if(shields == shield_share && systems == system_share && weapons == weapon_share)
 		return FALSE
 	var/obj/docking_port/mobile/stationtrauma_space/ship = vessel_ref?.resolve()
-	ship?.overmap?.advance()
+	ship?.get_navigation()?.advance()
 	if(systems < system_share)
 		passive_radar_fraction = 0
 		active_radar_fraction = 0
@@ -111,9 +113,9 @@
 	system_share = systems
 	weapon_share = weapons
 	allocation_revision++
-	var/passive_watts = ship?.overmap?.radar_power_source() ? ST_RADAR_PASSIVE_POWER : 0
+	var/passive_watts = ship?.get_navigation()?.radar_power_source() ? ST_RADAR_PASSIVE_POWER : 0
 	var/system_budget = min(bus_watts * system_share / 100, available_watts)
-	var/obj/machinery/computer/stationtrauma_stealth/cloak = ship?.overmap?.stealth_equipment(requested_only = TRUE)
+	var/obj/machinery/computer/stationtrauma_stealth/cloak = ship?.get_navigation()?.stealth_equipment(requested_only = TRUE)
 	if(cloak?.paid_watts > max(0, system_budget - passive_watts))
 		cloak.disable_cloak()
 	var/engine_ceiling = max(0, system_budget - passive_watts - (cloak?.paid_watts || 0)) / ST_COMBAT_ENGINE_POWER
@@ -126,6 +128,7 @@
 
 /obj/machinery/stationtrauma_combat_power/process_late(seconds_per_tick)
 	var/obj/docking_port/mobile/stationtrauma_space/ship = vessel_ref?.resolve()
+	ship?.get_navigation()?.advance()
 	var/obj/machinery/stationtrauma_ship_shield/shield = ship?.combat_shield_ref?.resolve()
 	if(seconds_per_tick <= 0 || !can_route(ship))
 		cut_power(ship)
@@ -135,7 +138,7 @@
 	var/bus_capacity = home.apc.terminal.powernet.avail
 	var/budget = available_energy(consider_cell = FALSE)
 	var/system_capacity = bus_capacity * system_share / 100
-	var/datum/stationtrauma_overmap/space/map = ship.overmap
+	var/datum/stationtrauma_overmap/space/map = ship.get_navigation()
 	var/has_radar = !!map?.radar_power_source()
 	var/passive_rating = ST_RADAR_PASSIVE_POWER * seconds_per_tick
 	var/passive_energy = has_radar ? min(budget, system_capacity, passive_rating) : 0
@@ -148,7 +151,7 @@
 	var/engine_rating = ST_COMBAT_ENGINE_POWER * seconds_per_tick
 	var/engine_capacity = min(system_capacity - passive_energy - cloak_energy, engine_rating)
 	// Only quiet running unloads the regulators when coasting.
-	var/engine_demand = ship.engines_running ? (ship.overmap?.engine_fraction(regulated = FALSE) || 0) : 0
+	var/engine_demand = ship.engines_running ? (ship.get_navigation()?.engine_fraction(regulated = FALSE) || 0) : 0
 	if(map?.quiet_phase)
 		engine_demand *= map.commanded_thrust()
 	var/engine_energy = engine_capacity * engine_demand
@@ -248,7 +251,7 @@
 	for(var/obj/machinery/stationtrauma_autocannon/gun as anything in ship?.ship_autocannons)
 		if(gun.is_mounted(ship) && gun.capacitor_charge < gun.capacitor_capacity)
 			return TRUE
-	var/datum/stationtrauma_overmap/space/map = ship?.overmap
+	var/datum/stationtrauma_overmap/space/map = ship?.get_navigation()
 	if(map?.active_radar_enabled || map?.next_scan > world.time)
 		return TRUE
 	var/obj/machinery/computer/stationtrauma_stealth/cloak = map?.stealth_equipment()
@@ -292,7 +295,7 @@
 		"shield_recovery" = shield ? max(0, shield.recover_at - world.time) / (1 SECONDS) : 0,
 		"gun_charge" = gun_charge,
 		"gun_capacity" = gun_capacity,
-		"stealth" = ship?.overmap?.stealth_equipment()?.radar_status(),
+		"stealth" = ship?.get_navigation()?.stealth_equipment()?.radar_status(),
 	)
 
 /obj/machinery/computer/stationtrauma_combat_power_console/ui_act(action, list/params, datum/tgui/ui, datum/ui_state/state)
@@ -309,7 +312,7 @@
 			return bus.set_allocation(params["shields"], params["engines"], params["weapons"], params["revision"])
 		if("stealth")
 			var/obj/docking_port/mobile/stationtrauma_space/ship = bus.vessel_ref?.resolve()
-			return ship?.overmap?.toggle_stealth()
+			return ship?.get_navigation()?.toggle_stealth()
 		if("toggle_shield")
 			var/obj/docking_port/mobile/stationtrauma_space/ship = bus.vessel_ref?.resolve()
 			var/obj/machinery/stationtrauma_ship_shield/shield = ship?.combat_shield_ref?.resolve()

@@ -144,17 +144,15 @@
 		return FALSE
 	deltimer(delivery_timer)
 	delivery_timer = null
-	UNTIL(QDELETED(src) || !SSstationtrauma_space_voyage.loading_ship_template)
+	UNTIL(QDELETED(src) || !SSovermap.is_loading_ship())
 	if(QDELETED(src))
 		return FALSE
 	var/obj/docking_port/mobile/stationtrauma_space/vessel
 	if(can_deliver() && !site.shuttle_order_dock_problem())
-		SSstationtrauma_space_voyage.loading_ship_template = TRUE
 		try
-			vessel = load_stationtrauma_space_ship(offer["map"], attach_to_sector = TRUE, place_ship = CALLBACK(src, PROC_REF(dock_ordered_ship)))
+			vessel = SSovermap.create_ship_from_template(offer["map"], attach_to_sector = TRUE, place_ship = CALLBACK(src, PROC_REF(dock_ordered_ship)))
 		catch(var/exception/failure)
 			stack_trace("Shuttle dispatch failed: [failure]")
-		SSstationtrauma_space_voyage.loading_ship_template = FALSE
 	if(QDELETED(src))
 		return FALSE
 	delivered = !QDELETED(vessel)
@@ -164,10 +162,11 @@
 
 /** Transfer the reserved berth to native navigation without yielding between owners. */
 /datum/stationtrauma_shuttle_order/proc/dock_ordered_ship(obj/docking_port/mobile/stationtrauma_space/vessel)
-	var/datum/stationtrauma_overmap/space/navigation = vessel.overmap
+	var/datum/stationtrauma_overmap/space/navigation = vessel.overmap_ship?.navigation
 	if(!can_deliver() || QDELETED(navigation) || !navigation.select_site(site.id))
 		return FALSE
-	navigation.pos_x = navigation.encounter_x = site.pos_x
-	navigation.pos_y = navigation.encounter_y = site.pos_y
+	navigation.sector.place_ship(navigation, site.pos_x, site.pos_y, navigation.motion.course)
+	navigation.encounter_x = navigation.motion.pos_x
+	navigation.encounter_y = navigation.motion.pos_y
 	site.shuttle_order = null
-	return navigation.dock(instant = TRUE, station_authorized = TRUE)
+	return navigation.dock(instant = TRUE, station_authorized = TRUE) && !QDELETED(src) && !QDELETED(site) && navigation.docked == site

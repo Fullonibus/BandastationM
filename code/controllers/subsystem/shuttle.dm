@@ -1062,7 +1062,7 @@ SUBSYSTEM_DEF(shuttle)
 /datum/controller/subsystem/shuttle/ui_static_data(mob/user)
 	. = ..()
 	var/list/overmap_ships = list()
-	var/list/overmap_choices = SSstationtrauma_space_voyage.ship_template_choices()
+	var/list/overmap_choices = SSovermap.ship_template_choices()
 	for(var/label in overmap_choices)
 		overmap_ships += label
 	.["overmap_ships"] = overmap_ships
@@ -1071,7 +1071,7 @@ SUBSYSTEM_DEF(shuttle)
 	var/list/data = list()
 	data["tabs"] = list("Status", "Templates", "Modification")
 	var/list/overmap_ships = list()
-	var/list/overmap_choices = SSstationtrauma_space_voyage.ship_template_choices()
+	var/list/overmap_choices = SSovermap.ship_template_choices()
 	for(var/label in overmap_choices)
 		overmap_ships += label
 	data["overmap_ships"] = overmap_ships
@@ -1151,14 +1151,14 @@ SUBSYSTEM_DEF(shuttle)
 			var/client/administrator = ui.user.client
 			if(!check_rights_for(administrator, R_ADMIN) || !istext(params["template"]))
 				return FALSE
-			var/list/choices = SSstationtrauma_space_voyage.ship_template_choices()
+			var/list/choices = SSovermap.ship_template_choices()
 			var/map_path = choices[params["template"]]
 			if(!map_path)
 				return FALSE
-			if(!length(SSstationtrauma_space_voyage.sectors) || SSstationtrauma_space_voyage.loading)
+			if(!SSovermap.are_sectors_ready())
 				to_chat(administrator, span_warning("Овермапа этого раунда ещё не готова или не инициализирована."))
 				return FALSE
-			if(SSstationtrauma_space_voyage.loading_ship_template)
+			if(SSovermap.is_loading_ship())
 				to_chat(administrator, span_warning("Другой корабль уже загружается."))
 				return FALSE
 			var/admin_name = key_name(administrator)
@@ -1166,7 +1166,7 @@ SUBSYSTEM_DEF(shuttle)
 			var/obj/docking_port/mobile/stationtrauma_space/ship
 			var/datum/callback/authorized = CALLBACK(GLOBAL_PROC, GLOBAL_PROC_REF(check_rights_for), administrator, R_ADMIN)
 			try
-				ship = SSstationtrauma_space_voyage.load_ship_template(map_path, validate_ship = authorized, admin_spawn = TRUE)
+				ship = SSovermap.load_ship_template(map_path, validate_ship = authorized, admin_spawn = TRUE)
 			catch(var/exception/failure)
 				log_mapping("Shuttle manipulator overmap load failed for [map_path]: [failure] at [failure.file]:[failure.line]")
 			if(QDELETED(ship))

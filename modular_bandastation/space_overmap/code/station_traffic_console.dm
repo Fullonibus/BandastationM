@@ -27,7 +27,7 @@
 
 /obj/machinery/computer/stationtrauma_station_traffic/proc/traffic_sector()
 	var/datum/stationtrauma_overmap/space/host = stationtrauma_carrier_at(src)
-	var/datum/stationtrauma_overmap_sector/space/sector = host ? host.sector : SSstationtrauma_space_voyage.sectors["epsilon_eridani"]
+	var/datum/stationtrauma_overmap_sector/space/sector = host ? host.sector : SSovermap.get_sector("epsilon_eridani")
 	return sector?.ready ? sector : null
 
 /** Only control berths owned by the console's carrier or by the station itself. */

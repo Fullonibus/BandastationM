@@ -8,8 +8,9 @@
 	var/launched_before_cleanup = FALSE
 
 /obj/docking_port/mobile/stationtrauma_space/unit_test_docking/cleanup_runway(obj/docking_port/stationary/new_dock, list/old_turfs, list/new_turfs, list/areas_to_move, list/underlying_areas, list/moved_atoms, rotation, movement_direction, area/fallback_area, list/shuttle_depths)
-	if(overmap?.planet_flight?.departing)
-		launched_before_cleanup = !!overmap.planet_ascent?.liftoff
+	var/datum/stationtrauma_overmap/space/navigation = get_navigation()
+	if(navigation?.planet_flight?.departing)
+		launched_before_cleanup = !!navigation.planet_ascent?.liftoff
 	return ..()
 
 /obj/docking_port/mobile/stationtrauma_space/unit_test_docking/preflight_check(list/old_turfs, list/new_turfs, list/areas_to_move, list/underlying_areas, rotation)
@@ -86,9 +87,9 @@
 	engine.anchored = TRUE
 	engine.engine_state = initial(engine.engine_state)
 	engine.connect_to_shuttle(TRUE, ship)
-	navigation = allocate(/datum/stationtrauma_overmap/space, ship)
-	ship.overmap = navigation
-	STOP_PROCESSING(SSfastprocess, navigation)
+	var/datum/overmap/ship/entity = allocate(/datum/overmap/ship, ship)
+	entity.navigation = allocate(/datum/stationtrauma_overmap/space, ship)
+	navigation = entity.navigation
 	navigation.exterior = exterior
 	navigation.preparing = FALSE
 	var/turf/destination = locate(corner.x + 11, corner.y + 5, corner.z)
@@ -102,8 +103,8 @@
 	site.name = "Unit test bay"
 	site.physical_docking = TRUE
 	site.berth = bay
-	site.pos_x = navigation.pos_x
-	site.pos_y = navigation.pos_y
+	site.pos_x = navigation.motion.pos_x
+	site.pos_y = navigation.motion.pos_y
 	navigation.sites[site.id] = site
 	navigation.selected_destination = site.id
 	navigation.prepared_site = site
@@ -146,8 +147,8 @@
 	var/datum/stationtrauma_overmap_site/space/ruin = allocate(/datum/stationtrauma_overmap_site/space)
 	ruin.id = "unit_test_ruin"
 	ruin.name = "Unit test ruin"
-	ruin.pos_x = navigation.pos_x
-	ruin.pos_y = navigation.pos_y
+	ruin.pos_x = navigation.motion.pos_x
+	ruin.pos_y = navigation.motion.pos_y
 	navigation.sites[ruin.id] = ruin
 	for(var/index in 1 to 2)
 		var/datum/stationtrauma_overmap_site/space/pad = allocate(/datum/stationtrauma_overmap_site/space)
@@ -279,9 +280,13 @@
 	var/departed = FALSE
 
 /datum/unit_test/overmap_docking/early_departure/Run()
+	var/datum/stationtrauma_overmap_sector/space/chart = allocate(/datum/stationtrauma_overmap_sector/space)
+	navigation.sites.Cut()
+	chart.sites[site.id] = site
+	TEST_ASSERT(chart.register(ship.shuttle_id, navigation), "The departure must be integrated by the same sector that owns the departure berth.")
 	site.landing = planetary
 	TEST_ASSERT(navigation.set_engines_running(TRUE), "The departure fixture needs its real engine")
-	TEST_ASSERT(navigation.dock(instant = TRUE), "Place the hull at its real starting berth")
+	TEST_ASSERT(navigation.dock(instant = TRUE, station_authorized = TRUE), "Place the hull at its real starting berth with station clearance")
 	INVOKE_ASYNC(src, PROC_REF(depart))
 	TEST_ASSERT_EQUAL(hull_area.parallax_movedir, NONE, "Spooling up at the old berth must keep the parallax still")
 	var/deadline = world.time + 12 SECONDS
@@ -291,11 +296,11 @@
 	var/thrust = navigation.commanded_thrust()
 	var/locked = navigation.preparing && !navigation.sail()
 	var/moving_parallax = hull_area.parallax_movedir == ship.preferred_direction
-	var/departure_x = navigation.pos_x
-	var/departure_y = navigation.pos_y
+	var/departure_x = navigation.motion.pos_x
+	var/departure_y = navigation.motion.pos_y
 	var/duration = navigation.approach_duration
 	sleep(2 SECONDS)
-	var/opening_distance = navigation.pos_x != departure_x || navigation.pos_y != departure_y
+	var/opening_distance = navigation.motion.pos_x != departure_x || navigation.motion.pos_y != departure_y
 	if(planetary || !left_early)
 		navigation.set_engines_running(FALSE)
 	deadline = world.time + 25 SECONDS
@@ -337,16 +342,16 @@
 /datum/unit_test/overmap_docking/stop_after_departure_move/Run()
 	TEST_ASSERT(navigation.set_engines_running(TRUE), "The departure fixture needs its real engine")
 	TEST_ASSERT(navigation.dock(instant = TRUE), "The fixture must first be physically moored")
-	var/origin_x = navigation.pos_x
-	var/origin_y = navigation.pos_y
+	var/origin_x = navigation.motion.pos_x
+	var/origin_y = navigation.motion.pos_y
 	RegisterSignal(ship, COMSIG_ATOM_AFTER_SHUTTLE_MOVE, PROC_REF(stop_after_move))
 	TEST_ASSERT(!navigation.depart(), "A newer stop must cancel automatic flight after the committed native release")
 	TEST_ASSERT(interrupted, "The stop must run during real relocation")
 	TEST_ASSERT_EQUAL(ship.get_docked(), navigation.flight_berth, "The stop must retain the already committed physical departure")
 	TEST_ASSERT_NULL(navigation.docked, "The physically vacated berth must stay released")
 	TEST_ASSERT(!navigation.helm_engaged && !navigation.preparing && !navigation.approach_started, "Automatic flight must not relaunch a stopped hull")
-	TEST_ASSERT_EQUAL(navigation.pos_x, origin_x, "The old departure must not move the stopped hull east or west")
-	TEST_ASSERT_EQUAL(navigation.pos_y, origin_y, "The old departure must not move the stopped hull north or south")
+	TEST_ASSERT_EQUAL(navigation.motion.pos_x, origin_x, "The old departure must not move the stopped hull east or west")
+	TEST_ASSERT_EQUAL(navigation.motion.pos_y, origin_y, "The old departure must not move the stopped hull north or south")
 	TEST_ASSERT_EQUAL(hull_area.parallax_movedir, NONE, "The stopped hull must retain stationary parallax")
 
 /** Stop with the engines still lit, after relocation committed but before the old departure starts flight. */
@@ -505,8 +510,8 @@
 	virtual_site.id = "unit_test_virtual_dock"
 	virtual_site.name = "Unit test virtual site"
 	virtual_site.berth = virtual_berth
-	virtual_site.pos_x = navigation.pos_x
-	virtual_site.pos_y = navigation.pos_y
+	virtual_site.pos_x = navigation.motion.pos_x
+	virtual_site.pos_y = navigation.motion.pos_y
 	navigation.sites[virtual_site.id] = virtual_site
 	SSshuttle.emergency.clear_stationtrauma_bay(home)
 	var/deadline = world.time + 10 SECONDS
@@ -552,12 +557,14 @@
 /// The jump effect follows the native drive phases without using the fast star field.
 /datum/unit_test/overmap_docking/bluespace_parallax/Run()
 	ship.preferred_direction = EAST
-	navigation.speed = 1
+	navigation.motion.speed = 1
 	navigation.update_parallax()
 	TEST_ASSERT_EQUAL(hull_area.parallax_movedir, ship.preferred_direction, "Ordinary movement must scroll the stars")
 	var/destination = "unit_test_jump"
 	var/revision = navigation.control_revision
-	navigation.jump_target = destination
+	var/datum/stationtrauma_overmap_sector/space/target = allocate(__IMPLIED_TYPE__)
+	target.id = destination
+	navigation.jump_target = target
 	TEST_ASSERT(navigation.set_jump_phase(HYPERSPACE_WARMUP, destination, revision), "The drive must start warming up")
 	TEST_ASSERT_EQUAL(hull_area.parallax_movedir, NONE, "The tunnel must not inherit the star scroll")
 	TEST_ASSERT_EQUAL(exterior.space_bluespace_stage, HYPERSPACE_WARMUP, "An outside viewer must share the jump phase")
@@ -607,16 +614,16 @@
 	site.pad_parent = planet
 	planet.id = "unit_test_planet"
 	TEST_ASSERT(navigation.set_engines_running(TRUE), "The fixture needs main propulsion to land")
-	navigation.pos_x = site.pos_x + 150
+	navigation.motion.pos_x = site.pos_x + 150
 	TEST_ASSERT(!navigation.can_dock(site, navigation.control_revision), "A planet must not be landed on before this ship has surveyed it")
 	var/datum/stationtrauma_planet_survey/survey = new(navigation, planet)
 	LAZYSET(navigation.planet_surveys, planet.id, survey)
 	// covered and mapped long enough ago; never zero, which reads as not covered
 	survey.covered_at = (world.time - 3 MINUTES) || -1
 	TEST_ASSERT(navigation.can_dock(site, navigation.control_revision), "A landing must be available on the helm ring")
-	navigation.pos_x++
+	navigation.motion.pos_x++
 	TEST_ASSERT(!navigation.can_dock(site, navigation.control_revision), "A landing past the helm ring must be out of range")
-	navigation.pos_x = site.pos_x
+	navigation.motion.pos_x = site.pos_x
 
 	// A generated planet supplies a clearing, then fits a separate native port for the ship.
 	var/obj/docking_port/stationary/stationtrauma_space_station/standard/planet_pad/clearing = allocate(/obj/docking_port/stationary/stationtrauma_space_station/standard/planet_pad, locate(corner.x + 9, corner.y + 2, corner.z))
@@ -740,8 +747,8 @@
 
 	var/datum/stationtrauma_overmap_site/space/planet/lava/planet = allocate(/datum/stationtrauma_overmap_site/space/planet/lava)
 	planet.id = "unit_test_survey"
-	planet.pos_x = navigation.pos_x
-	planet.pos_y = navigation.pos_y
+	planet.pos_x = navigation.motion.pos_x
+	planet.pos_y = navigation.motion.pos_y
 	navigation.sites[planet.id] = planet
 	TEST_ASSERT_EQUAL(navigation.survey_target(), planet, "A stopped ship beside a charted planet must be able to survey it")
 	var/datum/stationtrauma_planet_survey/survey = new(navigation, planet)

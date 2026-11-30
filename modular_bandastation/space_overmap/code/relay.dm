@@ -34,6 +34,8 @@
 	var/datum/weakref/fabricator_ref
 	/// Each transport can be chosen independently.
 	var/list/datum/weakref/transport_refs = list()
+	/// Portable deployment markers paired to this relay, in their original initialization order.
+	var/list/obj/item/relay_beacon/deployment_beacons = list()
 	/// Controlled body while the operator's mind is away from the relay.
 	var/mob/living/basic/relay_droid/controlled
 	/// Body supplying the active camera.
@@ -78,6 +80,10 @@
 	selected_units.Cut()
 	prepared_chassis.Cut()
 	transport_refs.Cut()
+	for(var/obj/item/relay_beacon/beacon as anything in deployment_beacons)
+		if(beacon.relay_ref == weak_reference)
+			beacon.relay_ref = null
+	deployment_beacons.Cut()
 	operator?.ghostize(can_reenter_corpse = FALSE, forced = TRUE)
 	QDEL_NULL(operator)
 	QDEL_NULL(profile)
@@ -206,7 +212,8 @@
 		return TRUE
 	var/datum/stationtrauma_overmap_sector/space/sector = unit.sector_ref?.resolve()
 	if(sector)
-		return ship?.overmap?.sector == sector && !ship.overmap.jump_target
+		var/datum/stationtrauma_overmap/space/navigation = ship?.get_navigation()
+		return navigation?.sector == sector && !navigation.jump_target
 	return z == unit.z
 
 /// A body on this hull stays in local contact as the hull changes sectors.
@@ -231,7 +238,8 @@
 		unit = new chassis.droid_type(chassis)
 	var/obj/docking_port/mobile/stationtrauma_space/ship = linked_ship()
 	unit.relay_ref = WEAKREF(src)
-	unit.sector_ref = ship?.overmap?.sector ? WEAKREF(ship.overmap.sector) : null
+	var/datum/stationtrauma_overmap_sector/sector = ship?.get_navigation()?.sector
+	unit.sector_ref = sector ? WEAKREF(sector) : null
 	unit.site_ref = site ? WEAKREF(site) : null
 	droids += unit
 	RegisterSignals(unit, list(COMSIG_LIVING_DEATH, COMSIG_QDELETING), PROC_REF(unit_lost))

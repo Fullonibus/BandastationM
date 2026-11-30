@@ -9,11 +9,12 @@
 
 /** Cancel automation and brake with available propulsion and drag. */
 /datum/stationtrauma_overmap/proc/request_brake()
+	advance()
 	control_revision++
 	autopilot = FALSE
 	autopilot_path = null
 	throttle = 0
-	if(speed <= ST_NAV_STOPPED_SPEED)
+	if(motion.speed <= ST_NAV_STOPPED_SPEED)
 		stop()
 		return
 	braking = TRUE

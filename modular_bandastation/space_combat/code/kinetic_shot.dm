@@ -28,7 +28,6 @@
 	var/finished_at
 
 /datum/stationtrauma_kinetic_shot/Destroy()
-	STOP_PROCESSING(SSfastprocess, src)
 	var/datum/stationtrauma_overmap_sector/space/sector = sector_ref?.resolve()
 	if(sector)
 		sector.kinetic_shots -= src
@@ -64,8 +63,8 @@
 		"shielded" = shielded,
 		"x" = x,
 		"y" = y,
-		"offset_x" = ship ? x - ship.pos_x : 0,
-		"offset_y" = ship ? y - ship.pos_y : 0,
+		"offset_x" = ship ? x - ship.motion.pos_x : 0,
+		"offset_y" = ship ? y - ship.motion.pos_y : 0,
 	))
 
 /** A vessel remains exposed during approach preparation and jump warmup. */
@@ -96,56 +95,86 @@
 	return TRUE
 
 /** Start a round in sector space after its physical muzzle or natural emitter has released it. */
-/datum/stationtrauma_kinetic_shot/proc/start_sector_travel(datum/stationtrauma_overmap_sector/space/sector)
+/datum/stationtrauma_kinetic_shot/proc/start_sector_travel(datum/stationtrauma_overmap_sector/space/sector, released_at = world.time)
 	sector.next_kinetic_shot++
 	number = sector.next_kinetic_shot
 	sector.kinetic_shots += src
-	last_update = world.time
-	START_PROCESSING(SSfastprocess, src)
+	last_update = released_at
+	sector.wake_simulation()
+
+/datum/stationtrauma_overmap_sector/space/has_spatial_activity()
+	if(..() || length(kinetic_shots))
+		return TRUE
+	for(var/datum/stationtrauma_space_worm/worm as anything in space_worms)
+		if(worm.health > 0)
+			return TRUE
+	return FALSE
+
+/datum/stationtrauma_overmap_sector/space/needs_motion_segments()
+	return length(kinetic_shots)
+
+/// Hulls have committed their endpoints. Move fauna on the same clock before sweeping any shot.
+/datum/stationtrauma_overmap_sector/space/step_kinetics(from_time, to_time, list/ship_starts)
+	if(to_time <= from_time || (!length(kinetic_shots) && (!length(space_worms) || !length(ships))))
+		return
+	var/list/worm_starts
+	if(length(kinetic_shots))
+		worm_starts = list()
+	for(var/datum/stationtrauma_space_worm/worm as anything in space_worms)
+		if(worm.health <= 0)
+			continue
+		if(worm_starts)
+			worm_starts[worm] = list(worm.pos_x, worm.pos_y)
+		worm.advance_in_sector((to_time - from_time) / (1 SECONDS), to_time)
+	if(!length(kinetic_shots))
+		return
+	var/list/impacts = list()
+	for(var/datum/stationtrauma_kinetic_shot/shot as anything in kinetic_shots.Copy())
+		shot.advance_in_sector(src, from_time, to_time, ship_starts, worm_starts, impacts)
+	// All positions are published. Charge shared shields in contact-time order; equal times retain launch order.
+	if(length(impacts) > 1)
+		sortTim(impacts, GLOBAL_PROC_REF(cmp_numeric_asc), associative = TRUE)
+	for(var/datum/callback/impact as anything in impacts)
+		impact.InvokeAsync()
 
 /** Swept point-circle collision in the hull's moving frame. */
 /datum/stationtrauma_kinetic_shot/proc/contact_fraction(dx, dy, hull_x, hull_y, hull_dx, hull_dy, radius)
 	return stationtrauma_circle_hit(pos_x, pos_y, dx - hull_dx, dy - hull_dy, hull_x, hull_y, radius)
 
 /** Advance to the earliest terrain, fauna, installation or hull on the firing line. */
-/datum/stationtrauma_kinetic_shot/process(seconds_per_tick)
-	var/datum/stationtrauma_overmap_sector/space/sector = sector_ref?.resolve()
-	if(QDELETED(sector))
-		qdel(src)
-		return PROCESS_KILL
+/datum/stationtrauma_kinetic_shot/proc/advance_in_sector(datum/stationtrauma_overmap_sector/space/sector, from_time, to_time, list/ship_starts, list/worm_starts, list/impacts)
 	if(!isnull(finished_at))
-		if(world.time >= finished_at + 1.2 SECONDS)
+		if(to_time >= finished_at + 1.2 SECONDS)
 			qdel(src)
-			return PROCESS_KILL
 		return
-	if(world.time <= last_update)
+	var/starts_at = max(last_update, from_time)
+	if(to_time <= starts_at)
 		return
 	var/speed = initial(projectile_type.sector_speed)
 	// Clamp in distance units so the last step consumes the exact remaining range.
-	var/distance = min(remaining, speed * (world.time - last_update) / (1 SECONDS))
+	var/distance = min(remaining, speed * (to_time - starts_at) / (1 SECONDS))
 	if(distance <= 0)
-		finished_at = world.time
+		finished_at = to_time
 		return
-	var/seconds = distance / speed
+	// Both the muzzle release and the end of the round's range can fall between the hull samples.
+	var/start_fraction = (starts_at - from_time) / (to_time - from_time)
+	var/travel_fraction = distance / speed * (1 SECONDS) / (to_time - from_time)
 	var/dx = direction_x * distance
 	var/dy = direction_y * distance
-	var/fraction
-	for(var/datum/stationtrauma_overmap_terrain/terrain as anything in sector.contacts)
-		if(!terrain.blocking)
-			continue
-		var/contact = stationtrauma_terrain_hit(pos_x, pos_y, dx, dy, terrain.pos_x, terrain.pos_y, terrain.end_x, terrain.end_y, 0)
-		if(!isnull(contact) && (isnull(fraction) || contact < fraction))
-			fraction = contact
+	var/list/terrain_hit = sector.trace_terrain(pos_x, pos_y, dx, dy, 0)
+	var/fraction = terrain_hit?[2]
 
 	var/datum/emitter = source_ref?.resolve()
 	var/datum/stationtrauma_space_worm/worm_target
-	for(var/datum/stationtrauma_space_worm/worm as anything in sector.space_worms)
+	for(var/datum/stationtrauma_space_worm/worm as anything in worm_starts)
 		if(worm == emitter || worm.health <= 0)
 			continue
-		var/elapsed = (last_update - worm.last_update) / (1 SECONDS)
+		var/list/start = worm_starts[worm]
+		var/worm_dx = worm.pos_x - start[1]
+		var/worm_dy = worm.pos_y - start[2]
 		var/contact = contact_fraction(dx, dy,
-			worm.pos_x + worm.velocity_x * elapsed, worm.pos_y + worm.velocity_y * elapsed,
-			worm.velocity_x * seconds, worm.velocity_y * seconds, worm.radius,
+			start[1] + worm_dx * start_fraction, start[2] + worm_dy * start_fraction,
+			worm_dx * travel_fraction, worm_dy * travel_fraction, worm.radius,
 		)
 		if(!isnull(contact) && (isnull(fraction) || contact < fraction))
 			worm_target = worm
@@ -174,15 +203,16 @@
 		fraction = contact
 		offset_x = pos_x + dx * fraction - site.pos_x
 		offset_y = pos_y + dy * fraction - site.pos_y
-	for(var/id in sector.ships)
-		var/datum/stationtrauma_overmap/space/candidate = sector.ships[id]
-		if(QDELETED(candidate) || candidate == emitter || !candidate.kinetic_exposed())
+	for(var/datum/stationtrauma_overmap/space/candidate as anything in ship_starts)
+		if(QDELETED(candidate) || candidate == emitter || candidate.sector != sector || !candidate.kinetic_exposed())
 			continue
-		var/elapsed = (last_update - candidate.last_update) / (1 SECONDS)
-		var/hull_x = candidate.pos_x + candidate.velocity_x * elapsed
-		var/hull_y = candidate.pos_y + candidate.velocity_y * elapsed
-		var/hull_dx = candidate.velocity_x * seconds
-		var/hull_dy = candidate.velocity_y * seconds
+		var/list/start = ship_starts[candidate]
+		var/hull_dx = candidate.motion.pos_x - start[1]
+		var/hull_dy = candidate.motion.pos_y - start[2]
+		var/hull_x = start[1] + hull_dx * start_fraction
+		var/hull_y = start[2] + hull_dy * start_fraction
+		hull_dx *= travel_fraction
+		hull_dy *= travel_fraction
 		var/contact = contact_fraction(dx, dy, hull_x, hull_y, hull_dx, hull_dy, candidate.radius)
 		if(isnull(contact) || (!isnull(fraction) && contact >= fraction))
 			continue
@@ -191,35 +221,45 @@
 		offset_x = pos_x - hull_x + (dx - hull_dx) * contact
 		offset_y = pos_y - hull_y + (dy - hull_dy) * contact
 
+	if(isnull(fraction) && distance < remaining)
+		pos_x += dx
+		pos_y += dy
+		remaining -= distance
+		last_update = to_time
+		return
+	pos_x += dx * (isnull(fraction) ? 1 : fraction)
+	pos_y += dy * (isnull(fraction) ? 1 : fraction)
+	finished_at = to_time
+	if(!isnull(fraction))
+		var/datum/callback/impact = CALLBACK(src, PROC_REF(apply_impact), sector, target, fixed_target, fixed_berth, worm_target, offset_x, offset_y)
+		impacts[impact] = starts_at + fraction * distance / speed * (1 SECONDS)
+
+/// Deliver the resolved contact after all rounds have published their positions for this interval.
+/datum/stationtrauma_kinetic_shot/proc/apply_impact(datum/stationtrauma_overmap_sector/space/sector, datum/stationtrauma_overmap/space/target, datum/stationtrauma_overmap_site/space/docking_target/fixed_target, datum/stationtrauma_overmap_site/space/fixed_berth, datum/stationtrauma_space_worm/worm_target, offset_x, offset_y)
+	if(QDELETED(sector))
+		return
 	if(target)
+		if(QDELETED(target) || QDELETED(target.vessel))
+			return
 		var/obj/machinery/stationtrauma_ship_shield/shield = target.vessel.combat_shield_ref?.resolve()
 		var/impact = initial(projectile_type.shield_impact)
 		var/absorbed = shield?.absorb(impact) || 0
 		if(absorbed)
-			sector.record_kinetic_impact(target, target.pos_x + offset_x, target.pos_y + offset_y, shielded = TRUE)
+			sector.record_kinetic_impact(target, target.motion.pos_x + offset_x, target.motion.pos_y + offset_y, shielded = TRUE)
 		var/strength = 1 - absorbed / impact
 		if(strength > 0)
 			project_into_hull(target, offset_x, offset_y, strength)
 	else if(fixed_target)
-		project_into_site(fixed_target, fixed_berth, offset_x, offset_y)
-	else if(worm_target)
-		worm_target.take_damage(initial(projectile_type.damage))
-	if(!isnull(fraction) || distance >= remaining)
-		pos_x += dx * (isnull(fraction) ? 1 : fraction)
-		pos_y += dy * (isnull(fraction) ? 1 : fraction)
-		if(!target && !fixed_target && !isnull(fraction))
-			sector.record_kinetic_impact(null, pos_x, pos_y)
-		finished_at = world.time
-		return
-	pos_x += dx
-	pos_y += dy
-	remaining -= distance
-	last_update = world.time
+		if(!QDELETED(fixed_target) && !QDELETED(fixed_berth) && !QDELETED(fixed_berth.berth))
+			project_into_site(fixed_target, fixed_berth, offset_x, offset_y)
+	else
+		worm_target?.take_damage(initial(projectile_type.damage))
+		sector.record_kinetic_impact(null, pos_x, pos_y)
 
 /** Map the point and angle of approach into the target map, keeping the lateral offset. */
 /datum/stationtrauma_kinetic_shot/proc/project_into_hull(datum/stationtrauma_overmap/space/target, offset_x, offset_y, strength)
 	var/obj/docking_port/mobile/stationtrauma_space/hull = target.vessel
-	var/rotation = target.course - dir2angle(hull.preferred_direction)
+	var/rotation = target.motion.course - dir2angle(hull.preferred_direction)
 	var/flight_angle = delta_to_angle(direction_x, direction_y) - rotation
 	var/list/corners = hull.return_coords()
 	var/list/bounds = list(
@@ -268,7 +308,7 @@
 	. = list()
 	var/datum/stationtrauma_overmap_sector/space/here = sector
 	for(var/datum/stationtrauma_kinetic_shot/shot as anything in here?.kinetic_shots)
-		if(shot.source_ref?.resolve() != src && (shot.pos_x - pos_x) ** 2 + (shot.pos_y - pos_y) ** 2 > (sensor_range / 2) ** 2)
+		if(shot.source_ref?.resolve() != src && (shot.pos_x - motion.pos_x) ** 2 + (shot.pos_y - motion.pos_y) ** 2 > (sensor_range / 2) ** 2)
 			continue
 		. += list(list(
 			"id" = shot.number,
@@ -292,7 +332,7 @@
 		if(target == src)
 			. += list(list("id" = impact["id"], "kind" = kind, "contact" = null, "offset_x" = impact["offset_x"], "offset_y" = impact["offset_y"]))
 			continue
-		if((impact["x"] - pos_x) ** 2 + (impact["y"] - pos_y) ** 2 > (sensor_range / 2) ** 2)
+		if((impact["x"] - motion.pos_x) ** 2 + (impact["y"] - motion.pos_y) ** 2 > (sensor_range / 2) ** 2)
 			continue
 		if(!ship_ref)
 			. += list(list("id" = impact["id"], "kind" = "terrain", "x" = impact["x"], "y" = impact["y"]))
@@ -300,7 +340,7 @@
 		if(QDELETED(target) || target.sector != here || QDELETED(target.vessel))
 			continue
 		var/list/observation = ship_observations[target.vessel.shuttle_id]
-		if(observation && world.time - observation["seen"] < ST_NAV_SHIP_MEMORY)
+		if(has_contact_observation(target.vessel.shuttle_id, observation))
 			. += list(list("id" = impact["id"], "kind" = kind, "contact" = observation["id"], "offset_x" = impact["offset_x"], "offset_y" = impact["offset_y"]))
 
 /** A physical segment of a naval round. */
@@ -361,7 +401,7 @@
 	if(target_hull_ref)
 		var/obj/docking_port/mobile/stationtrauma_space/hull = target_hull_ref.resolve()
 		var/turf/point = get_turf(target)
-		if(QDELETED(hull) || !hull.overmap?.kinetic_exposed() || !point || !hull.is_in_shuttle_bounds(point) || !hull.shuttle_areas[get_area(point)])
+		if(QDELETED(hull) || !hull.get_navigation()?.kinetic_exposed() || !point || !hull.is_in_shuttle_bounds(point) || !hull.shuttle_areas[get_area(point)])
 			return FALSE
 	return ..()
 
@@ -374,11 +414,11 @@
 			here.record_kinetic_impact(null, site.pos_x + contact_offset_x, site.pos_y + contact_offset_y)
 	if(target_hull_ref && !recorded_impact)
 		var/obj/docking_port/mobile/stationtrauma_space/hull = target_hull_ref.resolve()
-		var/datum/stationtrauma_overmap/space/ship = hull?.overmap
+		var/datum/stationtrauma_overmap/space/ship = hull?.get_navigation()
 		if(!QDELETED(ship?.sector))
 			recorded_impact = TRUE
 			var/datum/stationtrauma_overmap_sector/space/here = ship.sector
-			here.record_kinetic_impact(ship, ship.pos_x + contact_offset_x, ship.pos_y + contact_offset_y)
+			here.record_kinetic_impact(ship, ship.motion.pos_x + contact_offset_x, ship.motion.pos_y + contact_offset_y)
 	if(blocked < 100 && iswallturf(target) && !isindestructiblewall(target))
 		damage_wall(target)
 	return ..()

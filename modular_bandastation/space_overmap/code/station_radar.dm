@@ -43,7 +43,7 @@
 /obj/machinery/computer/stationtrauma_station_radar/proc/radar_sector()
 	if(!radar_hardware_online())
 		return null
-	var/datum/stationtrauma_overmap_sector/space/home/sector = SSstationtrauma_space_voyage.sectors["epsilon_eridani"]
+	var/datum/stationtrauma_overmap_sector/space/home/sector = SSovermap.get_sector("epsilon_eridani")
 	return sector?.ready ? sector : null
 
 /obj/machinery/computer/stationtrauma_station_radar/ui_interact(mob/user, datum/tgui/ui)
@@ -102,7 +102,7 @@
 	var/unidentified_alert_until = 0
 
 /datum/stationtrauma_overmap/station_sensor/New(datum/stationtrauma_overmap_sector/space/home/home)
-	. = ..(process_movement = FALSE)
+	. = ..()
 	sector = home
 	sites = home.sites
 
@@ -178,8 +178,8 @@
 			return FALSE
 	else
 		station_radar.next_listen = world.time + ST_RADAR_REFRESH
-	station_radar.pos_x = station.pos_x
-	station_radar.pos_y = station.pos_y
+	station_radar.motion.pos_x = station.pos_x
+	station_radar.motion.pos_y = station.pos_y
 	var/reach = active ? station_radar.active_radar_range() : station_radar.passive_radar_range()
 	station_radar.observe_ships(reach, passive = !active)
 	station_radar.observe_radar_sites(reach)

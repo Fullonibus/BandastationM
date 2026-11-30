@@ -21,8 +21,18 @@
 	/// Level, side and receiving level of every border led round the open seam, so closing clears exactly those.
 	var/list/linked_edges
 
-/// Every live connection, for resolving what a viewer sees through an open seam.
-GLOBAL_LIST_EMPTY(stationtrauma_map_connections)
+/datum/controller/subsystem/overmap
+	/// Connections in registration order. Only active passages project an image onto another level.
+	VAR_PRIVATE/list/map_connections = list()
+
+/// Publish a hull's connection once even if registration is repeated.
+/datum/controller/subsystem/overmap/proc/register_map_connection(datum/stationtrauma_map_connection/connection)
+	if(!QDELETED(connection))
+		map_connections |= connection
+
+/// Stop resolving images through the connection before its passages are dismantled.
+/datum/controller/subsystem/overmap/proc/unregister_map_connection(datum/stationtrauma_map_connection/connection)
+	map_connections -= connection
 
 /datum/stationtrauma_map_connection/New(obj/docking_port/mobile/owner, deck_count = 1, facing = NORTH)
 	if(!istype(owner) || !ISINTEGER(deck_count) || deck_count < 1 || !(facing in GLOB.cardinals))
@@ -31,10 +41,10 @@ GLOBAL_LIST_EMPTY(stationtrauma_map_connections)
 	decks = deck_count
 	direction = facing
 	RegisterSignal(vessel, COMSIG_QDELETING, PROC_REF(owner_deleted))
-	GLOB.stationtrauma_map_connections += src
+	SSovermap.register_map_connection(src)
 
 /datum/stationtrauma_map_connection/Destroy()
-	GLOB.stationtrauma_map_connections -= src
+	SSovermap.unregister_map_connection(src)
 	disconnect()
 	UnregisterSignal(vessel, COMSIG_QDELETING)
 	vessel = null
@@ -253,12 +263,12 @@ GLOBAL_LIST_EMPTY(stationtrauma_map_connections)
  *
  * The mirage shows real far-side atoms, so a click hands over their own coordinates; whatever aims at coordinates needs this image instead.
  */
-/proc/stationtrauma_seam_image_turf(atom/viewer, atom/target)
+/datum/controller/subsystem/overmap/proc/get_seam_image_turf(atom/viewer, atom/target)
 	var/turf/here = get_turf(viewer)
 	var/turf/there = get_turf(target)
 	if(!here || !there || here.z == there.z)
 		return null
-	for(var/datum/stationtrauma_map_connection/connection as anything in GLOB.stationtrauma_map_connections)
+	for(var/datum/stationtrauma_map_connection/connection as anything in map_connections)
 		if(!connection.active)
 			continue
 		for(var/datum/component/stationtrauma_map_passage/passage as anything in connection.passages)
@@ -269,7 +279,7 @@ GLOBAL_LIST_EMPTY(stationtrauma_map_connections)
 	return null
 
 /obj/projectile/aim_projectile(atom/target, atom/source, list/modifiers = null, deviation = 0)
-	var/turf/image = stationtrauma_seam_image_turf(source, target)
+	var/turf/image = SSovermap.get_seam_image_turf(source, target)
 	if(!image)
 		return ..()
 	// Aim along the image the shooter sees, then keep the real far-side target for the direct hit.
@@ -280,7 +290,7 @@ GLOBAL_LIST_EMPTY(stationtrauma_map_connections)
 /atom/base_ranged_item_interaction(mob/living/user, obj/item/tool, list/modifiers)
 	// Guns keep the real target; their shot aims at the image itself. Other tools aim at coordinates, which only the image turf gives.
 	if(!isgun(tool))
-		var/turf/image = stationtrauma_seam_image_turf(user, src)
+		var/turf/image = SSovermap.get_seam_image_turf(user, src)
 		if(image)
 			return image.base_ranged_item_interaction(user, tool, modifiers)
 	return ..()

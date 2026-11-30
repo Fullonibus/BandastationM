@@ -34,7 +34,7 @@
 /datum/team/nuclear/proc/load_overmap_ship()
 	if(overmap_ship_ref)
 		return get_overmap_ship()
-	var/obj/docking_port/mobile/stationtrauma_space/nukeops/ship = SSstationtrauma_space_voyage.load_nukeops_shershen()
+	var/obj/docking_port/mobile/stationtrauma_space/nukeops/ship = SSovermap.load_nukeops_shershen()
 	if(!ship)
 		return null
 	var/datum/team/nuclear/assigned_team = ship.nuclear_team_ref?.resolve()
@@ -343,7 +343,7 @@
 	var/obj/docking_port/mobile/infiltrator_port = get_nukeop_infiltration_ship(nuke_team)
 	if(istype(infiltrator_port, /obj/docking_port/mobile/stationtrauma_space/nukeops))
 		var/obj/docking_port/mobile/stationtrauma_space/nukeops/ship = infiltrator_port
-		var/datum/stationtrauma_overmap_site/space/nukeops_base/base = ship.overmap?.docked
+		var/datum/stationtrauma_overmap_site/space/nukeops_base/base = ship.get_navigation()?.docked
 		if(!istype(base))
 			return FALSE
 		var/obj/docking_port/stationary/stationtrauma_space_station/standard/slot = base.berth

@@ -227,7 +227,7 @@
 	berth.setDir(facing)
 	berth.slot = src
 	berth.ship = ship
-	berth.order_revision = ship.overmap.control_revision
+	berth.order_revision = ship.overmap_ship.navigation.control_revision
 	active_berth = berth
 	return berth
 
@@ -335,7 +335,7 @@
 		return "проход из корабля к стыковочному шлюзу перекрыт"
 	if(ship.shuttle_areas[get_area(outside)])
 		return "стыковочный шлюз должен выходить за пределы корпуса"
-	if(!stationtrauma_standard_dock_clear_space(outside, ship.overmap?.carrier_host()))
+	if(!stationtrauma_standard_dock_clear_space(outside, ship.overmap_ship?.navigation?.carrier_host()))
 		return "снаружи корабельного стыковочного шлюза есть препятствие"
 	return null
 
@@ -395,7 +395,7 @@
 	if(width != arriving.width || height != arriving.height || dwidth != arriving.dwidth || dheight != arriving.dheight \
 		|| z != slot.z || !slot.contains_projection(slot.return_coords(), return_coords()))
 		return "габариты корпуса или положение причала изменились"
-	var/datum/stationtrauma_overmap/space/navigation = arriving.overmap
+	var/datum/stationtrauma_overmap/space/navigation = arriving.overmap_ship?.navigation
 	var/datum/stationtrauma_overmap_site/space/site = navigation?.selected_docking_site()
 	if(QDELETED(site) || site.berth != slot || site.docking_owner != navigation || navigation.control_revision != order_revision || !arriving.permits_docking(site))
 		return "условия захода на причал изменились"

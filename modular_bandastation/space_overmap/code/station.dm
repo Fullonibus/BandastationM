@@ -67,8 +67,9 @@
 		return
 	for(var/obj/docking_port/stationary/stationtrauma_space_station/bay in home.loc)
 		var/obj/docking_port/mobile/stationtrauma_space/ship = bay.get_docked()
-		if(istype(ship) && !QDELETED(ship.overmap) && ship.overmap.docked?.berth == bay)
-			INVOKE_ASYNC(ship.overmap, TYPE_PROC_REF(/datum/stationtrauma_overmap/space, yield_station_bay))
+		var/datum/stationtrauma_overmap/space/navigation = istype(ship) ? ship.get_navigation() : null
+		if(navigation?.docked?.berth == bay)
+			INVOKE_ASYNC(navigation, TYPE_PROC_REF(/datum/stationtrauma_overmap/space, yield_station_bay))
 
 /** A called evacuation shuttle claims the shared bay before arrival; native occupancy covers its stay. */
 /obj/docking_port/mobile/stationtrauma_space/canDock(obj/docking_port/stationary/target)

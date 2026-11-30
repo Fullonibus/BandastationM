@@ -35,6 +35,7 @@
 
 /// The command specifies the desired state so stale clicks cannot reverse a transition.
 /datum/stationtrauma_overmap/space/proc/set_quiet_running(enabled)
+	advance()
 	if(enabled)
 		if(quiet_phase || !can_run_quiet())
 			return FALSE

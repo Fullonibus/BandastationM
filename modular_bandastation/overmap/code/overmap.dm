@@ -75,28 +75,16 @@
 	var/list/sites = list()
 	/// Small authored contact registry, independent of the contents of any z-level.
 	var/list/contacts = list()
-	/// Position in metres, with north at positive Y.
-	var/pos_x = 0
-	/// Virtual northing; physical turf coordinates are independent.
-	var/pos_y = 0
-	/// Current and ordered compass course, degrees clockwise from north.
-	var/course = 90
+	/// The physical ship lends this record to its navigator. Standalone observers keep their own position.
+	var/datum/overmap/motion/motion
 	/// Requested compass heading in degrees clockwise from north.
 	var/ordered_course = 90
-	/// Speed in navigation metres per second.
-	var/speed = 0
 	/// Persistent manual thrust order; zero thrust does not erase velocity.
 	var/throttle = 100
 	/// Active braking may also be requested by the autopilot before a turn.
 	var/braking = FALSE
-	/// Velocity components retain inertia when the hull turns or powered thrust changes.
-	var/velocity_x = 0
-	/// Northward component of virtual velocity per second.
-	var/velocity_y = 0
 	/// Propulsion order survives a loading hold, but never an explicit stop.
 	var/helm_engaged = FALSE
-	/// Last integrated server time; UI refreshes never advance simulation time twice.
-	var/last_update = 0
 	/// Conservative physical footprint used by both collision detection and the display.
 	var/radius = 12
 	/// Loading and seam construction have a single worker, separate from movement.
@@ -129,14 +117,12 @@
 /datum/stationtrauma_overmap/proc/passive_radar_range()
 	return 0
 
-/datum/stationtrauma_overmap/New(process_movement = TRUE)
-	last_update = world.time
-	if(process_movement)
-		START_PROCESSING(SSfastprocess, src)
+/datum/stationtrauma_overmap/New()
+	motion ||= new
 
 /datum/stationtrauma_overmap/Destroy()
-	STOP_PROCESSING(SSfastprocess, src)
 	sector?.unregister(src)
+	QDEL_NULL(motion)
 	QDEL_LIST_ASSOC_VAL(sites)
 	QDEL_LIST(contacts)
 	discovered_sites.Cut()
@@ -158,27 +144,35 @@
 	RETURN_TYPE(/datum/stationtrauma_overmap_site)
 	return sites[selected_destination]
 
-/** Integrate motion with swept collision detection. */
+/// Bring every object on this chart to the same time before a synchronous helm or hardware action.
 /datum/stationtrauma_overmap/proc/advance()
-	var/seconds = max(0, world.time - last_update) / (1 SECONDS)
-	last_update = world.time
-	if(!seconds || !helm_engaged || arrival_pending)
+	sector?.advance_to(world.time)
+
+/datum/stationtrauma_overmap/proc/step_in_sector(datum/stationtrauma_overmap_sector/chart, timestamp, list/effects)
+	chart.fly_ship(src, timestamp, effects)
+
+/datum/stationtrauma_overmap/proc/sync_passengers()
+	return
+
+/datum/stationtrauma_overmap/proc/motion_published()
+	if(helm_engaged || parallax_direction)
+		update_parallax()
+
+/datum/stationtrauma_overmap/proc/update_instruments(seconds_per_tick)
+	return
+
+/datum/stationtrauma_overmap/proc/finish_collision(datum/stationtrauma_overmap_terrain/obstacle, impact_speed)
+	if(QDELETED(src))
 		return
-	var/datum/stationtrauma_overmap_site/site = flight_destination()
-	var/turn = WRAP(ordered_course - course + 180, 0, 360) - 180
-	if(autopilot)
-		if(QDELETED(site))
-			stop("Точка назначения недоступна")
-			return
-		steer_autopilot()
-		if(!helm_engaged)
-			return
-		turn = WRAP(ordered_course - course + 180, 0, 360) - 180
-	course = WRAP(course + clamp(turn, -turn_rate() * seconds, turn_rate() * seconds), 0, 360)
+	stop("Столкновение: [obstacle.name]")
+	on_collision(obstacle, impact_speed)
+
+/// The autopilot requests a speed within the ship's current braking envelope.
+/datum/stationtrauma_overmap/proc/flight_speed_order(datum/stationtrauma_overmap_site/site, turn)
 	var/available = get_target_speed()
 	if(autopilot && length(autopilot_path))
 		var/list/node = autopilot_path[1]
-		var/distance = sqrt((node[1] - pos_x) ** 2 + (node[2] - pos_y) ** 2)
+		var/distance = sqrt((node[1] - motion.pos_x) ** 2 + (node[2] - motion.pos_y) ** 2)
 		var/margin = length(autopilot_path) == 1 ? max(0, radius + site.radius - 2) : 10
 		if(length(autopilot_path) == 1 && (prepared_site != site || preparing))
 			margin += ST_NAV_APPROACH + 4
@@ -188,38 +182,7 @@
 			available = 0
 	if(braking)
 		available = 0
-	var/list/displacement = integrate_velocity(seconds, available)
-	var/dx = displacement[1]
-	var/dy = displacement[2]
-	speed = sqrt(velocity_x ** 2 + velocity_y ** 2)
-	var/fraction = 1
-	var/datum/stationtrauma_overmap_terrain/obstacle
-	for(var/datum/stationtrauma_overmap_terrain/terrain as anything in contacts)
-		if(!terrain.blocking)
-			continue
-		var/hit = stationtrauma_terrain_hit(pos_x, pos_y, dx, dy, terrain.pos_x, terrain.pos_y, terrain.end_x, terrain.end_y, radius)
-		if(!isnull(hit) && hit <= fraction)
-			fraction = hit
-			obstacle = terrain
-	// Stop just outside a contact, avoiding repeated impacts from float rounding.
-	var/step_length = sqrt(dx * dx + dy * dy)
-	var/travel_fraction = fraction < 1 ? max(0, fraction - 1 / max(1, step_length)) : 1
-	pos_x += dx * travel_fraction
-	pos_y += dy * travel_fraction
-	travelled += step_length * travel_fraction
-	if(obstacle)
-		var/impact_speed = speed
-		stop("Столкновение: [obstacle.name]")
-		on_collision(obstacle, impact_speed)
-	else
-		if(site && speed <= ST_NAV_STOPPED_SPEED && (!braking || autopilot) && prepared_site == site && !preparing && in_arrival_range(site))
-			arrival_pending = TRUE
-			INVOKE_ASYNC(src, PROC_REF(arrive), site)
-		else if(braking && !autopilot && speed <= ST_NAV_STOPPED_SPEED)
-			stop("Движение остановлено")
-		else
-			status = braking ? "Торможение" : "В пути"
-	update_parallax()
+	return available
 
 /** Degrees per second the heading can change; environment adapters may scale it by hull mass. */
 /datum/stationtrauma_overmap/proc/turn_rate()
@@ -227,15 +190,14 @@
 
 /** Immediate stop; pilot controls use request_brake() for gradual braking. */
 /datum/stationtrauma_overmap/proc/stop(reason = "Стоп-машина")
+	advance()
 	control_revision++
 	autopilot = FALSE
 	autopilot_path = null
 	braking = FALSE
 	helm_engaged = FALSE
-	speed = 0
-	velocity_x = 0
-	velocity_y = 0
-	last_update = world.time
+	motion.set_velocity(0, 0)
+	motion.last_update = world.time
 	if(!is_operational())
 		return
 	status = reason
@@ -243,17 +205,19 @@
 
 /** Engage the helm; environment adapters own departure and physical map preparation. */
 /datum/stationtrauma_overmap/proc/sail()
+	advance()
 	if(arrival_pending || !is_operational() || !propulsion_available())
 		return FALSE
 	var/datum/stationtrauma_overmap_site/site = flight_destination()
 	if(site && (!knows_site(site) || site.failed))
 		return FALSE
 	helm_engaged = TRUE
-	last_update = world.time
+	motion.last_update = world.time
 	return TRUE
 
 /** Select registered IDs only; never retarget an in-flight preparation or arrival. */
 /datum/stationtrauma_overmap/proc/select_site(id)
+	advance()
 	var/datum/stationtrauma_overmap_site/site = sites[id]
 	if(!site || !knows_site(site) || preparing || arrival_pending || site.failed)
 		return FALSE
@@ -268,13 +232,12 @@
 
 /** Recheck after any yielded preparation; a stop invalidates pending arrival. */
 /datum/stationtrauma_overmap/proc/can_arrive(datum/stationtrauma_overmap_site/site)
-	return knows_site(site) && is_operational() && helm_engaged && arrival_pending && (!braking || autopilot) && speed <= ST_NAV_STOPPED_SPEED && !preparing && prepared_site == site && flight_destination() == site && in_arrival_range(site)
+	return knows_site(site) && is_operational() && helm_engaged && arrival_pending && (!braking || autopilot) && motion.speed <= ST_NAV_STOPPED_SPEED && !preparing && prepared_site == site && flight_destination() == site && in_arrival_range(site)
 
 /** Environment adapters must validate and activate their physical connection before calling the parent. */
 /datum/stationtrauma_overmap/proc/arrive(datum/stationtrauma_overmap_site/site)
 	if(can_arrive(site))
-		pos_x = site.pos_x
-		pos_y = site.pos_y
+		motion.place(site.pos_x, site.pos_y, motion.course)
 		visited_sites[site.id] = TRUE
 		selected_destination = null
 		stop("Стоянка: [site.name]")
@@ -283,7 +246,7 @@
 /** Distance to a virtual destination. */
 /datum/stationtrauma_overmap/proc/distance_to(datum/stationtrauma_overmap_site/site)
 	var/list/position = site_position(site)
-	return position ? sqrt((position[1] - pos_x) ** 2 + (position[2] - pos_y) ** 2) : INFINITY
+	return position ? sqrt((position[1] - motion.pos_x) ** 2 + (position[2] - motion.pos_y) ** 2) : INFINITY
 
 /** Position available to this navigator; mobile destinations may supply a sensor measurement. */
 /datum/stationtrauma_overmap/proc/site_position(datum/stationtrauma_overmap_site/site)
@@ -306,8 +269,8 @@
 	return 0
 
 /** Advance velocity by one step under the `available` target speed and return list(dx, dy); the environment adapter supplies the dynamics. */
-/datum/stationtrauma_overmap/proc/integrate_velocity(seconds, available)
-	return list(0, 0)
+/datum/stationtrauma_overmap/proc/propulsion_step(seconds, available)
+	return list(0, 0, 0, 0)
 
 /** Update visual motion for the environment. */
 /datum/stationtrauma_overmap/proc/update_parallax()

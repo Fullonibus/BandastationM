@@ -27,6 +27,9 @@ type Data = {
   target?: string | null;
   target_name?: string | null;
   progress?: number | null;
+  jump_status?: string;
+  jump_eta?: number | null;
+  can_cancel?: BooleanLike;
   drive?: BooleanLike;
   /** Whether the ship is at one of its system's jump points */
   at_jump_point?: BooleanLike;
@@ -162,8 +165,13 @@ export const BluespaceTerminal = () => {
                 <div className="SpaceNavigation__screen-body">
                   {jumping ? (
                     <SegmentedProgress
-                      title="БЛЮСПЕЙС-ПЕРЕХОД"
-                      caption={data.target_name || ''}
+                      title={data.jump_status || 'БЛЮСПЕЙС-ПЕРЕХОД'}
+                      caption={[
+                        data.target_name,
+                        data.jump_eta != null && `${Math.ceil(data.jump_eta)} с`,
+                      ]
+                        .filter(Boolean)
+                        .join(' · ')}
                       value={data.progress || 0}
                     />
                   ) : (
@@ -213,7 +221,7 @@ export const BluespaceTerminal = () => {
                 <Button
                   icon="xmark"
                   tooltip="Отменить переход"
-                  disabled={!jumping}
+                  disabled={!jumping || !data.can_cancel}
                   onClick={() => act('cancel')}
                 >
                   <span className="SpaceNavigation__key-label">ОТМЕНА</span>

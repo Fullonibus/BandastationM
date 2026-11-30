@@ -74,13 +74,17 @@
 /datum/roundstart_away_mission/proc/get_loaded_ships()
 	var/list/vessels = list()
 	for(var/obj/docking_port/mobile/stationtrauma_space/vessel in SSshuttle.mobile_docking_ports)
-		if(vessel.source_template != map_path)
+		if(vessel.overmap_ship?.source_template != map_path)
 			continue
-		var/datum/stationtrauma_overmap/space/navigation = vessel.overmap
-		var/datum/stationtrauma_overmap_sector/space/sector = navigation?.sector
-		if(!QDELETED(navigation) && navigation.is_operational() && sector?.ready && sector.ships[vessel.shuttle_id] == navigation)
+		var/datum/stationtrauma_overmap_sector/space/sector = vessel.get_navigation()?.sector
+		if(sector?.ready && vessel.overmap_ship?.is_registered())
 			vessels += vessel
 	return vessels
+
+/// The pending hull has reserved a slot but does not count as a published ship until admission succeeds.
+/datum/roundstart_away_mission/proc/can_register_ship(obj/docking_port/mobile/stationtrauma_space/vessel)
+	var/limit = get_instance_limit()
+	return !QDELETED(vessel) && vessel.overmap_ship?.away_instance_slot && vessel.overmap_ship.away_instance_slot <= limit && length(get_loaded_ships()) < limit
 
 /// Resolve a registered mission's trusted map file.
 /proc/away_mission_for_template(map_path)
@@ -91,7 +95,7 @@
 
 /// Draw from the crewable mission pool after reserving priority station positions.
 /datum/controller/subsystem/job/proc/assign_roundstart_away_missions(allow_all, list/pending_templates)
-	if(!SSmapping.current_map?.space_overmap || !SSstationtrauma_space_voyage.initialized)
+	if(!SSmapping.current_map?.space_overmap || !SSovermap.initialized)
 		return
 	update_away_job_capacity()
 	var/list/mission_pool = list()
@@ -128,7 +132,7 @@
 				break
 		if(!vessel)
 			try
-				vessel = SSstationtrauma_space_voyage.load_ship_template(mission.map_path, seat_crew, pending_templates, new_instance = TRUE)
+				vessel = SSovermap.load_ship_template(mission.map_path, seat_crew, pending_templates, new_instance = TRUE)
 			catch(var/exception/load_error)
 				log_mapping("Roundstart away mission [mission.name] failed to load: [load_error]")
 		if(!vessel)
@@ -310,8 +314,6 @@
 	return TRUE
 
 /obj/docking_port/mobile/stationtrauma_space
-	/// Formation slot used by this instance of an away mission template.
-	var/away_instance_slot
 	/// Weak mind references to reservations aboard this hull, indexed by mind.
 	var/list/away_crew
 
@@ -345,6 +347,27 @@
 		LAZYREMOVE(vessel.away_crew, WEAKREF(src))
 	away_mission_ship = null
 
+/// An uncommitted roundstart seat goes back to its volunteer. Latejoin handles its own job counter on failure.
+/obj/docking_port/mobile/stationtrauma_space/proc/release_rejected_away_crew()
+	for(var/datum/weakref/mind_ref as anything in away_crew?.Copy())
+		var/datum/mind/person = mind_ref.resolve()
+		if(person?.away_mission_ship?.resolve() != src)
+			continue
+		person.release_away_mission_seat()
+		var/datum/job/away_mission/job = person.assigned_role
+		if(!istype(job))
+			continue
+		for(var/mob/dead/new_player/player as anything in job.roundstart_spawns)
+			if(player.mind != person)
+				continue
+			LAZYREMOVE(job.roundstart_spawns, player)
+			job.current_positions = max(0, job.current_positions - 1)
+			person.set_assigned_role(SSjob.get_job_type(/datum/job/unassigned))
+			QDEL_NULL(player.assigned_job_character)
+			if(player.is_ready_to_play())
+				SSjob.unassigned |= player
+			break
+
 /// Find a walkable arrival tile next to the destination's mapped cryopod.
 /datum/roundstart_away_mission/proc/find_latejoin_spawn(obj/docking_port/mobile/stationtrauma_space/vessel)
 	var/list/arrival_areas
@@ -354,7 +377,9 @@
 			return null
 		arrival_areas = list(site)
 	else
-		if(QDELETED(vessel) || !vessel.overmap?.is_operational() || vessel.overmap.relocating)
+		// The loader validates the actual cryopod of a new hull before publishing it in the fleet.
+		var/datum/stationtrauma_overmap/space/navigation = vessel?.overmap_ship?.navigation
+		if(QDELETED(vessel) || QDELETED(navigation) || !navigation.is_operational() || navigation.relocating)
 			return null
 		arrival_areas = vessel.shuttle_areas
 	for(var/area/compartment as anything in arrival_areas)
@@ -385,7 +410,7 @@
 			return null
 		return mission.find_latejoin_spawn()
 	// Another accepted claim may still be preparing or rejecting a copy.
-	UNTIL(!SSstationtrauma_space_voyage.loading_ship_template || !is_latejoin_request_current(requester, request_mind, editing_slot) || !SSticker.IsRoundInProgress())
+	UNTIL(!SSovermap.is_loading_ship() || !is_latejoin_request_current(requester, request_mind, editing_slot) || !SSticker.IsRoundInProgress())
 	if(!is_away_latejoin_claim_current(job, requester, request_mind, editing_slot))
 		return null
 	var/list/destination = list()
@@ -403,7 +428,7 @@
 		return null
 	var/datum/callback/validate_claim = CALLBACK(src, PROC_REF(validate_away_latejoin), job, mission, requester, request_mind, editing_slot, destination)
 	try
-		if(SSstationtrauma_space_voyage.load_ship_template(mission.map_path, validate_claim, new_instance = TRUE))
+		if(SSovermap.load_ship_template(mission.map_path, validate_claim, new_instance = TRUE))
 			return destination[1]
 	catch(var/exception/load_error)
 		log_mapping("Latejoin away mission [mission.name] failed to load: [load_error]")
@@ -572,7 +597,7 @@
 
 /datum/job/away_mission/special_check_latejoin(client/latejoin)
 	var/datum/roundstart_away_mission/mission = get_away_mission()
-	return ..() && SSmapping.current_map?.space_overmap && SSstationtrauma_space_voyage.initialized && mission?.get_instance_limit()
+	return ..() && SSmapping.current_map?.space_overmap && SSovermap.initialized && mission?.get_instance_limit()
 
 /datum/job/away_mission/get_roundstart_spawn_point(mob/dead/new_player/player)
 	var/turf/destination = LAZYACCESS(roundstart_spawns, player)

@@ -24,14 +24,8 @@
 	var/radius = 5
 	/// Remaining health shared by sector hits and flight-deck projections.
 	var/health = 240
-	/// Time and velocity of the latest movement sample for sector projectile collision.
-	var/last_update
-	/// Eastward velocity in metres per second.
-	var/velocity_x = 0
-	/// Northward velocity in metres per second.
-	var/velocity_y = 0
-	/// Time between acid volleys.
-	COOLDOWN_DECLARE(spit_cooldown)
+	/// Earliest sector simulation time at which the animal can spit again.
+	var/next_spit = 0
 
 /datum/stationtrauma_space_worm/New(datum/stationtrauma_overmap_sector/space/sector, x, y)
 	..()
@@ -41,12 +35,11 @@
 	src.sector = sector
 	pos_x = x
 	pos_y = y
-	last_update = world.time
+	sector.advance_to(world.time)
 	sector.space_worms += src
-	START_PROCESSING(SSprocessing, src)
+	sector.wake_simulation()
 
 /datum/stationtrauma_space_worm/Destroy()
-	STOP_PROCESSING(SSprocessing, src)
 	sector?.space_worms -= src
 	sector = null
 	return ..()
@@ -59,25 +52,17 @@
 	health = max(0, health - amount)
 	if(health)
 		return
-	STOP_PROCESSING(SSprocessing, src)
-	velocity_x = 0
-	velocity_y = 0
 	SEND_SIGNAL(src, COMSIG_SPACE_WORM_DEATH)
 
-/** Each second, pick the nearest hull with a live drive and close to just outside its plating. */
-/datum/stationtrauma_space_worm/process(seconds_per_tick)
-	if(health <= 0)
-		return PROCESS_KILL
-	last_update = world.time
-	velocity_x = 0
-	velocity_y = 0
+/** Follow the nearest powered hull on the sector clock, keeping clear of its plating. */
+/datum/stationtrauma_space_worm/proc/advance_in_sector(seconds_per_tick, to_time)
 	var/datum/stationtrauma_overmap/space/target
 	var/closest_squared = INFINITY
 	for(var/id in sector.ships)
 		var/datum/stationtrauma_overmap/space/ship = sector.ships[id]
 		if(!ship.kinetic_exposed() || !ship.vessel.engines_running)
 			continue
-		var/distance_squared = (ship.pos_x - pos_x) ** 2 + (ship.pos_y - pos_y) ** 2
+		var/distance_squared = (ship.motion.pos_x - pos_x) ** 2 + (ship.motion.pos_y - pos_y) ** 2
 		if(distance_squared >= closest_squared || distance_squared > (ship.sensor_range * SPACE_WORM_DETECTION_MULTIPLIER) ** 2 || ship.engine_fraction() <= 0)
 			continue
 		target = ship
@@ -86,19 +71,17 @@
 		return
 	var/distance = sqrt(closest_squared)
 	if(distance)
-		course = delta_to_angle(target.pos_x - pos_x, target.pos_y - pos_y)
+		course = delta_to_angle(target.motion.pos_x - pos_x, target.motion.pos_y - pos_y)
 	var/direction_x = sin(course)
 	var/direction_y = cos(course)
 	var/move_limit = SPACE_WORM_SPEED * seconds_per_tick
 	var/travel = clamp(distance - target.radius - SPACE_WORM_HULL_CLEARANCE, -move_limit, move_limit)
-	velocity_x = direction_x * travel / seconds_per_tick
-	velocity_y = direction_y * travel / seconds_per_tick
 	pos_x += direction_x * travel
 	pos_y += direction_y * travel
 	var/hull_distance = distance - travel - target.radius
-	if(hull_distance <= 0 || hull_distance > SPACE_WORM_SPIT_RANGE || !COOLDOWN_FINISHED(src, spit_cooldown))
+	if(hull_distance <= 0 || hull_distance > SPACE_WORM_SPIT_RANGE || to_time < next_spit)
 		return
-	COOLDOWN_START(src, spit_cooldown, 8 SECONDS)
+	next_spit = to_time + 8 SECONDS
 	var/datum/stationtrauma_kinetic_shot/shot = new
 	shot.projectile_type = /obj/projectile/bullet/stationtrauma_kinetic/worm_acid
 	shot.sector_ref = WEAKREF(sector)
@@ -108,7 +91,7 @@
 	shot.direction_x = direction_x
 	shot.direction_y = direction_y
 	shot.remaining = SPACE_WORM_SPIT_RANGE
-	shot.start_sector_travel(sector)
+	shot.start_sector_travel(sector, to_time)
 
 /** A glob that keeps its bearing in space and splashes corrosive bile around the impact. */
 /obj/projectile/bullet/stationtrauma_kinetic/worm_acid

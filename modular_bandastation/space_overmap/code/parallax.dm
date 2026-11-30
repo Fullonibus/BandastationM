@@ -92,7 +92,7 @@
 	var/datum/space_level/level = SSmapping.z_list ? SSmapping.get_level(tile.z) : null
 	if(level?.space_parallax_background)
 		return level.space_parallax_background
-	if(!SSmapping.current_map?.space_overmap && !length(SSstationtrauma_space_voyage.sectors))
+	if(!SSmapping.current_map?.space_overmap && !SSovermap.has_sectors())
 		return null
 	return is_station_level(tile.z) ? /atom/movable/screen/parallax_layer/planet : /atom/movable/screen/parallax_layer/layer_3
 
@@ -374,7 +374,7 @@
 	if(docked?.physical_docking && vessel.z == docked.berth?.z && is_station_level(vessel.z))
 		return /atom/movable/screen/parallax_layer/planet
 	for(var/datum/stationtrauma_overmap_zone/zone as anything in zones)
-		if(zone.kind == "asteroids" && (pos_x - zone.pos_x) ** 2 + (pos_y - zone.pos_y) ** 2 <= zone.radius ** 2)
+		if(zone.kind == "asteroids" && (motion.pos_x - zone.pos_x) ** 2 + (motion.pos_y - zone.pos_y) ** 2 <= zone.radius ** 2)
 			return /atom/movable/screen/parallax_layer/random/asteroids
 	return /atom/movable/screen/parallax_layer/layer_3
 
@@ -382,6 +382,6 @@
 /turf/open/space/examine(mob/user)
 	. = ..()
 	var/obj/docking_port/mobile/stationtrauma_space/ship = SSshuttle.get_containing_shuttle(user)
-	var/datum/stationtrauma_overmap_site/space/planet/planet = istype(ship) ? ship.overmap?.parallax_site() : null
+	var/datum/stationtrauma_overmap_site/space/planet/planet = istype(ship) ? ship.get_navigation()?.parallax_site() : null
 	if(istype(planet))
 		. += span_notice("За бортом висит [planet.name]. [planet.orbit_look]")

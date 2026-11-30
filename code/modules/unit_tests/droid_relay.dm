@@ -43,6 +43,47 @@
 /obj/machinery/overmap_droid_relay/test_operator/can_operate(mob/actor)
 	return actor == operator && actor.loc == src
 
+/// Each relay lists its own active ground beacons in their original order, including after a transfer.
+/datum/unit_test/droid_relay_beacons
+	var/datum/callback/rebind_on_shutdown
+
+/datum/unit_test/droid_relay_beacons/proc/on_relay_deleting()
+	SIGNAL_HANDLER
+	rebind_on_shutdown.Invoke()
+
+/datum/unit_test/droid_relay_beacons/Run()
+	var/turf/pad = run_loc_floor_bottom_left
+	var/obj/machinery/overmap_droid_relay/first = allocate(/obj/machinery/overmap_droid_relay/test_operator, pad)
+	var/obj/machinery/overmap_droid_relay/second = allocate(/obj/machinery/overmap_droid_relay/test_operator, get_step(pad, NORTH))
+	var/obj/item/relay_beacon/older = allocate(/obj/item/relay_beacon, pad)
+	var/obj/item/relay_beacon/newer = allocate(/obj/item/relay_beacon, pad)
+	newer.bind(first)
+	older.bind(first)
+	older.attack_self(first.operator)
+	newer.attack_self(first.operator)
+	older.bind(first)
+	var/list/panel = first.ui_data(first.operator)
+	var/list/beacons = panel["beacons"]
+	TEST_ASSERT_EQUAL(length(beacons), 2, "Repeating a pairing must preserve both active beacons.")
+	TEST_ASSERT_EQUAL(beacons[1]["id"], REF(older), "A later pairing must preserve the original beacon display order.")
+	older.bind(second)
+	TEST_ASSERT_NULL(older.active_turf(first), "The previous relay must lose the transferred destination.")
+	TEST_ASSERT_NULL(older.active_turf(second), "Rebinding must require a new activation.")
+	older.attack_self(second.operator)
+	panel = first.ui_data(first.operator)
+	TEST_ASSERT_EQUAL(length(panel["beacons"]), 1, "The previous relay must only list its remaining beacon.")
+	panel = second.ui_data(second.operator)
+	TEST_ASSERT_EQUAL(length(panel["beacons"]), 1, "The new relay must gain exactly one active destination.")
+	TEST_ASSERT_EQUAL(panel["beacons"][1]["id"], REF(older), "The new relay must list its active beacon on the ground.")
+	qdel(older)
+	panel = second.ui_data(second.operator)
+	TEST_ASSERT_EQUAL(length(panel["beacons"]), 0, "Deleting a beacon must withdraw its destination.")
+	rebind_on_shutdown = CALLBACK(newer, TYPE_PROC_REF(/obj/item/relay_beacon, bind), second)
+	RegisterSignal(first, COMSIG_QDELETING, PROC_REF(on_relay_deleting))
+	qdel(first)
+	rebind_on_shutdown = null
+	TEST_ASSERT_EQUAL(newer.relay_ref?.resolve(), second, "The old relay must preserve a pairing transferred during deletion.")
+
 /// Verify selection, interruption, delayed output and recipe-specific payment.
 /datum/unit_test/droid_relay_fabrication/Run()
 	var/turf/tube_tile = get_step(run_loc_floor_bottom_left, NORTH)
@@ -152,7 +193,7 @@
 	ship.register()
 	ship.linkup()
 	sector = new
-	TEST_ASSERT(sector.attach(ship), "The relay shuttle must attach to the sector with a valid hull and deck.")
+	TEST_ASSERT(SSovermap.register_ship(ship, sector), "The relay shuttle must attach to the sector with a valid hull and deck.")
 	var/list/relays = list()
 	for(var/area/ship_area as anything in ship.shuttle_areas)
 		for(var/obj/machinery/overmap_droid_relay/relay in ship_area)

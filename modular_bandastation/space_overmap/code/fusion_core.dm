@@ -347,8 +347,8 @@
 	target = 0
 	if(active && !tripped && anchored && !panel_open && is_operational)
 		target = auto ? auto_level(ship) : level
-		if(ship?.overmap?.quiet_phase)
-			target = ST_CORE_IDLE_LEVEL + (target - ST_CORE_IDLE_LEVEL) * ship.overmap.quiet_recovery()
+		if(ship?.get_navigation()?.quiet_phase)
+			target = ST_CORE_IDLE_LEVEL + (target - ST_CORE_IDLE_LEVEL) * ship.get_navigation().quiet_recovery()
 		deliver(seconds_per_tick)
 	var/passive_fraction = 1 - ((1 - passive_heat_loss) ** seconds_per_tick)
 	var/equilibrium = thermal_watts() / (thermal_capacity * passive_heat_loss)
@@ -383,7 +383,7 @@
 	var/radiation = radiation_range()
 	if(radiation)
 		radiation_pulse(src, max_range = radiation, threshold = RAD_MEDIUM_INSULATION, chance = DEFAULT_RADIATION_CHANCE * (1 + 2 * output), minimum_exposure_time = ST_CORE_RADIATION_EXPOSURE)
-		if(ship?.engines_running && overdrive_active() && ship.overmap?.commanded_thrust() > 0)
+		if(ship?.engines_running && overdrive_active() && ship.get_navigation()?.commanded_thrust() > 0)
 			rumble_crew(ship)
 	refresh_effects()
 
@@ -417,7 +417,7 @@
 	var/need = ST_CORE_IDLE_LEVEL
 	if(ship?.engines_running)
 		// Running converters draw at least their idle share of gas.
-		need = max(need, 100 * max(0.15, ship.overmap?.commanded_thrust()))
+		need = max(need, 100 * max(0.15, ship.get_navigation()?.commanded_thrust()))
 	if(is_electric)
 		return need
 	var/charging = 0
@@ -517,7 +517,7 @@
 /** Drop propulsion and conventional masking immediately, retaining the ship's drift and reserve grid. */
 /obj/machinery/atmospherics/components/binary/stationtrauma_fusion_core/proc/stop_ship_systems(obj/docking_port/mobile/stationtrauma_space/ship)
 	if(ship?.engines_running)
-		ship.overmap?.set_engines_running(FALSE)
+		ship.get_navigation()?.set_engines_running(FALSE)
 	for(var/obj/machinery/computer/stationtrauma_stealth/device as anything in ship?.stealth_devices)
 		if(!device.admin_cloak)
 			device.disable_cloak()
@@ -554,7 +554,7 @@
 
 /obj/machinery/atmospherics/components/binary/stationtrauma_fusion_core/ui_data(mob/user)
 	var/obj/docking_port/mobile/stationtrauma_space/ship = vessel_ref?.resolve()
-	var/datum/stationtrauma_overmap/space/map = ship?.overmap
+	var/datum/stationtrauma_overmap/space/map = ship?.get_navigation()
 	var/list/batteries = list()
 	for(var/obj/machinery/power/smes/battery as anything in grid_batteries())
 		batteries += list(list(
@@ -621,7 +621,7 @@
 			var/enabled = params?["enabled"]
 			if(!isnum(enabled) || !(enabled in list(FALSE, TRUE)))
 				return FALSE
-			return ship?.overmap?.set_quiet_running(enabled)
+			return ship?.get_navigation()?.set_quiet_running(enabled)
 		if("power")
 			if(tripped || (!active && interlock && heat >= trip_heat))
 				balloon_alert(user, "ядро перегрето!")
@@ -663,10 +663,10 @@
 /** Helm afterburner switch; the core must be running and not tripped. */
 /obj/machinery/atmospherics/components/binary/stationtrauma_fusion_core/proc/toggle_overdrive()
 	var/obj/docking_port/mobile/stationtrauma_space/ship = vessel_ref?.resolve()
-	if(!overdrive && (ship?.overmap?.quiet_phase || thrust_block_reason() || (is_electric && interlock && heat >= 100)))
+	if(!overdrive && (ship?.get_navigation()?.quiet_phase || thrust_block_reason() || (is_electric && interlock && heat >= 100)))
 		return FALSE
 	overdrive = !overdrive
-	ship?.overmap?.update_stealth_field()
+	ship?.get_navigation()?.update_stealth_field()
 	return TRUE
 
 /obj/machinery/atmospherics/components/binary/stationtrauma_fusion_core/screwdriver_act(mob/living/user, obj/item/tool)
@@ -712,7 +712,7 @@
 	if(core)
 		return core.ui_data(user)
 	var/obj/docking_port/mobile/stationtrauma_space/ship = SSshuttle.get_containing_shuttle(src)
-	return list("missing" = TRUE, "quiet_phase" = istype(ship) ? ship.overmap?.quiet_phase : null)
+	return list("missing" = TRUE, "quiet_phase" = istype(ship) ? ship.get_navigation()?.quiet_phase : null)
 
 /obj/machinery/computer/stationtrauma_fusion_monitor/ui_act(action, list/params, datum/tgui/ui, datum/ui_state/state)
 	. = ..()
@@ -725,7 +725,7 @@
 		var/enabled = params?["enabled"]
 		if(isnum(enabled) && enabled == FALSE)
 			var/obj/docking_port/mobile/stationtrauma_space/ship = SSshuttle.get_containing_shuttle(src)
-			return istype(ship) && ship.overmap?.set_quiet_running(FALSE)
+			return istype(ship) && ship.get_navigation()?.set_quiet_running(FALSE)
 	return core?.control(action, params, ui.user)
 
 /** Local fusion-machine sequence, using the build's existing ignition, low hum and shutdown recordings. */

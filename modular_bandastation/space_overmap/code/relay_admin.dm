@@ -29,63 +29,52 @@
 	name = "НТ «Дозор»"
 	mappath = '_maps/map_files/overmap_ships/droid_relay.dmm'
 
-/// Load and register the scenario hull, returning its relay when it is ready to be claimed.
-/datum/map_template/stationtrauma_space/ship/droid_relay/proc/load_relay(client/administrator, datum/stationtrauma_overmap_sector/space/home/sector)
-	if(!check_rights_for(administrator, R_ADMIN) || QDELETED(sector) || !sector.ready || SSstationtrauma_space_voyage.sectors[sector.id] != sector)
+/// The scenario verb creates one relay. A catalog load of the same map already satisfies this limit.
+/datum/controller/subsystem/overmap/proc/load_droid_relay(client/administrator, datum/stationtrauma_overmap_sector/space/home/sector)
+	return run_ship_load(CALLBACK(src, PROC_REF(create_droid_relay), administrator, sector))
+
+/datum/controller/subsystem/overmap/proc/create_droid_relay(client/administrator, datum/stationtrauma_overmap_sector/space/home/sector)
+	PRIVATE_PROC(TRUE)
+	if(!check_rights_for(administrator, R_ADMIN) || QDELETED(sector) || get_sector(sector.id) != sector || !are_sectors_ready())
 		return null
-	var/obj/docking_port/mobile/stationtrauma_space/droid_relay/vessel = load_ship()
-	if(!istype(vessel) || QDELETED(vessel) || !check_rights_for(administrator, R_ADMIN))
+	if(locate(/obj/docking_port/mobile/stationtrauma_space/droid_relay) in SSshuttle.mobile_docking_ports)
 		return null
-	if(QDELETED(sector) || !sector.ready || SSstationtrauma_space_voyage.sectors[vessel.overmap_sector] != sector)
-		return null
-	for(var/obj/docking_port/mobile/stationtrauma_space/droid_relay/existing in SSshuttle.mobile_docking_ports)
-		if(existing != vessel && !QDELETED(existing))
-			return null
-	if(!vessel.registered)
-		vessel.register()
-	// Runtime map loads miss the shuttle subsystem's startup linkup. Register may already link a reused ID.
-	if(!length(vessel.engine_list))
-		vessel.linkup()
-	if(!sector.attach(vessel) || QDELETED(vessel) || QDELETED(sector) || !check_rights_for(administrator, R_ADMIN))
-		return null
-	if(!sector.ready || SSstationtrauma_space_voyage.sectors[vessel.overmap_sector] != sector)
-		return null
+	var/list/result = list()
+	var/map_path = "[/datum/map_template/stationtrauma_space/ship/droid_relay::mappath]"
+	var/datum/callback/validate = CALLBACK(src, PROC_REF(validate_droid_relay), administrator, sector, result)
+	if(load_new_ship(map_path, attach_to_sector = TRUE, validate_ship = validate))
+		return result[1]
+
+/// Verify the original administrator, sector and mapped equipment at the end of preparation.
+/datum/controller/subsystem/overmap/proc/validate_droid_relay(client/administrator, datum/stationtrauma_overmap_sector/space/home/sector, list/result, obj/docking_port/mobile/stationtrauma_space/droid_relay/vessel)
+	PRIVATE_PROC(TRUE)
+	if(!istype(vessel) || QDELETED(vessel) || QDELETED(sector) || !sector.ready || get_sector(vessel.overmap_sector) != sector || !check_rights_for(administrator, R_ADMIN))
+		return FALSE
+	for(var/obj/docking_port/mobile/stationtrauma_space/droid_relay/other in SSshuttle.mobile_docking_ports)
+		if(other != vessel && !QDELETED(other))
+			return FALSE
 	for(var/area/ship_area as anything in vessel.shuttle_areas)
 		for(var/obj/machinery/overmap_droid_relay/relay in ship_area)
 			if(!QDELETED(relay) && vessel.is_in_shuttle_bounds(relay))
 				relay.connect_peripherals()
-				return relay
-	return null
+				result += relay
+				return check_rights_for(administrator, R_ADMIN)
+	return FALSE
 
 ADMIN_VERB(load_droid_relay_shuttle, R_ADMIN, "Реле дроидов — загрузить шаттл", "Разместить отдельный шаттл реле дроидов в домашнем секторе овермапы.", ADMIN_CATEGORY_EVENTS)
 	if(!check_rights_for(user, R_ADMIN))
 		return
-	var/datum/stationtrauma_overmap_sector/space/home/sector = SSstationtrauma_space_voyage.sectors["epsilon_eridani"]
-	if(SSstationtrauma_space_voyage.loading || QDELETED(sector) || !sector.ready)
+	var/datum/stationtrauma_overmap_sector/space/home/sector = SSovermap.get_sector("epsilon_eridani")
+	if(!SSovermap.are_sectors_ready() || QDELETED(sector))
 		to_chat(user, span_warning("Шаттлу нужен готовый сектор овермапы. На этой карте можно разместить реле отдельно и занять его через контекстное меню."), confidential = TRUE)
 		return
-	var/static/loading_relay_shuttle = FALSE
-	if(loading_relay_shuttle || (locate(/obj/docking_port/mobile/stationtrauma_space/droid_relay) in SSshuttle.mobile_docking_ports))
-		to_chat(user, span_warning("Шаттл реле уже загружен или загружается."), confidential = TRUE)
+	if(locate(/obj/docking_port/mobile/stationtrauma_space/droid_relay) in SSshuttle.mobile_docking_ports)
+		to_chat(user, span_warning("Шаттл реле уже загружен."), confidential = TRUE)
 		return
-	loading_relay_shuttle = TRUE
-	var/datum/map_template/stationtrauma_space/ship/droid_relay/template
-	var/obj/machinery/overmap_droid_relay/relay
-	var/exception/load_failure
-	try
-		template = new
-		relay = template.load_relay(user, sector)
-	catch(var/exception/failure)
-		load_failure = failure
-	try
-		if(!relay)
-			template?.discard_loaded_ship()
-	catch(var/exception/cleanup_failure)
-		load_failure ||= cleanup_failure
-	qdel(template)
-	loading_relay_shuttle = FALSE
-	if(load_failure)
-		throw load_failure
+	if(SSovermap.is_loading_ship())
+		to_chat(user, span_warning("Другой корабль уже загружается."), confidential = TRUE)
+		return
+	var/obj/machinery/overmap_droid_relay/relay = SSovermap.load_droid_relay(user, sector)
 	if(!check_rights_for(user, R_ADMIN))
 		return
 	if(QDELETED(relay))

@@ -40,7 +40,7 @@ GLOBAL_DATUM_INIT(relay_ui_state, /datum/ui_state/relay_operator, new)
 		if(transport?.is_link_ready(src))
 			transports += list(list("id" = REF(transport), "name" = transport.name))
 	var/list/beacons = list()
-	for(var/obj/item/relay_beacon/beacon as anything in GLOB.relay_beacons)
+	for(var/obj/item/relay_beacon/beacon as anything in deployment_beacons)
 		var/turf/location = beacon.active_turf(src)
 		if(location)
 			beacons += list(list("id" = REF(beacon), "name" = "[beacon.name] · [get_area_name(location)]"))
@@ -50,7 +50,7 @@ GLOBAL_DATUM_INIT(relay_ui_state, /datum/ui_state/relay_operator, new)
 	var/obj/machinery/computer/stationtrauma_space_navigation/relay_board/board = board_ref?.resolve()
 	var/obj/machinery/relay_fabricator/fabricator = fabricator_ref?.resolve()
 	var/obj/docking_port/mobile/stationtrauma_space/ship = linked_ship()
-	var/datum/stationtrauma_overmap/space/chart = ship?.overmap
+	var/datum/stationtrauma_overmap/space/chart = ship?.get_navigation()
 	var/datum/stationtrauma_overmap_site/space/selected_site = selected_site_ref?.resolve()
 	return list(
 		"units" = units, "stock" = stock, "limit" = profile.deployment_limit, "storageLimit" = profile.storage_limit,
@@ -87,7 +87,7 @@ GLOBAL_DATUM_INIT(relay_ui_state, /datum/ui_state/relay_operator, new)
 			clear_camera()
 		if("site")
 			var/obj/docking_port/mobile/stationtrauma_space/ship = linked_ship()
-			var/datum/stationtrauma_overmap/space/chart = ship?.overmap
+			var/datum/stationtrauma_overmap/space/chart = ship?.get_navigation()
 			var/id = params["id"]
 			if(!istext(id) || !chart?.knows_site(chart.sites[id]))
 				return FALSE
@@ -146,7 +146,7 @@ GLOBAL_DATUM_INIT(relay_ui_state, /datum/ui_state/relay_operator, new)
 				drop_site_ref = WEAKREF(site)
 				to_chat(actor, span_notice("Кликните по площадке в игровом окне для немедленной высадки. ПКМ отменяет выбор."))
 				return TRUE
-			var/obj/item/relay_beacon/beacon = locate(params["beacon"]) in GLOB.relay_beacons
+			var/obj/item/relay_beacon/beacon = locate(params["beacon"]) in deployment_beacons
 			INVOKE_ASYNC(src, PROC_REF(request_batch_launch), actor, prepared_chassis.Copy(), transport, site, params["mode"], beacon)
 		if("recover")
 			var/transport_id = params["transport"]

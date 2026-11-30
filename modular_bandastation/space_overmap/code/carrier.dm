@@ -22,7 +22,7 @@
 /** Use native area ownership, rather than the carrier's rectangular envelope, to find a machine's hull. */
 /proc/stationtrauma_carrier_at(atom/location)
 	var/obj/docking_port/mobile/stationtrauma_space/ship = SSshuttle.get_containing_shuttle(location)
-	return istype(ship) && !QDELETED(ship.overmap) ? ship.overmap : null
+	return istype(ship) ? ship.get_navigation() : null
 
 /** Direct parent only; loose reservations and approaching ships are not cargo. */
 /datum/stationtrauma_overmap/space/proc/carrier_host()
@@ -64,9 +64,9 @@
 	var/success = TRUE
 	for(var/area/ship_area as anything in vessel.shuttle_areas)
 		for(var/obj/machinery/computer/stationtrauma_dock_controller/controller in ship_area)
-			if(!controller.site_id || stationtrauma_carrier_at(controller) != src)
+			if(!controller.site_id || SSshuttle.get_containing_shuttle(controller) != vessel)
 				continue
-			var/problem = controller.publish_slot(initializing = TRUE)
+			var/problem = controller.publish_slot(initializing = TRUE, host = src)
 			if(problem)
 				log_mapping("Could not register carrier dock [controller.site_id] at [COORD(controller)]: [problem]")
 				success = FALSE
@@ -83,8 +83,8 @@
 	var/datum/stationtrauma_overmap_site/space/site = new
 	site.id = slot.site_id
 	site.name = slot.station_name || slot.name
-	site.pos_x = pos_x
-	site.pos_y = pos_y
+	site.pos_x = motion.pos_x
+	site.pos_y = motion.pos_y
 	site.physical_docking = TRUE
 	site.discovered = FALSE
 	site.needs_scan = TRUE
@@ -123,30 +123,28 @@
 	return ..()
 
 /** Docks and moored hulls share their owner's virtual motion, without advancing a second helm. */
-/datum/stationtrauma_overmap/space/proc/sync_carrier()
+/datum/stationtrauma_overmap/space/proc/sync_carrier(update_displays = TRUE)
 	for(var/obj/docking_port/stationary/stationtrauma_space_station/slot as anything in carrier_docks)
 		var/datum/stationtrauma_overmap_site/space/site = slot.carrier_site
 		if(QDELETED(site))
 			continue
-		site.pos_x = pos_x
-		site.pos_y = pos_y
+		site.pos_x = motion.pos_x
+		site.pos_y = motion.pos_y
 		if(site.docking_target)
-			site.docking_target.pos_x = pos_x
-			site.docking_target.pos_y = pos_y
+			site.docking_target.pos_x = motion.pos_x
+			site.docking_target.pos_y = motion.pos_y
 			site.docking_target.name = vessel.name
 		var/datum/stationtrauma_overmap/space/guest = site.docking_owner
 		if(QDELETED(guest) || guest.carrier_host() != src)
 			continue
-		guest.pos_x = guest.encounter_x = pos_x
-		guest.pos_y = guest.encounter_y = pos_y
-		guest.velocity_x = velocity_x
-		guest.velocity_y = velocity_y
-		guest.speed = speed
-		guest.course = guest.ordered_course = WRAP(course + guest.carrier_heading_offset, 0, 360)
-		guest.last_update = world.time
+		guest.encounter_x = motion.pos_x
+		guest.encounter_y = motion.pos_y
+		guest.ordered_course = WRAP(motion.course + guest.carrier_heading_offset, 0, 360)
+		guest.motion.place(motion.pos_x, motion.pos_y, guest.ordered_course, motion.velocity_x, motion.velocity_y, motion.last_update)
 		guest.jump_phase = jump_phase
-		guest.update_parallax()
-		guest.sync_carrier()
+		if(update_displays)
+			guest.update_parallax()
+		guest.sync_carrier(update_displays)
 
 /** The owner or an actually moored crew knows its own bays; visitors need a non-expired sensor/radio contact. */
 /datum/stationtrauma_overmap/space/proc/can_use_carrier_site(datum/stationtrauma_overmap_site/space/site)
@@ -189,7 +187,7 @@
 	var/datum/stationtrauma_overmap/space/owner = site?.host
 	if(!owner)
 		return TRUE
-	if(!can_use_carrier_site(site) || owner == src || (owner in carrier_tree()) || owner.preparing || owner.relocating || owner.jump_target || owner.ship_docking || owner.approach_started || owner.helm_engaged || owner.speed > ST_NAV_STOPPED_SPEED)
+	if(!can_use_carrier_site(site) || owner == src || (owner in carrier_tree()) || owner.preparing || owner.relocating || owner.jump_target || owner.ship_docking || owner.approach_started || owner.helm_engaged || owner.motion.speed > ST_NAV_STOPPED_SPEED)
 		return FALSE
 	return owner.is_operational()
 
@@ -219,59 +217,93 @@
 				qdel(site)
 	carrier_docks.Cut()
 
-/** All hull and site keys must be available before unregistering even one participant. */
-/datum/stationtrauma_overmap/space/proc/carrier_transfer_ready(datum/stationtrauma_overmap_sector/space/target)
-	if(QDELETED(target) || !target.ready || target == sector || carrier_busy())
-		return FALSE
-	for(var/datum/stationtrauma_overmap/space/member as anything in carrier_tree())
-		if(!member.is_operational() || member.sector != sector || target.ships[member.vessel.shuttle_id])
+/// Check the exact source entries and every destination reservation before changing either chart.
+/datum/controller/subsystem/overmap/proc/can_transfer_ships(datum/stationtrauma_overmap_sector/space/origin, datum/stationtrauma_overmap_sector/space/target, list/assembly, list/moving_sites)
+	for(var/datum/stationtrauma_overmap/space/member as anything in assembly)
+		if(!member.is_operational() || member.sector != origin || member.vessel.get_navigation() != member)
+			return FALSE
+		var/id = member.vessel.shuttle_id
+		var/list/levels = length(member.flight_levels) ? member.flight_levels : list(member.flight_berth?.z)
+		if(origin.ships[id] != member || target.ships[id] || target.pending_ship_levels[id] || !target.can_reserve_ship_levels(levels))
 			return FALSE
 		for(var/obj/docking_port/stationary/stationtrauma_space_station/slot as anything in member.carrier_docks)
-			var/datum/stationtrauma_overmap_site/space/docking_target/destination = slot.carrier_site?.docking_target
-			if(QDELETED(slot.carrier_site) || sector.sites[slot.site_id] != slot.carrier_site || target.sites[slot.site_id] \
-				|| QDELETED(destination) || sector.sites[destination.id] != destination || target.sites[destination.id])
+			var/datum/stationtrauma_overmap_site/space/site = slot.carrier_site
+			var/datum/stationtrauma_overmap_site/space/docking_target/destination = site?.docking_target
+			if(QDELETED(site) || site.host != member || site.berth != slot || site.id != slot.site_id || origin.sites[site.id] != site || target.sites[site.id])
+				return FALSE
+			if(QDELETED(destination) || destination.host != member || !(site in destination.berths) || origin.sites[destination.id] != destination || target.sites[destination.id])
+				return FALSE
+			if(moving_sites)
+				moving_sites |= list(site, destination)
+	if(moving_sites)
+		for(var/datum/stationtrauma_overmap_site/space/docking_target/destination in moving_sites)
+			if(length(destination.berths - moving_sites))
 				return FALSE
 	return TRUE
 
-/** Transfer the mooring tree and its destination objects together, without yielding between sector registries. */
-/datum/stationtrauma_overmap/space/proc/transfer_carrier_sector(datum/stationtrauma_overmap_sector/space/target)
-	if(!carrier_transfer_ready(target))
+/// Complete the initiator's current order against resident sectors after both have simulated up to departure.
+/datum/controller/subsystem/overmap/proc/transfer_ships(datum/stationtrauma_overmap/space/leader, datum/stationtrauma_overmap_sector/space/target, revision)
+	var/datum/stationtrauma_overmap_sector/space/origin = leader.sector
+	if(QDELETED(origin) || QDELETED(target) || leader.jump_target != target || leader.jump_revision != revision)
 		return FALSE
-	var/datum/stationtrauma_overmap_sector/space/origin = sector
-	var/list/assembly = carrier_tree()
-	var/list/berths = list()
-	var/list/destinations = list()
-	for(var/datum/stationtrauma_overmap/space/member as anything in assembly)
-		for(var/obj/docking_port/stationary/stationtrauma_space_station/slot as anything in member.carrier_docks)
-			berths += slot.carrier_site
-			destinations |= slot.carrier_site.docking_target
-			origin.sites -= slot.site_id
-	for(var/datum/stationtrauma_overmap_site/space/docking_target/destination as anything in destinations)
-		origin.clear_station_docking_site(destination)
-		origin.sites -= destination.id
-	for(var/datum/stationtrauma_overmap/space/member as anything in assembly)
-		origin.unregister(member)
-	var/success = TRUE
-	for(var/datum/stationtrauma_overmap/space/member as anything in assembly)
-		if(!target.register(member.vessel.shuttle_id, member))
-			success = FALSE
-			break
-	if(!success)
-		for(var/datum/stationtrauma_overmap/space/member as anything in assembly)
-			if(member.sector == target)
-				target.unregister(member)
-			origin.register(member.vessel.shuttle_id, member)
-	var/datum/stationtrauma_overmap_sector/space/owner = success ? target : origin
-	for(var/datum/stationtrauma_overmap_site/space/site as anything in berths + destinations)
-		owner.sites[site.id] = site
-	if(!success)
+	origin.advance_to(world.time)
+	if(QDELETED(target))
 		return FALSE
+	target.advance_to(world.time)
+	if(QDELETED(leader) || QDELETED(origin) || QDELETED(target) || !leader.is_operational() || leader.sector != origin || leader.jump_revision != revision || leader.control_revision != revision)
+		return FALSE
+	var/list/assembly = leader.carrier_tree()
+	var/list/moving_sites = list()
+	if(!leader.can_jump(target.id, TRUE, assembly, moving_sites))
+		return FALSE
+	if(length(assembly) != length(leader.jump_members) || length(assembly - leader.jump_members))
+		return FALSE
+	var/list/arrival = target.arrival_point(origin) || list(target.entry_x, target.entry_y)
+	var/obj/machinery/stationtrauma_bluespace_drive/drive = leader.jump_drive()
+	publish_jump(origin, target, assembly, moving_sites, arrival)
+	target.wake_simulation()
+	drive.spend_charge()
+	leader.stop("Блюспейс-переход завершён: [target.name]")
+	leader.trip_distance = leader.travelled = 0
+	for(var/datum/stationtrauma_overmap_site/space/site as anything in moving_sites)
+		origin.clear_station_docking_site(site)
 	for(var/datum/stationtrauma_overmap/space/member as anything in assembly)
-		member.ship_observations.Cut()
-		member.reset_radar_sector()
-		member.last_ping = null
+		var/id = member.vessel.shuttle_id
+		var/datum/stationtrauma_station_docking_request/request = origin.station_docking_requests[id]
+		if(request?.requester == member)
+			qdel(request)
+		member.clear_biosignature_course()
+		member.clear_encounters(origin.contacts)
+		for(var/obj/machinery/console as anything in member.vessel.overmap_consoles)
+			console.update_static_data_for_all_viewers()
+	leader.navigation_notice("Прибытие в систему: [target.name].")
+	return TRUE
+
+/// Publish the hulls, berth locations and charts together. No callbacks, physical relocation or conditional registration.
+/datum/controller/subsystem/overmap/proc/publish_jump(datum/stationtrauma_overmap_sector/space/origin, datum/stationtrauma_overmap_sector/space/target, list/assembly, list/moving_sites, list/arrival)
+	PRIVATE_PROC(TRUE)
+	SHOULD_NOT_SLEEP(TRUE)
+	for(var/datum/stationtrauma_overmap_site/space/site as anything in moving_sites)
+		origin.sites -= site.id
+		target.sites[site.id] = site
+		site.pos_x = arrival[1]
+		site.pos_y = arrival[2]
+	for(var/datum/stationtrauma_overmap/space/member as anything in assembly)
+		var/id = member.vessel.shuttle_id
+		origin.ships -= id
+		target.ships[id] = member
+		member.sector = target
+		member.sites = target.sites
+		member.contacts = target.contacts
+		target.bind_ship_chart(id, member, visiting = TRUE)
+		member.motion.place(arrival[1], arrival[2], member.motion.course)
+		member.encounter_x = arrival[1]
+		member.encounter_y = arrival[2]
 		var/datum/stationtrauma_overmap_site/space/destination = member.docked?.docking_target || member.docked
 		member.selected_destination = destination?.id
 		member.prepared_site = destination
-		member.clear_encounters()
-	return TRUE
+		member.rescue_bearing = null
+		member.ship_observations.Cut()
+		member.reset_radar_sector()
+		member.last_ping = null
+		origin.purge_sensor_traces(id, member)

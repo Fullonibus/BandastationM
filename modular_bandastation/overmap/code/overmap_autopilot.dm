@@ -13,17 +13,12 @@
 
 /** The same terrain geometry gates both planning and actual movement. */
 /datum/stationtrauma_overmap/proc/path_clear(ax, ay, bx, by)
-	for(var/datum/stationtrauma_overmap_terrain/terrain as anything in contacts)
-		if(!terrain.blocking)
-			continue
-		if(!isnull(stationtrauma_terrain_hit(ax, ay, bx - ax, by - ay, terrain.pos_x, terrain.pos_y, terrain.end_x, terrain.end_y, radius + ST_NAV_PATH_MARGIN)))
-			return FALSE
-	return TRUE
+	return !overmap_terrain_contact(contacts, ax, ay, bx - ax, by - ay, radius + ST_NAV_PATH_MARGIN)
 
 /** A retained path is computed once per request, not by UI refreshes or every steering tick. */
 /datum/stationtrauma_overmap/proc/plan_course(dest_x, dest_y)
-	var/start_x = round(pos_x / ST_NAV_GRID)
-	var/start_y = round(pos_y / ST_NAV_GRID)
+	var/start_x = round(motion.pos_x / ST_NAV_GRID)
+	var/start_y = round(motion.pos_y / ST_NAV_GRID)
 	var/goal_x = round(dest_x / ST_NAV_GRID)
 	var/goal_y = round(dest_y / ST_NAV_GRID)
 	var/start_key = "[start_x],[start_y]"
@@ -109,9 +104,9 @@
 	path += list(list(dest_x, dest_y))
 	// Keep only visible corners; straight legs need no stop at every grid centre.
 	var/list/simplified = list()
-	var/anchor_x = pos_x
-	var/anchor_y = pos_y
-	var/list/previous = list(pos_x, pos_y)
+	var/anchor_x = motion.pos_x
+	var/anchor_y = motion.pos_y
+	var/list/previous = list(motion.pos_x, motion.pos_y)
 	for(var/list/node as anything in path)
 		if(!path_clear(anchor_x, anchor_y, node[1], node[2]))
 			if(!path_clear(previous[1], previous[2], node[1], node[2]))
@@ -133,18 +128,20 @@
 	var/list/position = site_position(site)
 	var/list/path = position ? plan_course(position[1], position[2]) : null
 	planning = FALSE
+	advance()
 	if(QDELETED(src) || !is_operational() || revision != control_revision || site != flight_destination() || !knows_site(site))
 		return FALSE
-	if(!length(path) || !path_clear(pos_x, pos_y, path[1][1], path[1][2]))
+	if(!length(path) || !path_clear(motion.pos_x, motion.pos_y, path[1][1], path[1][2]))
 		stop("Автопилот: безопасный маршрут не найден")
 		return FALSE
 	autopilot_path = path
 	autopilot = TRUE
-	braking = speed > ST_NAV_STOPPED_SPEED
+	braking = motion.speed > ST_NAV_STOPPED_SPEED
 	return sail()
 
 /** Manual steering always takes control back from the autopilot. */
 /datum/stationtrauma_overmap/proc/command_course(heading)
+	advance()
 	control_revision++
 	autopilot = FALSE
 	autopilot_path = null
@@ -154,17 +151,17 @@
 /datum/stationtrauma_overmap/proc/steer_autopilot()
 	if(!length(autopilot_path))
 		return
-	if(braking && speed > ST_NAV_STOPPED_SPEED)
+	if(braking && motion.speed > ST_NAV_STOPPED_SPEED)
 		return
 	braking = FALSE
 	var/list/node = autopilot_path[1]
-	if((node[1] - pos_x) ** 2 + (node[2] - pos_y) ** 2 <= 20 ** 2 && length(autopilot_path) > 1 && speed <= ST_NAV_STOPPED_SPEED)
+	if((node[1] - motion.pos_x) ** 2 + (node[2] - motion.pos_y) ** 2 <= 20 ** 2 && length(autopilot_path) > 1 && motion.speed <= ST_NAV_STOPPED_SPEED)
 		autopilot_path.Cut(1, 2)
 		node = autopilot_path[1]
-	if(!path_clear(pos_x, pos_y, node[1], node[2]))
+	if(!path_clear(motion.pos_x, motion.pos_y, node[1], node[2]))
 		request_brake()
 		status = "Автопилот: путь перекрыт, торможение"
 		return
-	ordered_course = delta_to_angle(node[1] - pos_x, node[2] - pos_y)
-	if(abs(WRAP(ordered_course - course + 180, 0, 360) - 180) > 5 && speed > ST_NAV_STOPPED_SPEED)
+	ordered_course = delta_to_angle(node[1] - motion.pos_x, node[2] - motion.pos_y)
+	if(abs(WRAP(ordered_course - motion.course + 180, 0, 360) - 180) > 5 && motion.speed > ST_NAV_STOPPED_SPEED)
 		braking = TRUE

@@ -145,10 +145,10 @@
 	return isspaceturf(muzzle) && !muzzle.is_transition_turf() && !muzzle.is_blocked_turf() ? muzzle : null
 
 /obj/machinery/stationtrauma_autocannon/proc/firing_heading(datum/stationtrauma_overmap/space/map)
-	return WRAP(map.course + dir2angle(dir) - dir2angle(map.vessel.preferred_direction), 0, 360)
+	return WRAP(map.motion.course + dir2angle(dir) - dir2angle(map.vessel.preferred_direction), 0, 360)
 
 /obj/machinery/stationtrauma_autocannon/proc/charge_demand(obj/docking_port/mobile/stationtrauma_space/ship)
-	if(ship?.overmap?.quiet_phase || !hardware_ready(ship))
+	if(ship?.get_navigation()?.quiet_phase || !hardware_ready(ship))
 		return 0
 	return max(0, capacitor_capacity - capacitor_charge)
 
@@ -177,8 +177,8 @@
 
 /** Resolve a sector point to a valid firing angle without tracking a ship. */
 /obj/machinery/stationtrauma_autocannon/proc/aim_at(datum/stationtrauma_overmap/space/map, aim_x, aim_y)
-	var/dx = aim_x - map.pos_x
-	var/dy = aim_y - map.pos_y
+	var/dx = aim_x - map.motion.pos_x
+	var/dy = aim_y - map.motion.pos_y
 	if(abs(dx) > ST_AUTOCANNON_RANGE || abs(dy) > ST_AUTOCANNON_RANGE)
 		return null
 	var/distance_squared = dx ** 2 + dy ** 2
@@ -246,8 +246,8 @@
 	shot.direction_x = sin(angle)
 	shot.direction_y = cos(angle)
 	var/offset = map.kinetic_launch_offset()
-	shot.pos_x = map.pos_x + shot.direction_x * offset
-	shot.pos_y = map.pos_y + shot.direction_y * offset
+	shot.pos_x = map.motion.pos_x + shot.direction_x * offset
+	shot.pos_y = map.motion.pos_y + shot.direction_y * offset
 	shot.remaining = ST_AUTOCANNON_RANGE - offset
 	var/obj/projectile/bullet/stationtrauma_kinetic/round = new projectile_type(muzzle)
 	round.outgoing_shot = shot
@@ -260,7 +260,7 @@
 	playsound(sound_origin, firing_sound, 75, TRUE, pressure_affected = FALSE)
 	if(get_dist(user, sound_origin) > SOUND_RANGE)
 		user.playsound_local(get_turf(console), firing_sound, 60, TRUE, pressure_affected = FALSE)
-	var/local_angle = WRAP(angle - map.course + dir2angle(map.vessel.preferred_direction), 0, 360)
+	var/local_angle = WRAP(angle - map.motion.course + dir2angle(map.vessel.preferred_direction), 0, 360)
 	show_muzzle_flash(muzzle, local_angle)
 	round.fire(local_angle)
 	map.reveal_weapon_discharge()

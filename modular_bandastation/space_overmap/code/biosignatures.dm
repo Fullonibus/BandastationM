@@ -14,7 +14,7 @@
 	var/found = 0
 	var/reach_squared = reach ** 2
 	for(var/datum/stationtrauma_space_worm/worm as anything in here.space_worms)
-		if((worm.pos_x - pos_x) ** 2 + (worm.pos_y - pos_y) ** 2 > reach_squared)
+		if((worm.pos_x - motion.pos_x) ** 2 + (worm.pos_y - motion.pos_y) ** 2 > reach_squared)
 			continue
 		var/datum/weakref/key = WEAKREF(worm)
 		var/list/signature = list("kind" = "worm", "name" = "Космический глист", "dead" = worm.health <= 0)
@@ -24,8 +24,8 @@
 			biosignature_waypoint.pos_y = worm.pos_y
 			if(autopilot && length(autopilot_path))
 				autopilot_path[length(autopilot_path)] = list(worm.pos_x, worm.pos_y)
-	for(var/datum/stationtrauma_lost_space/loss as anything in GLOB.stationtrauma_lost_spaces)
-		if(loss.sector_id != here.id || (loss.pos_x - pos_x) ** 2 + (loss.pos_y - pos_y) ** 2 > reach_squared)
+	for(var/datum/stationtrauma_lost_space/loss as anything in SSovermap.get_sector_rescue_levels(here.id))
+		if((loss.pos_x - motion.pos_x) ** 2 + (loss.pos_y - motion.pos_y) ** 2 > reach_squared)
 			continue
 		for(var/mob/living/carbon/human/person as anything in loss.casualties)
 			if(!loss.has_casualty(person))
@@ -50,8 +50,8 @@
 		var/datum/source = key.resolve()
 		if(ishuman(source))
 			var/datum/stationtrauma_overmap_site/space/distress/casualty/rescue
-			for(var/datum/stationtrauma_lost_space/loss as anything in GLOB.stationtrauma_lost_spaces)
-				if(loss.sector_id == here.id && loss.pos_x == record["x"] && loss.pos_y == record["y"] && loss.has_casualty(source))
+			for(var/datum/stationtrauma_lost_space/loss as anything in SSovermap.get_sector_rescue_levels(here.id))
+				if(loss.pos_x == record["x"] && loss.pos_y == record["y"] && loss.has_casualty(source))
 					rescue = loss.rescue_site(source)
 					break
 			if(QDELETED(rescue) || docked == rescue)

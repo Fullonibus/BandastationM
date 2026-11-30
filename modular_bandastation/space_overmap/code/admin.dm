@@ -1,20 +1,19 @@
 /** Spawn one predator near the selected ship, or at a random location in the selected system. */
 ADMIN_VERB(spawn_overmap_space_worm, R_ADMIN, "Overmap - Создать космического глиста", "Создать глиста в радиусе сонара корабля или в случайной точке сектора.", ADMIN_CATEGORY_EVENTS)
 	var/list/choices = list()
-	for(var/id in SSstationtrauma_space_voyage.sectors)
-		var/datum/stationtrauma_overmap_sector/space/listed_sector = SSstationtrauma_space_voyage.sectors[id]
+	for(var/datum/stationtrauma_overmap_sector/space/listed_sector as anything in SSovermap.get_sectors())
 		if(QDELETED(listed_sector) || !listed_sector.ready)
 			continue
 		for(var/ship_id in listed_sector.ships)
 			var/datum/stationtrauma_overmap/space/listed_ship = listed_sector.ships[ship_id]
 			if(!QDELETED(listed_ship) && listed_ship.is_operational())
 				choices["У корабля [listed_ship.vessel.name] ([ship_id], [listed_sector.name])"] = WEAKREF(listed_ship)
-		choices["Случайная точка — [listed_sector.name] ([id])"] = WEAKREF(listed_sector)
-	if(!length(choices) || SSstationtrauma_space_voyage.loading)
+		choices["Случайная точка — [listed_sector.name] ([listed_sector.id])"] = WEAKREF(listed_sector)
+	if(!length(choices) || !SSovermap.are_sectors_ready())
 		to_chat(user, span_warning("Нет готовых секторов овермапы."), confidential = TRUE)
 		return
 	var/choice = tgui_input_list(user, "Выберите корабль, чтобы глист появился в радиусе его сонара, или случайную точку в секторе.", "Космическая фауна", choices)
-	if(!(choice in choices) || !check_rights_for(user, R_ADMIN) || SSstationtrauma_space_voyage.loading)
+	if(!(choice in choices) || !check_rights_for(user, R_ADMIN) || !SSovermap.are_sectors_ready())
 		return
 	var/datum/weakref/selection = choices[choice]
 	var/datum/location = selection.resolve()
@@ -25,7 +24,7 @@ ADMIN_VERB(spawn_overmap_space_worm, R_ADMIN, "Overmap - Создать косм
 		sector = ship.sector
 	else
 		sector = location
-	if(QDELETED(sector) || !sector.ready || SSstationtrauma_space_voyage.sectors[sector.id] != sector)
+	if(QDELETED(sector) || !sector.ready || SSovermap.get_sector(sector.id) != sector)
 		to_chat(user, span_warning("Выбранный корабль или сектор больше недоступен."), confidential = TRUE)
 		return
 	var/datum/stationtrauma_space_worm/worm = sector.spawn_space_worm(ship)
@@ -34,7 +33,7 @@ ADMIN_VERB(spawn_overmap_space_worm, R_ADMIN, "Overmap - Создать косм
 		return
 	var/ship_info = ""
 	if(ship)
-		var/distance = sqrt((worm.pos_x - ship.pos_x) ** 2 + (worm.pos_y - ship.pos_y) ** 2)
+		var/distance = sqrt((worm.pos_x - ship.motion.pos_x) ** 2 + (worm.pos_y - ship.motion.pos_y) ** 2)
 		ship_info = " — [ship.vessel.name] ([ship.vessel.shuttle_id]), [round(distance * ST_SPACE_AU_SCALE, 0.001)] а.е."
 	var/coordinates = "([round(worm.pos_x)], [round(worm.pos_y)])"
 	log_admin("[key_name(user)] spawned a space worm in [sector.id] [coordinates][ship_info].")
@@ -43,16 +42,15 @@ ADMIN_VERB(spawn_overmap_space_worm, R_ADMIN, "Overmap - Создать косм
 ADMIN_VERB(stationtrauma_overmap_jump, R_DEBUG, "Overmap - Переместить корабль к объекту", "Переместить корабль к координатам объекта без стыковки.", ADMIN_CATEGORY_DEBUG)
 	// Dialogs sleep, so only IDs survive them; the ship and site are looked up again after each one.
 	var/list/ships = list()
-	for(var/sector_id in SSstationtrauma_space_voyage.sectors)
-		var/datum/stationtrauma_overmap_sector/space/listed_sector = SSstationtrauma_space_voyage.sectors[sector_id]
+	for(var/datum/stationtrauma_overmap_sector/space/listed_sector as anything in SSovermap.get_sectors())
 		for(var/id in listed_sector.ships)
 			var/datum/stationtrauma_overmap/space/listed = listed_sector.ships[id]
-			ships["[listed.vessel.name] ([id], [listed_sector.name])"] = list(sector_id, id)
+			ships["[listed.vessel.name] ([id], [listed_sector.name])"] = list(listed_sector.id, id)
 	var/ship_choice = tgui_input_list(user, "Корабль", "Перемещение на овермапе", ships)
 	if(!ship_choice || !check_rights_for(user, R_DEBUG))
 		return
 	var/list/ship_ids = ships[ship_choice]
-	var/datum/stationtrauma_overmap_sector/space/sector = SSstationtrauma_space_voyage.sectors[ship_ids[1]]
+	var/datum/stationtrauma_overmap_sector/space/sector = SSovermap.get_sector(ship_ids[1])
 	var/datum/stationtrauma_overmap/space/navigation = sector ? sector.ships[ship_ids[2]] : null
 	if(QDELETED(navigation))
 		return
@@ -67,7 +65,7 @@ ADMIN_VERB(stationtrauma_overmap_jump, R_DEBUG, "Overmap - Переместит�
 	var/choice = tgui_input_list(user, "Объект", "Перемещение на овермапе", destinations)
 	if(!choice || !check_rights_for(user, R_DEBUG))
 		return
-	sector = SSstationtrauma_space_voyage.sectors[ship_ids[1]]
+	sector = SSovermap.get_sector(ship_ids[1])
 	navigation = sector ? sector.ships[ship_ids[2]] : null
 	var/datum/stationtrauma_overmap_site/space/site = navigation ? navigation.sites[destinations[choice]] : null
 	if(QDELETED(navigation) || QDELETED(site))
@@ -92,8 +90,10 @@ ADMIN_VERB(stationtrauma_overmap_jump, R_DEBUG, "Overmap - Переместит�
 	stop("Движение остановлено")
 	clear_biosignature_course()
 	clear_encounters()
-	pos_x = encounter_x = site.pos_x
-	pos_y = encounter_y = site.pos_y
+	sector.place_ship(src, site.pos_x, site.pos_y, motion.course)
+	encounter_x = motion.pos_x
+	encounter_y = motion.pos_y
+	sync_carrier()
 	discover_site(site)
 	prepared_site = site.docking_target || site
 	selected_destination = prepared_site.id
@@ -104,12 +104,11 @@ ADMIN_VERB(stationtrauma_overmap_jump, R_DEBUG, "Overmap - Переместит�
 ADMIN_VERB(stationtrauma_overmap_skip_wait, R_DEBUG, "Overmap - Завершить прыжок или вызов", "Мгновенно завершить идущий блюспейс-прыжок или вызов корабля к причалу.", ADMIN_CATEGORY_DEBUG)
 	// The dialog sleeps, so resolve the selected ship or exact order again after it.
 	var/list/choices = list()
-	for(var/sector_id in SSstationtrauma_space_voyage.sectors)
-		var/datum/stationtrauma_overmap_sector/space/listed_sector = SSstationtrauma_space_voyage.sectors[sector_id]
+	for(var/datum/stationtrauma_overmap_sector/space/listed_sector as anything in SSovermap.get_sectors())
 		for(var/id in listed_sector.ships)
 			var/datum/stationtrauma_overmap/space/listed = listed_sector.ships[id]
 			if(listed.jump_timer)
-				choices["[listed.vessel.name] ([id]): прыжок"] = list("sector" = sector_id, "ship" = id)
+				choices["[listed.vessel.name] ([id]): прыжок"] = list("sector" = listed_sector.id, "ship" = id)
 		for(var/id in listed_sector.sites)
 			var/datum/stationtrauma_overmap_site/space/site = listed_sector.sites[id]
 			var/datum/stationtrauma_shuttle_order/order = site.shuttle_order
@@ -132,7 +131,7 @@ ADMIN_VERB(stationtrauma_overmap_skip_wait, R_DEBUG, "Overmap - Завершит
 		var/done = order.deliver()
 		to_chat(user, done ? span_notice("Корабль доставлен.") : span_warning("Доставка не состоялась."), confidential = TRUE)
 		return
-	var/datum/stationtrauma_overmap_sector/space/sector = SSstationtrauma_space_voyage.sectors[selection["sector"]]
+	var/datum/stationtrauma_overmap_sector/space/sector = SSovermap.get_sector(selection["sector"])
 	var/datum/stationtrauma_overmap/space/navigation = sector?.ships[selection["ship"]]
 	if(QDELETED(navigation) || !navigation.jump_timer)
 		return
@@ -146,4 +145,4 @@ ADMIN_VERB(stationtrauma_overmap_skip_wait, R_DEBUG, "Overmap - Завершит
 		return FALSE
 	deltimer(jump_timer)
 	jump_timer = null
-	return finish_jump(jump_target, control_revision)
+	return finish_jump(jump_target?.id, jump_revision)

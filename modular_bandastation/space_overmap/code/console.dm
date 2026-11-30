@@ -1,3 +1,36 @@
+/obj/machinery/computer/overmap_ship_console/post_machine_initialize()
+	. = ..()
+	connect_to_shuttle(FALSE, SSshuttle.get_containing_shuttle(src))
+
+/obj/machinery/computer/overmap_ship_console/on_construction(mob/user)
+	. = ..()
+	connect_to_shuttle(FALSE, SSshuttle.get_containing_shuttle(src))
+
+/obj/machinery/computer/overmap_ship_console/connect_to_shuttle(mapload, obj/docking_port/mobile/port, obj/docking_port/stationary/dock)
+	. = ..()
+	var/obj/docking_port/mobile/stationtrauma_space/ship = port
+	if(!istype(ship) || QDELETED(ship) || !ship.is_in_shuttle_bounds(src))
+		ship = null
+	if(vessel && vessel != ship)
+		vessel.overmap_consoles -= src
+		if(provides_radar)
+			vessel.radar_consoles -= src
+	vessel = ship
+	if(vessel)
+		vessel.overmap_consoles |= src
+		if(provides_radar)
+			vessel.radar_consoles |= src
+
+/obj/machinery/computer/overmap_ship_console/Destroy()
+	connect_to_shuttle(FALSE, null)
+	return ..()
+
+/// Combat controls require a chart and a console physically inside the hull's own areas.
+/obj/machinery/computer/overmap_ship_console/proc/current_vessel()
+	if(!QDELETED(vessel?.get_navigation()) && vessel.is_in_shuttle_bounds(src) && vessel.shuttle_areas[get_area(src)])
+		return vessel
+	return null
+
 /** Navigation and helm console. */
 /obj/machinery/computer/stationtrauma_space_navigation
 	name = "навигационная консоль"
@@ -8,8 +41,7 @@
 	use_power = IDLE_POWER_USE
 	power_channel = AREA_USAGE_ENVIRON
 	circuit = /obj/item/circuitboard/computer/stationtrauma_space_navigation
-	/// Physical hull controlled by this navigation instance or console.
-	var/obj/docking_port/mobile/stationtrauma_space/vessel
+	provides_radar = TRUE
 	/// Site looked up on the chart while the autopilot flies elsewhere; the autopilot takes it as its destination when engaged again
 	var/inspected_site
 
@@ -45,31 +77,6 @@
 		/datum/design/board/stationtrauma_compact_core,
 	)
 
-/obj/machinery/computer/stationtrauma_space_navigation/post_machine_initialize()
-	. = ..()
-	connect_to_shuttle(FALSE, SSshuttle.get_containing_shuttle(src))
-
-/// A console rebuilt aboard takes over the helm of the hull it stands in.
-/obj/machinery/computer/stationtrauma_space_navigation/connect_to_shuttle(mapload, obj/docking_port/mobile/port, obj/docking_port/stationary/dock)
-	. = ..()
-	var/obj/docking_port/mobile/stationtrauma_space/ship = port
-	if(vessel)
-		vessel.radar_consoles -= src
-		vessel.overmap_consoles -= src
-	if(istype(ship) && ship.is_in_shuttle_bounds(src))
-		vessel = ship
-		ship.radar_consoles |= src
-		ship.overmap_consoles |= src
-	else
-		vessel = null
-
-/obj/machinery/computer/stationtrauma_space_navigation/Destroy()
-	if(vessel)
-		vessel.radar_consoles -= src
-		vessel.overmap_consoles -= src
-	vessel = null
-	return ..()
-
 /obj/machinery/computer/stationtrauma_space_navigation/ui_interact(mob/user, datum/tgui/ui)
 	. = ..()
 	var/datum/tgui/window = open_overmap_console(user, ui, "SpaceNavigation", window_type = /datum/tgui/overmap_chart)
@@ -78,18 +85,18 @@
 
 /// A parked helm only needs the slow heartbeat; every live manoeuvre or countdown keeps the normal cycle.
 /obj/machinery/computer/stationtrauma_space_navigation/overmap_console_refreshing()
-	var/datum/stationtrauma_overmap/space/map = vessel?.overmap
+	var/datum/stationtrauma_overmap/space/map = vessel?.get_navigation()
 	if(QDELETED(map))
 		return FALSE
 	var/datum/stationtrauma_overmap_sector/space/sector = map.sector
 	return map.helm_engaged || map.autopilot || map.planning || map.preparing || map.relocating \
 		|| map.approach_started || map.arrival_pending || map.jump_phase || map.ship_docking \
-		|| map.speed > ST_NAV_STOPPED_SPEED || map.active_radar_enabled || map.next_scan > world.time \
+		|| map.motion.speed > ST_NAV_STOPPED_SPEED || map.active_radar_enabled || map.next_scan > world.time \
 		|| !!map.boarding_attempt || !!map.docked?.landing || !!map.quiet_phase \
 		|| length(sector?.kinetic_shots) || length(sector?.kinetic_impacts) || length(sector?.active_drop_pods)
 
 /obj/machinery/computer/stationtrauma_space_navigation/ui_status(mob/user, datum/ui_state/state)
-	if(QDELETED(vessel?.overmap) || (!isobserver(user) && !can_interact(user)))
+	if(QDELETED(vessel?.get_navigation()) || (!isobserver(user) && !can_interact(user)))
 		return UI_CLOSE
 	if(state == GLOB.relay_board_state && istype(user, /mob/living/basic/relay_operator))
 		return ..()
@@ -111,9 +118,9 @@
 /datum/stationtrauma_overmap/space/proc/navigation_chart_data(include_navigation = TRUE, include_weapon_effects = TRUE)
 	var/list/snapshot = console_chart_snapshot(include_navigation, include_weapon_effects)
 	return list(
-		"x" = pos_x, "y" = pos_y,
-		"vx" = velocity_x, "vy" = velocity_y, "trajectory" = include_navigation ? predict_trajectory() : list(),
-		"course" = course,
+		"x" = motion.pos_x, "y" = motion.pos_y,
+		"vx" = motion.velocity_x, "vy" = motion.velocity_y, "trajectory" = include_navigation ? predict_trajectory() : list(),
+		"course" = motion.course,
 		"preparing" = preparing, "relocating" = relocating,
 		"routes" = include_navigation ? known_sites(helm = TRUE) : list(), "path" = include_navigation ? autopilot_path : null,
 		"zones" = include_navigation ? encounter_data() : list(), "terrain" = include_navigation ? terrain_data() : list(),
@@ -132,11 +139,11 @@
 	)
 
 /obj/machinery/computer/stationtrauma_space_navigation/ui_static_data(mob/user)
-	var/datum/stationtrauma_overmap/space/map = vessel?.overmap
+	var/datum/stationtrauma_overmap/space/map = vessel?.get_navigation()
 	return QDELETED(map) ? list() : map.navigation_static_data()
 
 /obj/machinery/computer/stationtrauma_space_navigation/ui_data(mob/user)
-	var/datum/stationtrauma_overmap/space/map = vessel?.overmap
+	var/datum/stationtrauma_overmap/space/map = vessel?.get_navigation()
 	if(!map)
 		return list()
 	var/obj/machinery/atmospherics/components/binary/stationtrauma_fusion_core/reactor = vessel.fusion_core?.resolve()
@@ -161,11 +168,7 @@
 	var/datum/stationtrauma_ship_docking/boarding/capture = map.ship_docking
 	if(!istype(capture))
 		capture = null
-	var/datum/stationtrauma_overmap/space/jump_owner
-	if(map.jump_phase)
-		jump_owner = map
-		while(jump_owner && !jump_owner.jump_target)
-			jump_owner = jump_owner.carrier_host()
+	var/datum/stationtrauma_overmap/space/jump_owner = map.jump_owner()
 	var/list/data = map.navigation_chart_data()
 	data["weapon_range"] = map.weapon_range_readout()
 	data["own_outline"] = vessel.radar_hull_outline()
@@ -176,7 +179,7 @@
 		"can_approach_biosignature" = map.can_approach_biosignature(),
 		"jumping" = !!jump_owner, "can_cancel_jump" = !!map.jump_target,
 		"ordered_course" = map.ordered_course,
-		"speed" = map.speed, "throttle" = map.approach_started ? round(100 * map.commanded_thrust()) * vessel.engines_running : map.throttle, "speed_scale" = ST_SPACE_MAX_SPEED,
+		"speed" = map.motion.speed, "throttle" = map.approach_started ? round(100 * map.commanded_thrust()) * vessel.engines_running : map.throttle, "speed_scale" = ST_SPACE_MAX_SPEED,
 		"maneuver_direction" = map.maneuver_direction,
 		"braking" = map.braking, "braking_distance" = map.get_braking_distance(),
 		"emergency_braking" = map.emergency_braking && vessel.has_power(),
@@ -210,7 +213,7 @@
 		"landing" = target?.landing, "distance" = distance,
 		"eta" = target_speed > 0 ? max(0, distance - map.radius - target.radius) / target_speed : null,
 		"scan_ready" = map.can_toggle_active_radar() && !panel_open && !(machine_stat & (NOPOWER|BROKEN)),
-		"can_dock" = !map.preparing && !map.docked && !map.helm_engaged && map.speed <= ST_NAV_STOPPED_SPEED \
+		"can_dock" = !map.preparing && !map.docked && !map.helm_engaged && map.motion.speed <= ST_NAV_STOPPED_SPEED \
 			&& (!map.station_clearance_required(dock_target) || map.has_station_clearance(dock_target)) && map.can_dock(dock_target, map.control_revision),
 		"encounter" = map.encounter_status,
 		"approach" = null,
@@ -269,12 +272,12 @@
 		data["planet"] = length(facts) ? facts : null
 		data["planet_look"] = read_planet.orbit_look
 	data["jump_progress"] = jump_owner?.jump_progress()
-	data["jump_eta"] = jump_owner?.jump_timer ? max(0, timeleft(jump_owner.jump_timer)) / (1 SECONDS) : null
+	data["jump_eta"] = jump_owner?.jump_seconds_left()
 	return data
 
 /** Validate and dispatch a helm command. */
 /obj/machinery/computer/stationtrauma_space_navigation/proc/navigation_command(action, value, revision)
-	var/datum/stationtrauma_overmap/space/map = vessel?.overmap
+	var/datum/stationtrauma_overmap/space/map = vessel?.get_navigation()
 	if(!map || panel_open || (machine_stat & (NOPOWER|BROKEN)))
 		return FALSE
 	// The pilot may relinquish clearance until the physical move consumes it.

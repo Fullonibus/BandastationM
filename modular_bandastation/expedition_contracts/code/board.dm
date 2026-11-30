@@ -41,14 +41,13 @@ GLOBAL_LIST_EMPTY(expedition_journal_programs)
 /// Destinations of the charted far sectors: the home sector is a short hop, not an expedition.
 /datum/expedition_contract_board/proc/destinations()
 	. = list()
-	for(var/sector_id in SSstationtrauma_space_voyage.sectors)
-		var/datum/stationtrauma_overmap_sector/space/sector = SSstationtrauma_space_voyage.sectors[sector_id]
+	for(var/datum/stationtrauma_overmap_sector/space/sector as anything in SSovermap.get_sectors())
 		if(!sector.ready || istype(sector, /datum/stationtrauma_overmap_sector/space/home))
 			continue
-		for(var/site_id in sector.sites)
+		for(var/datum/stationtrauma_overmap_site/space/site as anything in sector.get_sites())
 			// a jump point is a waypoint, never anyone's destination
-			if(!istype(sector.sites[site_id], /datum/stationtrauma_overmap_site/space/jump_point))
-				. += sector.sites[site_id]
+			if(!istype(site, /datum/stationtrauma_overmap_site/space/jump_point))
+				. += site
 
 /// Offers one new order to the corps. Returns it, or null if no customer has work anywhere.
 /datum/expedition_contract_board/proc/offer()
@@ -142,7 +141,7 @@ GLOBAL_LIST_EMPTY(expedition_journal_programs)
 		. += list(contract.journal_data())
 
 // Orders need the charted sectors, so they start with the round on maps that have them.
-/datum/controller/subsystem/stationtrauma_space_voyage/Initialize()
+/datum/controller/subsystem/overmap/Initialize()
 	. = ..()
 	if(. == SS_INIT_SUCCESS)
 		SSticker.OnRoundstart(CALLBACK(GLOB.expedition_contracts, TYPE_PROC_REF(/datum/expedition_contract_board, start)))

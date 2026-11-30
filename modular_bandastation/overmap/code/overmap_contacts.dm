@@ -95,8 +95,8 @@
 		return TRUE
 	if(target.radar_visual_contact(distance_squared))
 		return TRUE
-	var/target_kind = space_sector.zone_kind_at(target.pos_x, target.pos_y)
-	var/observer_kind = space_sector.zone_kind_at(pos_x, pos_y)
+	var/target_kind = space_sector.zone_kind_at(target.motion.pos_x, target.motion.pos_y)
+	var/observer_kind = space_sector.zone_kind_at(motion.pos_x, motion.pos_y)
 	if(target_kind == "nebula" || observer_kind == "nebula")
 		return FALSE
 	if(target_kind == "asteroids" || target_kind == "meteors")
@@ -109,7 +109,7 @@
 /datum/stationtrauma_overmap/proc/radar_sees(datum/stationtrauma_overmap/target, reach, passive)
 	if(reach <= 0 || !radar_target_available(target))
 		return FALSE
-	var/distance_squared = (target.pos_x - pos_x) ** 2 + (target.pos_y - pos_y) ** 2
+	var/distance_squared = (target.motion.pos_x - motion.pos_x) ** 2 + (target.motion.pos_y - motion.pos_y) ** 2
 	if(distance_squared > reach ** 2)
 		return FALSE
 	if(!radar_environment_visible(target, distance_squared))
@@ -168,8 +168,8 @@
 	var/list/identity = visibility == ST_RADAR_VISIBLE ? other.transponder_identity() : null
 	var/unknown_object = FALSE
 	if(istype(ship))
-		unknown_object = !identity && ship.radar_quiet_object() && !ship.radar_visual_contact((ship.pos_x - pos_x) ** 2 + (ship.pos_y - pos_y) ** 2)
-	var/is_new = record_contact_observation(id, other.pos_x, other.pos_y, mode, identity)
+		unknown_object = !identity && ship.radar_quiet_object() && !ship.radar_visual_contact((ship.motion.pos_x - motion.pos_x) ** 2 + (ship.motion.pos_y - motion.pos_y) ** 2)
+	var/is_new = record_contact_observation(id, other.motion.pos_x, other.motion.pos_y, mode, identity)
 	var/list/observation = ship_observations[id]
 	observation["target_ref"] = target_ref
 	var/sensor_fix = mode == "active" || mode == "passive"
@@ -178,9 +178,9 @@
 	observation["visual_only"] = visibility == ST_RADAR_VISUAL_ONLY
 	observation["unknown_object"] = unknown_object
 	if(istype(ship) && ship.vessel && sensor_fix \
-		&& (identity || ship.radar_visual_contact((ship.pos_x - pos_x) ** 2 + (ship.pos_y - pos_y) ** 2) || (ship.quiet_phase && !unknown_object)))
+		&& (identity || ship.radar_visual_contact((ship.motion.pos_x - motion.pos_x) ** 2 + (ship.motion.pos_y - motion.pos_y) ** 2) || (ship.quiet_phase && !unknown_object)))
 		observation["outline"] = ship.vessel.radar_hull_outline()
-		observation["heading"] = ship.course
+		observation["heading"] = ship.motion.course
 	return is_new
 
 /** Store a sampled position under the crew's contact number, independent of what produced the echo. */
@@ -234,7 +234,7 @@
 		return null
 	var/visibility = target.radar_visibility()
 	if(sample["mode"] == "active")
-		var/distance_squared = (target.pos_x - pos_x) ** 2 + (target.pos_y - pos_y) ** 2
+		var/distance_squared = (target.motion.pos_x - motion.pos_x) ** 2 + (target.motion.pos_y - motion.pos_y) ** 2
 		return visibility == ST_RADAR_VISIBLE && radar_environment_visible(target, distance_squared) ? sample : null
 	if(radar_sees(target, passive_radar_range(), TRUE) \
 		&& (visibility == ST_RADAR_VISIBLE || sample["visual_only"]))

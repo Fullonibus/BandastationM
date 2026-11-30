@@ -33,7 +33,7 @@
 	return overmap_console_status(user, ..())
 
 /obj/machinery/computer/stationtrauma_dispatch/ui_data(mob/user)
-	var/datum/stationtrauma_overmap_sector/space/sector = SSstationtrauma_space_voyage.sectors["epsilon_eridani"]
+	var/datum/stationtrauma_overmap_sector/space/sector = SSovermap.get_sector("epsilon_eridani")
 	if(!can_operate(user, allow_observer = TRUE) || !sector?.ready)
 		return list("available" = FALSE)
 	var/datum/bank_account/department/account = user.uses_patrol_budget() ? null : SSeconomy.get_dep_account(ACCOUNT_CAR)
@@ -76,7 +76,7 @@
 		return
 	if(action != "order" || !can_operate(ui.user))
 		return FALSE
-	var/datum/stationtrauma_overmap_sector/space/sector = SSstationtrauma_space_voyage.sectors["epsilon_eridani"]
+	var/datum/stationtrauma_overmap_sector/space/sector = SSovermap.get_sector("epsilon_eridani")
 	if(!sector?.ready)
 		return FALSE
 	var/error = sector.order_shuttle(ui.user, params["offer_id"], params["dock_id"], params["expected_price"])
@@ -106,7 +106,7 @@
 /obj/machinery/computer/stationtrauma_bluespace/proc/navigation()
 	RETURN_TYPE(/datum/stationtrauma_overmap/space)
 	var/obj/docking_port/mobile/stationtrauma_space/ship = SSshuttle.get_containing_shuttle(src)
-	return istype(ship) && ship.is_in_shuttle_bounds(src) ? ship.overmap : null
+	return istype(ship) && ship.is_in_shuttle_bounds(src) ? ship.get_navigation() : null
 
 /obj/machinery/computer/stationtrauma_bluespace/ui_interact(mob/user, datum/tgui/ui)
 	. = ..()
@@ -158,22 +158,22 @@ GLOBAL_LIST_INIT(stationtrauma_galaxy_map, stationtrauma_load_galaxy_map())
 	if(!map)
 		return list()
 	var/datum/stationtrauma_overmap_sector/space/here = map.sector
-	var/datum/stationtrauma_overmap_sector/space/target = map.jump_target ? SSstationtrauma_space_voyage.sectors[map.jump_target] : null
+	var/datum/stationtrauma_overmap/space/jump_owner = map.jump_owner()
+	var/datum/stationtrauma_overmap_sector/space/target = jump_owner?.jump_target
 	// every charted system on the galaxy map; those a jump from here can be flown to
 	var/list/systems = list()
-	for(var/id in SSstationtrauma_space_voyage.sectors)
-		var/datum/stationtrauma_overmap_sector/space/system = SSstationtrauma_space_voyage.sectors[id]
+	for(var/datum/stationtrauma_overmap_sector/space/system as anything in SSovermap.get_sectors())
 		if(!system.ready)
 			continue
 		systems += list(list(
-			"id" = id,
+			"id" = system.id,
 			"name" = system.name,
 			"x" = system.galaxy_x,
 			"y" = system.galaxy_y,
 			"size" = istype(system, /datum/stationtrauma_overmap_sector/space/home) ? null : system.size_name,
 			"planets" = istype(system, /datum/stationtrauma_overmap_sector/space/home) ? null : system.planet_count,
-			"route" = (id in here?.jump_routes),
-			"available" = !map.jump_target && map.jump_ready(id),
+			"route" = (system.id in here?.jump_routes),
+			"available" = !jump_owner && map.jump_ready(system.id),
 		))
 	return list(
 		"vessel_name" = map.vessel.name,
@@ -182,7 +182,10 @@ GLOBAL_LIST_INIT(stationtrauma_galaxy_map, stationtrauma_load_galaxy_map())
 		"systems" = systems,
 		"target" = target?.id,
 		"target_name" = target?.name,
-		"progress" = map.jump_progress(),
+		"progress" = jump_owner?.jump_progress(),
+		"jump_status" = jump_owner?.status,
+		"jump_eta" = jump_owner?.jump_seconds_left(),
+		"can_cancel" = jump_owner == map,
 		"drive" = !!map.jump_drive(),
 		"at_jump_point" = map.at_jump_point(),
 	)

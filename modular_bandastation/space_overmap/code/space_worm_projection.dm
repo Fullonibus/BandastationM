@@ -5,8 +5,8 @@
 /** Project only nearby worms into open space around this ship. */
 /datum/stationtrauma_overmap/space/proc/update_worm_projection(datum/stationtrauma_space_worm/worm, cx, cy, rotation)
 	var/obj/structure/stationtrauma_space_worm/body = worm_projections?[worm]
-	var/dx = worm.pos_x - pos_x
-	var/dy = worm.pos_y - pos_y
+	var/dx = worm.pos_x - motion.pos_x
+	var/dy = worm.pos_y - motion.pos_y
 	var/turf/tile
 	if(dx ** 2 + dy ** 2 <= (radius + 30) ** 2)
 		tile = exterior_contact_turf(cx, cy, rotation, dx, dy)

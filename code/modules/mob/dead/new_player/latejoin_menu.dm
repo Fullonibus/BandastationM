@@ -134,7 +134,7 @@ GLOBAL_DATUM_INIT(latejoin_menu, /datum/latejoin_menu, new)
 /// Offer resident sites, existing hulls and the option to launch another hull on boarding.
 /datum/latejoin_menu/proc/get_away_destinations(mob/dead/new_player/owner, client/requester, datum/mind/request_mind, editing_slot)
 	var/list/destinations = list()
-	if(!SSmapping.current_map?.space_overmap || !SSstationtrauma_space_voyage.initialized)
+	if(!SSmapping.current_map?.space_overmap || !SSovermap.initialized)
 		return destinations
 	for(var/datum/roundstart_away_mission/mission as anything in roundstart_away_missions())
 		if(!mission.get_instance_limit())

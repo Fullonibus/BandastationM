@@ -268,6 +268,7 @@
 
 /** Switch main propulsion without erasing drift. */
 /datum/stationtrauma_overmap/space/proc/set_engines_running(enabled)
+	advance()
 	if(!(enabled in list(FALSE, TRUE)) || !is_operational() || (enabled && (preparing || relocating)))
 		return FALSE
 	if(vessel.engines_running == enabled)
@@ -286,7 +287,7 @@
 		throttle = 0
 		braking = FALSE
 		maneuver_direction = NONE
-		helm_engaged = speed > ST_NAV_STOPPED_SPEED
+		helm_engaged = motion.speed > ST_NAV_STOPPED_SPEED
 	update_stealth_field()
 	refresh_engine_audio()
 	return TRUE
@@ -319,7 +320,7 @@
 	for(var/obj/machinery/power/shuttle_engine/engine as anything in vessel.engine_list)
 		var/obj/machinery/atmospherics/components/unary/ship_engine_heater/feed = engine.combustion_feed?.resolve()
 		var/boosted = reactor?.overdrive_active() && !reactor.is_electric && feed?.core?.resolve() == reactor
-		engine.set_exhaust(thrust ? thrust * engine_output(engine, regulated = FALSE) : 0, boosted, feed?.exhaust_gradient())
+		engine.set_exhaust(thrust ? thrust * vessel.engine_output(engine, regulated = FALSE) : 0, boosted, feed?.exhaust_gradient())
 
 /** Docking latch; a remote seam also has listeners on the destination level, physical docking needs only one emission. */
 /datum/stationtrauma_overmap/space/proc/play_maneuver_audio(atom/remote)

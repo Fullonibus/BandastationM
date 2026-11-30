@@ -59,32 +59,62 @@
 
 /** The loss this hull is having now, or an idle open-space level claimed for a new one, or a new level. */
 /datum/stationtrauma_overmap/space/proc/lost_space()
-	return stationtrauma_open_space(sector, pos_x, pos_y, src)
+	return SSovermap.claim_rescue_level(sector, motion.pos_x, motion.pos_y, src)
+
+/datum/controller/subsystem/overmap
+	/// Physical rescue levels survive the incident and can be claimed again when idle.
+	VAR_PRIVATE/list/rescue_levels = list()
+	/// A level's part of a chart ID must remain unique when a different entry is removed.
+	VAR_PRIVATE/next_rescue_level_number = 0
+
+/// Resolve a physical level, including an idle one, for communications and transmitter updates.
+/datum/controller/subsystem/overmap/proc/get_rescue_level(z)
+	RETURN_TYPE(/datum/stationtrauma_lost_space)
+	if(z)
+		for(var/datum/stationtrauma_lost_space/loss as anything in rescue_levels)
+			if(loss.level?.z_value == z)
+				return loss
+
+/// Return the sector's current incidents in the same order as their levels were registered.
+/datum/controller/subsystem/overmap/proc/get_sector_rescue_levels(sector_id)
+	. = list()
+	for(var/datum/stationtrauma_lost_space/loss as anything in rescue_levels)
+		if(loss.sector_id == sector_id && loss.level)
+			. += loss
 
 /** Reuse the rescue pipeline for a crew lost at a captured chart position. */
-/proc/stationtrauma_open_space(datum/stationtrauma_overmap_sector/space/here, x, y, datum/stationtrauma_overmap/space/navigation)
-	if(QDELETED(here))
+/datum/controller/subsystem/overmap/proc/claim_rescue_level(datum/stationtrauma_overmap_sector/space/here, x, y, datum/stationtrauma_overmap/space/navigation)
+	RETURN_TYPE(/datum/stationtrauma_lost_space)
+	if(QDELETED(here) || (navigation && QDELETED(navigation)))
 		return null
 	var/datum/stationtrauma_lost_space/idle
-	for(var/datum/stationtrauma_lost_space/loss as anything in GLOB.stationtrauma_lost_spaces)
-		if((navigation ? loss.navigation_ref?.resolve() == navigation : !loss.navigation_ref) && loss.sector_id == here.id && world.time - loss.last_loss < ST_LOST_SHARED_TIME && (loss.pos_x - x) ** 2 + (loss.pos_y - y) ** 2 <= ST_LOST_WRECK_RANGE ** 2)
+	for(var/datum/stationtrauma_lost_space/loss as anything in rescue_levels)
+		if((navigation ? loss.navigation_ref?.resolve() == navigation : !loss.navigation_ref) && loss.sector_id == here.id && (!loss.level || world.time - loss.last_loss < ST_LOST_SHARED_TIME) && (loss.pos_x - x) ** 2 + (loss.pos_y - y) ** 2 <= ST_LOST_WRECK_RANGE ** 2)
+			var/revision = loss.revision
+			UNTIL(QDELETED(loss) || loss.level)
+			if(QDELETED(loss) || QDELETED(here) || (navigation && QDELETED(navigation)) || revision != loss.revision || loss.sector_id != here.id)
+				return null
 			loss.last_loss = world.time
 			return loss
 		if(!idle && !loss.busy())
 			idle = loss
 	if(!idle)
-		idle = new
-		// Recorded first: a parallel loss must not claim it while the level is still being created.
-		idle.last_loss = world.time
-		GLOB.stationtrauma_lost_spaces += idle
-		idle.level = SSmapping.add_new_zlevel("Открытый космос", ZTRAITS_AWAY)
-		if(QDELETED(here) || (navigation && QDELETED(navigation)))
-			return null
-	idle.claim(here, x, y, navigation)
-	return idle
+		return allocate_rescue_level(here, x, y, navigation)
+	return idle.claim(here, x, y, navigation) ? idle : null
 
-/// Open-space levels of losses overboard; a z-level cannot be removed, so idle ones are claimed again.
-GLOBAL_LIST_EMPTY(stationtrauma_lost_spaces)
+/// Reserve the incident before physical map allocation yields, so a concurrent loss can join it.
+/datum/controller/subsystem/overmap/proc/allocate_rescue_level(datum/stationtrauma_overmap_sector/space/here, x, y, datum/stationtrauma_overmap/space/navigation)
+	RETURN_TYPE(/datum/stationtrauma_lost_space)
+	if(QDELETED(here) || (navigation && QDELETED(navigation)))
+		return null
+	var/datum/stationtrauma_lost_space/loss = new
+	loss.level_number = ++next_rescue_level_number
+	rescue_levels += loss
+	return loss.claim(here, x, y, navigation) ? loss : null
+
+/// Detach a deleted incident before its casualty and beacon sites are withdrawn.
+/datum/controller/subsystem/overmap/proc/unregister_rescue_level(datum/stationtrauma_lost_space/loss)
+	rescue_levels -= loss
 
 /**
  * One loss overboard: the open-space level the lost are swept onto, where on the chart it happened, and the wreck its edges lead to.
@@ -92,6 +122,8 @@ GLOBAL_LIST_EMPTY(stationtrauma_lost_spaces)
  * One hull at one place within a short time shares a level; another hull or place takes another level.
  */
 /datum/stationtrauma_lost_space
+	/// Stable round-local number of this physical level, shared by all its charted rescue sites.
+	var/level_number
 	/// Open-space level of this loss.
 	var/datum/space_level/level
 	/// Hull the crew was lost from.
@@ -125,7 +157,7 @@ GLOBAL_LIST_EMPTY(stationtrauma_lost_spaces)
 	var/setting_edges = FALSE
 
 /datum/stationtrauma_lost_space/Destroy()
-	GLOB.stationtrauma_lost_spaces -= src
+	SSovermap.unregister_rescue_level(src)
 	for(var/mob/living/carbon/human/person as anything in casualties.Copy())
 		remove_casualty(person)
 	drop_signal()
@@ -171,7 +203,7 @@ GLOBAL_LIST_EMPTY(stationtrauma_lost_spaces)
 /datum/stationtrauma_lost_space/proc/withdraw_site(datum/stationtrauma_overmap_site/space/distress/site)
 	if(!site)
 		return
-	var/datum/stationtrauma_overmap_sector/space/sector = SSstationtrauma_space_voyage.sectors[sector_id]
+	var/datum/stationtrauma_overmap_sector/space/sector = SSovermap.get_sector(sector_id)
 	if(sector?.sites[site.id] == site)
 		sector.sites -= site.id
 	site.failed = TRUE
@@ -187,7 +219,7 @@ GLOBAL_LIST_EMPTY(stationtrauma_lost_spaces)
 /datum/stationtrauma_lost_space/proc/rescue_site(mob/living/carbon/human/person)
 	if(!has_casualty(person))
 		return null
-	var/datum/stationtrauma_overmap_sector/space/sector = SSstationtrauma_space_voyage.sectors[sector_id]
+	var/datum/stationtrauma_overmap_sector/space/sector = SSovermap.get_sector(sector_id)
 	if(QDELETED(sector))
 		return null
 	var/datum/stationtrauma_overmap_site/space/distress/casualty/site = casualties[person]
@@ -200,7 +232,7 @@ GLOBAL_LIST_EMPTY(stationtrauma_lost_spaces)
 	site = new
 	site.loss = src
 	site.person_ref = WEAKREF(person)
-	site.id = "rescue_[GLOB.stationtrauma_lost_spaces.Find(src)]_[++next_rescue_id]"
+	site.id = "rescue_[level_number]_[++next_rescue_id]"
 	site.pos_x = pos_x
 	site.pos_y = pos_y
 	site.map_loader = CALLBACK(src, PROC_REF(place_rescue_berth), site)
@@ -222,7 +254,7 @@ GLOBAL_LIST_EMPTY(stationtrauma_lost_spaces)
 			return TRUE
 		if(site.failed)
 			qdel(site)
-	if(length(stationtrauma_distress_callsigns(level.z_value)))
+	if(length(SSovermap.get_distress_beacons(level.z_value)))
 		return TRUE
 	for(var/mob/living/lost as anything in GLOB.mob_living_list)
 		if(lost.z == level.z_value && lost.stat != DEAD)
@@ -232,13 +264,32 @@ GLOBAL_LIST_EMPTY(stationtrauma_lost_spaces)
 /** Take the level for a new loss of `navigation` at its current chart position. */
 /datum/stationtrauma_lost_space/proc/claim(datum/stationtrauma_overmap_sector/space/sector, x, y, datum/stationtrauma_overmap/space/navigation)
 	drop_signal()
-	revision++
+	var/expected_revision = ++revision
 	navigation_ref = navigation ? WEAKREF(navigation) : null
 	sector_id = sector.id
 	pos_x = x
 	pos_y = y
 	last_loss = world.time
 	wreck = null
+	if(!level)
+		var/datum/space_level/created
+		try
+			created = SSmapping.add_new_zlevel("Открытый космос", ZTRAITS_AWAY)
+		catch(var/exception/failure)
+			if(!QDELETED(src))
+				qdel(src)
+			throw failure
+		if(QDELETED(src))
+			return FALSE
+		level = created
+		if(!level)
+			qdel(src)
+			return FALSE
+		if(QDELETED(sector) || (navigation && QDELETED(navigation)))
+			sector_id = null
+			navigation_ref = null
+			last_loss = world.time - ST_LOST_SHARED_TIME
+			return FALSE
 	var/closest = ST_LOST_WRECK_RANGE
 	for(var/id in sector.sites)
 		var/datum/stationtrauma_overmap_site/space/site = sector.sites[id]
@@ -251,8 +302,12 @@ GLOBAL_LIST_EMPTY(stationtrauma_lost_spaces)
 			closest = distance
 			wreck = site
 	set_edges(level.z_value)
+	if(QDELETED(src) || revision != expected_revision || QDELETED(sector) || (navigation && QDELETED(navigation)))
+		return FALSE
+	last_loss = world.time
 	if(wreck)
 		INVOKE_ASYNC(src, PROC_REF(reach_wreck), revision)
+	return TRUE
 
 /** Load the nearby wreck, then lead every edge of the level into its level: drifting or flying off the edge arrives there. */
 /datum/stationtrauma_lost_space/proc/reach_wreck(expected)
@@ -298,13 +353,13 @@ GLOBAL_LIST_EMPTY(stationtrauma_lost_spaces)
 
 /** Chart or withdraw the distress destination as beacons on this level switch on and off. */
 /datum/stationtrauma_lost_space/proc/refresh_signal()
-	var/transmitting = length(stationtrauma_distress_callsigns(level.z_value))
+	var/transmitting = length(SSovermap.get_distress_beacons(level.z_value))
 	if(transmitting && !signal)
-		var/datum/stationtrauma_overmap_sector/space/sector = SSstationtrauma_space_voyage.sectors[sector_id]
+		var/datum/stationtrauma_overmap_sector/space/sector = SSovermap.get_sector(sector_id)
 		if(!sector)
 			return
 		signal = new
-		signal.id = "distress_[GLOB.stationtrauma_lost_spaces.Find(src)]_[revision]"
+		signal.id = "distress_[level_number]_[revision]"
 		signal.loss = src
 		signal.pos_x = pos_x
 		signal.pos_y = pos_y
@@ -355,7 +410,7 @@ GLOBAL_LIST_EMPTY(stationtrauma_lost_spaces)
 	return ..()
 
 /datum/stationtrauma_overmap_site/space/distress/distress_callsigns()
-	return loss?.level ? stationtrauma_distress_callsigns(loss.level.z_value) : list()
+	return loss?.level ? SSovermap.get_distress_callsigns(loss.level.z_value) : list()
 
 /** Keep the rescue passage clear of the map borders, even when the target has drifted past that margin. */
 /datum/stationtrauma_overmap_site/space/distress/proc/berth_location(turf/target)
@@ -365,11 +420,8 @@ GLOBAL_LIST_EMPTY(stationtrauma_lost_spaces)
 /datum/stationtrauma_overmap_site/space/distress/proc/rescue_turf()
 	if(loss?.signal != src)
 		return null
-	for(var/obj/item/stationtrauma_distress_beacon/beacon as anything in GLOB.stationtrauma_distress_beacons)
-		var/turf/tile = get_turf(beacon)
-		if(beacon.active && tile?.z == loss.level.z_value)
-			return tile
-	return null
+	var/list/beacons = SSovermap.get_distress_beacons(loss.level.z_value)
+	return length(beacons) ? get_turf(beacons[1]) : null
 
 /datum/stationtrauma_overmap_site/space/distress/casualty
 	name = "Человек за бортом"

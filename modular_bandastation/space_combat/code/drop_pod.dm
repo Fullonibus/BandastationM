@@ -157,10 +157,10 @@
 	section = landing_section
 	capsule_name = capsule.name
 	contact_name = target_label
-	start_x = source.pos_x
-	start_y = source.pos_y
-	end_x = site ? site.pos_x : target.pos_x
-	end_y = site ? site.pos_y : target.pos_y
+	start_x = source.motion.pos_x
+	start_y = source.motion.pos_y
+	end_x = site ? site.pos_x : target.motion.pos_x
+	end_y = site ? site.pos_y : target.motion.pos_y
 	started_at = world.time
 	var/distance = sqrt((end_x - start_x) ** 2 + (end_y - start_y) ** 2)
 	var/duration = max(ST_DROP_POD_MIN_FLIGHT, ST_DROP_POD_PREPARE + CEILING(distance / ST_DROP_POD_SPEED * (1 SECONDS), 1))
@@ -209,8 +209,8 @@
 		return
 	var/datum/stationtrauma_overmap/space/target = guided_target()
 	if(target)
-		end_x = target.pos_x
-		end_y = target.pos_y
+		end_x = target.motion.pos_x
+		end_y = target.motion.pos_y
 		// The field is sampled at touchdown, after the whole sector flight.
 		var/shielded = target.vessel.combat_shield_active()
 		var/turf/landing = target.drop_pod_landing_turf(section, shielded)
@@ -223,8 +223,8 @@
 /datum/stationtrauma_drop_flight/process(seconds_per_tick)
 	var/datum/stationtrauma_overmap/space/target = guided_target()
 	if(target)
-		end_x = target.pos_x
-		end_y = target.pos_y
+		end_x = target.motion.pos_x
+		end_y = target.motion.pos_y
 
 /** Both the track and touchdown use the same pursuit limit. */
 /datum/stationtrauma_drop_flight/proc/guided_target()
@@ -232,11 +232,11 @@
 	if(QDELETED(target) || target.sector != sector || !target.kinetic_exposed())
 		return null
 	var/reach = min(ST_DROP_POD_RANGE, ST_DROP_POD_SPEED * (arrives_at - started_at) / (1 SECONDS)) + target.radius
-	if((target.pos_x - start_x) ** 2 + (target.pos_y - start_y) ** 2 <= reach ** 2)
+	if((target.motion.pos_x - start_x) ** 2 + (target.motion.pos_y - start_y) ** 2 <= reach ** 2)
 		return target
 
 /datum/stationtrauma_drop_flight/proc/await_rescue()
-	var/datum/stationtrauma_lost_space/loss = stationtrauma_open_space(sector, end_x, end_y)
+	var/datum/stationtrauma_lost_space/loss = SSovermap.claim_rescue_level(sector, end_x, end_y)
 	if(QDELETED(pod))
 		return
 	var/turf/landing
@@ -327,6 +327,6 @@
 		var/progress = clamp((world.time - flight.started_at) / (flight.arrives_at - flight.started_at), 0, 1)
 		var/x = lerp(flight.start_x, flight.end_x, progress)
 		var/y = lerp(flight.start_y, flight.end_y, progress)
-		if(flight.source_ref.resolve() != vessel && (!vessel.has_power() || (x - pos_x) ** 2 + (y - pos_y) ** 2 > sensor_range ** 2))
+		if(flight.source_ref.resolve() != vessel && (!vessel.has_power() || (x - motion.pos_x) ** 2 + (y - motion.pos_y) ** 2 > sensor_range ** 2))
 			continue
 		. += list(list("id" = flight.number, "x" = x, "y" = y))

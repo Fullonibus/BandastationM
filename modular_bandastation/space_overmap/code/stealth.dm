@@ -155,7 +155,7 @@
 	if(cloak_requested || world.time < ready_at || hardware_status() != "ready")
 		return FALSE
 	var/obj/docking_port/mobile/stationtrauma_space/hull = vessel_ref.resolve()
-	if(hull.overmap?.quiet_phase)
+	if(hull.get_navigation()?.quiet_phase)
 		return FALSE
 	for(var/obj/machinery/computer/stationtrauma_stealth/device as anything in hull.stealth_devices)
 		if(device.cloak_requested)
@@ -182,7 +182,7 @@
 	if(field_visibility != ST_RADAR_VISIBLE)
 		field_visibility = ST_RADAR_VISIBLE
 		var/obj/docking_port/mobile/stationtrauma_space/hull = vessel_ref?.resolve()
-		hull?.overmap?.radar_stealth_changed()
+		hull?.get_navigation()?.radar_stealth_changed()
 	return TRUE
 
 /// Reserve a complete field upkeep grant once activation has finished.
@@ -220,7 +220,7 @@
 			var/obj/machinery/atmospherics/components/binary/stationtrauma_fusion_core/core = hull.fusion_core?.resolve()
 			if(core?.overdrive_active())
 				field_disruption = "overdrive"
-			else if(hull.engines_running && hull.overmap && hull.overmap.commanded_thrust() * hull.overmap.engine_fraction() > 0.25)
+			else if(hull.engines_running && hull.get_navigation() && hull.get_navigation().commanded_thrust() * hull.get_navigation().engine_fraction() > 0.25)
 				field_disruption = "thrust"
 		if(field_disruption)
 			recover_at = 0
@@ -229,7 +229,7 @@
 		visibility = field_disruption || world.time < recover_at ? ST_RADAR_VISIBLE : ST_RADAR_VISUAL_ONLY
 	if(field_visibility != visibility)
 		field_visibility = visibility
-		hull.overmap?.radar_stealth_changed(visibility == ST_RADAR_HIDDEN)
+		hull.get_navigation()?.radar_stealth_changed(visibility == ST_RADAR_HIDDEN)
 
 /datum/stationtrauma_overmap/space/proc/stealth_equipment(requested_only = FALSE)
 	RETURN_TYPE(/obj/machinery/computer/stationtrauma_stealth)

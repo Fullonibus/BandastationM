@@ -55,8 +55,9 @@
 #define SURVEY_SAMPLES 600
 #define SURVEY_MAPPING_TIME (1 MINUTES)
 
-/// Whether mapping takes its full time; an admin can switch it off for the round
-GLOBAL_VAR_INIT(stationtrauma_survey_mapping_timer, TRUE)
+/datum/controller/subsystem/overmap
+	/// Whether survey consoles use the full mapping delay this round.
+	var/survey_delay_enabled = TRUE
 
 /// Evenly spread points on the unit sphere, each list(x, y, z)
 GLOBAL_LIST_INIT(stationtrauma_survey_samples, stationtrauma_survey_samples())
@@ -214,7 +215,7 @@ GLOBAL_LIST_INIT(stationtrauma_survey_samples, stationtrauma_survey_samples())
 	covered_at = world.time
 	efficient = coverage >= SURVEY_GOAL
 	flights.Cut()
-	addtimer(CALLBACK(src, PROC_REF(chime_when_mapped)), GLOB.stationtrauma_survey_mapping_timer ? SURVEY_MAPPING_TIME : 1, TIMER_DELETE_ME)
+	addtimer(CALLBACK(src, PROC_REF(chime_when_mapped)), SSovermap.survey_delay_enabled ? SURVEY_MAPPING_TIME : 1, TIMER_DELETE_ME)
 	return TRUE
 
 /// The console chimes once mapping is done; the planet may still be generating when its time is up
@@ -299,7 +300,7 @@ GLOBAL_LIST_INIT(stationtrauma_survey_samples, stationtrauma_survey_samples())
 /datum/stationtrauma_planet_survey/proc/mapping_progress()
 	if(!covered_at)
 		return 0
-	if(!GLOB.stationtrauma_survey_mapping_timer)
+	if(!SSovermap.survey_delay_enabled)
 		return 1
 	return clamp((world.time - covered_at) / SURVEY_MAPPING_TIME, 0, 1)
 
@@ -325,7 +326,7 @@ GLOBAL_LIST_INIT(stationtrauma_survey_samples, stationtrauma_survey_samples())
  * The planet this ship can survey now: the nearest charted one within landing range, with the ship stopped and not busy.
  */
 /datum/stationtrauma_overmap/space/proc/survey_target()
-	if(docked || approach_started || relocating || preparing || jump_target || speed > ST_NAV_STOPPED_SPEED || !is_operational())
+	if(docked || approach_started || relocating || preparing || jump_target || motion.speed > ST_NAV_STOPPED_SPEED || !is_operational())
 		return null
 	var/datum/stationtrauma_overmap_site/space/planet/nearest
 	var/nearest_distance = ST_SPACE_DOCK_RANGE
@@ -398,8 +399,8 @@ GLOBAL_LIST_INIT(stationtrauma_survey_samples, stationtrauma_survey_samples())
 	return TRUE
 
 ADMIN_VERB(stationtrauma_survey_timer, R_ADMIN, "Overmap - Таймер картографирования", "Включить или выключить минутное картографирование планет после сканирования.", ADMIN_CATEGORY_EVENTS)
-	GLOB.stationtrauma_survey_mapping_timer = !GLOB.stationtrauma_survey_mapping_timer
-	var/state = GLOB.stationtrauma_survey_mapping_timer ? "включил" : "выключил"
+	SSovermap.survey_delay_enabled = !SSovermap.survey_delay_enabled
+	var/state = SSovermap.survey_delay_enabled ? "включил" : "выключил"
 	message_admins("[key_name_admin(user)] [state] таймер картографирования планет.")
 	log_admin("[key_name(user)] [state] таймер картографирования планет.")
 
@@ -435,7 +436,7 @@ ADMIN_VERB(stationtrauma_survey_timer, R_ADMIN, "Overmap - Таймер карт
 /obj/machinery/computer/stationtrauma_planet_survey/proc/navigation()
 	RETURN_TYPE(/datum/stationtrauma_overmap/space)
 	var/obj/docking_port/mobile/stationtrauma_space/ship = SSshuttle.get_containing_shuttle(src)
-	return istype(ship) && ship.is_in_shuttle_bounds(src) ? ship.overmap : null
+	return istype(ship) && ship.is_in_shuttle_bounds(src) ? ship.get_navigation() : null
 
 /obj/machinery/computer/stationtrauma_planet_survey/ui_interact(mob/user, datum/tgui/ui)
 	. = ..()
@@ -482,7 +483,7 @@ ADMIN_VERB(stationtrauma_survey_timer, R_ADMIN, "Overmap - Таймер карт
 			data["standby"] = "offline"
 		else if(map.docked)
 			data["standby"] = "landed"
-		else if(map.approach_started || map.relocating || map.preparing || map.jump_target || map.speed > ST_NAV_STOPPED_SPEED)
+		else if(map.approach_started || map.relocating || map.preparing || map.jump_target || map.motion.speed > ST_NAV_STOPPED_SPEED)
 			data["standby"] = "unstable"
 		else
 			data["standby"] = "range"

@@ -181,7 +181,7 @@
 	var/berth_dheight = 0
 
 /obj/machinery/computer/stationtrauma_dock_controller/station/dock_status(obj/docking_port/stationary/stationtrauma_space_station/standard/runtime/slot)
-	var/datum/stationtrauma_overmap_sector/space/home = SSstationtrauma_space_voyage.sectors["epsilon_eridani"]
+	var/datum/stationtrauma_overmap_sector/space/home = SSovermap.get_sector("epsilon_eridani")
 	var/datum/stationtrauma_overmap_site/space/site = home?.sites?[site_id]
 	return QDELETED(site?.berth) ? "Общий станционный причал ещё не зарегистрирован." : "Общий станционный причал «[site.name]» зарегистрирован."
 
@@ -328,7 +328,7 @@
 		return
 	var/turf/anchor = slot ? get_turf(slot) : proposed_anchor()
 	var/datum/stationtrauma_overmap/space/host = stationtrauma_carrier_at(src)
-	var/datum/stationtrauma_overmap_sector/space/sector = host?.sector || SSstationtrauma_space_voyage.sectors["epsilon_eridani"]
+	var/datum/stationtrauma_overmap_sector/space/sector = host?.sector || SSovermap.get_sector("epsilon_eridani")
 	var/mapped_outpost = site_id && !host && sector?.trade_outpost_names?["[z]"]
 	var/problem = stationtrauma_standard_dock_problem(anchor, slot?.dir || dir, slot?.width || slot_width, slot?.height || slot_height, slot, host, hangar = hangar, outpost = mapped_outpost, problem_tiles = problem_tiles)
 	var/ready_message = hangar ? "Посадочная площадка свободна." : "Площадка и коридор свободны, все секции стены на месте."
@@ -391,13 +391,19 @@
 	return locate(x - distance * rotation[1] + row_offset * rotation[2], y - distance * rotation[2] - row_offset * rotation[1], z)
 
 /** Validate and publish a new physical destination. Returns a visible reason on failure. */
-/obj/machinery/computer/stationtrauma_dock_controller/proc/publish_slot(initializing = FALSE, datum/stationtrauma_overmap_site/space/nukeops_base/private_site)
+/obj/machinery/computer/stationtrauma_dock_controller/proc/publish_slot(initializing = FALSE, datum/stationtrauma_overmap_site/space/nukeops_base/private_site, datum/stationtrauma_overmap/space/host)
 	if(!QDELETED(owned_slot) || !anchored || (!initializing && !is_operational) || panel_open || !(dir in GLOB.cardinals))
 		return "Контроллер уже связан с причалом или не готов к регистрации."
-	var/datum/stationtrauma_overmap/space/host = stationtrauma_carrier_at(src)
+	if(!host)
+		// The physical hull exists before it can offer its bays. A controller aboard it cannot register a station bay.
+		var/obj/docking_port/mobile/stationtrauma_space/carrier = SSshuttle.get_containing_shuttle(src)
+		if(istype(carrier))
+			host = carrier.get_navigation()
+			if(!host)
+				return "Дождитесь регистрации корабля."
 	if(host && (host.preparing || host.relocating || host.approach_started || host.jump_target || host.ship_docking || host.carrier_busy()))
 		return "Дождитесь завершения манёвра носителя."
-	var/datum/stationtrauma_overmap_sector/space/sector = host ? host.sector : SSstationtrauma_space_voyage.sectors["epsilon_eridani"]
+	var/datum/stationtrauma_overmap_sector/space/sector = host ? host.sector : SSovermap.get_sector("epsilon_eridani")
 	if(QDELETED(sector) || (!initializing && !sector.ready))
 		return "Сектор ещё не готов к регистрации причалов."
 	var/outpost_name = host || !site_id ? null : sector.trade_outpost_names?["[z]"]

@@ -33,13 +33,10 @@
 	var/turf/object = stationtrauma_docking_beacon(here)
 	if(object)
 		.["Объект стоянки"] = object
-	for(var/sector_id in SSstationtrauma_space_voyage.sectors)
-		var/datum/stationtrauma_overmap_sector/sector = SSstationtrauma_space_voyage.sectors[sector_id]
-		for(var/ship_id in sector.ships)
-			var/datum/stationtrauma_overmap/space/navigation = sector.ships[ship_id]
-			var/turf/ship = expedition_ship_bearing(navigation, here)
-			if(ship)
-				.["Корабль «[navigation.vessel.name]»"] = ship
+	for(var/datum/overmap/ship/ship as anything in SSovermap.get_ships())
+		var/turf/bearing = expedition_ship_bearing(ship.navigation, here)
+		if(bearing)
+			.["Корабль «[ship.port.name]»"] = bearing
 
 /// The turf on `here`'s level to head for to reach the ship of `navigation`, or null: aboard, elsewhere, or out of reach.
 /proc/expedition_ship_bearing(datum/stationtrauma_overmap/space/navigation, turf/here)

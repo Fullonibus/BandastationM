@@ -190,9 +190,9 @@
 		caves = SSmapping.add_new_zlevel("[name]: пещеры", ZTRAITS_AWAY + list(ZTRAIT_UP = TRUE, ZTRAIT_BASETURF = generator.floor_type))
 		traits[ZTRAIT_DOWN] = TRUE
 	var/datum/space_level/level = SSmapping.add_new_zlevel(name, traits)
-	stationtrauma_planet_level_air(level.z_value, gas_mix)
+	SSovermap.set_planet_level_air(level.z_value, gas_mix)
 	if(caves)
-		stationtrauma_planet_level_air(caves.z_value, gas_mix)
+		SSovermap.set_planet_level_air(caves.z_value, gas_mix)
 	generator.origin_x = round((world.maxx - generator.width) / 2) + 1
 	generator.origin_y = round((world.maxy - generator.width) / 2) + 1
 	var/turf/bottom = locate(generator.origin_x, generator.origin_y, level.z_value)
@@ -385,36 +385,34 @@
 /datum/stationtrauma_overmap_site/space/planet/proc/landing_dims()
 	var/short_side = ST_STANDARD_M_WIDTH
 	var/long_side = ST_STANDARD_M_HEIGHT
-	for(var/sector_id in SSstationtrauma_space_voyage.sectors)
-		var/datum/stationtrauma_overmap_sector/sector = SSstationtrauma_space_voyage.sectors[sector_id]
-		for(var/ship_id in sector.ships)
-			var/datum/stationtrauma_overmap/space/navigation = sector.ships[ship_id]
-			if(!istype(navigation) || QDELETED(navigation.vessel) || !navigation.vessel.permits_docking(src))
-				continue
-			var/obj/docking_port/mobile/stationtrauma_space/vessel = navigation.vessel
-			short_side = max(short_side, min(vessel.width, vessel.height))
-			long_side = max(long_side, max(vessel.width, vessel.height))
+	for(var/datum/overmap/ship/ship as anything in SSovermap.get_ships())
+		var/obj/docking_port/mobile/stationtrauma_space/vessel = ship.port
+		if(QDELETED(vessel) || !vessel.permits_docking(src))
+			continue
+		short_side = max(short_side, min(vessel.width, vessel.height))
+		long_side = max(long_side, max(vessel.width, vessel.height))
 	return list(short_side, long_side)
 
-/// Gas string of each expedition planet level, by z; null elsewhere.
-GLOBAL_LIST_EMPTY(stationtrauma_planet_air)
+/datum/controller/subsystem/overmap
+	/// The atmosphere remains available for the lifetime of each planet level, including after generation.
+	VAR_PRIVATE/list/planet_air_by_z = list()
 
 /** Mark a level as part of an expedition planet breathing `gas_mix`. */
-/proc/stationtrauma_planet_level_air(z, gas_mix)
-	if(length(GLOB.stationtrauma_planet_air) < z)
-		GLOB.stationtrauma_planet_air.len = z
-	GLOB.stationtrauma_planet_air[z] = gas_mix
+/datum/controller/subsystem/overmap/proc/set_planet_level_air(z_level, gas_mix)
+	if(length(planet_air_by_z) < z_level)
+		planet_air_by_z.len = z_level
+	planet_air_by_z[z_level] = gas_mix
 
-/** The gas string of the expedition planet level `z` lies on, or null. */
-/proc/stationtrauma_planet_air(z)
-	return z && z <= length(GLOB.stationtrauma_planet_air) ? GLOB.stationtrauma_planet_air[z] : null
+/** Read the level's gas string during turf initialization, including while the sector is being prepared. */
+/datum/controller/subsystem/overmap/proc/get_planet_level_air(z_level)
+	return z_level > 0 && z_level <= length(planet_air_by_z) ? planet_air_by_z[z_level] : null
 
 // Natural ground breathes the planet's own air, whatever its type brought from elsewhere: snow from a feature map
 // on a warm world must not be an endless cold source, and digging or blasting keeps the planet's air.
 // Built floors keep their own air, so sealed ruin rooms stay as they were mapped.
 /turf/open/Initialize(mapload)
 	if(planetary_atmos || istype(src, /turf/open/misc))
-		var/planet_air = stationtrauma_planet_air(z)
+		var/planet_air = SSovermap?.get_planet_level_air(z)
 		if(planet_air)
 			initial_gas_mix = planet_air
 			planetary_atmos = TRUE
@@ -423,12 +421,12 @@ GLOBAL_LIST_EMPTY(stationtrauma_planet_air)
 // Everything living on a planet is at home in its air and climate, ruin garrisons and nest spawn included.
 /mob/living/basic/apply_atmos_requirements(mapload)
 	var/turf/here = get_turf(src)
-	if(here && stationtrauma_planet_air(here.z))
+	if(here && SSovermap?.get_planet_level_air(here.z))
 		return
 	return ..()
 
 /mob/living/basic/apply_temperature_requirements(mapload)
 	var/turf/here = get_turf(src)
-	if(here && stationtrauma_planet_air(here.z))
+	if(here && SSovermap?.get_planet_level_air(here.z))
 		return
 	return ..()

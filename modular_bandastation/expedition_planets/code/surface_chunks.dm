@@ -29,8 +29,24 @@
 /// What walls laid ground off from unbuilt chunks until they are built
 #define SURFACE_UNBUILT_WALL /turf/closed/indestructible/rock
 
-/// Expedition surfaces still being built, by the z-level of their surface as text
-GLOBAL_LIST_EMPTY(expedition_surfaces)
+/datum/controller/subsystem/overmap
+	/// Active expedition surfaces and caves, indexed by their physical level.
+	VAR_PRIVATE/list/expedition_surfaces_by_z = list()
+
+/// Publish a surface's planned geometry before its first chunks are built.
+/datum/controller/subsystem/overmap/proc/register_expedition_surface(datum/expedition_surface/surface)
+	expedition_surfaces_by_z["[surface.bottom.z]"] = surface
+
+/// A replaced surface can finish teardown after the next surface already owns that level.
+/datum/controller/subsystem/overmap/proc/unregister_expedition_surface(datum/expedition_surface/surface)
+	var/level_key = "[surface.bottom?.z]"
+	if(expedition_surfaces_by_z[level_key] == surface)
+		expedition_surfaces_by_z -= level_key
+
+/// Resolve the generator with the unfinished geometry for a physical level.
+/datum/controller/subsystem/overmap/proc/get_expedition_surface(z_level)
+	RETURN_TYPE(/datum/expedition_surface)
+	return expedition_surfaces_by_z["[z_level]"]
 
 /datum/expedition_surface
 	var/datum/stationtrauma_overmap_site/space/planet/planet
@@ -98,15 +114,14 @@ GLOBAL_LIST_EMPTY(expedition_surfaces)
 		for(var/chunk in chunks_around(first, reach))
 			rest_order |= chunk
 	level_state = list(generator.cave_level, generator.level_bottom, generator.plan_taken, generator.dig_anchors, generator.pack_anchors)
-	GLOB.expedition_surfaces["[bottom.z]"] = src
+	SSovermap.register_expedition_surface(src)
 
 /datum/expedition_surface/Destroy()
 	// the cave level shares the surface's generator, which the surface releases
 	if(cave_chunks)
 		cave_chunks.generator = null
 		QDEL_NULL(cave_chunks)
-	if(GLOB.expedition_surfaces["[bottom?.z]"] == src)
-		GLOB.expedition_surfaces -= "[bottom.z]"
+	SSovermap?.unregister_expedition_surface(src)
 	if(planet?.surface_chunks == src)
 		planet.surface_chunks = null
 	if(planet?.generator == generator)
@@ -190,7 +205,7 @@ GLOBAL_LIST_EMPTY(expedition_surfaces)
 
 /// How an unbuilt expedition surface tile at [x], [y], [z] will look; see /datum/expedition_surface/proc/planned_look()
 /proc/expedition_planned_look(x, y, z)
-	var/datum/expedition_surface/surface = GLOB.expedition_surfaces["[z]"]
+	var/datum/expedition_surface/surface = SSovermap?.get_expedition_surface(z)
 	return surface?.planned_look(x - surface.bottom.x + 1, y - surface.bottom.y + 1)
 
 /// Lays [chunk]'s ground and rock, and walls it off from the unbuilt chunks around it

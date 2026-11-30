@@ -42,7 +42,7 @@
 	return !QDELETED(ship) && anchored && !panel_open && is_operational && vessel_ref?.resolve() == ship && ship.is_in_shuttle_bounds(src) && ship.shuttle_areas[get_area(src)]
 
 /obj/machinery/stationtrauma_ship_shield/proc/can_project(obj/docking_port/mobile/stationtrauma_space/ship)
-	return enabled && !ship?.overmap?.quiet_phase && hardware_ready(ship)
+	return enabled && !ship?.get_navigation()?.quiet_phase && hardware_ready(ship)
 
 /obj/machinery/stationtrauma_ship_shield/proc/power_demand(obj/docking_port/mobile/stationtrauma_space/ship, seconds_per_tick)
 	if(!can_project(ship))
@@ -64,7 +64,7 @@
 		return
 	raised = new_value
 	var/obj/docking_port/mobile/stationtrauma_space/ship = vessel_ref?.resolve()
-	ship?.overmap?.update_stealth_field()
+	ship?.get_navigation()?.update_stealth_field()
 	update_appearance(UPDATE_ICON_STATE)
 
 /obj/machinery/stationtrauma_ship_shield/update_icon_state()

@@ -71,7 +71,7 @@
 		reactor.bind_converters()
 
 /datum/unit_test/overmap_standard_dock/nozzles/Run()
-	TEST_ASSERT_EQUAL(navigation.engine_output(nozzle), 0, "An unfed standard nozzle must not provide free thrust")
+	TEST_ASSERT_EQUAL(ship.engine_output(nozzle), 0, "An unfed standard nozzle must not provide free thrust")
 	for(var/is_plasma in list(TRUE, FALSE))
 		replace_feed(is_plasma)
 		TEST_ASSERT_EQUAL(nozzle.combustion_feed?.resolve(), feed, "The universal converter must bind to [nozzle.type]")
@@ -94,14 +94,14 @@
 			TEST_ASSERT(reactor.output > 0, "The fusion case needs an actual tritium reaction")
 		feed.parents[1].reconcile_air()
 		feed.process_atmos(1)
-		var/delivered_power = nozzle.engine_power * navigation.engine_output(nozzle)
+		var/delivered_power = nozzle.engine_power * ship.engine_output(nozzle)
 		TEST_ASSERT(delivered_power > 0, "The universal converter did not deliver actual gas-powered thrust")
 		var/power_limit = min(is_plasma ? 1 : 8, nozzle.engine_power)
 		TEST_ASSERT(delivered_power <= power_limit, "A larger nozzle must not create power missing from its converter")
 		if(!is_plasma)
 			TEST_ASSERT_EQUAL(delivered_power, power_limit, "Adequate fusion supply must reach the lower of converter and nozzle ratings")
 			reactor.overdrive = TRUE
-			TEST_ASSERT_EQUAL(nozzle.engine_power * navigation.engine_output(nozzle), power_limit * 1.5, "The shared source hook must preserve the existing fusion afterburner gain")
+			TEST_ASSERT_EQUAL(nozzle.engine_power * ship.engine_output(nozzle), power_limit * 1.5, "The shared source hook must preserve the existing fusion afterburner gain")
 			reactor.overdrive = FALSE
 		navigation.refresh_engine_exhaust()
 		TEST_ASSERT(nozzle.exhaust, "The fed nozzle must display an actual exhaust emitter")
@@ -114,13 +114,13 @@
 			feed.power_change()
 			var/remaining_gas = feed.airs[1].total_moles()
 			feed.process_atmos(1)
-			TEST_ASSERT_EQUAL(navigation.engine_output(nozzle), 0, "The plasma converter must lose thrust during a real equipment-power failure")
+			TEST_ASSERT_EQUAL(ship.engine_output(nozzle), 0, "The plasma converter must lose thrust during a real equipment-power failure")
 			TEST_ASSERT_EQUAL(feed.airs[1].total_moles(), remaining_gas, "An unpowered converter must stop consuming propellant")
 			hull_area.requires_power = FALSE
 			feed.power_change()
 		qdel(feed)
 		feed = null
-		TEST_ASSERT_EQUAL(navigation.engine_output(nozzle), 0, "Removing a converter must immediately remove its delivered thrust")
+		TEST_ASSERT_EQUAL(ship.engine_output(nozzle), 0, "Removing a converter must immediately remove its delivered thrust")
 		navigation.refresh_engine_exhaust()
 		TEST_ASSERT_NULL(nozzle.exhaust, "An unfed nozzle must stop its exhaust emitter")
 	rebuild_nozzle()
@@ -157,14 +157,14 @@
 	welder.attack_self(builder)
 	welder.melee_attack_chain(builder, nozzle, list())
 	TEST_ASSERT_EQUAL(nozzle.connected_ship, ship, "The rebuilt nozzle must register on its actual hull")
-	TEST_ASSERT_EQUAL(navigation.engine_output(nozzle), 0, "Rebuilding a nozzle must not grant thrust without a converter")
+	TEST_ASSERT_EQUAL(ship.engine_output(nozzle), 0, "Rebuilding a nozzle must not grant thrust without a converter")
 	replace_feed(TRUE)
 	var/datum/gas_mixture/supply = feed.parents[1].air
 	supply.temperature = T20C
 	supply.adjust_gas(/datum/gas/plasma, 100)
 	feed.parents[1].reconcile_air()
 	feed.process_atmos(1)
-	TEST_ASSERT(navigation.engine_output(nozzle) > 0, "The rebuilt standard nozzle must resume actual plasma-powered thrust")
+	TEST_ASSERT(ship.engine_output(nozzle) > 0, "The rebuilt standard nozzle must resume actual plasma-powered thrust")
 
 /// Small standard nozzle accepts either feed while retaining its own thrust ceiling.
 /datum/unit_test/overmap_standard_dock/nozzles/small
@@ -180,7 +180,7 @@
 	reactor.process(2)
 	feed.parents[1].reconcile_air()
 	feed.process_atmos(1)
-	TEST_ASSERT(!navigation.engine_output(nozzle), "A cold reactor must not allow thrust")
+	TEST_ASSERT(!ship.engine_output(nozzle), "A cold reactor must not allow thrust")
 	for(var/interval in 1 to 15)
 		if(!reactor.thrust_block_reason())
 			break

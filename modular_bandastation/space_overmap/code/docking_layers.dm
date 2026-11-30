@@ -29,10 +29,12 @@
 		&& tile.baseturfs[index] == /turf/baseturf_skipover/shuttle
 
 /obj/docking_port/mobile/stationtrauma_space/shuttle_layer_depth(turf/source)
-	return overmap?.docking_relocation?.source_depth(source)
+	var/datum/stationtrauma_overmap/space/navigation = overmap_ship?.navigation
+	return navigation?.docking_relocation?.source_depth(source)
 
 /obj/docking_port/mobile/stationtrauma_space/shuttle_source_restored(turf/source)
-	overmap?.docking_relocation?.restore_source(source)
+	var/datum/stationtrauma_overmap/space/navigation = overmap_ship?.navigation
+	navigation?.docking_relocation?.restore_source(source)
 
 /** One physical cell may contain independently owned layers from several moored vessels. */
 /datum/stationtrauma_docking_layer_cell
@@ -100,7 +102,7 @@
 	root = ship
 	target = new_target
 	before_takeoff = commit_callback
-	carrier = ship.overmap?.carrier_relocation
+	carrier = ship.overmap_ship?.navigation?.carrier_relocation
 	rotation = dir2angle(target.dir) - dir2angle(root.dir)
 	if(carrier?.root.vessel == root)
 		for(var/datum/stationtrauma_overmap/space/navigation as anything in carrier.members)
@@ -232,7 +234,7 @@
 
 /** This is called after the final non-sleeping movement callback and before the first native copy. */
 /datum/stationtrauma_docking_layers/proc/capture()
-	root.overmap?.planet_flight?.before_move(target)
+	root.overmap_ship?.navigation?.planet_flight?.before_move(target)
 	captured = TRUE
 	for(var/turf/source as anything in cells)
 		var/datum/stationtrauma_docking_layer_cell/cell = cells[source]
@@ -296,7 +298,7 @@
 	for(var/turf/source as anything in source_tiles)
 		if(cells[source] || !isspaceturf(source) || !areas[get_area(source)])
 			continue
-		var/area/below = root.underlying_areas_by_turf[source] || root.overmap.exterior
+		var/area/below = root.underlying_areas_by_turf[source] || root.overmap_ship.navigation.exterior
 		if(!QDELETED(below))
 			source.change_area(get_area(source), below)
 		root.underlying_areas_by_turf -= source

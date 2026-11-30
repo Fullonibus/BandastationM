@@ -22,7 +22,21 @@
 		new /obj/item/stationtrauma_distress_beacon(src)
 	new /obj/item/pinpointer/stationtrauma_docking(src)
 
-GLOBAL_LIST_EMPTY(stationtrauma_distress_beacons)
+/datum/controller/subsystem/overmap
+	/// Installed or carried SOS beacons, in registration order for choosing a landing turf.
+	VAR_PRIVATE/list/distress_beacons = list()
+
+/// Track the transmitter even when it is switched off.
+/datum/controller/subsystem/overmap/proc/register_distress_beacon(obj/item/stationtrauma_distress_beacon/beacon)
+	if(!QDELETED(beacon))
+		distress_beacons |= beacon
+
+/// Recheck the charted SOS after removing an active transmitter.
+/datum/controller/subsystem/overmap/proc/unregister_distress_beacon(obj/item/stationtrauma_distress_beacon/beacon)
+	if(distress_beacons.Remove(beacon) && beacon.active)
+		var/turf/tile = get_turf(beacon)
+		var/datum/stationtrauma_lost_space/loss = get_rescue_level(tile?.z)
+		loss?.refresh_signal()
 
 /**
  * Personal distress transmitter for crew lost overboard.
@@ -45,10 +59,10 @@ GLOBAL_LIST_EMPTY(stationtrauma_distress_beacons)
 
 /obj/item/stationtrauma_distress_beacon/Initialize(mapload)
 	. = ..()
-	GLOB.stationtrauma_distress_beacons += src
+	SSovermap.register_distress_beacon(src)
 
 /obj/item/stationtrauma_distress_beacon/Destroy()
-	GLOB.stationtrauma_distress_beacons -= src
+	SSovermap.unregister_distress_beacon(src)
 	return ..()
 
 /obj/item/stationtrauma_distress_beacon/update_icon_state()
@@ -68,7 +82,9 @@ GLOBAL_LIST_EMPTY(stationtrauma_distress_beacons)
 		callsign = default_callsign(user)
 	active = !active
 	update_appearance(UPDATE_ICON_STATE)
-	stationtrauma_distress_changed(get_turf(src))
+	var/turf/tile = get_turf(src)
+	var/datum/stationtrauma_lost_space/loss = SSovermap.get_rescue_level(tile?.z)
+	loss?.refresh_signal()
 	balloon_alert(user, active ? "сигнал включён" : "сигнал выключен")
 	playsound(src, 'sound/machines/beep/twobeep.ogg', 30, TRUE)
 	return TRUE
@@ -89,19 +105,23 @@ GLOBAL_LIST_EMPTY(stationtrauma_distress_beacons)
 	var/obj/item/card/id/card = isliving(holder) ? holder.get_idcard(hand_first = TRUE) : null
 	return card?.registered_name ? "[card.registered_name], [card.assignment || "без должности"]" : (user?.real_name || "неизвестный")
 
-/** Chart or withdraw the distress destination of a loss overboard on the beacon's level. */
-/proc/stationtrauma_distress_changed(turf/tile)
-	for(var/datum/stationtrauma_lost_space/loss as anything in GLOB.stationtrauma_lost_spaces)
-		if(loss.level && loss.level.z_value == tile?.z)
-			loss.refresh_signal()
+/** Transmitting beacons in physical registration order, including transmitters inside containers. */
+/datum/controller/subsystem/overmap/proc/get_distress_beacons(z)
+	. = list()
+	if(!z)
+		return
+	for(var/obj/item/stationtrauma_distress_beacon/beacon as anything in distress_beacons)
+		if(!beacon.active)
+			continue
+		var/turf/tile = get_turf(beacon)
+		if(tile?.z == z)
+			. += beacon
 
 /** Callsigns of transmitting beacons on a level. */
-/proc/stationtrauma_distress_callsigns(z)
+/datum/controller/subsystem/overmap/proc/get_distress_callsigns(z)
 	. = list()
-	for(var/obj/item/stationtrauma_distress_beacon/beacon as anything in GLOB.stationtrauma_distress_beacons)
-		var/turf/tile = get_turf(beacon)
-		if(beacon.active && tile?.z == z)
-			. += beacon.callsign
+	for(var/obj/item/stationtrauma_distress_beacon/beacon as anything in get_distress_beacons(z))
+		. += beacon.callsign
 
 /**
  * Handheld guide to the airlock of a moored vessel's destination.
@@ -126,28 +146,26 @@ GLOBAL_LIST_EMPTY(stationtrauma_distress_beacons)
 /proc/stationtrauma_docking_beacon(turf/here)
 	if(!here)
 		return null
-	for(var/sector_id in SSstationtrauma_space_voyage.sectors)
-		var/datum/stationtrauma_overmap_sector/sector = SSstationtrauma_space_voyage.sectors[sector_id]
-		for(var/ship_id in sector.ships)
-			var/datum/stationtrauma_overmap/space/navigation = sector.ships[ship_id]
-			var/datum/stationtrauma_overmap_site/space/site = navigation?.docked
-			if(!istype(navigation) || !istype(site) || site.landing || QDELETED(site.berth))
-				continue
-			if(site.physical_docking)
-				if(site.pad_parent?.ruin_id && here.z == site.berth.z)
-					return site.entrance || get_turf(site.pad_parent.berth)
-				continue
-			if(!navigation.connection.active)
-				continue
-			if(here.z == site.berth.z)
-				return site.entrance || get_turf(site.berth)
-			if(here.z != navigation.vessel.z)
-				continue
-			var/datum/stationtrauma_map_connection/connection = navigation.connection
-			var/edge = connection.get_ship_edge(navigation.vessel.return_coords(), 1, connection.direction)
-			if(isnull(edge))
-				continue
-			return connection.direction & (EAST|WEST) ? locate(edge, site.berth.y, here.z) : locate(site.berth.x, edge, here.z)
+	for(var/datum/overmap/ship/ship as anything in SSovermap.get_ships())
+		var/datum/stationtrauma_overmap/space/navigation = ship.navigation
+		var/datum/stationtrauma_overmap_site/space/site = navigation.docked
+		if(!istype(site) || site.landing || QDELETED(site.berth))
+			continue
+		if(site.physical_docking)
+			if(site.pad_parent?.ruin_id && here.z == site.berth.z)
+				return site.entrance || get_turf(site.pad_parent.berth)
+			continue
+		if(!navigation.connection.active)
+			continue
+		if(here.z == site.berth.z)
+			return site.entrance || get_turf(site.berth)
+		if(here.z != navigation.vessel.z)
+			continue
+		var/datum/stationtrauma_map_connection/connection = navigation.connection
+		var/edge = connection.get_ship_edge(navigation.vessel.return_coords(), 1, connection.direction)
+		if(isnull(edge))
+			continue
+		return connection.direction & (EAST|WEST) ? locate(edge, site.berth.y, here.z) : locate(site.berth.x, edge, here.z)
 	return null
 
 /obj/item/pinpointer/stationtrauma_docking/update_overlays()

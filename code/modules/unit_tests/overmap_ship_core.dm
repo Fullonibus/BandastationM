@@ -1,3 +1,11 @@
+/** Swap the fixture in place so restoring the real home sector also preserves chart order. */
+/datum/controller/subsystem/overmap/proc/replace_test_sector(sector_id, datum/stationtrauma_overmap_sector/space/replacement)
+	. = get_sector(sector_id)
+	if(replacement)
+		sectors_by_id[sector_id] = replacement
+	else
+		sectors_by_id -= sector_id
+
 /// A built frame registers through the matching core and makes its first ordinary departure.
 /datum/unit_test/overmap_ship_core
 	/// The core and declared ship class expected for this frame.
@@ -21,14 +29,19 @@
 	var/list/stationary_ids
 	/// Native ID counters persist after a test ship is deleted.
 	var/list/mobile_ids
+	/// Builder moved away by the native frame conversion signal in the rejected-registration case.
+	var/mob/living/builder_to_move
+
+/datum/unit_test/overmap_ship_core/proc/leave_construction_site()
+	SIGNAL_HANDLER
+	builder_to_move.forceMove(run_loc_floor_bottom_left)
 
 /datum/unit_test/overmap_ship_core/Run()
 	stationary_ids = SSshuttle.assoc_stationary.Copy()
 	mobile_ids = SSshuttle.assoc_mobile.Copy()
-	original_sector = SSstationtrauma_space_voyage.sectors["epsilon_eridani"]
 	sector = allocate(/datum/stationtrauma_overmap_sector/space/home)
 	sector.ready = TRUE
-	SSstationtrauma_space_voyage.sectors["epsilon_eridani"] = sector
+	original_sector = SSovermap.replace_test_sector(sector.id, sector)
 	station_level = SSmapping.add_new_zlevel("Ship core test station", list(ZTRAIT_STATION = TRUE))
 	var/station_z = station_level.z_value
 	var/hatch_x = 4 + frame_width - 1
@@ -51,6 +64,25 @@
 	engine.engine_state = initial(engine.engine_state)
 	var/turf/vacuum = locate(hatch_x + 1, 5, station_z)
 	var/area/station_vacuum = get_area(vacuum)
+	var/obj/docking_port/mobile/stationtrauma_space/player/converted_hull
+	var/obj/docking_port/stationary/construction_berth
+	if(type == /datum/unit_test/overmap_ship_core)
+		builder_to_move = builder
+		RegisterSignal(origin, COMSIG_TURF_ADDED_TO_SHUTTLE, PROC_REF(leave_construction_site))
+		var/obj/docking_port/mobile/result = core.commission(builder)
+		UnregisterSignal(origin, COMSIG_TURF_ADDED_TO_SHUTTLE)
+		builder_to_move = null
+		ship = SSshuttle.get_containing_shuttle(core)
+		TEST_ASSERT_NULL(result, "Leaving during frame conversion must cancel overmap registration.")
+		TEST_ASSERT_NOTNULL(ship, "A converted native hull must survive rejected registration for a retry.")
+		converted_hull = ship
+		construction_berth = ship.get_docked()
+		TEST_ASSERT(istype(construction_berth, /obj/docking_port/stationary/stationtrauma_space_construction), "The rejected hull must retain its native construction berth.")
+		TEST_ASSERT_NULL(sector.get_ship(ship.shuttle_id), "An abandoned frame must not be published to the sector.")
+		TEST_ASSERT_NULL(ship.overmap_ship, "Rejected registration must release the candidate entity.")
+		TEST_ASSERT_EQUAL(helm.vessel, ship, "The installed helm remains wired to the unpublished native hull.")
+		TEST_ASSERT(!length(helm.ui_static_data(builder)), "An unpublished hull cannot expose a navigation chart.")
+		builder.forceMove(locate(5, 4, station_z))
 	ship = core.commission(builder)
 	if(!ship)
 		ship = SSshuttle.get_containing_shuttle(core)
@@ -60,7 +92,13 @@
 	TEST_ASSERT_EQUAL(ship.ship_class, expected_class, "The core must register the hull with its declared ship class")
 	TEST_ASSERT_EQUAL(helm.vessel, ship, "Registration must connect the built helm")
 	TEST_ASSERT_EQUAL(length(ship.engine_list), 1, "Registration must link the built engine exactly once")
-	var/datum/stationtrauma_overmap/space/navigation = ship.overmap
+	if(converted_hull)
+		TEST_ASSERT_EQUAL(ship, converted_hull, "Retry must register the same native hull.")
+		TEST_ASSERT_EQUAL(ship.get_docked(), construction_berth, "Retry must preserve the frame's original berth.")
+	var/datum/overmap/ship/entity = sector.get_ship(ship.shuttle_id)
+	TEST_ASSERT_NOTNULL(entity, "Commissioning must publish the ship under its native instance ID.")
+	TEST_ASSERT_EQUAL(entity, ship.overmap_ship, "The native port and sector must expose the same ship.")
+	var/datum/stationtrauma_overmap/space/navigation = ship.get_navigation()
 	TEST_ASSERT_NOTNULL(navigation?.docked, "The new hull must start at its private construction berth")
 	TEST_ASSERT_NOTEQUAL(navigation.flight_berth.z, station_z, "The flight berth must be on a dedicated level")
 	TEST_ASSERT(navigation.set_engines_running(TRUE), "The commissioned hull must have its fitted engine")
@@ -83,10 +121,7 @@
 		qdel(ship, force = TRUE)
 	ship = null
 	if(sector)
-		if(original_sector)
-			SSstationtrauma_space_voyage.sectors["epsilon_eridani"] = original_sector
-		else
-			SSstationtrauma_space_voyage.sectors -= "epsilon_eridani"
+		SSovermap.replace_test_sector(sector.id, original_sector)
 		sector = null
 	if(station_level)
 		var/station_z = station_level.z_value
@@ -95,6 +130,37 @@
 		station_levels -= list(station_z)
 		GLOB.station_levels_cache[station_z] = null
 		station_level = null
-	SSshuttle.assoc_stationary = stationary_ids
-	SSshuttle.assoc_mobile = mobile_ids
+	if(stationary_ids)
+		SSshuttle.assoc_stationary = stationary_ids
+	if(mobile_ids)
+		SSshuttle.assoc_mobile = mobile_ids
 	return ..()
+
+/// Physically moving chart consoles between real hulls transfers the display and radar subscriptions.
+/datum/unit_test/overmap_docking/console_rebinding
+	parent_type = /datum/unit_test/overmap_docking/ship_pair
+
+/datum/unit_test/overmap_docking/console_rebinding/Run()
+	var/list/consoles = list(
+		allocate(/obj/machinery/computer/stationtrauma_space_navigation, get_turf(ship)),
+		allocate(/obj/machinery/computer/stationtrauma_weapon_console, get_turf(ship)),
+		allocate(/obj/machinery/computer/stationtrauma_drop_pod_console, get_turf(ship)),
+	)
+	for(var/obj/machinery/computer/overmap_ship_console/console as anything in consoles)
+		console.on_construction(null)
+		TEST_ASSERT_EQUAL(console.current_vessel(), ship, "A chart console built on an existing hull must be usable.")
+		console.forceMove(get_turf(host_ship))
+		console.connect_to_shuttle(FALSE, host_ship)
+		console.connect_to_shuttle(FALSE, host_ship)
+		TEST_ASSERT_EQUAL(console.current_vessel(), host_ship, "Native re-linking must switch the physical hull.")
+	TEST_ASSERT_EQUAL(length(ship.overmap_consoles), 0, "The previous hull must lose every chart subscription.")
+	TEST_ASSERT_EQUAL(length(ship.radar_consoles), 0, "The previous hull must lose its receiver.")
+	TEST_ASSERT_EQUAL(length(host_ship.overmap_consoles), 3, "Repeating native linkup must preserve one subscription per console.")
+	TEST_ASSERT_EQUAL(length(host_ship.radar_consoles), 1, "Only the navigation console supplies the receiving hull's radar.")
+	var/obj/machinery/computer/overmap_ship_console/helm = consoles[1]
+	qdel(helm)
+	TEST_ASSERT_EQUAL(length(host_ship.radar_consoles), 0, "Dismantling the helm withdraws its radar.")
+	TEST_ASSERT_EQUAL(length(host_ship.overmap_consoles), 2, "Dismantling a console withdraws its chart subscription.")
+	qdel(host_ship, force = TRUE)
+	for(var/obj/machinery/computer/overmap_ship_console/remaining as anything in consoles - helm)
+		TEST_ASSERT_NULL(remaining.vessel, "Removing a native port must disconnect its surviving consoles.")

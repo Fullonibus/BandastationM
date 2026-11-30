@@ -29,7 +29,7 @@ GLOBAL_DATUM_INIT(relay_board_state, /datum/ui_state/default/relay_board, new)
 		return ..()
 	var/obj/machinery/overmap_droid_relay/relay = relay_ref?.resolve()
 	return relay?.can_operate(user) && relay.board_ref?.resolve() == src && relay.valid_link(src) \
-		&& relay.linked_ship() == vessel && !QDELETED(vessel?.overmap) && !panel_open \
+		&& relay.linked_ship() == vessel && !QDELETED(vessel?.get_navigation()) && !panel_open \
 		&& !(machine_stat & (NOPOWER | BROKEN | MAINT))
 
 /obj/machinery/computer/stationtrauma_space_navigation/relay_board/multitool_act(mob/living/user, obj/item/multitool/tool)
@@ -53,16 +53,16 @@ GLOBAL_DATUM_INIT(relay_board_state, /datum/ui_state/default/relay_board, new)
 
 /obj/machinery/computer/stationtrauma_space_navigation/relay_board/ui_data(mob/user)
 	. = ..()
-	if(!vessel?.overmap)
+	if(!vessel?.get_navigation())
 		return
-	var/datum/stationtrauma_overmap/space/navigation = vessel.overmap
+	var/datum/stationtrauma_overmap/space/navigation = vessel.get_navigation()
 	var/obj/machinery/computer/stationtrauma_transponder/device = transponder()
 	.["board"] = list("jumps" = navigation.jump_data(), "transponder" = device ? device.ui_data(user) : null)
 
 /obj/machinery/computer/stationtrauma_space_navigation/relay_board/navigation_command(action, value)
 	if(!(action in list("jump", "transponder")))
 		return ..()
-	var/datum/stationtrauma_overmap/space/navigation = vessel?.overmap
+	var/datum/stationtrauma_overmap/space/navigation = vessel?.get_navigation()
 	if(QDELETED(navigation) || panel_open || (machine_stat & (NOPOWER | BROKEN | MAINT)))
 		return FALSE
 	if(action == "jump")

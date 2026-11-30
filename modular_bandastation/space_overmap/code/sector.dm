@@ -20,6 +20,8 @@
 	var/ready = FALSE
 	/// Per-hull discoveries retained between sector visits; contains no vessel references.
 	var/list/ship_charts = list()
+	/// Ship IDs and decks reserved until registration commits or its cleanup finishes.
+	var/list/pending_ship_levels = list()
 	/// Living space worms owned by this sector, independent of the ship registry.
 	var/list/datum/stationtrauma_space_worm/space_worms = list()
 	/// Sector-owned encounter regions.
@@ -48,6 +50,10 @@
 	var/list/away_sites = list()
 
 /datum/stationtrauma_overmap_sector/space/Destroy()
+	SSovermap.unregister_sector(src)
+	for(var/datum/stationtrauma_kinetic_shot/shot as anything in kinetic_shots.Copy())
+		qdel(shot)
+	kinetic_shots.Cut()
 	for(var/datum/stationtrauma_space_worm/worm as anything in space_worms.Copy())
 		qdel(worm)
 	fixed_combat_sites.Cut()
@@ -146,17 +152,21 @@
 
 /** The sector retains each hull's static chart between visits, without retaining the hull itself. */
 /datum/stationtrauma_overmap_sector/space/register(id, datum/stationtrauma_overmap/space/navigation)
-	if(!istype(navigation) || !..())
+	if(!istype(navigation) || (pending_ship_levels[id] && pending_ship_levels[id] != navigation.flight_levels) || !..())
 		return FALSE
+	bind_ship_chart(id, navigation)
+	return TRUE
+
+/// A new registration may bring its initial discoveries. A visiting hull starts a separate chart for this sector.
+/datum/stationtrauma_overmap_sector/space/proc/bind_ship_chart(id, datum/stationtrauma_overmap/space/navigation, visiting = FALSE)
 	var/list/chart = ship_charts[id]
 	if(!chart)
-		chart = list(list(), list(), list())
+		chart = visiting ? list(list(), list(), list()) : list(navigation.discovered_sites, navigation.visited_sites, navigation.charted_zones)
 		ship_charts[id] = chart
 	navigation.discovered_sites = chart[1]
 	navigation.visited_sites = chart[2]
 	navigation.charted_zones = chart[3]
 	navigation.zones = zones
-	return TRUE
 
 /datum/stationtrauma_overmap_sector/space/unregister(datum/stationtrauma_overmap/space/navigation)
 	if(navigation.sector == src)
@@ -172,79 +182,16 @@
 	navigation.zones = list()
 	return TRUE
 
-/** Register a hull and prepare its flight level and consoles. Player construction supplies a separate flight berth. */
-/datum/stationtrauma_overmap_sector/space/proc/attach(obj/docking_port/mobile/stationtrauma_space/vessel, datum/stationtrauma_overmap_site/space/construction, turf/flight_position, defer_starting_dock = FALSE)
-	if(QDELETED(vessel) || vessel.width < 1 || vessel.height < 1 || !length(vessel.shuttle_areas))
-		return FALSE
-	if(vessel.overmap)
-		return vessel.overmap.sector == src
-	vessel.measure_hull()
-	if(!(vessel.ship_class in list(ST_SHIP_SMALL, ST_SHIP_MEDIUM, ST_SHIP_CAPITAL)))
-		stack_trace("Overmap hull [vessel.shuttle_id] has an invalid ship_class: [vessel.ship_class]")
-		return FALSE
-	if(construction && (QDELETED(construction.berth) || vessel.get_docked() != construction.berth || !flight_position || flight_position.z == vessel.z))
-		return FALSE
-	var/flight_z = construction ? flight_position.z : vessel.z
-	var/list/reserved_levels = construction ? list(flight_z) : vessel.owned_z_levels.Copy()
-	if(!length(reserved_levels))
-		reserved_levels += flight_z
-	// Every deck has its own exterior; no other independent hull may claim any of them.
-	for(var/id in ships)
-		var/datum/stationtrauma_overmap/space/other = ships[id]
-		var/list/other_levels = length(other.flight_levels) ? other.flight_levels : list(other.flight_berth.z)
-		if(length(reserved_levels & other_levels))
-			stack_trace("Overmap hull [vessel.shuttle_id] shares a flight level with [other.vessel.shuttle_id]")
+/// Independent hulls need distinct flight decks, including registrations whose placement is still running.
+/datum/stationtrauma_overmap_sector/space/proc/can_reserve_ship_levels(list/levels)
+	for(var/ship_id in ships)
+		var/datum/stationtrauma_overmap/space/other = ships[ship_id]
+		var/list/used_levels = length(other.flight_levels) ? other.flight_levels : list(other.flight_berth?.z)
+		if(length(levels & used_levels))
 			return FALSE
-	if(!vessel.registered)
-		vessel.register()
-	if(construction)
-		// Native frame conversion notifies fitted engines before linkup registers all equipment.
-		for(var/obj/machinery/power/shuttle_engine/engine as anything in vessel.engine_list.Copy())
-			engine.unsync_ship()
-		vessel.initial_engine_power = 0
-		vessel.current_engine_power = 0
-	vessel.linkup(null)
-	var/datum/stationtrauma_overmap/space/navigation = new(vessel)
-	if(!register(vessel.shuttle_id, navigation))
-		qdel(navigation)
-		return FALSE
-	vessel.overmap = navigation
-	navigation.flight_levels = reserved_levels
-	if(construction)
-		navigation.flight_berth.forceMove(flight_position)
-		navigation.construction_site = construction
-		navigation.docked = construction
-		construction.docking_owner = navigation
-	navigation.zones = zones
-	// A hull without a mapped start enters where jumps arrive, not on the star at the origin.
-	var/unplaced = !vessel.overmap_x && !vessel.overmap_y
-	navigation.pos_x = unplaced ? entry_x : vessel.overmap_x
-	navigation.pos_y = unplaced ? entry_y : vessel.overmap_y
-	navigation.course = vessel.overmap_course
-	navigation.ordered_course = vessel.overmap_course
-	if(construction)
-		construction.pos_x = navigation.pos_x
-		construction.pos_y = navigation.pos_y
-	var/area/space/stationtrauma_space_home/exterior = new
-	exterior.navigation_ref = WEAKREF(navigation)
-	var/datum/stationtrauma_work_budget/budget = new
-	for(var/deck in reserved_levels)
-		for(var/turf/open/space/tile in block(locate(1, 1, deck), locate(world.maxx, world.maxy, deck)))
-			var/area/old_area = get_area(tile)
-			if(old_area.type == /area/space)
-				tile.change_area(old_area, exterior)
-			budget.yield()
-			if(QDELETED(vessel) || QDELETED(navigation) || QDELETED(src))
-				return FALSE
-	navigation.exterior = exterior
-	navigation.encounter_x = navigation.pos_x
-	navigation.encounter_y = navigation.pos_y
-	navigation.preparing = FALSE
-	navigation.initialize_ship_audio()
-	if(!navigation.register_carrier_docks() || (!defer_starting_dock && !navigation.place_starting_dock()))
-		qdel(navigation)
-		return FALSE
-	navigation.update_parallax()
+	for(var/ship_id in pending_ship_levels)
+		if(length(levels & pending_ship_levels[ship_id]))
+			return FALSE
 	return TRUE
 
 /datum/stationtrauma_overmap_sector/space
@@ -342,7 +289,7 @@
 		if(!length(sites))
 			return FALSE
 		// A few charted wrecks around the station for short runs and for crew lost overboard.
-		load_ruin_sector(4)
+		SSovermap.chart_ruins(src, 4)
 		ready = TRUE
 		return ready
 	// Every round charts a new system: its name, and where its planets, ruins and hazards lie.
@@ -350,7 +297,7 @@
 	taken_positions = list()
 	chart_jump_points()
 	// crews arrive at the jump point facing Epsilon Eridani; the planets grow more dangerous away from it
-	var/list/entry = arrival_point(SSstationtrauma_space_voyage.sectors["epsilon_eridani"])
+	var/list/entry = arrival_point(SSovermap.get_sector("epsilon_eridani"))
 	if(entry)
 		entry_x = entry[1]
 		entry_y = entry[2]
@@ -423,7 +370,7 @@
 		add_pads(planet, ST_PLANET_EXTRA_PADS)
 	for(var/key in away_sites)
 		chart_away_site(key)
-	if(!load_ruin_sector(ruin_count))
+	if(!SSovermap.chart_ruins(src, ruin_count))
 		return null
 	build_encounters()
 	ready = TRUE

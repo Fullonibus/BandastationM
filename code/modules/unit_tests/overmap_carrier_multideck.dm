@@ -28,7 +28,7 @@
 	bay = null
 	QDEL_LIST(station_objects)
 	QDEL_NULL(traffic)
-	host_ship = load_stationtrauma_space_ship("_maps/templates/unit_tests/carrier_multideck.dmm")
+	host_ship = SSovermap.create_ship_from_template("_maps/templates/unit_tests/carrier_multideck.dmm")
 	TEST_ASSERT_NOTNULL(host_ship, "The real ship loader must return the two-deck carrier")
 	TEST_ASSERT_EQUAL(length(host_ship.owned_z_levels), 2, "The loader must retain both managed template levels")
 	var/min_x = round((world.maxx - 11) / 2) + 1
@@ -50,24 +50,21 @@
 	TEST_ASSERT_NOTNULL(controller, "The upper deck must contain its mapped dock controller")
 	TEST_ASSERT_NOTNULL(upper_helm, "The upper deck must contain the mapped navigation console")
 	TEST_ASSERT_NOTNULL(traffic, "The upper deck must contain the mapped command console")
-	TEST_ASSERT(carrier_sector.attach(host_ship), "The real sector attachment must register the complete multi-deck hull")
+	TEST_ASSERT(SSovermap.register_ship(host_ship, carrier_sector), "The real sector attachment must register the complete multi-deck hull")
 	bay = controller.owned_slot
 	TEST_ASSERT_NOTNULL(bay, "The upper deck controller must own a standard S berth after attaching")
-	host_navigation = host_ship.overmap
-	STOP_PROCESSING(SSfastprocess, host_navigation)
+	host_navigation = host_ship.get_navigation()
 	empty_hull_air(host_ship)
 	site = carrier_sector.sites[bay.site_id]
 	TEST_ASSERT_NOTNULL(site, "Attachment must publish the berth on the carrier's other deck")
 	operator.forceMove(get_step(traffic, NORTH))
-	navigation.pos_x = host_navigation.pos_x
-	navigation.pos_y = host_navigation.pos_y
+	navigation.motion.pos_x = host_navigation.motion.pos_x
+	navigation.motion.pos_y = host_navigation.motion.pos_y
 	TEST_ASSERT(host_navigation.set_engines_running(TRUE), "Mapped engines must power the complete orbital carrier")
 
 /datum/unit_test/overmap_carrier_multideck/Destroy()
-	if(carrier_sector && SSstationtrauma_space_voyage.sectors[carrier_sector.id] == carrier_sector)
-		SSstationtrauma_space_voyage.sectors -= carrier_sector.id
-	if(destination_sector && SSstationtrauma_space_voyage.sectors[destination_sector.id] == destination_sector)
-		SSstationtrauma_space_voyage.sectors -= destination_sector.id
+	SSovermap.unregister_sector(carrier_sector)
+	SSovermap.unregister_sector(destination_sector)
 	QDEL_NULL(navigation)
 	if(ship)
 		qdel(ship, force = TRUE)
@@ -144,17 +141,17 @@
 	TEST_ASSERT_EQUAL(navigation.carrier_host(), host_navigation, "The upper-deck mooring must form the normal carrier relation")
 	host_navigation.helm_engaged = TRUE
 	host_navigation.throttle = 50
-	host_navigation.last_update = world.time - 1 SECONDS
-	var/previous_x = host_navigation.pos_x
-	host_navigation.process(1)
-	TEST_ASSERT_NOTEQUAL(host_navigation.pos_x, previous_x, "Orbital restriction must still allow actual virtual carrier motion")
-	TEST_ASSERT_EQUAL(navigation.pos_x, host_navigation.pos_x, "The upper-deck guest must follow virtual host movement")
+	carrier_sector.simulated_until = host_navigation.motion.last_update = world.time - 1 SECONDS
+	var/previous_x = host_navigation.motion.pos_x
+	carrier_sector.advance_to(world.time)
+	TEST_ASSERT_NOTEQUAL(host_navigation.motion.pos_x, previous_x, "Orbital restriction must still allow actual virtual carrier motion")
+	TEST_ASSERT_EQUAL(navigation.motion.pos_x, host_navigation.motion.pos_x, "The upper-deck guest must follow virtual host movement")
 	host_navigation.stop()
 	destination_sector = allocate(/datum/stationtrauma_overmap_sector/space)
 	destination_sector.id = "unit_test_multideck_destination"
 	destination_sector.ready = TRUE
-	SSstationtrauma_space_voyage.sectors[carrier_sector.id] = carrier_sector
-	SSstationtrauma_space_voyage.sectors[destination_sector.id] = destination_sector
+	SSovermap.register_sector(carrier_sector)
+	SSovermap.register_sector(destination_sector)
 	carrier_sector.jump_routes = list(destination_sector.id)
 	TEST_ASSERT(host_navigation.request_jump(destination_sector.id), "The mapped drive must allow a moored multi-deck carrier to jump")
 	deltimer(host_navigation.jump_timer)
@@ -177,7 +174,7 @@
 	var/list/previous_stations = SSshuttle.stationary_docking_ports.Copy()
 	var/list/previous_mobile_ids = SSshuttle.assoc_mobile.Copy()
 	var/list/previous_station_ids = SSshuttle.assoc_stationary.Copy()
-	var/obj/docking_port/mobile/stationtrauma_space/invalid_ship = load_stationtrauma_space_ship("_maps/templates/unit_tests/carrier_invalid_multideck.dmm")
+	var/obj/docking_port/mobile/stationtrauma_space/invalid_ship = SSovermap.create_ship_from_template("_maps/templates/unit_tests/carrier_invalid_multideck.dmm")
 	TEST_ASSERT_NULL(invalid_ship, "A real two-deck template with two mobile ports must be rejected")
 	TEST_ASSERT_EQUAL(world.maxz - previous_max_z, 2, "The malformed template must exercise cleanup of both newly reserved physical decks")
 	var/footprint_is_space = TRUE

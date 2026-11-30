@@ -1,6 +1,7 @@
 #include "_overmap.dm"
 #include "code/overmap.dm"
 #include "code/overmap_sector.dm"
+#include "code/sector_motion.dm"
 #include "code/helm.dm"
 #include "code/parallax_home.dm"
 #include "code/overmap_autopilot.dm"

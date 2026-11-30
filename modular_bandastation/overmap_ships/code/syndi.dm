@@ -60,10 +60,11 @@
 	if(!. || !istype(site, /datum/stationtrauma_overmap_site/space/nukeops_berth/eva))
 		return
 	// A ship leaving M during our approach does not abort a manoeuvre already underway.
-	return !QDELETED(overmap) && (site.docking_owner == overmap || station_medium_berth_occupied())
+	var/datum/stationtrauma_overmap/space/navigation = overmap_ship?.navigation
+	return !QDELETED(navigation) && (site.docking_owner == navigation || station_medium_berth_occupied())
 
 /obj/docking_port/mobile/stationtrauma_space/nukeops/proc/station_medium_berth_occupied()
-	var/datum/stationtrauma_overmap_site/space/docking_target/station = overmap.sites["traffic:station"]
+	var/datum/stationtrauma_overmap_site/space/docking_target/station = overmap_ship.navigation.sites["traffic:station"]
 	for(var/datum/stationtrauma_overmap_site/space/site as anything in station?.berths)
 		var/obj/docking_port/stationary/stationtrauma_space_station/standard/slot = site.berth
 		if(!istype(slot) || slot.accepted_ship_class != ST_SHIP_MEDIUM || QDELETED(slot.active_berth))

@@ -49,10 +49,10 @@
 	sector = allocate(/datum/stationtrauma_overmap_sector/space)
 	sector.id = "unit_test_argos"
 	sector.ready = TRUE
-	TEST_ASSERT(sector.attach(ship), "Sector attachment must accept the actual loaded Argos hull")
-	var/datum/stationtrauma_overmap/space/navigation = ship.overmap
+	TEST_ASSERT(SSovermap.register_ship(ship, sector), "Sector attachment must accept the actual loaded Argos hull")
+	var/datum/stationtrauma_overmap/space/navigation = ship.get_navigation()
 	exterior = navigation.exterior
-	STOP_PROCESSING(SSfastprocess, navigation)
+	STOP_PROCESSING(SSfastprocess, sector)
 	bay = allocate(/obj/docking_port/stationary/stationtrauma_space_station/standard_m)
 	TEST_ASSERT(bay.accepts(ship), "Native measured Argos bounds and class must fit a standard M berth")
 	ship.initialize_docking_layers()
@@ -210,8 +210,8 @@
 	dock_site.id = "unit_test_argos_berth"
 	dock_site.physical_docking = TRUE
 	dock_site.berth = bay
-	dock_site.pos_x = navigation.pos_x
-	dock_site.pos_y = navigation.pos_y
+	dock_site.pos_x = navigation.motion.pos_x
+	dock_site.pos_y = navigation.motion.pos_y
 	sector.sites[dock_site.id] = dock_site
 	var/turf/flight_anchor = get_turf(ship)
 	var/obj/machinery/stationtrauma_combat_power/distributor = ship.combat_power_ref?.resolve()
@@ -267,12 +267,12 @@
 /** Interrupt a real departure after the wall has drawn its backup power. */
 /datum/unit_test/overmap_argos/proc/stop_during_wall_closure()
 	SIGNAL_HANDLER
-	ship.overmap.stop()
+	ship.get_navigation().stop()
 
 /** The native loader sheds work across ticks, so clear its footprint before Destroy. */
 /datum/unit_test/overmap_argos/proc/discard_test_ship()
 	if(ship)
-		qdel(ship.overmap)
+		qdel(ship.get_navigation())
 		qdel(ship, force = TRUE)
 		ship = null
 	if(bay)
