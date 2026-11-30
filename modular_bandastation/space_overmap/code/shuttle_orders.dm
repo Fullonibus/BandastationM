@@ -1,9 +1,25 @@
-/datum/stationtrauma_overmap_sector/space
+/datum/stationtrauma_overmap_sector/space/home
+	/// Dispatch consoles at the station share this catalog and the same round-start allowance.
+	var/datum/overmap/shuttle_supply/shuttle_supply
+
+/datum/stationtrauma_overmap_sector/space/home/New()
+	. = ..()
+	shuttle_supply = new(src)
+
+/datum/overmap/shuttle_supply
+	var/datum/stationtrauma_overmap_sector/space/home/sector
 	/// One Raven dispatch is paid for at round start. Failed delivery restores it.
 	var/free_raven_dispatch = TRUE
 
+/datum/overmap/shuttle_supply/New(datum/stationtrauma_overmap_sector/space/home/sector)
+	src.sector = sector
+
+/datum/overmap/shuttle_supply/Destroy()
+	sector = null
+	return ..()
+
 /** Declared port profiles for the three purchasable maps. The native port still validates the loaded hull. */
-/datum/stationtrauma_overmap_sector/space/proc/shuttle_offers()
+/datum/overmap/shuttle_supply/proc/shuttle_offers()
 	var/static/list/offers = list(
 		"cargo" = list("name" = "Грузовой челнок", "price" = 5000, "class" = ST_SHIP_SMALL, "map" = "_maps/map_files/overmap_ships/cargo_s.dmm", "width" = 7, "height" = 15, "dwidth" = 3, "dheight" = 6),
 		"raven" = list("name" = "Raven", "price" = 15000, "class" = ST_SHIP_MEDIUM, "map" = "_maps/map_files/overmap_ships/raven.dmm", "width" = 19, "height" = 25, "dwidth" = 0, "dheight" = 10),
@@ -11,12 +27,12 @@
 	)
 	return offers
 
-/datum/stationtrauma_overmap_sector/space/proc/shuttle_price(offer_id, list/offer)
+/datum/overmap/shuttle_supply/proc/shuttle_price(offer_id, list/offer)
 	return offer_id == "raven" && free_raven_dispatch ? 0 : offer["price"]
 
 /** Dispatch is a station service. Outposts and moving carriers have their own berths. */
-/datum/stationtrauma_overmap_sector/space/proc/is_shuttle_order_dock(datum/stationtrauma_overmap_site/space/site)
-	if(!ready || !is_station_berth(site) || site.host)
+/datum/overmap/shuttle_supply/proc/is_shuttle_order_dock(datum/stationtrauma_overmap_site/space/site)
+	if(!sector?.ready || sector.shuttle_supply != src || !sector.is_station_berth(site) || site.host)
 		return FALSE
 	var/obj/docking_port/stationary/stationtrauma_space_station/port = site.berth
 	return !port.host_ship_id && is_station_level(port.z)
@@ -49,12 +65,12 @@
 	return null
 
 /** Accept the exact quote the operator saw and reserve the dock before any async work. */
-/datum/stationtrauma_overmap_sector/space/proc/order_shuttle(mob/user, offer_id, dock_id, expected_price)
+/datum/overmap/shuttle_supply/proc/order_shuttle(mob/user, offer_id, dock_id, expected_price)
 	if(!istext(offer_id) || !istext(dock_id) || !isnum(expected_price))
 		return "Выберите корабль и причал заново."
 	var/list/offers = shuttle_offers()
 	var/list/offer = offers[offer_id]
-	var/datum/stationtrauma_overmap_site/space/site = sites[dock_id]
+	var/datum/stationtrauma_overmap_site/space/site = sector?.sites[dock_id]
 	if(!offer || !is_shuttle_order_dock(site))
 		return "Корабль или причал недоступен. Выберите другой вариант."
 	if(!site.fits_shuttle_offer(offer))
@@ -85,8 +101,8 @@
 
 /datum/stationtrauma_shuttle_order
 	var/datum/overmap/berth_reservation/reservation
-	/// Sector owning the delivery and its free dispatch entitlement.
-	var/datum/stationtrauma_overmap_sector/space/sector
+	/// Service which accepted the quote and owns its free dispatch allowance.
+	var/datum/overmap/shuttle_supply/supply
 	/// Exact destination reserved by this order.
 	var/datum/stationtrauma_overmap_site/space/site
 	/// Static catalog record for the ordered hull.
@@ -104,9 +120,10 @@
 	/// The hull is physically docked and payment is final.
 	var/delivered = FALSE
 
-/datum/stationtrauma_shuttle_order/New(datum/stationtrauma_overmap_sector/space/owner, datum/stationtrauma_overmap_site/space/destination, list/ordered_offer, amount, datum/bank_account/department/payer, mob/operator)
+/datum/stationtrauma_shuttle_order/New(datum/overmap/shuttle_supply/owner, datum/stationtrauma_overmap_site/space/destination, list/ordered_offer, amount, datum/bank_account/department/payer, mob/operator)
 	. = ..()
-	sector = owner
+	supply = owner
+	RegisterSignal(supply, COMSIG_QDELETING, PROC_REF(cancel_order))
 	site = destination
 	offer = ordered_offer
 	price = amount
@@ -116,6 +133,7 @@
 	delivery_timer = addtimer(CALLBACK(src, PROC_REF(deliver)), ST_SHUTTLE_DELIVERY_TIME, TIMER_STOPPABLE)
 
 /datum/stationtrauma_shuttle_order/Destroy()
+	UnregisterSignal(supply, COMSIG_QDELETING)
 	deltimer(delivery_timer)
 	reservation?.release(src)
 	reservation = null
@@ -128,19 +146,23 @@
 			account.adjust_money(price, "Возврат за корабль «[ship_name]»")
 		to_chat(operator, span_warning("Доставка «[ship_name]» сорвалась. Кредиты возвращены в бюджет карго."))
 	else
-		if(!QDELETED(sector))
-			sector.free_raven_dispatch = TRUE
+		if(!QDELETED(supply))
+			supply.free_raven_dispatch = TRUE
 		to_chat(operator, span_warning("Доставка Raven сорвалась. Бесплатный вызов снова доступен."))
-	sector = null
+	supply = null
 	site = null
 	offer = null
 	account = null
 	operator_ref = null
 	return ..()
 
+/datum/stationtrauma_shuttle_order/proc/cancel_order()
+	SIGNAL_HANDLER
+	qdel(src)
+
 /** Check the same reservation after the timer and again after the map loader yields. */
 /datum/stationtrauma_shuttle_order/proc/can_deliver()
-	return !QDELETED(src) && !QDELETED(sector) && sector.is_shuttle_order_dock(site) && site.berth_reservation == reservation && reservation?.holder == src \
+	return !QDELETED(src) && !QDELETED(supply) && supply.is_shuttle_order_dock(site) && site.berth_reservation == reservation && reservation?.holder == src \
 		&& site.shuttle_order_dock_status(src) == "free" && site.fits_shuttle_offer(offer)
 
 /datum/stationtrauma_shuttle_order/proc/deliver()
@@ -167,7 +189,7 @@
 /** Transfer the reserved berth to native navigation without yielding between owners. */
 /datum/stationtrauma_shuttle_order/proc/dock_ordered_ship(obj/docking_port/mobile/stationtrauma_space/vessel)
 	var/datum/stationtrauma_overmap/space/navigation = vessel.overmap_ship?.navigation
-	if(!can_deliver() || QDELETED(navigation) || !navigation.select_site(site.id))
+	if(!can_deliver() || QDELETED(navigation) || navigation.sector != supply.sector || !navigation.select_site(site.id))
 		return FALSE
 	navigation.sector.place_ship(navigation, site.pos_x, site.pos_y, navigation.motion.course)
 	navigation.encounter_x = navigation.motion.pos_x
@@ -178,5 +200,5 @@
 	if(!navigation.dock(instant = TRUE, station_authorized = TRUE))
 		claim?.release(navigation)
 		return FALSE
-	return !QDELETED(src) && !QDELETED(site) && !site.failed && sector?.is_shuttle_order_dock(site) \
+	return !QDELETED(src) && !QDELETED(site) && !site.failed && supply?.is_shuttle_order_dock(site) \
 		&& site.berth_reservation == claim && claim?.holder == navigation && navigation.docked == site

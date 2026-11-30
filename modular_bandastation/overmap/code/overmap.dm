@@ -103,22 +103,15 @@
 	var/list/autopilot_path
 	/// Direction changes alone notify native parallax listeners.
 	var/parallax_direction = NONE
-	/// world.time of the last active emission, or null before emission.
-	var/last_ping
-	/// Earliest world.time for refreshing passive contacts.
-	var/next_listen = 0
-	/// Sector IDs remain server-side; each crew numbers its own position snapshots.
-	var/list/ship_observations = list()
-	/// Monotonic crew-local contact number; does not expose shuttle IDs.
-	var/next_contact_number = 0
-	/// Anonymous fixes received in the observer's current sector.
-	var/list/radar_emissions = list()
+	/// Crew-local observations and pulse schedule shared by every instrument.
+	var/datum/overmap/observer/observer
 
 /datum/stationtrauma_overmap/proc/passive_radar_range()
 	return 0
 
 /datum/stationtrauma_overmap/New()
 	motion ||= new
+	observer ||= new(src)
 
 /datum/stationtrauma_overmap/Destroy()
 	sector?.unregister(src)
@@ -127,7 +120,7 @@
 	QDEL_LIST(contacts)
 	discovered_sites.Cut()
 	visited_sites.Cut()
-	ship_observations.Cut()
+	QDEL_NULL(observer)
 	prepared_site = null
 	return ..()
 

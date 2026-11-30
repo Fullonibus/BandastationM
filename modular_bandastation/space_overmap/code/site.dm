@@ -33,6 +33,7 @@
 		pad.pad_parent = null
 	pads = null
 	docking_target = null
+	territory = null
 	host = null
 	// The loader callback holds the owning sector, which deletes its sites.
 	map_loader = null
@@ -141,6 +142,19 @@
 /datum/stationtrauma_overmap_site/space/proc/awaits_map()
 	return pad_parent ? pad_parent.awaits_map() : !!map_loader
 
+/// Probes, approaching ships and relay transport share the first request for this physical map.
+/datum/stationtrauma_overmap_site/space/proc/request_map()
+	if(!failed && !loading_map && awaits_map())
+		INVOKE_ASYNC(src, PROC_REF(load_map))
+
+/// The published native berth can be used while other parts of the map are still being built.
+/datum/stationtrauma_overmap_site/space/proc/landing_ready()
+	return !failed && !loading_map && !awaits_map() && !QDELETED(berth) && (!pad_parent || pad_parent.landing_ready())
+
+/// A space ruin loads with its berth. A planetary surface finishes its ruin chunks separately.
+/datum/stationtrauma_overmap_site/space/proc/ruins_ready()
+	return landing_ready()
+
 /**
  * Load the charted destination once, beside live gameplay.
  *
@@ -159,14 +173,22 @@
 		failed = failed || QDELETED(pad_parent) || pad_parent.failed || QDELETED(berth)
 		loading_map = FALSE
 		return
-	if(!map_loader || loading_map)
+	if(failed || !awaits_map() || loading_map)
 		return
 	loading_map = TRUE
-	failed = !map_loader.Invoke()
-	map_loader = null
+	failed = !build_map()
 	loading_map = FALSE
-	if(!failed)
-		SEND_GLOBAL_SIGNAL(COMSIG_GLOB_EXPEDITION_SITE_LOADED, src)
+	if(failed)
+		SEND_GLOBAL_SIGNAL(COMSIG_GLOB_EXPEDITION_RUINS_RESOLVED, src)
+	else
+		on_map_loaded()
+
+/datum/stationtrauma_overmap_site/space/proc/build_map()
+	. = map_loader.Invoke()
+	map_loader = null
+
+/datum/stationtrauma_overmap_site/space/proc/on_map_loaded()
+	SEND_GLOBAL_SIGNAL(COMSIG_GLOB_EXPEDITION_RUINS_RESOLVED, src)
 
 
 /** Helm charts show docking targets; relay charts continue to show physical destinations. */
@@ -188,7 +210,7 @@
 		record["sos"] = sos
 		// A remembered carrier contact is a measurement, not a live position tracker.
 		if(site.host && !(src in site.host.carrier_tree()))
-			var/list/observation = ship_observations[site.host.vessel.shuttle_id]
+			var/list/observation = observer.ship_observations[site.host.vessel.shuttle_id]
 			record["x"] = observation["x"]
 			record["y"] = observation["y"]
 			record["distance"] = round(sqrt((motion.pos_x - observation["x"]) ** 2 + (motion.pos_y - observation["y"]) ** 2))
@@ -212,16 +234,17 @@
 	return structures[site.approach_scene] || "???"
 
 /** Chart fixed contacts only; moving carrier positions come from the observer's ship samples. */
-/datum/stationtrauma_overmap/proc/observe_radar_sites(reach)
-	var/datum/stationtrauma_overmap/space/ship = src
+/datum/overmap/observer/proc/observe_radar_sites(reach)
+	var/datum/stationtrauma_overmap/space/ship = navigation
 	var/announce = istype(ship) && !ship.docked && !ship.ship_docking && !ship.relocating && !ship.preparing
 	var/found = 0
 	var/reach_squared = reach ** 2
+	var/list/sites = get_sector()?.sites
 	for(var/id in sites)
 		var/datum/stationtrauma_overmap_site/space/site = sites[id]
 		if(QDELETED(site) || site.host || site.pad_parent || site.failed || istype(site, /datum/stationtrauma_overmap_site/space/nukeops_berth) || istype(site, /datum/stationtrauma_overmap_site/space/distress/casualty) || knows_site(site))
 			continue
-		if((site.pos_x - motion.pos_x) ** 2 + (site.pos_y - motion.pos_y) ** 2 > reach_squared)
+		if((site.pos_x - position_x()) ** 2 + (site.pos_y - position_y()) ** 2 > reach_squared)
 			continue
 		discover_site(site)
 		if(announce && (!site.needs_scan || length(site.distress_callsigns())))
@@ -229,16 +252,22 @@
 		found++
 	return found
 
+/datum/overmap/observer/proc/knows_site(datum/stationtrauma_overmap_site/site)
+	return navigation.knows_site(site)
+
+/datum/overmap/observer/proc/discover_site(datum/stationtrauma_overmap_site/site)
+	navigation.discover_site(site)
+
 /** A bounded metadata pulse, independent of loading and never exposing contacts outside detection range. */
 /datum/stationtrauma_overmap/space/proc/scan_sector(automatic = FALSE)
-	if(!begin_radar_pulse())
+	if(!observer.begin_radar_pulse())
 		return FALSE
 	var/found = 0
 	var/reach = active_radar_range()
-	found += observe_ships(reach)
+	found += observer.observe_ships(reach)
 	found += observe_biosignatures(reach, "active")
-	emit_radar_pulse()
-	found += observe_radar_sites(reach)
+	observer.emit_radar_pulse()
+	found += observer.observe_radar_sites(reach)
 	for(var/datum/stationtrauma_overmap_zone/zone as anything in zones)
 		if(!charted_zones[zone] && (motion.pos_x - zone.pos_x) ** 2 + (motion.pos_y - zone.pos_y) ** 2 <= (reach + zone.radius) ** 2)
 			charted_zones[zone] = TRUE

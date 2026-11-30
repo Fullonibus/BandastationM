@@ -298,8 +298,7 @@
 	status = (site.landing || illuminate_pad) ? "Посадка: [site.name]" : "Сближение: [site_label(site)]"
 	if(hostile_eva && SSticker.HasRoundStarted())
 		stationtrauma_announce_hostile_approach("Враждебный корабль начал сближение для внешней высадки. До прибытия [duration / (1 SECONDS)] с.")
-	if(site.awaits_map() && !site.loading_map)
-		INVOKE_ASYNC(site, TYPE_PROC_REF(/datum/stationtrauma_overmap_site/space, load_map))
+	site.request_map()
 	while(TRUE)
 		if(planet_flight)
 			if(planet_flight.update())

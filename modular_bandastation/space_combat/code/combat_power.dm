@@ -94,6 +94,16 @@
 	var/area/home = get_area(src)
 	return home?.requires_power && home.apc?.operating && home.apc.terminal?.powernet?.avail > 0
 
+/// Report the instantaneous transmitter allocation or draw the full energy of one permitted pulse.
+/obj/machinery/stationtrauma_combat_power/proc/transmitter_fraction(obj/docking_port/mobile/stationtrauma_space/ship, pay = FALSE)
+	if(!can_route(ship))
+		return 0
+	if(pay)
+		if(active_radar_fraction < ST_RADAR_MIN_ACTIVE_POWER || radar_charge < ST_RADAR_PULSE_ENERGY)
+			return 0
+		radar_charge -= ST_RADAR_PULSE_ENERGY
+	return active_radar_fraction
+
 /** Apply an entire allocation as one operation. A circuit can be set to zero. */
 /obj/machinery/stationtrauma_combat_power/proc/set_allocation(shields, systems, weapons, revision)
 	if(!IS_FINITE(shields) || !IS_FINITE(systems) || !IS_FINITE(weapons) || !IS_FINITE(revision) || revision != allocation_revision)
@@ -152,7 +162,7 @@
 	var/engine_capacity = min(system_capacity - passive_energy - cloak_energy, engine_rating)
 	// Only quiet running unloads the regulators when coasting.
 	var/engine_demand = ship.engines_running ? (ship.get_navigation()?.engine_fraction(regulated = FALSE) || 0) : 0
-	if(map?.quiet_phase)
+	if(map?.quiet_running.phase)
 		engine_demand *= map.commanded_thrust()
 	var/engine_energy = engine_capacity * engine_demand
 	var/weapon_demand = 0
@@ -170,7 +180,7 @@
 	passive_radar_fraction = passive_energy / passive_rating
 	var/active_rating = ST_RADAR_ACTIVE_POWER * seconds_per_tick
 	var/active_capacity = 0
-	if(passive_energy && map.active_radar_enabled && map.radar_can_emit())
+	if(passive_energy && map.observer.active_radar_enabled && map.observer.radar_can_emit())
 		active_capacity = min(active_rating, remaining - requested * delivered, system_capacity - passive_energy - cloak_energy - engine_energy * delivered)
 		if(active_capacity < active_rating * ST_RADAR_MIN_ACTIVE_POWER)
 			active_capacity = 0
@@ -184,7 +194,7 @@
 	start_engine_limit = min(engine_capacity, remaining) / engine_rating
 
 	engine_limit = engine_energy > 0 ? engine_capacity * delivered / engine_rating : 0
-	if(map?.quiet_phase && !engine_demand)
+	if(map?.quiet_running.phase && !engine_demand)
 		// Keep enough headroom to accept the first thrust order while coasting.
 		engine_limit = start_engine_limit
 	bus_watts = bus_capacity / seconds_per_tick
@@ -252,7 +262,7 @@
 		if(gun.is_mounted(ship) && gun.capacitor_charge < gun.capacitor_capacity)
 			return TRUE
 	var/datum/stationtrauma_overmap/space/map = ship?.get_navigation()
-	if(map?.active_radar_enabled || map?.next_scan > world.time)
+	if(map?.observer.active_radar_enabled || map?.observer.next_scan > world.time)
 		return TRUE
 	var/obj/machinery/computer/stationtrauma_stealth/cloak = map?.stealth_equipment()
 	if(cloak && (cloak.cloak_requested || world.time < cloak.recover_at))

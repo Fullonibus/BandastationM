@@ -120,7 +120,7 @@
  */
 /obj/docking_port/mobile/stationtrauma_space/proc/has_power()
 	var/requires_grid = FALSE
-	var/control_channel = overmap_ship?.navigation?.quiet_phase ? AREA_USAGE_ENVIRON : AREA_USAGE_EQUIP
+	var/control_channel = overmap_ship?.quiet_running?.phase ? AREA_USAGE_ENVIRON : AREA_USAGE_EQUIP
 	for(var/area/ship_area as anything in shuttle_areas)
 		if(!ship_area.requires_power)
 			continue

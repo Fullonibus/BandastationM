@@ -26,7 +26,7 @@
 	if(ship)
 		if(QDELETED(ship) || ship.sector != src || !ship.radar_online() || ships[ship.vessel.shuttle_id] != ship)
 			return null
-		var/active_available = ship.radar_can_emit() && ship.radar_active_fraction() >= ST_RADAR_MIN_ACTIVE_POWER
+		var/active_available = ship.observer.radar_can_emit() && ship.observer.radar_active_fraction() >= ST_RADAR_MIN_ACTIVE_POWER
 		var/reach = active_available ? ship.sensor_range : ship.passive_radar_range() / 2
 		var/clearance = ship.radius + /datum/stationtrauma_space_worm::radius
 		if(clearance >= reach)

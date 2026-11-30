@@ -91,10 +91,20 @@ GLOBAL_LIST_EMPTY(expedition_journal_programs)
 
 /// Attaches a side task in `site`'s ruins to `main`, for the same customer.
 /datum/expedition_contract_board/proc/offer_side(datum/expedition_contract/main, datum/stationtrauma_overmap_site/space/site)
+	var/datum/stationtrauma_overmap_site/space/planet/planet = site
+	if(!istype(planet) || main.side_order)
+		return
+	var/datum/stationtrauma_overmap_sector/space/sector = SSovermap.sector_for_site(planet)
+	if(!sector)
+		return
 	var/datum/expedition_contract/side/side_task = new
-	if(!side_task.setup(main.customer, site))
+	side_task.sector_id = sector.id
+	side_task.planet_id = planet.id
+	var/datum/stationtrauma_overmap_site/space/target = side_task.salvage_target()
+	if(!target || !side_task.setup(main.customer, target))
 		qdel(side_task)
 		return
+	side_task.danger_mult = main.danger_mult
 	side_task.id = "З-[++serial]"
 	side_task.parent_id = main.id
 	main.side_order = side_task

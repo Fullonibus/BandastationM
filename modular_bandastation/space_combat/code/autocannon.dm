@@ -148,7 +148,7 @@
 	return WRAP(map.motion.course + dir2angle(dir) - dir2angle(map.vessel.preferred_direction), 0, 360)
 
 /obj/machinery/stationtrauma_autocannon/proc/charge_demand(obj/docking_port/mobile/stationtrauma_space/ship)
-	if(ship?.get_navigation()?.quiet_phase || !hardware_ready(ship))
+	if(ship?.get_navigation()?.quiet_running.phase || !hardware_ready(ship))
 		return 0
 	return max(0, capacitor_capacity - capacitor_charge)
 
@@ -159,7 +159,7 @@
 
 /** Hardware readiness, independent of the selected aim point. */
 /obj/machinery/stationtrauma_autocannon/proc/readiness(datum/stationtrauma_overmap/space/map)
-	if(map.quiet_phase || !hardware_ready(map.vessel))
+	if(map.quiet_running.phase || !hardware_ready(map.vessel))
 		return "fault"
 	if(firing_burst)
 		return "firing"
@@ -218,7 +218,7 @@
 /** Fire one projectile after checking its aim, muzzle and required resources. */
 /obj/machinery/stationtrauma_autocannon/proc/fire_round(obj/machinery/computer/stationtrauma_weapon_console/console, mob/user, datum/stationtrauma_overmap/space/map, aim_x, aim_y)
 	map.advance()
-	if(map.quiet_phase || !map.kinetic_flight_ready() || panel_open || (machine_stat & (NOPOWER|BROKEN|MAINT)))
+	if(map.quiet_running.phase || !map.kinetic_flight_ready() || panel_open || (machine_stat & (NOPOWER|BROKEN|MAINT)))
 		return FALSE
 	var/turf/muzzle = firing_muzzle()
 	if(!muzzle || (ammo_type && !shells))

@@ -135,7 +135,7 @@
 	TEST_ASSERT_EQUAL(get_turf(bay), original_slot, "Rejected outgoing moves must retain the upper-deck berth")
 	for(var/obj/machinery/power/shuttle_engine/engine as anything in engine_positions)
 		TEST_ASSERT_EQUAL(get_turf(engine), engine_positions[engine], "Rejected outgoing moves must retain engines on both actual decks")
-	navigation.observe_ships(navigation.sensor_range)
+	navigation.observer.observe_ships(navigation.sensor_range)
 	TEST_ASSERT(approve_guest() && navigation.dock(instant = TRUE), "A normal single-deck guest must really dock at the upper-deck berth")
 	TEST_ASSERT_EQUAL(ship.z, bay.z, "Native guest arrival must reach the deck without a carrier mobile marker")
 	TEST_ASSERT_EQUAL(navigation.carrier_host(), host_navigation, "The upper-deck mooring must form the normal carrier relation")
@@ -163,7 +163,7 @@
 	TEST_ASSERT_EQUAL(ship.get_docked(), navigation.flight_berth, "Departure must return only the guest to its independent flight level")
 	TEST_ASSERT_EQUAL(get_turf(host_ship), original_host, "Guest departure must leave all carrier decks physically in place")
 	navigation.stop()
-	navigation.observe_ships(navigation.sensor_range)
+	navigation.observer.observe_ships(navigation.sensor_range)
 	TEST_ASSERT(approve_guest() && navigation.dock(instant = TRUE), "The guest must request and return to the upper-deck berth in the new sector")
 	TEST_ASSERT_EQUAL(ship.get_docked(), bay.active_berth, "Returning must use the upper deck's actual native arrival marker")
 

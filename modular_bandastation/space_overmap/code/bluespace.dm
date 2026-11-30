@@ -13,7 +13,7 @@
 
 /** Only charted links between resident sectors can be used; a physical dock must first be released. */
 /datum/stationtrauma_overmap/space/proc/can_jump(id, completing = FALSE, list/assembly, list/moving_sites)
-	if(quiet_phase)
+	if(quiet_running.phase)
 		return FALSE
 	if(!istext(id))
 		return FALSE

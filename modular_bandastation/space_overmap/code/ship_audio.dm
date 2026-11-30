@@ -304,7 +304,7 @@
 
 /** Main-engine demand from the pilot or the automatic landing, ascent and docking manoeuvre, from 0 to 1. */
 /datum/stationtrauma_overmap/space/proc/commanded_thrust()
-	var/limit = quiet_throttle_limit() / 100
+	var/limit = quiet_running.quiet_throttle_limit() / 100
 	if(approach_started)
 		if(approach_departing)
 			return min(limit, (approach_site?.landing ? 1 : 0.5) * clamp((world.time - approach_started) / ST_SPACE_DEPARTURE_DELAY, 0, 1))

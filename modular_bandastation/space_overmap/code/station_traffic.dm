@@ -64,6 +64,7 @@
 		target.docking_service = new(target, src, port.auto_approve_docking)
 		sites[target_id] = target
 		if(!target.host)
+			target.territory = territory_at_port(port)
 			fixed_combat_sites += target
 	target.docking_service.add_berth(site)
 	return TRUE

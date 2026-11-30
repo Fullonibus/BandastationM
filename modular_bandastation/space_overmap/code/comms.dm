@@ -62,7 +62,7 @@
 		return !!ship.get_navigation()?.sector
 	if(istype(target) && is_station_level(z) && istype(get_area(src), /area/station/command/bridge))
 		return !!target.get_navigation()?.sector
-	return stationtrauma_comms_sector(src) == stationtrauma_comms_sector(pad)
+	return SSovermap.locate_sector(src) == SSovermap.locate_sector(pad)
 
 /**
  * Whether another hull is inside sensor range now and was caught by a scan still shown on the plot.
@@ -74,34 +74,35 @@
 		return FALSE
 	if(established)
 		return TRUE
-	var/list/contact = ship_observations[other.vessel.shuttle_id]
-	return contact && world.time - contact["seen"] < ST_NAV_SHIP_MEMORY
+	var/id = other.vessel?.shuttle_id
+	return observer.has_contact_observation(id, observer.ship_observations[id])
 
 /**
  * Returns the overmap sector containing a communications endpoint.
  * An unregistered hull uses its own identity until it has a sector.
  */
-/proc/stationtrauma_comms_sector(atom/endpoint)
+/datum/controller/subsystem/overmap/proc/locate_sector(atom/endpoint)
 	var/turf/position = get_turf(endpoint)
 	if(!position)
 		return null
-	if(is_station_level(position.z))
-		return SSovermap.get_sector("epsilon_eridani")
-	if(istype(get_area(position), /area/shuttle/stationtrauma_space))
+	var/area/compartment = get_area(position)
+	if(istype(compartment, /area/shuttle))
 		var/obj/docking_port/mobile/stationtrauma_space/ship = SSshuttle.get_containing_shuttle(position)
-		if(istype(ship))
-			return ship.get_navigation()?.sector || ship
-	var/datum/stationtrauma_lost_space/loss = SSovermap.get_rescue_level(position.z)
+		if(istype(ship) && ship.shuttle_areas[compartment])
+			return ship.overmap_ship?.is_registered() ? ship.overmap_ship.navigation.sector : ship
+	if(is_station_level(position.z))
+		return get_sector("epsilon_eridani")
+	var/datum/stationtrauma_lost_space/loss = get_rescue_level(position.z)
 	if(loss)
-		return SSovermap.get_sector(loss.sector_id)
-	for(var/datum/stationtrauma_overmap_sector/space/sector as anything in SSovermap.get_sectors())
+		return get_sector(loss.sector_id)
+	for(var/datum/stationtrauma_overmap_sector/space/sector as anything in get_sectors())
 		for(var/ship_id in sector.ships)
 			var/datum/stationtrauma_overmap/space/navigation = sector.ships[ship_id]
 			if(position.z in navigation.flight_levels)
 				return sector
 		for(var/site_id in sector.sites)
 			var/datum/stationtrauma_overmap_site/space/site = sector.sites[site_id]
-			if(!QDELETED(site.berth) && site.berth.z == position.z)
+			if((!QDELETED(site.berth) && site.berth.z == position.z) || site.get_territory()?.contains(position))
 				return sector
 	return null
 
@@ -116,7 +117,7 @@
 	if(origin_turf.z == destination_turf.z)
 		return TRUE
 	var/datum/home = SSovermap.get_sector("epsilon_eridani")
-	return (stationtrauma_comms_sector(origin_turf) || home) == (stationtrauma_comms_sector(destination_turf) || home)
+	return (SSovermap.locate_sector(origin_turf) || home) == (SSovermap.locate_sector(destination_turf) || home)
 
 /** A call that drifted out of reach drops like a lost connection. */
 /datum/holocall/Check()

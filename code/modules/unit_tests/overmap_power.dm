@@ -84,6 +84,35 @@
 	chart.advance_to(start + 20 SECONDS)
 	TEST_ASSERT_EQUAL(navigation.motion.pos_x, x, "Reading the sector again at the same time cannot move the hull twice.")
 
+/// The engineer sheds only the hull's ordinary loads and restores them in order.
+/datum/unit_test/overmap_docking/power/quiet_recovery/Run()
+	var/turf/mount = get_turf(ship)
+	var/obj/machinery/power/apc/apc = allocate(/obj/machinery/power/apc, mount)
+	apc.cell = allocate(/obj/item/stock_parts/power_store/battery/upgraded, apc)
+	apc.lighting = APC_CHANNEL_ON
+	apc.equipment = APC_CHANNEL_ON
+	apc.environ = APC_CHANNEL_ON
+	var/obj/machinery/atmospherics/components/binary/stationtrauma_fusion_core/core = allocate(__IMPLIED_TYPE__, mount)
+	core.connect_to_shuttle(FALSE, ship)
+	var/datum/overmap/quiet_running/mode = ship.overmap_ship.quiet_running
+	TEST_ASSERT_EQUAL(navigation.quiet_running, mode, "The helm and reactor must share the hull's quiet-running state.")
+	TEST_ASSERT(core.control("quiet_running", list("enabled" = TRUE)), "The engineer must be able to request quiet running on a hull with an APC.")
+	TEST_ASSERT(!core.control("quiet_running", list("enabled" = TRUE)), "A repeated request cannot restart entry.")
+	mode.deadline = world.time
+	mode.process_quiet_running()
+	TEST_ASSERT_EQUAL(apc.environ, APC_CHANNEL_ON, "Shedding loads must preserve environmental power.")
+	TEST_ASSERT_EQUAL(apc.lighting, APC_CHANNEL_OFF, "Entry disconnects the lighting channel.")
+	TEST_ASSERT_EQUAL(apc.equipment, APC_CHANNEL_OFF, "Entry disconnects the equipment channel.")
+	TEST_ASSERT(core.control("quiet_running", list("enabled" = FALSE)), "The same engineering control must start recovery.")
+	mode.deadline = world.time + 1
+	mode.process_quiet_running()
+	TEST_ASSERT_EQUAL(apc.lighting, APC_CHANNEL_ON, "A charged APC must restore its saved lighting setting first.")
+	TEST_ASSERT_EQUAL(apc.equipment, APC_CHANNEL_OFF, "Equipment must wait for full recovery.")
+	mode.deadline = world.time
+	mode.process_quiet_running()
+	TEST_ASSERT_EQUAL(apc.equipment, APC_CHANNEL_ON, "A charged APC must restore its saved equipment setting.")
+	TEST_ASSERT_NULL(mode.phase, "Recovery must finish once both channels are returned.")
+
 /// Direct APC power and a late distributor must both pay for a whole transmitter pulse.
 /datum/unit_test/overmap_docking/power/radar_pulse/Run()
 	var/turf/mount = get_turf(ship)
@@ -101,20 +130,20 @@
 	var/obj/machinery/computer/stationtrauma_space_navigation/helm = allocate(__IMPLIED_TYPE__, mount)
 	helm.connect_to_shuttle(FALSE, ship)
 	apc.cell.use(apc.cell.charge - (6 KILO JOULES))
-	TEST_ASSERT(!navigation.begin_radar_pulse(), "A direct APC with only 6 kJ must refuse an 8 kJ pulse")
+	TEST_ASSERT(!navigation.observer.begin_radar_pulse(), "A direct APC with only 6 kJ must refuse an 8 kJ pulse")
 	TEST_ASSERT_EQUAL(apc.cell.charge, 6 KILO JOULES, "A refused pulse must leave the battery untouched")
 	apc.cell.give(2 KILO JOULES)
-	TEST_ASSERT(navigation.begin_radar_pulse(), "A direct APC with exactly 8 kJ must fund a pulse")
+	TEST_ASSERT(navigation.observer.begin_radar_pulse(), "A direct APC with exactly 8 kJ must fund a pulse")
 	TEST_ASSERT_EQUAL(apc.cell.charge, 0, "The pulse must spend all 8 kJ from the APC battery")
 	apc.cell.give(apc.cell.max_charge())
-	navigation.next_scan = world.time
+	navigation.observer.next_scan = world.time
 
 	var/obj/machinery/stationtrauma_combat_power/bus = allocate(__IMPLIED_TYPE__, mount)
 	bus.connect_to_shuttle(FALSE, ship)
 	navigation.set_engines_running(FALSE)
 	TEST_ASSERT(bus.set_allocation(0, 100, 0, bus.allocation_revision), "The systems circuit must own the transmitter")
 	TEST_ASSERT(helm.navigation_command("scan"), "The bridge must be able to request active radar")
-	TEST_ASSERT(!navigation.begin_radar_pulse(), "An empty transmitter must not emit")
+	TEST_ASSERT(!navigation.observer.begin_radar_pulse(), "An empty transmitter must not emit")
 	var/active_draw = 0
 	for(var/interval in 1 to 4)
 		generator.process(2)
@@ -124,8 +153,16 @@
 		bus.process_late(2)
 		active_draw += wire.powernet.load - ordinary_load - (2 KILO JOULES)
 		if(interval < 4)
-			TEST_ASSERT(!navigation.begin_radar_pulse(), "A partial charge cannot fund the first transmission")
+			TEST_ASSERT(!navigation.observer.begin_radar_pulse(), "A partial charge cannot fund the first transmission")
 	TEST_ASSERT_EQUAL(active_draw, 8 KILO JOULES, "The four intervals must pay 8 kJ on top of the passive receiver")
-	TEST_ASSERT(navigation.begin_radar_pulse(), "A fully paid transmitter must emit")
+	TEST_ASSERT_EQUAL(navigation.observer.radar_active_fraction(), bus.active_radar_fraction, "The radar must preview the distributor's numerical allocation.")
+	TEST_ASSERT_EQUAL(bus.radar_charge, 8 KILO JOULES, "Reading the allocation must preserve the entire transmitter reserve.")
+	TEST_ASSERT(navigation.observer.begin_radar_pulse(), "A fully paid transmitter must emit")
 	TEST_ASSERT_EQUAL(bus.radar_charge, 0, "The successful pulse must spend its entire reserve")
-	TEST_ASSERT(!navigation.begin_radar_pulse(), "An immediate second pulse must be refused")
+	TEST_ASSERT(!navigation.observer.begin_radar_pulse(), "An immediate second pulse must be refused")
+	var/remaining_charge = apc.cell.charge
+	qdel(bus)
+	navigation.observer.next_scan = world.time
+	TEST_ASSERT(!navigation.observer.begin_radar_pulse(), "Removing a commissioned tactical bus cannot bypass it by drawing from the APC.")
+	TEST_ASSERT_EQUAL(apc.cell.charge, remaining_charge, "A managed hull without its distributor must leave the APC untouched.")
+	TEST_ASSERT_EQUAL(ship.delivered_engine_power(), 0, "Removing the tactical bus must revoke its thrust allocation.")

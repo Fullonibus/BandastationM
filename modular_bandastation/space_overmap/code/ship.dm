@@ -15,12 +15,16 @@
 
 /datum/overmap/ship/New(obj/docking_port/mobile/stationtrauma_space/hull)
 	port = hull
+	quiet_running = new(hull)
 	port.overmap_ship = src
 
 /datum/overmap/ship/Destroy()
+	QDEL_LIST_ASSOC_VAL(planet_surveys)
 	QDEL_NULL(berth_request)
 	if(port?.overmap_ship == src)
 		port.overmap_ship = null
+	QDEL_NULL(quiet_running)
+	QDEL_NULL(signature)
 	QDEL_NULL(navigation)
 	QDEL_NULL(motion)
 	port = null

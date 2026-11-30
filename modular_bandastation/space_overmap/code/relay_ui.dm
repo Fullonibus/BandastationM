@@ -200,7 +200,7 @@ GLOBAL_DATUM_INIT(relay_ui_state, /datum/ui_state/relay_operator, new)
 			return
 		var/turf/centre = aim
 		if(mode == "aimed")
-			if(!site_camera_sees(centre, site, transport) || !transport.target_valid(src, site.id, centre))
+			if(!site_camera_sees(centre, site) || !transport.target_valid(src, site.id, centre))
 				return
 		else
 			centre = transport.resolve_target(src, site.id, mode, null, beacon)
@@ -227,7 +227,7 @@ GLOBAL_DATUM_INIT(relay_ui_state, /datum/ui_state/relay_operator, new)
 		var/turf/destination
 		for(var/turf/tile in candidates)
 			if(transport)
-				if(!transport.target_valid(src, site.id, tile) || (mode == "aimed" && !site_camera_sees(tile, site, transport)))
+				if(!transport.target_valid(src, site.id, tile) || (mode == "aimed" && !site_camera_sees(tile, site)))
 					continue
 			else if(!local_deployment_turf(tile))
 				continue

@@ -20,6 +20,14 @@
 		return send_full_update(custom_data, force)
 	return ..()
 
+/// A forced refresh or deferred sector change can arrive after the last ordinary UI status check.
+/datum/tgui/overmap_chart/get_payload(custom_data, with_data, with_static_data)
+	if(custom_data || with_data || with_static_data)
+		process_status()
+		if(status < UI_UPDATE)
+			return ..(null, FALSE, FALSE)
+	return ..()
+
 /// Always update an existing window so TGUI can close it after a change in access.
 /obj/machinery/proc/open_overmap_console(mob/user, datum/tgui/ui, interface, title, window_type = /datum/tgui)
 	ui = SStgui.try_update_ui(user, src, ui)

@@ -31,10 +31,11 @@
 	var/list/ruin_loads = list()
 
 /datum/unit_test/overmap_docking/planet_debug_replace/Destroy()
+	SSovermap.unregister_sector(sector)
 	for(var/datum/map_template/ruin/template as anything in ruin_loads)
 		template.loaded = ruin_loads[template]
 	ruin_loads.Cut()
-	if(navigation?.sector == sector)
+	if(sector && navigation?.sector == sector)
 		sector.unregister(navigation)
 	for(var/site_id in sector?.sites)
 		var/datum/stationtrauma_overmap_site/space/planet/planet = sector.sites[site_id]
@@ -52,6 +53,8 @@
 
 /datum/unit_test/overmap_docking/planet_debug_replace/Run()
 	sector = new
+	sector.id = "planet-test-[REF(src)]"
+	TEST_ASSERT(SSovermap.register_sector(sector), "The private planet chart must be discoverable by physical endpoints.")
 	sector.ready = TRUE
 	navigation.sites = list()
 	TEST_ASSERT(sector.register(ship.shuttle_id, navigation), "The real ship must borrow the sector's destination list.")
@@ -91,12 +94,20 @@
 	planet.berth = bay
 	TEST_ASSERT(!sector.debug_can_replace_planet(planet), "Even an unvisited loaded surface must be protected.")
 	planet.berth = null
-	planet.load_map()
+	var/datum/overmap/planet_survey/crew_survey = ship.overmap_ship.get_planet_survey(planet, begin = TRUE)
+	TEST_ASSERT(crew_survey.launch(0, 0, 0.5, FALSE), "The first probe must request the unbuilt surface")
+	var/datum/stationtrauma_overmap_site/space/approach_pad = planet.landing_pad(2)
+	approach_pad.load_map()
+	TEST_ASSERT(planet.landing_ready() && approach_pad.landing_ready(), "The probe and the waiting pad must share a usable physical map")
+	TEST_ASSERT_EQUAL(world.maxz, old_maxz + 2, "The concurrent requests must allocate only one surface and one cave level")
 	TEST_ASSERT(!planet.failed && !planet.loading_map && !planet.awaits_map() && planet.berth, "The replacement must still build a real surface through the normal first-landing path.")
 	TEST_ASSERT(SSmapping.level_trait(planet.berth.z, ZTRAIT_DOWN) && SSmapping.level_trait(planet.berth.z - 1, ZTRAIT_UP), "The chosen cave system must have real connected native levels.")
+	TEST_ASSERT_EQUAL(SSovermap.locate_sector(locate(planet.berth.x, planet.berth.y, planet.berth.z - 1)), sector, "The physical cave below the landing pad must resolve to the planet's sector.")
 	// Only the ground around the pads is built before a landing; the rest waits for the crew.
 	var/datum/expedition_surface/lazy_surface = planet.surface_chunks
 	TEST_ASSERT_NOTNULL(lazy_surface, "The rest of the surface must be left to its builder.")
+	if(lazy_surface.ruins_pending)
+		TEST_ASSERT(!planet.ruins_ready(), "A usable landing pad must not advertise unfinished ruins")
 	TEST_ASSERT(0 in lazy_surface.stages, "Ground nobody is near must not be built before the landing.")
 	// Pictures from above draw unbuilt ground as planned: every planned look must be a state its icon has.
 	var/list/states_of = list()
@@ -116,6 +127,7 @@
 	TEST_ASSERT(unbuilt, "Some ground must be left unbuilt to draw as planned.")
 	// the rest stands once the background build is through
 	UNTIL(QDELETED(lazy_surface))
+	TEST_ASSERT(planet.ruins_ready(), "Ruin readiness must survive release of the surface builder")
 	// The surface is laid a chunk at a time: a seam left between chunks would show as the empty z-level's space.
 	var/surface_left = round((world.maxx - planet.surface_width) / 2) + 1
 	var/surface_bottom = round((world.maxy - planet.surface_width) / 2) + 1

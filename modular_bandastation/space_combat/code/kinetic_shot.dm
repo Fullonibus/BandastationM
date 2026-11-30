@@ -181,7 +181,6 @@
 			fraction = contact
 
 	var/datum/stationtrauma_overmap_site/space/docking_target/fixed_target
-	var/datum/stationtrauma_overmap_site/space/fixed_berth
 	var/datum/stationtrauma_overmap/space/target
 	var/offset_x
 	var/offset_y
@@ -195,11 +194,9 @@
 		var/contact = along / distance
 		if(!isnull(fraction) && contact >= fraction)
 			continue
-		var/datum/stationtrauma_overmap_site/space/berth = site.combat_berth(sector)
-		if(!berth)
+		if(!site.has_combat_territory(sector))
 			continue
 		fixed_target = site
-		fixed_berth = berth
 		fraction = contact
 		offset_x = pos_x + dx * fraction - site.pos_x
 		offset_y = pos_y + dy * fraction - site.pos_y
@@ -231,11 +228,11 @@
 	pos_y += dy * (isnull(fraction) ? 1 : fraction)
 	finished_at = to_time
 	if(!isnull(fraction))
-		var/datum/callback/impact = CALLBACK(src, PROC_REF(apply_impact), sector, target, fixed_target, fixed_berth, worm_target, offset_x, offset_y)
+		var/datum/callback/impact = CALLBACK(src, PROC_REF(apply_impact), sector, target, fixed_target, worm_target, offset_x, offset_y)
 		impacts[impact] = starts_at + fraction * distance / speed * (1 SECONDS)
 
 /// Deliver the resolved contact after all rounds have published their positions for this interval.
-/datum/stationtrauma_kinetic_shot/proc/apply_impact(datum/stationtrauma_overmap_sector/space/sector, datum/stationtrauma_overmap/space/target, datum/stationtrauma_overmap_site/space/docking_target/fixed_target, datum/stationtrauma_overmap_site/space/fixed_berth, datum/stationtrauma_space_worm/worm_target, offset_x, offset_y)
+/datum/stationtrauma_kinetic_shot/proc/apply_impact(datum/stationtrauma_overmap_sector/space/sector, datum/stationtrauma_overmap/space/target, datum/stationtrauma_overmap_site/space/docking_target/fixed_target, datum/stationtrauma_space_worm/worm_target, offset_x, offset_y)
 	if(QDELETED(sector))
 		return
 	if(target)
@@ -250,8 +247,8 @@
 		if(strength > 0)
 			project_into_hull(target, offset_x, offset_y, strength)
 	else if(fixed_target)
-		if(!QDELETED(fixed_target) && !QDELETED(fixed_berth) && !QDELETED(fixed_berth.berth))
-			project_into_site(fixed_target, fixed_berth, offset_x, offset_y)
+		if(!QDELETED(fixed_target) && fixed_target.has_combat_territory(sector))
+			project_into_site(fixed_target, offset_x, offset_y)
 	else
 		worm_target?.take_damage(initial(projectile_type.damage))
 		sector.record_kinetic_impact(null, pos_x, pos_y)
@@ -339,8 +336,8 @@
 			continue
 		if(QDELETED(target) || target.sector != here || QDELETED(target.vessel))
 			continue
-		var/list/observation = ship_observations[target.vessel.shuttle_id]
-		if(has_contact_observation(target.vessel.shuttle_id, observation))
+		var/list/observation = observer.ship_observations[target.vessel.shuttle_id]
+		if(observer.has_contact_observation(target.vessel.shuttle_id, observation))
 			. += list(list("id" = impact["id"], "kind" = kind, "contact" = observation["id"], "offset_x" = impact["offset_x"], "offset_y" = impact["offset_y"]))
 
 /** A physical segment of a naval round. */
@@ -398,6 +395,10 @@
 	return ..()
 
 /obj/projectile/bullet/stationtrauma_kinetic/can_hit_target(atom/target, direct_target, ignore_loc, cross_failed)
+	if(target_site_ref)
+		var/datum/stationtrauma_overmap_site/space/site = target_site_ref.resolve()
+		if(!site?.territory?.contains(get_turf(target)))
+			return FALSE
 	if(target_hull_ref)
 		var/obj/docking_port/mobile/stationtrauma_space/hull = target_hull_ref.resolve()
 		var/turf/point = get_turf(target)

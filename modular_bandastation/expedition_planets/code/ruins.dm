@@ -13,8 +13,10 @@
 /datum/stationtrauma_overmap_site/space/planet
 	/// Surface biome key used to select compatible ruin templates.
 	var/ruin_biome = "barren"
-	/// Loaded ruin IDs retained for this physical surface.
+	/// Templates reserved in the surface plan, including ruins awaiting their chunk.
 	var/list/ruin_ids = list()
+	/// Native rectangles of successfully loaded ruin templates on this particular planet.
+	var/list/loaded_ruin_bounds
 
 /datum/stationtrauma_overmap_site/space/planet/frozen
 	ruin_biome = "frozen"
@@ -205,6 +207,7 @@
 		return FALSE
 	var/list/covered = template.get_affected_turfs(bottom)
 	builder.adapt_template_turfs(covered, surface)
+	LAZYADD(loaded_ruin_bounds, list(list(bottom.x, bottom.y, bottom.z, bottom.x + template.width - 1, bottom.y + template.height - 1, bottom.z)))
 	stationtrauma_fuel_cache(covered, ST_FUEL_CACHE_PLANET_CHANCE)
 	new /obj/effect/landmark/ruin(locate(bottom.x + round(template.width / 2), bottom.y + round(template.height / 2), bottom.z), template)
 	return TRUE

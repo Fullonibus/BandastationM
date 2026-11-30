@@ -343,9 +343,9 @@
 			return FALSE
 		if(!aboard_ship(unit, linked_ship()))
 			var/datum/stationtrauma_overmap_site/space/site = unit.site_ref?.resolve()
-			if(!transport.turf_at_site(site, get_turf(unit)))
+			if(!site?.get_territory()?.contains(get_turf(unit)))
 				site = selected_site_ref?.resolve()
-			if(!site || transport.target_site(src, site.id) != site || !transport.turf_at_site(site, get_turf(unit)))
+			if(!site || transport.target_site(src, site.id) != site || !site.get_territory()?.contains(get_turf(unit)))
 				return FALSE
 		if(!transport.recall(unit, pad))
 			return FALSE

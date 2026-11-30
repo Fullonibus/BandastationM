@@ -18,18 +18,22 @@
 
 /datum/stationtrauma_overmap/space/New(obj/docking_port/mobile/stationtrauma_space/owner)
 	vessel = owner
-	motion = owner.get_overmap_ship().motion
+	observer = new /datum/overmap/observer/ship(src)
+	var/datum/overmap/ship/ship = owner.get_overmap_ship()
+	motion = ship.motion
+	quiet_running = ship.quiet_running
+	signature = ship.signature
 	radius = max(12, sqrt(owner.width ** 2 + owner.height ** 2) / 2)
 	preparing = TRUE
 	connection = new(owner, 1, WEST)
 	prepare_flight_berth()
-	refresh_radar_signature()
+	signature.sample(src)
 	return ..()
 
 /datum/stationtrauma_overmap/space/Destroy()
-	restore_quiet_channels()
+	quiet_running = null
+	signature = null
 	clear_biosignature_course()
-	QDEL_LIST_ASSOC_VAL(planet_surveys)
 	chosen_pads = null
 	QDEL_NULL(planet_flight)
 	QDEL_NULL(planet_ascent)
@@ -108,31 +112,31 @@
 /datum/stationtrauma_overmap/space/update_instruments(seconds_per_tick)
 	if(QDELETED(vessel))
 		return
-	if(quiet_phase)
-		process_quiet_running()
+	if(quiet_running.phase)
+		quiet_running.process_quiet_running()
 	if(!carrier_host())
 		if(helm_engaged && !vessel.engines_running && !arrival_pending && !jump_target && motion.speed <= ST_NAV_STOPPED_SPEED)
 			stop("Дрейф погашен")
 		process_encounters()
 	refresh_engine_audio(seconds_per_tick)
-	if(!preparing && !relocating && world.time >= next_listen)
+	if(!preparing && !relocating && world.time >= observer.next_listen)
 		listen()
 
 /** Passive ship observations within sensor range, refreshed every two seconds. */
 /datum/stationtrauma_overmap/space/proc/listen()
-	next_listen = world.time + ST_RADAR_REFRESH
+	observer.next_listen = world.time + ST_RADAR_REFRESH
 	update_stealth_field()
-	refresh_radar_signature()
+	signature.sample(src)
 	if(radar_online())
 		var/reach = passive_radar_range()
-		observe_ships(reach, passive = TRUE)
-		observe_radar_sites(reach)
+		observer.observe_ships(reach, passive = TRUE)
+		observer.observe_radar_sites(reach)
 		observe_biosignatures(reach / 2, "passive")
-		if(active_radar_enabled)
+		if(observer.active_radar_enabled)
 			scan_sector(automatic = TRUE)
-	prune_radar_contacts()
+	observer.prune_radar_contacts()
 	update_radar_lock()
-	prune_radar_emissions()
+	observer.prune_radar_emissions()
 	invalidate_console_snapshot()
 
 /datum/stationtrauma_overmap/space/is_operational()
@@ -158,13 +162,13 @@
 
 /datum/stationtrauma_overmap/space/get_target_speed()
 	var/demand = approach_departing ? commanded_thrust() : throttle / 100
-	if(quiet_phase)
-		var/limit = quiet_throttle_limit() / 100
+	if(quiet_running.phase)
+		var/limit = quiet_running.quiet_throttle_limit() / 100
 		demand = clamp(demand, -limit, limit)
 	return vessel.engines_running ? max_speed() * demand : 0
 
 /datum/stationtrauma_overmap/space/get_braking_acceleration()
-	return vessel.engines_running ? min(1, (ST_SPACE_REFERENCE_SPEED / 15) * thrust_ratio() / ST_SPACE_REFERENCE_THRUST) * (quiet_throttle_limit() / 100) : 0
+	return vessel.engines_running ? min(1, (ST_SPACE_REFERENCE_SPEED / 15) * thrust_ratio() / ST_SPACE_REFERENCE_THRUST) * (quiet_running.quiet_throttle_limit() / 100) : 0
 
 /datum/stationtrauma_overmap/space/get_braking_distance()
 	var/acceleration = get_braking_acceleration() + drift_damping()
@@ -209,7 +213,7 @@
 /datum/stationtrauma_overmap/space/command_throttle(value)
 	if(!IS_FINITE(value) || !vessel.engines_running || ship_docking)
 		return FALSE
-	if(quiet_phase && abs(value) > quiet_throttle_limit())
+	if(quiet_running.phase && abs(value) > quiet_running.quiet_throttle_limit())
 		return FALSE
 	. = ..(abs(value))
 	if(!.)
@@ -471,8 +475,8 @@
 		for(var/datum/stationtrauma_overmap_site/space/pad as anything in planet.pads)
 			if(pad.berth_reservation?.ship == src)
 				return pad
-		var/datum/stationtrauma_overmap_site/space/chosen = planet_pad_site(planet, LAZYACCESS(chosen_pads, planet.id))
-		return chosen && pad_available(chosen) ? chosen : null
+		var/datum/stationtrauma_overmap_site/space/chosen = planet.landing_pad(LAZYACCESS(chosen_pads, planet.id))
+		return chosen?.pad_available_to(vessel) ? chosen : null
 	var/datum/stationtrauma_overmap_site/space/pad = free_pad(site)
 	if(pad)
 		return pad
@@ -494,7 +498,7 @@
 	for(var/datum/stationtrauma_overmap_site/space/pad as anything in site.pads)
 		if(pad.berth_reservation || pad.failed)
 			continue
-		if(pad.awaits_map() || pad_available(pad))
+		if(pad.awaits_map() || pad.pad_available_to(vessel))
 			return pad
 	return null
 

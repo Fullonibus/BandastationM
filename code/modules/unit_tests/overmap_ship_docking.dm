@@ -270,8 +270,8 @@
 	parent_type = /datum/unit_test/overmap_docking/ship_pair
 
 /datum/unit_test/overmap_docking/ship_request_cooldown/Run()
-	navigation.record_ship_observation(host_ship.shuttle_id, host_navigation, "signal")
-	var/list/contact = navigation.ship_observations[host_ship.shuttle_id]
+	navigation.observer.record_ship_observation(host_ship.shuttle_id, host_navigation, "signal")
+	var/list/contact = navigation.observer.ship_observations[host_ship.shuttle_id]
 	TEST_ASSERT_NOTNULL(contact, "A real sensor observation must supply the crew-local recipient number")
 	var/obj/machinery/computer/stationtrauma_space_navigation/console = allocate(/obj/machinery/computer/stationtrauma_space_navigation, get_turf(ship))
 	console.vessel = ship
@@ -296,8 +296,8 @@
 	parent_type = /datum/unit_test/overmap_docking/ship_pair
 
 /datum/unit_test/overmap_docking/physical_boarding/Run()
-	navigation.record_ship_observation(host_ship.shuttle_id, host_navigation, "active")
-	var/list/contact = navigation.ship_sensor_observation(host_ship.shuttle_id)
+	navigation.observer.record_ship_observation(host_ship.shuttle_id, host_navigation, "active")
+	var/list/contact = navigation.observer.ship_sensor_observation(host_ship.shuttle_id)
 	TEST_ASSERT(navigation.request_boarding(contact["id"]), "Start capture through a real sensor contact")
 	var/deadline = navigation.boarding_attempt.end_time + 10 SECONDS
 	UNTIL((!navigation.boarding_attempt && !navigation.preparing) || world.time >= deadline)

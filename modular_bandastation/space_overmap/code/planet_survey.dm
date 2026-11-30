@@ -119,8 +119,8 @@ GLOBAL_LIST_INIT(stationtrauma_survey_samples, stationtrauma_survey_samples())
 	return list(path, distance / (SURVEY_SPEED_MIN + power * (SURVEY_SPEED_MAX - SURVEY_SPEED_MIN)), impact)
 
 /// One ship's survey of one planet
-/datum/stationtrauma_planet_survey
-	var/datum/stationtrauma_overmap/space/navigation
+/datum/overmap/planet_survey
+	var/datum/overmap/ship/ship
 	var/datum/stationtrauma_overmap_site/space/planet/planet
 	/// Where probes struck, each list(x, y, z) on the sphere
 	var/list/hits = list()
@@ -143,30 +143,36 @@ GLOBAL_LIST_INIT(stationtrauma_survey_samples, stationtrauma_survey_samples())
 	/// The console that launched the last probe, which pings when a probe reads the ground
 	var/datum/weakref/console_ref
 
-/datum/stationtrauma_planet_survey/New(datum/stationtrauma_overmap/space/navigation, datum/stationtrauma_overmap_site/space/planet/planet)
-	src.navigation = navigation
+/datum/overmap/planet_survey/New(datum/overmap/ship/ship, datum/stationtrauma_overmap_site/space/planet/planet)
+	src.ship = ship
 	src.planet = planet
+	RegisterSignal(planet, COMSIG_QDELETING, PROC_REF(planet_deleted))
 	covered = new /list(SURVEY_SAMPLES)
 	return ..()
 
-/datum/stationtrauma_planet_survey/Destroy(force)
-	navigation = null
+/datum/overmap/planet_survey/Destroy(force)
+	UnregisterSignal(planet, COMSIG_QDELETING)
+	ship = null
 	planet = null
 	flights = null
 	schematic = null
 	return ..()
 
+/datum/overmap/planet_survey/proc/planet_deleted(datum/source)
+	SIGNAL_HANDLER
+	ship.planet_surveys -= source
+	qdel(src)
+
 /**
  * Launches a probe aimed at [aim_x], [aim_y] with [power], at the back face if [back_side]. The first probe sets the
  * planet's generation going. Returns FALSE if the launcher is not ready.
  */
-/datum/stationtrauma_planet_survey/proc/launch(aim_x, aim_y, power, back_side)
+/datum/overmap/planet_survey/proc/launch(aim_x, aim_y, power, back_side)
 	if(covered_at || probes >= SURVEY_PROBE_LIMIT || world.time < next_launch || length(flights) >= SURVEY_MAX_FLIGHTS)
 		return FALSE
 	next_launch = world.time + SURVEY_RELOAD
 	probes++
-	if(planet.awaits_map() && !planet.loading_map)
-		INVOKE_ASYNC(planet, TYPE_PROC_REF(/datum/stationtrauma_overmap_site/space, load_map))
+	planet.request_map()
 	var/list/flight = stationtrauma_survey_flight(aim_x, aim_y, power)
 	var/list/path = flight[1]
 	var/list/impact = flight[3]
@@ -182,18 +188,18 @@ GLOBAL_LIST_INIT(stationtrauma_survey_samples, stationtrauma_survey_samples())
 	return TRUE
 
 /// A probe reaches the end of its flight: it reads the ground if it struck it and the ship is still on station
-/datum/stationtrauma_planet_survey/proc/land(id, list/impact)
+/datum/overmap/planet_survey/proc/land(id, list/impact)
 	flights -= id
 	if(covered_at)
 		return
-	if(impact && !QDELETED(navigation) && navigation.survey_target() == planet)
+	if(impact && ship.navigation?.survey_target() == planet)
 		read_ground(impact)
 	// mapping starts by itself on a full survey, or once the last probe is down with enough of the planet read
 	if(coverage >= SURVEY_GOAL || (probes >= SURVEY_PROBE_LIMIT && !length(flights) && coverage >= SURVEY_TIER_LAND))
 		begin_mapping()
 
 /// A probe struck [impact]: the ground around it is read
-/datum/stationtrauma_planet_survey/proc/read_ground(list/impact)
+/datum/overmap/planet_survey/proc/read_ground(list/impact)
 	hits += list(impact)
 	var/obj/machinery/computer/stationtrauma_planet_survey/console = console_ref?.resolve()
 	if(console)
@@ -209,7 +215,7 @@ GLOBAL_LIST_INIT(stationtrauma_survey_samples, stationtrauma_survey_samples())
 	coverage = read / length(samples)
 
 /// End the probing and map what was read. FALSE if too little of the planet is read to map it.
-/datum/stationtrauma_planet_survey/proc/begin_mapping()
+/datum/overmap/planet_survey/proc/begin_mapping()
 	if(covered_at || coverage < SURVEY_TIER_LAND)
 		return FALSE
 	covered_at = world.time
@@ -219,7 +225,7 @@ GLOBAL_LIST_INIT(stationtrauma_survey_samples, stationtrauma_survey_samples())
 	return TRUE
 
 /// The console chimes once mapping is done; the planet may still be generating when its time is up
-/datum/stationtrauma_planet_survey/proc/chime_when_mapped()
+/datum/overmap/planet_survey/proc/chime_when_mapped()
 	if(!mapped())
 		if(!QDELETED(planet) && !planet.failed)
 			addtimer(CALLBACK(src, PROC_REF(chime_when_mapped)), 2 SECONDS, TIMER_DELETE_ME)
@@ -231,7 +237,7 @@ GLOBAL_LIST_INIT(stationtrauma_survey_samples, stationtrauma_survey_samples())
 	console.say("Картографирование завершено: схема поверхности и посадочные площадки готовы.")
 
 /// What the survey tells of the planet, as far as the ground read goes
-/datum/stationtrauma_planet_survey/proc/facts()
+/datum/overmap/planet_survey/proc/facts()
 	var/list/all = planet.survey_data()
 	. = list()
 	if(coverage >= SURVEY_TIER_BASIC)
@@ -250,7 +256,7 @@ GLOBAL_LIST_INIT(stationtrauma_survey_samples, stationtrauma_survey_samples())
  * only where the probes read the ground over it ("?" elsewhere). Cave entrances in the dark are left out, structures
  * and life are shown only for a full survey; the landing pads are always shown. Made once, when mapping is done.
  */
-/datum/stationtrauma_planet_survey/proc/survey_schematic()
+/datum/overmap/planet_survey/proc/survey_schematic()
 	if(schematic || !mapped() || !planet.survey_map)
 		return schematic
 	var/list/full = planet.survey_map
@@ -278,7 +284,7 @@ GLOBAL_LIST_INIT(stationtrauma_survey_samples, stationtrauma_survey_samples())
 	return schematic
 
 /// Whether the probes read the ground at [x], [y] of the surface square (shares from its south-west corner)
-/datum/stationtrauma_planet_survey/proc/survey_reads(x, y, reach)
+/datum/overmap/planet_survey/proc/survey_reads(x, y, reach)
 	var/u = (x - 0.5) * sqrt(2)
 	var/v = (y - 0.5) * sqrt(2)
 	var/w = sqrt(max(0, 1 - u * u - v * v))
@@ -288,39 +294,43 @@ GLOBAL_LIST_INIT(stationtrauma_survey_samples, stationtrauma_survey_samples())
 	return FALSE
 
 /// A saved map for the archive and the data disks: what this survey learned of its planet
-/datum/stationtrauma_planet_survey/proc/record()
+/datum/overmap/planet_survey/proc/record()
 	return list(
-		"name" = navigation?.site_label(planet) || planet.name,
+		"name" = ship.navigation?.site_label(planet) || planet.name,
 		"coverage" = coverage,
 		"facts" = facts(),
 		"schematic" = survey_schematic(),
 	)
 
 /// How far mapping has got, 0-1
-/datum/stationtrauma_planet_survey/proc/mapping_progress()
+/datum/overmap/planet_survey/proc/mapping_progress()
 	if(!covered_at)
 		return 0
 	if(!SSovermap.survey_delay_enabled)
 		return 1
 	return clamp((world.time - covered_at) / SURVEY_MAPPING_TIME, 0, 1)
 
-/// The planet has been generated and is fit to land on
-/datum/stationtrauma_planet_survey/proc/planet_ready()
-	return !QDELETED(planet) && !planet.failed && !planet.awaits_map() && !planet.loading_map
+/// Mapping is done once the crew has finished its survey and can use the landing ground.
+/datum/overmap/planet_survey/proc/mapped()
+	return covered_at && mapping_progress() >= 1 && planet?.landing_ready()
 
-/// Mapping is done: the crew has the schematic and the landing pads
-/datum/stationtrauma_planet_survey/proc/mapped()
-	return covered_at && mapping_progress() >= 1 && planet_ready()
+/datum/overmap/ship
+	/// Planet instance -> this crew's probe coverage and saved schematic.
+	var/list/planet_surveys
+
+/datum/overmap/ship/proc/get_planet_survey(datum/stationtrauma_overmap_site/space/planet/planet, begin = FALSE)
+	RETURN_TYPE(/datum/overmap/planet_survey)
+	if(QDELETED(planet))
+		return null
+	var/datum/overmap/planet_survey/survey = LAZYACCESS(planet_surveys, planet)
+	if(!survey && begin)
+		survey = new(src, planet)
+		LAZYSET(planet_surveys, planet, survey)
+	return survey
 
 /datum/stationtrauma_overmap/space
-	/// Planet id -> /datum/stationtrauma_planet_survey made by this ship
-	var/list/planet_surveys
-	/// Planet id -> number of the landing pad the pilot chose: 1 is the planet's own berth, the rest its pads
+	/// Planet id -> number of the landing pad selected by the pilot.
 	var/list/chosen_pads
-
-/// This ship's survey of [planet], if it has begun one
-/datum/stationtrauma_overmap/space/proc/planet_survey(datum/stationtrauma_overmap_site/space/planet/planet)
-	return planet ? LAZYACCESS(planet_surveys, planet.id) : null
 
 /**
  * The planet this ship can survey now: the nearest charted one within landing range, with the ship stopped and not busy.
@@ -342,32 +352,32 @@ GLOBAL_LIST_INIT(stationtrauma_survey_samples, stationtrauma_survey_samples())
 
 /// Whether this ship's survey of [planet] lets it land there
 /datum/stationtrauma_overmap/space/proc/surveyed(datum/stationtrauma_overmap_site/space/planet/planet)
-	var/datum/stationtrauma_planet_survey/survey = planet_survey(planet)
+	var/datum/overmap/planet_survey/survey = vessel.overmap_ship.get_planet_survey(planet)
 	return survey?.mapped()
 
 /// The site behind landing pad [number] of [planet]: 1 is the planet's own berth, the rest its pads
-/datum/stationtrauma_overmap/space/proc/planet_pad_site(datum/stationtrauma_overmap_site/space/planet/planet, number)
+/datum/stationtrauma_overmap_site/space/planet/proc/landing_pad(number)
 	if(!isnum(number) || number < 1)
 		return null
-	return number == 1 ? planet : LAZYACCESS(planet.pads, number - 1)
+	return number == 1 ? src : LAZYACCESS(pads, number - 1)
 
 /// Whether a hull may claim [site]'s berth now
-/datum/stationtrauma_overmap/space/proc/pad_available(datum/stationtrauma_overmap_site/space/site)
-	if(site.berth_reservation || site.failed)
+/datum/stationtrauma_overmap_site/space/proc/pad_available_to(obj/docking_port/mobile/stationtrauma_space/vessel)
+	if(berth_reservation || failed)
 		return FALSE
-	var/obj/docking_port/stationary/stationtrauma_space_station/standard/slot = site.berth
-	return istype(slot) ? (!slot.active_berth && slot.accepts(vessel)) : (site.berth && !site.berth.get_docked())
+	var/obj/docking_port/stationary/stationtrauma_space_station/standard/slot = berth
+	return istype(slot) ? (!slot.active_berth && slot.accepts(vessel)) : (berth && !berth.get_docked())
 
 /// The landing pads of a surveyed [planet] for the helm chart, each with its place on the schematic
 /datum/stationtrauma_overmap/space/proc/landing_pad_data(datum/stationtrauma_overmap_site/space/planet/planet)
-	var/datum/stationtrauma_planet_survey/survey = planet_survey(planet)
+	var/datum/overmap/planet_survey/survey = vessel.overmap_ship.get_planet_survey(planet)
 	if(!survey?.mapped() || !planet.survey_map)
 		return null
 	. = list()
 	var/list/pads = planet.survey_map["pads"]
 	for(var/number in 1 to length(pads))
 		var/list/pad = pads[number]
-		var/datum/stationtrauma_overmap_site/space/site = planet_pad_site(planet, number)
+		var/datum/stationtrauma_overmap_site/space/site = planet.landing_pad(number)
 		if(!site)
 			continue
 		. += list(list(
@@ -375,7 +385,7 @@ GLOBAL_LIST_INIT(stationtrauma_survey_samples, stationtrauma_survey_samples())
 			"x" = (pad[1] + pad[3]) / 2,
 			"y" = (pad[2] + pad[4]) / 2,
 			"label" = survey_pad_label(pad, survey.efficient),
-			"free" = site.berth_reservation?.ship == src || pad_available(site),
+			"free" = site.berth_reservation?.ship == src || site.pad_available_to(vessel),
 			"chosen" = LAZYACCESS(chosen_pads, planet.id) == number,
 		))
 
@@ -392,8 +402,8 @@ GLOBAL_LIST_INIT(stationtrauma_survey_samples, stationtrauma_survey_samples())
 	var/datum/stationtrauma_overmap_site/space/planet/planet = sites[selected_destination]
 	if(!istype(planet) || !surveyed(planet) || docked || approach_started || preparing)
 		return FALSE
-	var/datum/stationtrauma_overmap_site/space/site = planet_pad_site(planet, number)
-	if(!site || !pad_available(site))
+	var/datum/stationtrauma_overmap_site/space/site = planet.landing_pad(number)
+	if(!site || !site.pad_available_to(vessel))
 		return FALSE
 	LAZYSET(chosen_pads, planet.id, number)
 	return TRUE
@@ -459,8 +469,9 @@ ADMIN_VERB(stationtrauma_survey_timer, R_ADMIN, "Overmap - Таймер карт
 /// This ship's mapped surveys, as the console's archive lists them
 /obj/machinery/computer/stationtrauma_planet_survey/proc/archive(datum/stationtrauma_overmap/space/map)
 	. = list()
-	for(var/id in map?.planet_surveys)
-		var/datum/stationtrauma_planet_survey/survey = map.planet_surveys[id]
+	var/list/surveys = map?.vessel?.overmap_ship?.planet_surveys
+	for(var/planet in surveys)
+		var/datum/overmap/planet_survey/survey = surveys[planet]
 		if(survey.mapped())
 			. += survey
 
@@ -473,7 +484,7 @@ ADMIN_VERB(stationtrauma_survey_timer, R_ADMIN, "Overmap - Таймер карт
 	data["archive_count"] = length(saved)
 	data["archive_index"] = archive_index
 	if(archive_index)
-		var/datum/stationtrauma_planet_survey/shown = saved[archive_index]
+		var/datum/overmap/planet_survey/shown = saved[archive_index]
 		data["archive"] = shown.record()
 	data["disk_ready"] = world.time >= next_disk && length(saved) > 0
 	var/datum/stationtrauma_overmap_site/space/planet/planet = map?.survey_target()
@@ -488,7 +499,7 @@ ADMIN_VERB(stationtrauma_survey_timer, R_ADMIN, "Overmap - Таймер карт
 		else
 			data["standby"] = "range"
 		return data
-	var/datum/stationtrauma_planet_survey/survey = map.planet_survey(planet)
+	var/datum/overmap/planet_survey/survey = map.vessel.overmap_ship.get_planet_survey(planet)
 	var/list/flights = list()
 	for(var/id in survey?.flights)
 		var/list/flight = survey.flights[id]
@@ -536,7 +547,7 @@ ADMIN_VERB(stationtrauma_survey_timer, R_ADMIN, "Overmap - Таймер карт
 				return
 			next_disk = world.time + SURVEY_DISK_COOLDOWN
 			var/obj/item/stationtrauma_survey_disk/disk = new(drop_location())
-			for(var/datum/stationtrauma_planet_survey/survey as anything in saved)
+			for(var/datum/overmap/planet_survey/survey as anything in saved)
 				disk.records += list(survey.record())
 			ui.user.put_in_hands(disk)
 			playsound(src, 'sound/machines/terminal/terminal_insert_disc.ogg', 40, TRUE)
@@ -544,7 +555,7 @@ ADMIN_VERB(stationtrauma_survey_timer, R_ADMIN, "Overmap - Таймер карт
 	var/datum/stationtrauma_overmap_site/space/planet/planet = map.survey_target()
 	if(!planet)
 		return
-	var/datum/stationtrauma_planet_survey/survey = map.planet_survey(planet)
+	var/datum/overmap/planet_survey/survey = map.vessel.overmap_ship.get_planet_survey(planet)
 	switch(action)
 		if("map")
 			if(survey?.begin_mapping())
@@ -557,8 +568,7 @@ ADMIN_VERB(stationtrauma_survey_timer, R_ADMIN, "Overmap - Таймер карт
 			if(!isnum(aim_x) || !isnum(aim_y) || !isnum(power))
 				return
 			if(!survey)
-				survey = new(map, planet)
-				LAZYSET(map.planet_surveys, planet.id, survey)
+				survey = map.vessel.overmap_ship.get_planet_survey(planet, begin = TRUE)
 			survey.console_ref = WEAKREF(src)
 			if(survey.launch(clamp(aim_x, -SURVEY_AIM_LIMIT, SURVEY_AIM_LIMIT), clamp(aim_y, -SURVEY_AIM_LIMIT, SURVEY_AIM_LIMIT), clamp(power, 0, 1), !!params["back"]))
 				playsound(src, 'sound/effects/gravhit.ogg', 35, TRUE, -3)
@@ -576,7 +586,7 @@ ADMIN_VERB(stationtrauma_survey_timer, R_ADMIN, "Overmap - Таймер карт
 	drop_sound = 'sound/items/handling/disk_drop.ogg'
 	pickup_sound = 'sound/items/handling/disk_pickup.ogg'
 	w_class = WEIGHT_CLASS_TINY
-	/// Saved maps, each as /datum/stationtrauma_planet_survey/proc/record() makes them
+	/// Saved maps, each as /datum/overmap/planet_survey/proc/record() makes them
 	var/list/records = list()
 
 /obj/item/stationtrauma_survey_disk/examine(mob/user)

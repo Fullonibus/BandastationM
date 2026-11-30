@@ -347,8 +347,8 @@
 	target = 0
 	if(active && !tripped && anchored && !panel_open && is_operational)
 		target = auto ? auto_level(ship) : level
-		if(ship?.get_navigation()?.quiet_phase)
-			target = ST_CORE_IDLE_LEVEL + (target - ST_CORE_IDLE_LEVEL) * ship.get_navigation().quiet_recovery()
+		if(ship?.get_navigation()?.quiet_running.phase)
+			target = ST_CORE_IDLE_LEVEL + (target - ST_CORE_IDLE_LEVEL) * ship.get_navigation().quiet_running.quiet_recovery()
 		deliver(seconds_per_tick)
 	var/passive_fraction = 1 - ((1 - passive_heat_loss) ** seconds_per_tick)
 	var/equilibrium = thermal_watts() / (thermal_capacity * passive_heat_loss)
@@ -568,9 +568,9 @@
 	return list(
 		"missing" = FALSE,
 		"electric" = is_electric,
-		"quiet_phase" = map?.quiet_phase,
-		"quiet_available" = map?.can_run_quiet(),
-		"quiet_seconds" = map ? max(0, (map.quiet_deadline - world.time) / (1 SECONDS)) : 0,
+		"quiet_phase" = map?.quiet_running.phase,
+		"quiet_available" = map?.quiet_running.can_run_quiet(),
+		"quiet_seconds" = map ? max(0, (map.quiet_running.deadline - world.time) / (1 SECONDS)) : 0,
 		"active" = active, "tripped" = tripped, "overdrive" = overdrive, "interlock" = interlock,
 		"auto" = auto, "level" = level, "max_level" = ST_CORE_MAX_LEVEL,
 		"target" = round(target), "output" = round(output * 100), "heat" = round(heat),
@@ -621,7 +621,7 @@
 			var/enabled = params?["enabled"]
 			if(!isnum(enabled) || !(enabled in list(FALSE, TRUE)))
 				return FALSE
-			return ship?.get_navigation()?.set_quiet_running(enabled)
+			return ship?.get_navigation()?.quiet_running.set_quiet_running(enabled)
 		if("power")
 			if(tripped || (!active && interlock && heat >= trip_heat))
 				balloon_alert(user, "ядро перегрето!")
@@ -663,7 +663,7 @@
 /** Helm afterburner switch; the core must be running and not tripped. */
 /obj/machinery/atmospherics/components/binary/stationtrauma_fusion_core/proc/toggle_overdrive()
 	var/obj/docking_port/mobile/stationtrauma_space/ship = vessel_ref?.resolve()
-	if(!overdrive && (ship?.get_navigation()?.quiet_phase || thrust_block_reason() || (is_electric && interlock && heat >= 100)))
+	if(!overdrive && (ship?.get_navigation()?.quiet_running.phase || thrust_block_reason() || (is_electric && interlock && heat >= 100)))
 		return FALSE
 	overdrive = !overdrive
 	ship?.get_navigation()?.update_stealth_field()
@@ -712,7 +712,7 @@
 	if(core)
 		return core.ui_data(user)
 	var/obj/docking_port/mobile/stationtrauma_space/ship = SSshuttle.get_containing_shuttle(src)
-	return list("missing" = TRUE, "quiet_phase" = istype(ship) ? ship.get_navigation()?.quiet_phase : null)
+	return list("missing" = TRUE, "quiet_phase" = istype(ship) ? ship.get_navigation()?.quiet_running.phase : null)
 
 /obj/machinery/computer/stationtrauma_fusion_monitor/ui_act(action, list/params, datum/tgui/ui, datum/ui_state/state)
 	. = ..()
@@ -725,7 +725,7 @@
 		var/enabled = params?["enabled"]
 		if(isnum(enabled) && enabled == FALSE)
 			var/obj/docking_port/mobile/stationtrauma_space/ship = SSshuttle.get_containing_shuttle(src)
-			return istype(ship) && ship.get_navigation()?.set_quiet_running(FALSE)
+			return istype(ship) && ship.get_navigation()?.quiet_running.set_quiet_running(FALSE)
 	return core?.control(action, params, ui.user)
 
 /** Local fusion-machine sequence, using the build's existing ignition, low hum and shutdown recordings. */

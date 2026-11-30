@@ -97,25 +97,43 @@
 	return TRUE
 
 /// The sector owns one set of measurements for all connected consoles.
-/datum/stationtrauma_overmap/station_sensor
+/datum/overmap/observer/station
 	/// Keep the local warning readable across updates from different consoles.
 	var/unidentified_alert_until = 0
+	var/datum/stationtrauma_overmap_sector/space/home/home
+	var/list/discovered_sites = list()
 
-/datum/stationtrauma_overmap/station_sensor/New(datum/stationtrauma_overmap_sector/space/home/home)
-	. = ..()
-	sector = home
-	sites = home.sites
+/datum/overmap/observer/station/New(datum/stationtrauma_overmap_sector/space/home/network)
+	home = network
 
-/datum/stationtrauma_overmap/station_sensor/Destroy()
-	sites = list()
-	sector = null
+/datum/overmap/observer/station/Destroy()
+	home = null
 	return ..()
 
-/datum/stationtrauma_overmap/station_sensor/radar_online()
-	return !!radar_power_source()
+/datum/overmap/observer/station/proc/resolve_station()
+	RETURN_TYPE(/datum/stationtrauma_overmap_site/space/docking_target)
+	var/datum/stationtrauma_overmap_site/space/docking_target/station = home?.sites["traffic:station"]
+	return QDELETED(station) ? null : station
 
-/datum/stationtrauma_overmap/station_sensor/radar_power_source()
-	var/datum/stationtrauma_overmap_sector/space/home/home = sector
+/datum/overmap/observer/station/get_sector()
+	return resolve_station() ? home : null
+
+/datum/overmap/observer/station/position_x()
+	return resolve_station().pos_x
+
+/datum/overmap/observer/station/position_y()
+	return resolve_station().pos_y
+
+/datum/overmap/observer/station/knows_site(datum/stationtrauma_overmap_site/site)
+	return !QDELETED(site) && home.sites[site.id] == site && (site.discovered || discovered_sites[site.id])
+
+/datum/overmap/observer/station/discover_site(datum/stationtrauma_overmap_site/site)
+	discovered_sites[site.id] = TRUE
+
+/datum/overmap/observer/station/radar_online()
+	return resolve_station() && !!radar_power_source()
+
+/datum/overmap/observer/station/radar_power_source()
 	var/obj/machinery/best_source
 	var/best_energy = -1
 	for(var/obj/machinery/computer/stationtrauma_station_radar/machine as anything in home?.station_radar_machines)
@@ -127,22 +145,19 @@
 			best_source = machine
 	return best_source
 
-/datum/stationtrauma_overmap/station_sensor/passive_radar_range()
+/datum/overmap/observer/station/passive_radar_range()
 	return ST_STATION_RADAR_PASSIVE_RANGE
 
-/datum/stationtrauma_overmap/station_sensor/active_radar_range()
+/datum/overmap/observer/station/active_radar_range()
 	return ST_STATION_RADAR_ACTIVE_RANGE
 
-/datum/stationtrauma_overmap/station_sensor/radar_emission_range()
+/datum/overmap/observer/station/radar_emission_range()
 	return ST_STATION_RADAR_EMISSION_RANGE
 
-/datum/stationtrauma_overmap/station_sensor/receive_radar_pulse(datum/stationtrauma_overmap/source)
-	. = ..()
-	if(.)
-		var/datum/stationtrauma_overmap_sector/space/home/home = sector
-		home.invalidate_station_radar_chart()
+/datum/overmap/observer/station/chart_changed()
+	home.invalidate_station_radar_chart()
 
-/datum/stationtrauma_overmap/station_sensor/record_ship_observation(id, datum/stationtrauma_overmap/other, mode)
+/datum/overmap/observer/station/record_ship_observation(id, datum/stationtrauma_overmap/other, mode)
 	var/was_unknown_object = ship_observations[id]?["unknown_object"]
 	. = ..()
 	var/list/observation = ship_observations[id]
@@ -154,10 +169,10 @@
 	var/list/station_radar_cache
 	var/station_radar_cached_at
 
-/datum/stationtrauma_overmap_sector/space/home/purge_sensor_traces(id, datum/stationtrauma_overmap/source)
-	..()
-	if(station_radar?.forget_radar_contact(id, REF(source)))
-		invalidate_station_radar_chart()
+/datum/stationtrauma_overmap_sector/space/home/get_observers()
+	. = ..()
+	if(station_radar)
+		. += station_radar
 
 /datum/stationtrauma_overmap_sector/space/home/proc/invalidate_station_radar_chart()
 	station_radar_cache = null
@@ -178,8 +193,6 @@
 			return FALSE
 	else
 		station_radar.next_listen = world.time + ST_RADAR_REFRESH
-	station_radar.motion.pos_x = station.pos_x
-	station_radar.motion.pos_y = station.pos_y
 	var/reach = active ? station_radar.active_radar_range() : station_radar.passive_radar_range()
 	station_radar.observe_ships(reach, passive = !active)
 	station_radar.observe_radar_sites(reach)
@@ -197,11 +210,12 @@
 
 /// Serialize the station's public chart and sampled contacts, never per-crew discoveries.
 /datum/stationtrauma_overmap_sector/space/home/proc/station_radar_data()
-	if(station_radar_cache && world.time - station_radar_cached_at <= ST_STATION_RADAR_CACHE_TICKS)
-		return station_radar_cache.Copy()
 	var/datum/stationtrauma_overmap_site/space/docking_target/station = sites["traffic:station"]
 	if(QDELETED(station_radar) || QDELETED(station))
+		invalidate_station_radar_chart()
 		return null
+	if(station_radar_cache && world.time - station_radar_cached_at <= ST_STATION_RADAR_CACHE_TICKS)
+		return station_radar_cache.Copy()
 	var/list/routes = list()
 	for(var/site_id in sites)
 		var/datum/stationtrauma_overmap_site/space/site = sites[site_id]
@@ -226,7 +240,7 @@
 		routes += list(list(
 			"id" = site_id, "name" = site.discovered ? site.name : label, "kind" = kind, "type" = label,
 			"x" = site.pos_x, "y" = site.pos_y, "failed" = FALSE,
-			"distance" = round(station_radar.distance_to(site)),
+			"distance" = round(sqrt((site.pos_x - station.pos_x) ** 2 + (site.pos_y - station.pos_y) ** 2)),
 		))
 	var/scan_age = isnull(station_radar.last_ping) ? null : (world.time - station_radar.last_ping) / (1 SECONDS)
 	var/list/data = list(

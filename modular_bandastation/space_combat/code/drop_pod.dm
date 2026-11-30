@@ -196,12 +196,11 @@
 		return
 	if(site_ref)
 		var/datum/stationtrauma_overmap_site/space/docking_target/site = site_ref.resolve()
-		var/datum/stationtrauma_overmap_site/space/berth = site?.combat_berth(sector)
-		var/turf/landing = berth?.random_drop_turf()
+		var/turf/landing = site?.has_combat_territory(sector) ? site.territory.random_drop_turf() : null
 		// Finding a clear tile may yield on a crowded deck.
 		if(QDELETED(pod) || result != "flying")
 			return
-		if(landing && site?.combat_berth(sector) == berth && relay_drop_turf(landing))
+		if(landing && site?.has_combat_territory(sector) && site.territory.contains(landing) && overmap_drop_turf(landing))
 			pod.touchdown(landing)
 			finish("landed")
 			return

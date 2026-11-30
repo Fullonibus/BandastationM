@@ -39,6 +39,17 @@ SUBSYSTEM_DEF(overmap)
 /datum/controller/subsystem/overmap/proc/get_sectors()
 	return assoc_to_values(sectors_by_id)
 
+/// Resolve a charted destination by identity. Site IDs are interpreted inside the owning sector.
+/datum/controller/subsystem/overmap/proc/sector_for_site(datum/stationtrauma_overmap_site/space/site)
+	RETURN_TYPE(/datum/stationtrauma_overmap_sector/space)
+	if(QDELETED(site))
+		return null
+	for(var/id in sectors_by_id)
+		var/datum/stationtrauma_overmap_sector/space/sector = sectors_by_id[id]
+		if(sector.sites[site.id] == site)
+			return sector
+	return null
+
 /** Collect the current fleet for equipment that needs hulls from every sector. */
 /datum/controller/subsystem/overmap/proc/get_ships()
 	. = list()

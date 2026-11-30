@@ -81,7 +81,7 @@
 			return
 		var/obj/machinery/relay_transport/transport = drop_transport_ref?.resolve()
 		var/datum/stationtrauma_overmap_site/space/site = drop_site_ref?.resolve()
-		if(!transport || !site || !site_camera_sees(target_turf, site, transport) || !transport.target_valid(src, site.id, target_turf))
+		if(!transport || !site || !site_camera_sees(target_turf, site) || !transport.target_valid(src, site.id, target_turf))
 			to_chat(operator, span_warning("Выберите свободную видимую площадку на выбранном объекте."))
 			return
 		cancel_click_order()
@@ -110,10 +110,11 @@
 		update_order_displays()
 
 /// Only allied droids physically present on this site can illuminate a landing tile.
-/obj/machinery/overmap_droid_relay/proc/site_camera_sees(turf/tile, datum/stationtrauma_overmap_site/space/site, obj/machinery/relay_transport/transport)
-	if(!camera_sees(tile) || !transport.turf_at_site(site, tile))
+/obj/machinery/overmap_droid_relay/proc/site_camera_sees(turf/tile, datum/stationtrauma_overmap_site/space/site)
+	var/datum/overmap/site_territory/territory = site?.get_territory()
+	if(!camera_sees(tile) || !territory?.contains(tile))
 		return FALSE
 	for(var/mob/living/basic/relay_droid/unit as anything in droids)
-		if(droid_sees(unit, tile, tile) && transport.turf_at_site(site, get_turf(unit)))
+		if(droid_sees(unit, tile, tile) && territory.contains(get_turf(unit)))
 			return TRUE
 	return FALSE

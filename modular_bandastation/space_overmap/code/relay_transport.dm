@@ -46,11 +46,10 @@
 		if(hull.relocating || hull.approach_started || hull.jump_target || hull.ship_docking)
 			return null
 	var/datum/stationtrauma_overmap_site/space/site = navigation.sector?.sites[site_id]
-	if(QDELETED(site) || site.failed || site.host || istype(site, /datum/stationtrauma_overmap_site/space/distress) \
+	if(QDELETED(site) || site.failed || site.host || istype(site, /datum/stationtrauma_overmap_site/space/docking_target) || istype(site, /datum/stationtrauma_overmap_site/space/distress) \
 		|| !navigation.knows_site(site) || !navigation.in_arrival_range(site))
 		return null
-	if(site.ruin_id || site.awaits_map() || istype(site, /datum/stationtrauma_overmap_site/space/planet) \
-		|| (site.physical_docking && !QDELETED(site.berth) && is_station_level(site.berth.z)) || relay_mapped_area(site))
+	if(site.awaits_map() || site.get_territory())
 		return site
 	return null
 
@@ -61,8 +60,7 @@
 	var/datum/stationtrauma_overmap_site/space/site = target_site(relay, site_id)
 	if(!site)
 		return null
-	if(site.awaits_map() && !site.loading_map)
-		INVOKE_ASYNC(site, TYPE_PROC_REF(/datum/stationtrauma_overmap_site/space, load_map))
+	site.request_map()
 	while(site.loading_map)
 		sleep(1 SECONDS)
 		if(target_site(relay, site_id) != site)
@@ -77,113 +75,15 @@
 		if("beacon")
 			destination = beacon?.active_turf(relay)
 		if("random")
-			destination = site.random_drop_turf()
-	return target_site(relay, site_id) == site && !site.loading_map && relay_drop_turf(destination) && turf_at_site(site, destination) ? destination : null
+			destination = site.get_territory()?.random_drop_turf()
+	return target_site(relay, site_id) == site && !site.loading_map && site.get_territory()?.contains(destination) && overmap_drop_turf(destination) ? destination : null
 
 /// Synchronous admission for a physically suitable tile of the selected destination.
 /obj/machinery/relay_transport/proc/target_valid(obj/machinery/overmap_droid_relay/relay, site_id, turf/destination)
-	if(!relay_drop_turf(destination))
+	if(!overmap_drop_turf(destination))
 		return FALSE
 	var/datum/stationtrauma_overmap_site/space/site = target_site(relay, site_id)
-	return !site?.loading_map && turf_at_site(site, destination)
-
-/// Site membership for cameras and recall, independent of range and whether a machine could land here.
-/obj/machinery/relay_transport/proc/turf_at_site(datum/stationtrauma_overmap_site/space/site, turf/tile)
-	if(QDELETED(site) || QDELETED(site.berth) || QDELETED(tile) || site.failed || site.host)
-		return FALSE
-	var/area/tile_area = get_area(tile)
-	if(!tile_area || istype(tile_area, /area/shuttle))
-		return FALSE
-	if(site.physical_docking && is_station_level(site.berth.z))
-		return is_station_level(tile.z) && tile_area == GLOB.areas_by_type[tile_area.type] && (tile_area.type in GLOB.the_station_areas)
-	var/list/bounds = relay_drop_bounds(site)
-	if(bounds)
-		return tile.x >= bounds[MAP_MINX] && tile.x <= bounds[MAP_MAXX] && tile.y >= bounds[MAP_MINY] && tile.y <= bounds[MAP_MAXY] \
-			&& tile.z >= bounds[MAP_MINZ] && tile.z <= bounds[MAP_MAXZ]
-	return tile.z == site.berth.z && tile_area == relay_mapped_area(site)
-
-/// Find random open ground inside the station's registered areas or inside a finite destination.
-/datum/stationtrauma_overmap_site/space/proc/random_drop_turf()
-	if(physical_docking && is_station_level(berth.z))
-		var/list/station_levels = shuffle(SSmapping.levels_by_trait(ZTRAIT_STATION))
-		for(var/area_type in shuffle(GLOB.the_station_areas))
-			var/area/station/area = GLOB.areas_by_type[area_type]
-			if(QDELETED(area) || (area.area_flags & (NOTELEPORT | LOCAL_TELEPORT)))
-				continue
-			for(var/level in station_levels)
-				var/turf/tile = pick_relay_drop_turf(area.get_turfs_by_zlevel(level))
-				if(tile)
-					return tile
-		return null
-	var/list/bounds = relay_drop_bounds(src)
-	if(bounds)
-		var/surface = bounds[MAP_MAXZ]
-		return pick_relay_drop_turf(block(bounds[MAP_MINX], bounds[MAP_MINY], surface, bounds[MAP_MAXX], bounds[MAP_MAXY], surface))
-	var/area/mapped_site = relay_mapped_area(src)
-	return mapped_site ? pick_relay_drop_turf(mapped_site.get_turfs_by_zlevel(berth.z)) : null
-
-/// Registered map footprint of a generated planet or a placed ruin.
-/proc/relay_drop_bounds(datum/stationtrauma_overmap_site/space/site)
-	var/level = site.berth.z
-	var/datum/stationtrauma_overmap_site/space/planet/planet = site
-	if(istype(planet))
-		var/width = planet.surface_width
-		var/min_x = round((world.maxx - width) / 2) + 1
-		var/min_y = round((world.maxy - width) / 2) + 1
-		var/min_z = SSmapping.level_trait(level, ZTRAIT_DOWN) ? level - 1 : level
-		return list(min_x, min_y, min_z, min_x + width - 1, min_y + width - 1, level)
-	if(!site.ruin_id)
-		return null
-	for(var/turf/origin as anything in SSmapping.active_ruins)
-		if(origin.z != level)
-			continue
-		var/datum/map_template/ruin/template = SSmapping.active_ruins[origin]
-		if(template.id == site.ruin_id)
-			return list(origin.x, origin.y, level, origin.x + template.width - 1, origin.y + template.height - 1, level)
-	return null
-
-/// Authored destinations with their own areas rather than a generated footprint.
-/proc/relay_mapped_area(datum/stationtrauma_overmap_site/space/site)
-	if(QDELETED(site.berth))
-		return null
-	if(site.physical_docking)
-		for(var/area_type in subtypesof(/area/stationtrauma_trade_outpost))
-			var/area/area = GLOB.areas_by_type[area_type]
-			if(length(area?.get_turfs_by_zlevel(site.berth.z)))
-				return area
-		return null
-	switch(site.approach_scene)
-		if("cargo")
-			return GLOB.areas_by_type[/area/stationtrauma_space_site/cargo]
-		if("asteroids")
-			return GLOB.areas_by_type[/area/stationtrauma_space_site/asteroid]
-	return null
-
-/// Pick a free tile in a known footprint without copying native area turf lists.
-/proc/pick_relay_drop_turf(list/tiles)
-	var/count = length(tiles)
-	if(!count)
-		return null
-	var/offset = rand(0, count - 1)
-	for(var/index in 0 to count - 1)
-		var/turf/tile = tiles[(offset + index) % count + 1]
-		if(relay_drop_turf(tile))
-			return tile
-		CHECK_TICK
-		// An area can change its cached turf list while the scan yields.
-		if(length(tiles) != count)
-			return null
-	return null
-
-/// Common terrain and area restrictions for remote insertion, including physical capsules.
-/proc/relay_drop_turf(turf/tile, atom/movable/ignore_pod, exclude_mobs = FALSE)
-	if(QDELETED(tile) || !isopenturf(tile) || isspaceturf(tile) || isopenspaceturf(tile) || islava(tile) || ischasm(tile) \
-		|| tile.is_transition_turf() || HAS_TRAIT(tile, TRAIT_NO_TELEPORT) || HAS_TRAIT(tile, TRAIT_AI_AVOID_TURF))
-		return FALSE
-	var/area/tile_area = get_area(tile)
-	return tile_area && !istype(tile_area, /area/shuttle) && !(tile_area.area_flags & (NOTELEPORT | LOCAL_TELEPORT)) \
-		&& !(locate(/obj/effect/pod_landingzone/relay_payload) in tile) \
-		&& !tile.is_blocked_turf(exclude_mobs = exclude_mobs, ignore_atoms = ignore_pod ? list(ignore_pod) : null)
+	return site && !site.loading_map && site.get_territory()?.contains(destination)
 
 /// Dispatch one body pre-admitted by the relay to its destination.
 /obj/machinery/relay_transport/proc/deploy(mob/living/basic/relay_droid/unit, turf/destination)
@@ -204,7 +104,7 @@
 	return do_teleport(unit, destination)
 
 /obj/machinery/relay_transport/pod/deploy(mob/living/basic/relay_droid/unit, turf/destination)
-	if(QDELETED(src) || QDELETED(unit) || unit.stat == DEAD || unit.in_transit || !relay_drop_turf(destination))
+	if(QDELETED(src) || QDELETED(unit) || unit.stat == DEAD || unit.in_transit || !overmap_drop_turf(destination))
 		return FALSE
 	var/atom/source_location = unit.loc
 	var/turf/origin = get_turf(unit)
@@ -212,6 +112,7 @@
 		return FALSE
 	var/obj/structure/closet/supplypod/podspawn/relay_payload/pod = new
 	pod.origin = origin
+	pod.destination = destination
 	pod.ship_ref = WEAKREF(SSshuttle.get_containing_shuttle(src))
 	unit.in_transit = TRUE
 	if(!unit.forceMove(pod) || unit.loc != pod)
@@ -236,6 +137,8 @@
 	pod_flags = FIRST_SOUNDS
 	/// Safe original turf used if the landing zone is lost before the capsule arrives.
 	var/turf/origin
+	/// Precise delivery tile authorized by the transport at launch.
+	var/turf/destination
 	/// Ship that dispatched the capsule, used to recover its payload even after the ship moves.
 	var/datum/weakref/ship_ref
 	/// The transport committed the launch and released the source chassis.
@@ -249,7 +152,9 @@
 
 /obj/structure/closet/supplypod/podspawn/relay_payload/open_pod(atom/movable/holder, broken = FALSE, forced = FALSE)
 	if(!broken && !opened)
-		if(!relay_drop_turf(get_turf(src), src, exclude_mobs = TRUE))
+		var/mob/living/basic/relay_droid/unit = locate() in contents
+		var/datum/stationtrauma_overmap_site/space/site = unit?.site_ref?.resolve()
+		if(get_turf(src) != destination || !site?.get_territory()?.contains(destination) || !overmap_drop_turf(destination, src, exclude_mobs = TRUE))
 			qdel(src)
 			return
 		delivering = TRUE
@@ -286,6 +191,7 @@
 		if(onboard_relay && unit.loc == return_turf)
 			relay.stow_unit(unit)
 	origin = null
+	destination = null
 	ship_ref = null
 	return ..()
 

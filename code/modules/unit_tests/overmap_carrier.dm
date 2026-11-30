@@ -160,7 +160,7 @@
 	helm.connect_to_shuttle(FALSE, ship)
 	TEST_ASSERT(navigation.scan_sector(), "The real active sensor must scan nearby registered hulls")
 	TEST_ASSERT(navigation.knows_site(site), "A fresh carrier observation must reveal its hosted berth")
-	var/list/observation = navigation.ship_observations[host_ship.shuttle_id]
+	var/list/observation = navigation.observer.ship_observations[host_ship.shuttle_id]
 	TEST_ASSERT_NOTNULL(observation, "The active scan must record the host itself")
 	host_navigation.motion.pos_x += 400
 	host_navigation.sync_carrier()
@@ -191,7 +191,7 @@
 	TEST_ASSERT(!clearance_data["canRequest"] && !helm_data["can_dock"], "Expired controls must not permit requests or native docking")
 	host_navigation.motion.pos_x = 12
 	host_navigation.sync_carrier()
-	navigation.observe_ships(navigation.sensor_range)
+	navigation.observer.observe_ships(navigation.sensor_range)
 	TEST_ASSERT(approve_guest(), "A fresh observation and the carrier's command approval must authorize the guest")
 	TEST_ASSERT(navigation.dock(instant = TRUE), "The approved guest must perform real native docking. Status: [navigation.status]")
 	var/obj/docking_port/stationary/stationtrauma_space_site/standard/berth = bay.active_berth
@@ -269,7 +269,7 @@
 	traveller.forceMove(get_turf(operator))
 	loose_item.forceMove(get_turf(operator))
 	navigation.stop()
-	navigation.observe_ships(navigation.sensor_range)
+	navigation.observer.observe_ships(navigation.sensor_range)
 	TEST_ASSERT(approve_guest(), "The departed guest must request a fresh approval from the relocated carrier")
 	TEST_ASSERT(navigation.dock(instant = TRUE), "The child must be able to dock again at the rotated carrier berth. Status: [navigation.status]")
 	TEST_ASSERT_EQUAL(navigation.carrier_host(), host_navigation, "Returning must restore the real carrier relation")
@@ -309,7 +309,7 @@
 	TEST_ASSERT_NULL(foreign_site.berth_reservation, "A rejected foreign response must not reserve that berth")
 	TEST_ASSERT(navigation.cancel_station_docking(), "The unrelated pilot request must remain independently cancellable")
 
-	navigation.observe_ships(navigation.sensor_range)
+	navigation.observer.observe_ships(navigation.sensor_range)
 	TEST_ASSERT(navigation.select_site(site.docking_target.id), "The pilot can select the detected carrier")
 	TEST_ASSERT(navigation.request_station_docking(site.docking_target.id), "The carrier console must receive a request for its own target")
 	request = navigation.get_station_docking_request()
@@ -332,7 +332,7 @@
 	return ..()
 
 /datum/unit_test/overmap_carrier/sector_transfer/Run()
-	navigation.observe_ships(navigation.sensor_range)
+	navigation.observer.observe_ships(navigation.sensor_range)
 	TEST_ASSERT(approve_guest(), "The transfer fixture must grant the first real docking request")
 	var/datum/overmap/docking_request/origin_request = navigation.get_station_docking_request()
 	var/origin_token = origin_request.token
@@ -356,10 +356,11 @@
 	var/turf/physical_host = get_turf(host_ship)
 	var/turf/physical_guest = get_turf(ship)
 	var/turf/physical_slot = get_turf(bay)
-	var/datum/stationtrauma_overmap/space/radar_test_target/observer = allocate(__IMPLIED_TYPE__)
-	TEST_ASSERT(carrier_sector.register("jump-observer", observer), "A local observer should register in the departure sector")
-	observer.motion.pos_x = host_navigation.motion.pos_x
-	observer.motion.pos_y = host_navigation.motion.pos_y
+	var/datum/stationtrauma_overmap/space/radar_test_target/witness = allocate(__IMPLIED_TYPE__)
+	TEST_ASSERT(carrier_sector.register("jump-observer", witness), "A local observer should register in the departure sector")
+	witness.motion.pos_x = host_navigation.motion.pos_x
+	witness.motion.pos_y = host_navigation.motion.pos_y
+	var/datum/overmap/observer/observer = witness.observer
 	observer.observe_ships(host_navigation.sensor_range, passive = TRUE)
 	TEST_ASSERT(observer.ship_observations[host_ship.shuttle_id] && observer.ship_observations[ship.shuttle_id], "The observer must see both hulls before the jump")
 	TEST_ASSERT(host_navigation.request_jump(destination_sector.id), "A carrier with a fully moored child and a charged native drive must begin its normal jump")
@@ -442,12 +443,12 @@
 	TEST_ASSERT_EQUAL(traffic.traffic_sector(), destination_sector, "The same physical traffic console must follow its carrier's new sector")
 	TEST_ASSERT(navigation.depart(instant = TRUE), "The carried child must still be able to depart after the sector transfer")
 	navigation.stop()
-	navigation.observe_ships(navigation.sensor_range)
+	navigation.observer.observe_ships(navigation.sensor_range)
 	TEST_ASSERT(approve_guest(origin_token) && navigation.dock(instant = TRUE), "The child must be able to request and physically return in the new sector")
 
 /** Remove a real carrier owner while preserving the guest's occupied native berth for either cleanup path. */
 /datum/unit_test/overmap_carrier/proc/orphan_guest()
-	navigation.observe_ships(navigation.sensor_range)
+	navigation.observer.observe_ships(navigation.sensor_range)
 	TEST_ASSERT(approve_guest() && navigation.dock(instant = TRUE), "The orphan fixture must start with a genuinely moored guest")
 	var/obj/docking_port/stationary/stationtrauma_space_site/standard/berth = bay.active_berth
 	var/datum/stationtrauma_dock_gangway/gangway = berth.gangways[1]
@@ -506,7 +507,7 @@
 	return ..()
 
 /datum/unit_test/overmap_carrier/blocked_receiving_route/Run()
-	navigation.observe_ships(navigation.sensor_range)
+	navigation.observer.observe_ships(navigation.sensor_range)
 	TEST_ASSERT(approve_guest() && navigation.dock(instant = TRUE), "The receiving-route fixture must start with a genuinely moored guest")
 	var/datum/stationtrauma_dock_gangway/gangway = hatch.gangway
 	var/deadline = world.time + 5 SECONDS

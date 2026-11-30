@@ -27,8 +27,8 @@
 	var/list/numbers = list()
 	if(!available_for_ship_docking())
 		return numbers
-	for(var/id in ship_observations)
-		var/list/contact = ship_observations[id]
+	for(var/id in observer.ship_observations)
+		var/list/contact = observer.ship_observations[id]
 		if(world.time - contact["seen"] < ST_NAV_SHIP_MEMORY && can_join_ship(sector.ships[id]))
 			numbers += contact["id"]
 	return numbers
@@ -46,7 +46,7 @@
 	var/datum/stationtrauma_overmap/space/sender = incoming_ship_request()
 	if(!sender)
 		return null
-	var/list/contact = ship_observations[sender.vessel.shuttle_id]
+	var/list/contact = observer.ship_observations[sender.vessel.shuttle_id]
 	return list("token" = docking_request_sequence, "contact" = contact?["id"])
 
 /** Only an unexpired crew-local contact may address another vessel; native IDs never leave the server. */
@@ -57,8 +57,8 @@
 		status = "Запрос не передан: подождите перед повторным запросом на стыковку"
 		return FALSE
 	var/datum/stationtrauma_overmap/space/other
-	for(var/id in ship_observations)
-		var/list/contact = ship_observations[id]
+	for(var/id in observer.ship_observations)
+		var/list/contact = observer.ship_observations[id]
 		if(contact["id"] == number && world.time - contact["seen"] < ST_NAV_SHIP_MEMORY)
 			other = sector.ships[id]
 			break
@@ -74,7 +74,7 @@
 	other.docking_request_revision = control_revision
 	other.docking_request_until = world.time + ST_SPACE_DOCK_REQUEST_TIME
 	other.docking_request_sequence++
-	other.record_ship_observation(vessel.shuttle_id, src, "signal")
+	other.observer.record_ship_observation(vessel.shuttle_id, src, "signal")
 	other.navigation_notice("Получен запрос на стыковку. Подтвердите или отклоните его на навигационной консоли.")
 	// Audible across the bridge, so nobody has to watch the console to notice a request.
 	for(var/area/ship_area as anything in other.vessel.shuttle_areas)

@@ -19,8 +19,8 @@
 	. = list()
 	if(!available_for_ship_docking())
 		return
-	for(var/id in ship_observations)
-		var/list/contact = ship_sensor_observation(id)
+	for(var/id in observer.ship_observations)
+		var/list/contact = observer.ship_sensor_observation(id)
 		if(contact && !boarding_problem(sector.ships[id]))
 			. += contact["id"]
 
@@ -28,8 +28,8 @@
 	if(!ISINTEGER(number) || number < 1 || !available_for_ship_docking())
 		return FALSE
 	var/datum/stationtrauma_overmap/space/defender
-	for(var/id in ship_observations)
-		var/list/contact = ship_sensor_observation(id)
+	for(var/id in observer.ship_observations)
+		var/list/contact = observer.ship_sensor_observation(id)
 		if(contact && contact["id"] == number)
 			defender = sector.ships[id]
 			break
@@ -116,7 +116,7 @@
 	if(!defender)
 		return
 	defender.boarding_attempt = src
-	defender.record_ship_observation(attacker.vessel.shuttle_id, attacker, "signal")
+	defender.observer.record_ship_observation(attacker.vessel.shuttle_id, attacker, "signal")
 	defender.navigation_notice("ВНИМАНИЕ. Начата принудительная стыковка. До захвата [ST_BOARDING_TIME / (1 SECONDS)] с. Разгон выше [ST_BOARDING_SPEED] км/с сорвёт абордаж.", 'sound/effects/siren.ogg')
 	attacker.navigation_notice("Начат абордаж. Удерживайте оба борта в зоне захвата.")
 

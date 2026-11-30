@@ -325,7 +325,7 @@
 			if(stages[chunk] < SURFACE_CHUNK_DONE)
 				return chunk
 		ruins_pending = FALSE
-		SEND_GLOBAL_SIGNAL(COMSIG_GLOB_EXPEDITION_SITE_LOADED, planet)
+		SEND_GLOBAL_SIGNAL(COMSIG_GLOB_EXPEDITION_RUINS_RESOLVED, planet)
 	return null
 
 /// The next chunk of the rest of the planet, outwards from the first pad, or null once it all stands

@@ -18,8 +18,8 @@
 			continue
 		var/datum/weakref/key = WEAKREF(worm)
 		var/list/signature = list("kind" = "worm", "name" = "Космический глист", "dead" = worm.health <= 0)
-		found += record_contact_observation(key, worm.pos_x, worm.pos_y, mode, fauna = signature)
-		if(biosignature_waypoint && !selected_destination && ship_observations[key]["id"] == selected_biosignature)
+		found += observer.record_contact_observation(key, worm.pos_x, worm.pos_y, mode, fauna = signature)
+		if(biosignature_waypoint && !selected_destination && observer.ship_observations[key]["id"] == selected_biosignature)
 			biosignature_waypoint.pos_x = worm.pos_x
 			biosignature_waypoint.pos_y = worm.pos_y
 			if(autopilot && length(autopilot_path))
@@ -31,7 +31,7 @@
 			if(!loss.has_casualty(person))
 				continue
 			var/list/signature = list("kind" = "human", "name" = "Человек за бортом", "dead" = person.stat == DEAD)
-			found += record_contact_observation(WEAKREF(person), loss.pos_x, loss.pos_y, mode, fauna = signature)
+			found += observer.record_contact_observation(WEAKREF(person), loss.pos_x, loss.pos_y, mode, fauna = signature)
 	return found
 
 /** The helm uses the normal engine and manoeuvre interlocks for a sonar approach. */
@@ -43,8 +43,8 @@
 	var/datum/stationtrauma_overmap_sector/space/here = sector
 	if(!here || !isnum(number) || !can_approach_biosignature())
 		return FALSE
-	for(var/datum/weakref/key in ship_observations)
-		var/list/record = ship_sensor_observation(key)
+	for(var/datum/weakref/key in observer.ship_observations)
+		var/list/record = observer.ship_sensor_observation(key)
 		if(!record || record["id"] != number || !record["fauna"])
 			continue
 		var/datum/source = key.resolve()
@@ -87,7 +87,7 @@
 /datum/stationtrauma_overmap/space/proc/report_rescue_bearing(datum/stationtrauma_overmap_site/space/distress/casualty/rescue, announce = TRUE)
 	if(!istype(rescue))
 		return
-	var/list/observation = ship_sensor_observation(rescue.person_ref)
+	var/list/observation = observer.ship_sensor_observation(rescue.person_ref)
 	rescue_bearing = observation ? list("contact_id" = observation["id"]) : null
 	var/turf/target = rescue.rescue_turf()
 	if(!target || !observation)
@@ -138,7 +138,7 @@
 	var/datum/stationtrauma_overmap_site/space/distress/casualty/rescue = local_rescue_site()
 	if(!rescue)
 		return null
-	var/list/observation = ship_sensor_observation(rescue.person_ref)
+	var/list/observation = observer.ship_sensor_observation(rescue.person_ref)
 	return observation?["id"] == rescue_bearing["contact_id"] ? rescue_bearing : null
 
 /datum/stationtrauma_overmap/space/flight_destination()

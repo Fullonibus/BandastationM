@@ -49,7 +49,7 @@
 
 /** Place a reserved ruin and its approaches on this sector's chart. */
 /datum/stationtrauma_overmap_sector/space/proc/chart_ruin(index, key, datum/map_template/ruin/template, chart_name)
-	var/datum/stationtrauma_overmap_site/space/site = new
+	var/datum/stationtrauma_overmap_site/space/ruin/site = new
 	// prefixed: site IDs stay unique across systems, which share research markers and contracts
 	site.id = "[id]_expedition_[index]"
 	site.name = chart_name
@@ -79,7 +79,10 @@
 		return FALSE
 	stationtrauma_space_vacuum(level.z_value)
 	var/list/ruin_tiles = block(origin, locate(origin.x + placed.width - 1, origin.y + placed.height - 1, origin.z))
-	return berth_beside(site, level, ruin_tiles, placed.id)
+	if(!berth_beside(site, level, ruin_tiles, placed.id))
+		return FALSE
+	site.territory = new(level.z_value, list(origin.x, origin.y, origin.z, origin.x + placed.width - 1, origin.y + placed.height - 1, origin.z))
+	return TRUE
 
 /**
  * Berths an approach beside the structure standing on [ruin_tiles] of [level]: level with the entrance airlock that

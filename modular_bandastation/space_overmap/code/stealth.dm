@@ -155,7 +155,7 @@
 	if(cloak_requested || world.time < ready_at || hardware_status() != "ready")
 		return FALSE
 	var/obj/docking_port/mobile/stationtrauma_space/hull = vessel_ref.resolve()
-	if(hull.get_navigation()?.quiet_phase)
+	if(hull.get_navigation()?.quiet_running.phase)
 		return FALSE
 	for(var/obj/machinery/computer/stationtrauma_stealth/device as anything in hull.stealth_devices)
 		if(device.cloak_requested)
@@ -259,7 +259,7 @@
 
 /datum/stationtrauma_overmap/space/proc/reveal_weapon_discharge(weapon = TRUE)
 	if(weapon)
-		radar_shot_until = world.time + ST_RADAR_ACTIVE_FIX
+		signature.radar_shot_until = world.time + ST_RADAR_ACTIVE_FIX
 	for(var/obj/machinery/computer/stationtrauma_stealth/device as anything in vessel.stealth_devices)
 		if(!device.admin_cloak)
 			device.disable_cloak()
@@ -269,14 +269,15 @@
 	if(absolute)
 		sector?.purge_sensor_traces(vessel_id, src)
 		return
-	for(var/id in sector?.ships)
-		var/datum/stationtrauma_overmap/space/pilot = sector.ships[id]
-		if(!istype(pilot))
-			continue
-		if(pilot.ship_observations[vessel_id])
-			pilot.invalidate_console_snapshot()
-		if(pilot.radar_lock_id == vessel_id)
-			pilot.update_radar_lock()
-	var/datum/stationtrauma_overmap_sector/space/home/home = sector
-	if(istype(home) && home.station_radar?.ship_observations[vessel_id])
-		home.invalidate_station_radar_chart()
+	for(var/datum/overmap/observer/receiver as anything in sector?.get_observers())
+		receiver.visibility_changed(vessel_id)
+
+/datum/overmap/observer/proc/visibility_changed(id)
+	if(ship_observations[id])
+		chart_changed()
+
+/datum/overmap/observer/ship/visibility_changed(id)
+	..()
+	var/datum/stationtrauma_overmap/space/ship = navigation
+	if(ship.radar_lock_id == id)
+		ship.update_radar_lock()

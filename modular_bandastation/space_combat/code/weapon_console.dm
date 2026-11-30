@@ -32,7 +32,7 @@
 	if(QDELETED(map))
 		return FALSE
 	var/datum/stationtrauma_overmap_sector/space/sector = map.sector
-	if(length(sector?.kinetic_shots) || length(sector?.kinetic_impacts) || map.active_radar_enabled || map.next_scan > world.time)
+	if(length(sector?.kinetic_shots) || length(sector?.kinetic_impacts) || map.observer.active_radar_enabled || map.observer.next_scan > world.time)
 		return TRUE
 	if(map.helm_engaged || map.motion.speed > ST_NAV_STOPPED_SPEED || map.preparing || map.relocating \
 		|| map.approach_started || map.jump_target || map.ship_docking)
@@ -81,7 +81,7 @@
 	data["own_outline"] = hull.radar_hull_outline()
 	var/can_control = can_control_weapons(user)
 	data["can_control"] = can_control
-	data["scan_ready"] = can_control && map.can_toggle_active_radar()
+	data["scan_ready"] = can_control && map.observer.can_toggle_active_radar()
 	var/list/weapons = list()
 	var/list/muzzle_flashes = list()
 	for(var/obj/machinery/stationtrauma_autocannon/gun as anything in hull.ship_autocannons)
@@ -141,7 +141,7 @@
 		if("radar_unlock")
 			return map.clear_radar_lock()
 		if("scan")
-			return map.toggle_active_radar()
+			return map.observer.toggle_active_radar()
 		if("fire")
 			var/aim_x = params["x"]
 			var/aim_y = params["y"]

@@ -288,7 +288,7 @@
 	stamp_surface_test_floor(parent_probe, parent_records[parent_probe], "carrier")
 	TEST_ASSERT(isshuttleturf(parent_probe), "The newly constructed parent deck must have a real native boundary before navigation refreshes it")
 	balance_surface_test_air(ship.return_turfs() + host_ship.return_turfs())
-	navigation.observe_ships(navigation.sensor_range)
+	navigation.observer.observe_ships(navigation.sensor_range)
 	TEST_ASSERT(approve_guest() && navigation.dock(instant = TRUE), "The guest must perform real native docking above the carrier's own solid deck")
 	TEST_ASSERT(host_ship.has_docking_layer(parent_probe), "Real docking must recognize the newly built parent floor without a test-only registry refresh")
 	var/datum/stationtrauma_dock_gangway/gangway = hatch.gangway

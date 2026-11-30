@@ -146,13 +146,15 @@
 	return !!generator
 
 /** Build the surface once; subsequent landings only move the vessel onto the retained native berth. */
-/datum/stationtrauma_overmap_site/space/planet/load_map()
-	if(!generator || loading_map)
-		return
-	loading_map = TRUE
-	failed = !build_surface()
+/datum/stationtrauma_overmap_site/space/planet/build_map()
+	. = build_surface()
 	QDEL_NULL(generator)
-	loading_map = FALSE
+
+/datum/stationtrauma_overmap_site/space/planet/on_map_loaded()
+	surface_chunks.build_on()
+
+/datum/stationtrauma_overmap_site/space/planet/ruins_ready()
+	return ..() && !surface_chunks?.ruins_pending
 
 /datum/stationtrauma_overmap_site/space/planet/Destroy()
 	QDEL_NULL(surface_chunks)
@@ -233,6 +235,7 @@
 			pad.name = "Посадочная площадка экспедиции [length(ports) + 1]"
 		ports += pad
 	berth = ports[1]
+	territory = new(level.z_value, list(bottom.x, bottom.y, caves ? caves.z_value : level.z_value, bottom.x + generator.width - 1, bottom.y + generator.width - 1, level.z_value))
 	for(var/index in 1 to length(pads))
 		var/datum/stationtrauma_overmap_site/space/pad_site = pads[index]
 		if(index < length(ports))
@@ -263,7 +266,6 @@
 	log_mapping("Expedition planet ready: seed [seed], [generator.width]x[generator.width], z [level.z_value], [generation_seconds]s ([jointext(steps, ", ")]), features: [features], modifiers: [jointext(modifier_log, ", ")]")
 	// the surface's builder keeps the generator now
 	generator = null
-	surface_chunks.build_on()
 	return TRUE
 
 /// Most cells a side of the survey schematic has: finer is more to send and nothing more to see

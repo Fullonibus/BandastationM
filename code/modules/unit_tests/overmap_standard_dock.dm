@@ -1,6 +1,7 @@
 /// Purchase and fail deliveries at an isolated station berth using the real dispatch budget and timer checks.
 /datum/unit_test/overmap_shuttle_order_reservation
 	var/obj/docking_port/stationary/stationtrauma_space_station/bay
+	var/obj/docking_port/stationary/stationtrauma_space_station/second_bay
 	var/datum/stationtrauma_overmap_site/space/site
 	var/datum/bank_account/department/account
 	var/test_advance = 0
@@ -8,7 +9,7 @@
 /datum/unit_test/overmap_shuttle_order_reservation/Run()
 	var/list/levels = SSmapping.levels_by_trait(ZTRAIT_STATION)
 	TEST_ASSERT(length(levels), "The dispatch fixture needs a real station level.")
-	var/datum/stationtrauma_overmap_sector/space/sector = allocate(__IMPLIED_TYPE__)
+	var/datum/stationtrauma_overmap_sector/space/home/sector = allocate(__IMPLIED_TYPE__)
 	sector.ready = TRUE
 	bay = allocate(__IMPLIED_TYPE__, locate(16, 16, levels[1]))
 	bay.width = 35
@@ -27,25 +28,38 @@
 	var/mob/living/carbon/human/consistent/operator = allocate(__IMPLIED_TYPE__, run_loc_floor_bottom_left)
 	account = SSeconomy.get_dep_account(ACCOUNT_CAR)
 	TEST_ASSERT_NOTNULL(account, "The station cargo budget must be available.")
-	var/list/offers = sector.shuttle_offers()
-	var/price = sector.shuttle_price("cargo", offers["cargo"])
+	var/list/offers = sector.shuttle_supply.shuttle_offers()
+	var/price = sector.shuttle_supply.shuttle_price("cargo", offers["cargo"])
 	test_advance = max(0, price - account.account_balance)
 	if(test_advance)
 		account.adjust_money(test_advance, "Unit test shuttle dispatch")
 	var/balance = account.account_balance
-	TEST_ASSERT_NULL(sector.order_shuttle(operator, "cargo", site.id, price), "Purchasing a cargo shuttle must reserve the berth.")
+	TEST_ASSERT_NULL(sector.shuttle_supply.order_shuttle(operator, "cargo", site.id, price), "Purchasing a cargo shuttle must reserve the berth.")
 	var/datum/stationtrauma_shuttle_order/order = site.berth_order()
 	TEST_ASSERT(order && order.reservation == site.berth_reservation && !order.reservation.ship, "The order must own the berth before a physical ship exists.")
 	TEST_ASSERT_EQUAL(account.account_balance, balance - price, "The paid order must debit cargo exactly once.")
-	TEST_ASSERT_NOTNULL(sector.order_shuttle(operator, "raven", site.id, 0), "A second delivery must not displace the first claim.")
+	TEST_ASSERT_NOTNULL(sector.shuttle_supply.order_shuttle(operator, "raven", site.id, 0), "A second delivery must not displace the first claim.")
 	site.revoke_berth()
 	TEST_ASSERT(QDELETED(order) && !site.berth_reservation && account.account_balance == balance, "Withdrawing the berth must release the order and refund the exact payment.")
-	TEST_ASSERT_NULL(sector.order_shuttle(operator, "raven", site.id, 0), "The freed berth must accept a new free dispatch.")
+	TEST_ASSERT_NULL(sector.shuttle_supply.order_shuttle(operator, "raven", site.id, 0), "The freed berth must accept a new free dispatch.")
 	order = site.berth_order()
-	TEST_ASSERT(order && !sector.free_raven_dispatch, "The order must hold the free Raven entitlement.")
+	TEST_ASSERT(order && !sector.shuttle_supply.free_raven_dispatch, "The order must hold the free Raven entitlement.")
+	second_bay = allocate(__IMPLIED_TYPE__, locate(48, 16, levels[1]))
+	second_bay.width = bay.width
+	second_bay.height = bay.height
+	second_bay.dwidth = bay.dwidth
+	second_bay.dheight = bay.dheight
+	var/datum/stationtrauma_overmap_site/space/second = allocate(__IMPLIED_TYPE__)
+	second.id = "unit_test_dispatch_second"
+	second.physical_docking = TRUE
+	second.berth = second_bay
+	sector.sites[second.id] = second
+	TEST_ASSERT(second.shuttle_order_dock_status() == "free" && second.fits_shuttle_offer(offers["raven"]), "The second operator must have an independently free compatible dock.")
+	TEST_ASSERT_NOTNULL(sector.shuttle_supply.order_shuttle(operator, "raven", second.id, 0), "The second free quote cannot claim the same Raven at a different dock.")
+	TEST_ASSERT(!second.berth_reservation && site.berth_order() == order && account.account_balance == balance, "The stale free quote must neither debit cargo nor start another delivery.")
 	site.failed = TRUE
 	TEST_ASSERT(!order.deliver(), "A failed destination must abort before loading the ship.")
-	TEST_ASSERT(!site.berth_reservation && sector.free_raven_dispatch && account.account_balance == balance, "The failed free delivery must release the berth and restore the entitlement once.")
+	TEST_ASSERT(!site.berth_reservation && sector.shuttle_supply.free_raven_dispatch && account.account_balance == balance, "The failed free delivery must release the berth and restore the entitlement once.")
 
 /datum/unit_test/overmap_shuttle_order_reservation/Destroy()
 	qdel(site?.berth_order())
@@ -53,10 +67,71 @@
 		account.adjust_money(-test_advance, "Unit test shuttle dispatch")
 	if(bay)
 		qdel(bay, force = TRUE)
+	qdel(second_bay, force = TRUE)
 	account = null
 	site = null
 	bay = null
 	return ..()
+
+/// Load an ordered cargo hull from its DMM, then reject physical arrival at an obstructed station berth.
+/datum/unit_test/overmap_shuttle_order_paid_rollback
+	var/datum/stationtrauma_overmap_sector/space/home/home_sector
+	var/datum/stationtrauma_overmap_site/space/site
+	var/obj/docking_port/stationary/stationtrauma_space_station/bay
+	var/obj/docking_port/mobile/stationtrauma_space/rejected
+	var/rejected_id
+	var/datum/bank_account/department/account
+	var/advance = 0
+
+/datum/unit_test/overmap_shuttle_order_paid_rollback/Destroy()
+	if(home_sector?.sites[site?.id] == site && site)
+		home_sector.sites -= site.id
+	qdel(site?.berth_order())
+	qdel(bay, force = TRUE)
+	if(advance)
+		account.adjust_money(-advance, "Unit test shuttle dispatch")
+	return ..()
+
+/datum/unit_test/overmap_shuttle_order_paid_rollback/proc/claim_released(datum/overmap/berth_reservation/claim)
+	SIGNAL_HANDLER
+	rejected = claim.ship?.vessel
+	rejected_id = rejected?.shuttle_id
+
+/datum/unit_test/overmap_shuttle_order_paid_rollback/Run()
+	if(!SSmapping.current_map.space_overmap)
+		return
+	home_sector = SSovermap.get_sector("epsilon_eridani")
+	TEST_ASSERT(home_sector?.ready, "The real catalog assigns cargo_s to the mapped home sector.")
+	var/list/levels = SSmapping.levels_by_trait(ZTRAIT_STATION)
+	bay = allocate(__IMPLIED_TYPE__, locate(48, 48, levels[1]))
+	bay.width = 7
+	bay.dwidth = 3
+	bay.height = 15
+	bay.dheight = 6
+	site = allocate(__IMPLIED_TYPE__)
+	site.id = "unit_test_paid_rollback"
+	site.physical_docking = TRUE
+	site.berth = bay
+	home_sector.sites[site.id] = site
+	account = SSeconomy.get_dep_account(ACCOUNT_CAR)
+	var/list/offers = home_sector.shuttle_supply.shuttle_offers()
+	var/price = home_sector.shuttle_supply.shuttle_price("cargo", offers["cargo"])
+	advance = max(0, price - account.account_balance)
+	if(advance)
+		account.adjust_money(advance, "Unit test shuttle dispatch")
+	var/balance = account.account_balance
+	var/fleet = length(SSovermap.get_ships())
+	var/mob/living/carbon/human/consistent/operator = allocate(__IMPLIED_TYPE__, run_loc_floor_bottom_left)
+	TEST_ASSERT_NULL(home_sector.shuttle_supply.order_shuttle(operator, "cargo", site.id, price), "The payable cargo dispatch must reserve the physical berth.")
+	var/datum/stationtrauma_shuttle_order/order = site.berth_order()
+	var/datum/overmap/berth_reservation/claim = site.berth_reservation
+	RegisterSignal(claim, COMSIG_QDELETING, PROC_REF(claim_released))
+	TEST_ASSERT_EQUAL(account.account_balance, balance - price, "The order must have been paid before the blocker arrives.")
+	var/obj/item/blocker = allocate(/obj/item, get_turf(bay))
+	TEST_ASSERT(!order.deliver(), "The native hull must reject the obstruction which appeared after checkout.")
+	TEST_ASSERT(rejected_id && QDELETED(rejected) && QDELETED(order) && QDELETED(claim), "The loaded physical hull and the exact transferred claim must be discarded.")
+	TEST_ASSERT(!(rejected in SSshuttle.mobile_docking_ports) && !home_sector.get_ship(rejected_id) && length(SSovermap.get_ships()) == fleet, "Neither the native registry nor the public fleet may keep the rejected copy.")
+	TEST_ASSERT(!site.berth_reservation && account.account_balance == balance && get_turf(blocker) == get_turf(bay), "Physical rollback must refund exactly once, release the site and preserve the obstacle.")
 
 /// Station floor for the dock fixture without replacing a map's registered area.
 /area/stationtrauma_space_site/unit_test_standard_dock

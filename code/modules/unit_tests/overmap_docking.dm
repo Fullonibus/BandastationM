@@ -628,6 +628,13 @@
 	TEST_ASSERT_EQUAL(hull_area.space_bluespace_opacity(), 0, "The tunnel must disappear after the fade")
 
 /// Exercise one landing and launch at a cardinally rotated berth through native movement.
+/datum/unit_test/overmap_docking/planet_flight_picture
+	var/obj/docking_port/stationary/planet_berth
+
+/datum/unit_test/overmap_docking/planet_flight_picture/Destroy()
+	qdel(planet_berth, force = TRUE)
+	return ..()
+
 /datum/unit_test/overmap_docking/planet_flight_picture/Run()
 	var/datum/landing_view_piece/sample = allocate(/datum/landing_view_piece)
 	sample.scale.mark(0, 1).mark(10, 1).mark(11, 2)
@@ -652,11 +659,13 @@
 	var/datum/stationtrauma_overmap_site/space/planet/lava/planet = allocate(/datum/stationtrauma_overmap_site/space/planet/lava)
 	site.pad_parent = planet
 	planet.id = "unit_test_planet"
+	// The planet itself must be off the flight level even though the rotated child pad uses the fixture bay.
+	planet_berth = new(run_loc_floor_top_right)
+	planet.berth = planet_berth
 	TEST_ASSERT(navigation.set_engines_running(TRUE), "The fixture needs main propulsion to land")
 	navigation.motion.pos_x = site.pos_x + 150
 	TEST_ASSERT(!navigation.can_dock(site, navigation.control_revision), "A planet must not be landed on before this ship has surveyed it")
-	var/datum/stationtrauma_planet_survey/survey = new(navigation, planet)
-	LAZYSET(navigation.planet_surveys, planet.id, survey)
+	var/datum/overmap/planet_survey/survey = ship.overmap_ship.get_planet_survey(planet, begin = TRUE)
 	// covered and mapped long enough ago; never zero, which reads as not covered
 	survey.covered_at = (world.time - 3 MINUTES) || -1
 	TEST_ASSERT(navigation.can_dock(site, navigation.control_revision), "A landing must be available on the helm ring")
@@ -786,12 +795,12 @@
 
 	var/datum/stationtrauma_overmap_site/space/planet/lava/planet = allocate(/datum/stationtrauma_overmap_site/space/planet/lava)
 	planet.id = "unit_test_survey"
+	planet.berth = bay
 	planet.pos_x = navigation.motion.pos_x
 	planet.pos_y = navigation.motion.pos_y
 	navigation.sites[planet.id] = planet
 	TEST_ASSERT_EQUAL(navigation.survey_target(), planet, "A stopped ship beside a charted planet must be able to survey it")
-	var/datum/stationtrauma_planet_survey/survey = new(navigation, planet)
-	LAZYSET(navigation.planet_surveys, planet.id, survey)
+	var/datum/overmap/planet_survey/survey = ship.overmap_ship.get_planet_survey(planet, begin = TRUE)
 	TEST_ASSERT(survey.launch(0, 0, 0.5, FALSE), "The launcher must fire")
 	TEST_ASSERT(!survey.launch(0, 0, 0.5, FALSE), "The launcher must reload between probes")
 	// one probe on each axis and each octant reads the whole sphere
@@ -811,7 +820,7 @@
 	TEST_ASSERT(survey.mapped(), "Mapping must finish once its time has passed on a built planet")
 
 	// a ship has only so many probes for a planet
-	var/datum/stationtrauma_planet_survey/spent = new(navigation, planet)
+	var/datum/overmap/planet_survey/spent = new(ship.overmap_ship, planet)
 	for(var/shot in 1 to 14)
 		spent.next_launch = 0
 		spent.flights.Cut()
@@ -828,7 +837,6 @@
 	TEST_ASSERT(spent.begin_mapping(), "Half the planet must be enough to map")
 	qdel(spent)
 
-	planet.berth = bay
 	planet.survey_map = list("pads" = list(list(0.1, 0.1, 0.2, 0.2, FALSE, TRUE)))
 	navigation.selected_destination = planet.id
 	TEST_ASSERT_NULL(navigation.selected_docking_site(), "A surveyed planet must wait for the pilot to choose a pad")
@@ -840,3 +848,139 @@
 	TEST_ASSERT_EQUAL(pads[1]["label"], "у входа в пещеры", "A pad beside a cave entrance must say so")
 	planet.berth = null
 	navigation.selected_destination = site.id
+
+/// Both crews chart the same world independently and compete for the same physical pad.
+/datum/unit_test/overmap_docking/planet_survey_crews
+	parent_type = /datum/unit_test/overmap_docking/ship_pair
+
+/datum/unit_test/overmap_docking/planet_survey_crews/proc/complete_survey(datum/overmap/planet_survey/survey, face)
+	for(var/list/impact as anything in list(list(0, 0, face), list(0, 0, -face), list(0, 1, 0), list(0, -1, 0), list(1, 0, 0), list(-1, 0, 0)))
+		survey.read_ground(impact)
+	TEST_ASSERT(survey.begin_mapping(), "Probe coverage on the six axes must qualify this crew for mapping")
+	survey.covered_at = (world.time - 3 MINUTES) || -1
+
+/datum/unit_test/overmap_docking/planet_survey_crews/Run()
+	var/datum/stationtrauma_overmap_site/space/planet/planet = allocate(/datum/stationtrauma_overmap_site/space/planet)
+	planet.id = "shared_survey_planet"
+	planet.berth = bay
+	planet.survey_map = list("pads" = list(list(0, 0, 1, 1)))
+	ship_sector.sites[planet.id] = planet
+	navigation.selected_destination = planet.id
+	host_navigation.selected_destination = planet.id
+	var/datum/overmap/planet_survey/first = ship.overmap_ship.get_planet_survey(planet, begin = TRUE)
+	complete_survey(first, 1)
+	TEST_ASSERT(navigation.choose_landing_pad(1), "A crew with a completed map can select its pad")
+	TEST_ASSERT_NULL(host_navigation.landing_pad_data(planet), "Another crew must not receive the first survey")
+	TEST_ASSERT(!host_navigation.choose_landing_pad(1), "Knowing the pad number must not bypass surveying")
+	var/datum/overmap/planet_survey/second = host_ship.overmap_ship.get_planet_survey(planet, begin = TRUE)
+	complete_survey(second, -1)
+	TEST_ASSERT(first.hits != second.hits && first.hits[1][3] != second.hits[1][3], "Crews must retain independent probe hits")
+	TEST_ASSERT(host_navigation.choose_landing_pad(1), "The second survey grants its own pilot access")
+	var/datum/overmap/berth_reservation/claim = planet.reserve_berth(navigation, navigation)
+	TEST_ASSERT_NOTNULL(claim, "The first crew can reserve the physical pad")
+	TEST_ASSERT_NULL(host_navigation.selected_docking_site(), "The second pilot must see the shared reservation")
+	claim.release(navigation)
+	TEST_ASSERT_EQUAL(host_navigation.selected_docking_site(), planet, "Releasing the berth restores the second pilot's selection")
+
+/// Exercise the board, its published destination and the salvage step on two registered sector charts.
+/area/ruin/space/unit_test_expedition_contract
+	area_flags_mapping = NONE
+
+/datum/unit_test/expedition_ruin_contract
+	var/datum/stationtrauma_overmap_sector/space/local_sector
+	var/datum/stationtrauma_overmap_sector/space/foreign_sector
+	var/datum/expedition_contract_board/board
+	var/turf/ruin_floor
+	var/area/original_area
+	var/obj/docking_port/stationary/port
+
+/datum/unit_test/expedition_ruin_contract/Destroy()
+	SSovermap.unregister_sector(local_sector)
+	SSovermap.unregister_sector(foreign_sector)
+	if(ruin_floor && original_area)
+		ruin_floor.change_area(get_area(ruin_floor), original_area)
+	if(board)
+		QDEL_LIST(board.customers)
+	if(port)
+		qdel(port, force = TRUE)
+	return ..()
+
+/datum/unit_test/expedition_ruin_contract/proc/publish_main(datum/stationtrauma_overmap_site/space/planet/planet)
+	RETURN_TYPE(/datum/expedition_contract)
+	var/datum/expedition_contract/survey/main = allocate(/datum/expedition_contract/survey)
+	main.setup(board.customers[1], planet)
+	main.id = "main-[length(board.contracts)]"
+	board.contracts[main.id] = main
+	board.offer_side(main, planet)
+	if(main.side_order)
+		allocated += main.side_order
+	return main
+
+/datum/unit_test/expedition_ruin_contract/proc/load_ruin(datum/stationtrauma_overmap_site/space/ruin/site)
+	site.berth = port
+	site.territory = new /datum/overmap/site_territory(ruin_floor.z, list(ruin_floor.x, ruin_floor.y, ruin_floor.z, ruin_floor.x, ruin_floor.y, ruin_floor.z))
+	return TRUE
+
+/datum/unit_test/expedition_ruin_contract/proc/chart_ruin(datum/stationtrauma_overmap_sector/space/sector, id, distance)
+	RETURN_TYPE(/datum/stationtrauma_overmap_site/space/ruin)
+	var/datum/stationtrauma_overmap_site/space/ruin/site = new
+	site.id = id
+	site.pos_x = distance
+	site.pos_y = 0
+	site.map_loader = CALLBACK(src, PROC_REF(load_ruin), site)
+	sector.sites[id] = site
+	return site
+
+/datum/unit_test/expedition_ruin_contract/Run()
+	local_sector = allocate(/datum/stationtrauma_overmap_sector/space)
+	foreign_sector = allocate(/datum/stationtrauma_overmap_sector/space)
+	local_sector.id = "ruin_contract_sector"
+	foreign_sector.id = "ruin_contract_neighbor"
+	TEST_ASSERT(SSovermap.register_sector(local_sector) && SSovermap.register_sector(foreign_sector), "Both charts must be registered")
+	board = allocate(/datum/expedition_contract_board)
+	ruin_floor = run_loc_floor_bottom_left
+	original_area = get_area(ruin_floor)
+	var/area/ruin/space/unit_test_expedition_contract/ruin_area = new
+	allocated += ruin_area
+	ruin_floor.change_area(original_area, ruin_area)
+	port = allocate(/obj/docking_port/stationary, ruin_floor)
+	var/obj/item/disk/data/find = allocate(/obj/item/disk/data, ruin_floor)
+	var/datum/stationtrauma_overmap_site/space/planet/planet = new
+	planet.id = "contract_planet"
+	planet.pos_x = 0
+	planet.pos_y = 0
+	local_sector.sites[planet.id] = planet
+	var/datum/stationtrauma_overmap_site/space/ruin/foreign = chart_ruin(foreign_sector, "same-id", 1)
+	planet.generator = allocate(/datum/map_generator/expedition_barren, 332)
+	var/datum/expedition_contract/main = publish_main(planet)
+	TEST_ASSERT_NULL(main.side_order, "Foreign ruins must not justify publishing a side order for an ungenerated planet")
+	TEST_ASSERT_EQUAL(length(board.contracts), 1, "Only the main order may appear in the journal")
+	TEST_ASSERT(planet.awaits_map() && !planet.loading_map && !planet.berth, "Offering an order must not start generating a surface")
+	QDEL_NULL(planet.generator)
+	planet.berth = port
+	main = publish_main(planet)
+	TEST_ASSERT(!main.side_order && board.serial == 0, "A loaded planet with no local ruin must not consume a side order ID")
+	chart_ruin(local_sector, "further", 30)
+	var/datum/stationtrauma_overmap_site/space/ruin/near = chart_ruin(local_sector, foreign.id, 10)
+	main = publish_main(planet)
+	var/datum/expedition_contract/side/side = main.side_order
+	TEST_ASSERT_NOTNULL(side, "The board must publish the local alternative")
+	TEST_ASSERT(side.target_id == near.id && side.target_x == near.pos_x, "Pick the closest eligible local ruin despite a closer foreign ruin")
+	var/mob/living/carbon/human/operator = allocate(/mob/living/carbon/human/consistent)
+	TEST_ASSERT(main.accept(operator), "The side order is activated with the main order")
+	foreign.load_map()
+	TEST_ASSERT_EQUAL(length(side.bound), 0, "An identically named foreign destination cannot trigger placement")
+	near.load_map()
+	TEST_ASSERT_EQUAL(length(side.bound), 1, "Loading the chosen native footprint must bind one item")
+	TEST_ASSERT_EQUAL(side.bound[1], find, "Prefer the real salvage item already present")
+	var/datum/expedition_contract_step/salvage/step = side.steps[1]
+	step.activate()
+	near.on_map_loaded()
+	TEST_ASSERT_EQUAL(length(side.bound), 1, "Repeated activation and load signals must preserve the original binding")
+	planet.loaded_ruin_bounds = list(near.territory.footprint)
+	main = publish_main(planet)
+	TEST_ASSERT_EQUAL(main.side_order?.target_id, planet.id, "The planet's own usable ruin has priority over both charted alternatives")
+	main.accept(operator)
+	TEST_ASSERT_EQUAL(length(main.side_order.bound), 1, "Activation after ruin completion must place the item immediately")
+	TEST_ASSERT_NOTEQUAL(main.side_order.bound[1], find, "Two active orders must not claim the same find")
+	allocated += main.side_order.bound[1]

@@ -57,6 +57,8 @@
 	for(var/datum/stationtrauma_space_worm/worm as anything in space_worms.Copy())
 		qdel(worm)
 	fixed_combat_sites.Cut()
+	QDEL_LIST_ASSOC_VAL(outpost_territories)
+	QDEL_NULL(station_territory)
 	. = ..()
 	ship_charts.Cut()
 	QDEL_LIST(zones)
@@ -88,11 +90,12 @@
 	/// Fixed native berth created from the station's controller during sector loading.
 	var/obj/docking_port/stationary/stationtrauma_space_station/configured_station_berth
 	/// Radar observations and the pulse cooldown shared by this station's consoles.
-	var/datum/stationtrauma_overmap/station_sensor/station_radar
+	var/datum/overmap/observer/station/station_radar
 	/// Consoles supplying power to the shared radar in this sector.
 	var/list/station_radar_machines = list()
 
 /datum/stationtrauma_overmap_sector/space/home/Destroy()
+	QDEL_NULL(shuttle_supply)
 	QDEL_NULL(station_radar)
 	for(var/obj/machinery/computer/stationtrauma_station_radar/console as anything in station_radar_machines)
 		console.radar_network = null
@@ -195,6 +198,10 @@
 /datum/stationtrauma_overmap_sector/space
 	/// Display names of the trade outpost's traffic target, keyed by its loaded Z-level.
 	var/list/trade_outpost_names
+	/// Authored outpost geography survives repairs and the withdrawal of its last public berth.
+	var/list/datum/overmap/site_territory/outpost_territories
+	/// Station territory uses the configured main deck, regardless of the order its berths are published.
+	var/datum/overmap/site_territory/station/station_territory
 
 /** Physical destinations belong to the sector and are loaded exactly once. */
 /datum/stationtrauma_overmap_sector/space/proc/load_locations()
@@ -215,13 +222,16 @@
 			outpost_maps[/datum/roundstart_away_mission/diner::name] = 'modular_bandastation/space_overmap/maps/all_american_diner.dmm'
 		var/list/trade_levels = list()
 		trade_outpost_names = list()
+		outpost_territories = list()
 		for(var/outpost_name in outpost_maps)
-			var/datum/map_template/stationtrauma_space/outpost = new(outpost_maps[outpost_name], outpost_name)
+			var/datum/map_template/stationtrauma_space/installation/outpost = new(outpost_maps[outpost_name], outpost_name)
 			var/datum/space_level/trade_level = outpost.load_new_z()
-			qdel(outpost)
 			if(!trade_level)
+				qdel(outpost)
 				log_mapping("Failed to load Epsilon Eridani outpost [outpost_name]")
 				return FALSE
+			outpost_territories["[trade_level.z_value]"] = outpost.territory
+			qdel(outpost)
 			trade_levels += trade_level.z_value
 			trade_outpost_names["[trade_level.z_value]"] = outpost_name
 		// The map loader connects the cable nets after machine initialization.
@@ -250,6 +260,8 @@
 				log_mapping("Invalid station berth [station_site_id] at [COORD(controller)]")
 				return FALSE
 			home_sector.configured_station_berth = main_berth
+		if(main_berth && is_station_level(main_berth.z))
+			station_territory = new(main_berth.z)
 		for(var/obj/docking_port/stationary/stationtrauma_space_station/port in SSshuttle.stationary_docking_ports)
 			if(port.host_ship_id || istype(port, /obj/docking_port/stationary/stationtrauma_space_station/standard))
 				continue
@@ -406,12 +418,13 @@
 	return point
 
 /datum/stationtrauma_overmap_sector/space/proc/load_location(datum/stationtrauma_overmap_site/space/site, map_path, parallax)
-	var/datum/map_template/stationtrauma_space/template = new(map_path, site.name)
+	var/datum/map_template/stationtrauma_space/installation/template = new(map_path, site.name)
 	var/datum/space_level/level = template.load_new_z()
 	if(!level)
 		qdel(template)
 		return FALSE
 	level.space_parallax_background = parallax
+	site.territory = template.territory
 	var/right_edge = round((world.maxx - template.width) / 2) + template.width
 	site.berth = new /obj/docking_port/stationary/stationtrauma_space_site(locate(right_edge + 1, round(world.maxy / 2), level.z_value))
 	qdel(template)

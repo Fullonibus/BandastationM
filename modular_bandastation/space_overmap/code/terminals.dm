@@ -33,19 +33,19 @@
 	return overmap_console_status(user, ..())
 
 /obj/machinery/computer/stationtrauma_dispatch/ui_data(mob/user)
-	var/datum/stationtrauma_overmap_sector/space/sector = SSovermap.get_sector("epsilon_eridani")
-	if(!can_operate(user, allow_observer = TRUE) || !sector?.ready)
+	var/datum/stationtrauma_overmap_sector/space/home/sector = SSovermap.get_sector("epsilon_eridani")
+	if(!can_operate(user, allow_observer = TRUE) || !istype(sector) || !sector.ready || !sector.shuttle_supply)
 		return list("available" = FALSE)
 	var/datum/bank_account/department/account = user.uses_patrol_budget() ? null : SSeconomy.get_dep_account(ACCOUNT_CAR)
-	var/list/catalog = sector.shuttle_offers()
+	var/list/catalog = sector.shuttle_supply.shuttle_offers()
 	var/list/offers = list()
 	for(var/offer_id in catalog)
 		var/list/offer = catalog[offer_id]
-		offers += list(list("id" = offer_id, "name" = offer["name"], "ship_class" = offer["class"] == ST_SHIP_SMALL ? "S" : "M", "price" = sector.shuttle_price(offer_id, offer)))
+		offers += list(list("id" = offer_id, "name" = offer["name"], "ship_class" = offer["class"] == ST_SHIP_SMALL ? "S" : "M", "price" = sector.shuttle_supply.shuttle_price(offer_id, offer)))
 	var/list/docks = list()
 	for(var/dock_id in sector.sites)
 		var/datum/stationtrauma_overmap_site/space/site = sector.sites[dock_id]
-		if(!sector.is_shuttle_order_dock(site))
+		if(!sector.shuttle_supply.is_shuttle_order_dock(site))
 			continue
 		var/list/compatible_offers = list()
 		for(var/offer_id in catalog)
@@ -76,10 +76,10 @@
 		return
 	if(action != "order" || !can_operate(ui.user))
 		return FALSE
-	var/datum/stationtrauma_overmap_sector/space/sector = SSovermap.get_sector("epsilon_eridani")
-	if(!sector?.ready)
+	var/datum/stationtrauma_overmap_sector/space/home/sector = SSovermap.get_sector("epsilon_eridani")
+	if(!istype(sector) || !sector.ready || !sector.shuttle_supply)
 		return FALSE
-	var/error = sector.order_shuttle(ui.user, params["offer_id"], params["dock_id"], params["expected_price"])
+	var/error = sector.shuttle_supply.order_shuttle(ui.user, params["offer_id"], params["dock_id"], params["expected_price"])
 	var/message = error || "Заказ принят. Причал зарезервирован до прибытия корабля."
 	to_chat(ui.user, error ? span_warning(message) : span_notice(message))
 	var/request_id = params["request_id"]

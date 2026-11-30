@@ -27,7 +27,7 @@
 	if(QDELETED(map))
 		return FALSE
 	var/datum/stationtrauma_overmap_sector/space/sector = map.sector
-	if(map.active_radar_enabled || map.next_scan > world.time || length(sector?.active_drop_pods))
+	if(map.observer.active_radar_enabled || map.observer.next_scan > world.time || length(sector?.active_drop_pods))
 		return TRUE
 	for(var/obj/machinery/stationtrauma_drop_launcher/launcher as anything in hull.drop_launchers)
 		if(launcher.assembly_timer)
@@ -50,15 +50,15 @@
 	if(QDELETED(map))
 		return list()
 	var/list/data = map.navigation_chart_data(include_weapon_effects = FALSE)
-	data["launch_ready"] = map.kinetic_flight_ready() && !map.quiet_phase
+	data["launch_ready"] = map.kinetic_flight_ready() && !map.quiet_running.phase
 	data["launch_range"] = ST_DROP_POD_RANGE
 	var/list/drop_sites = list()
 	var/datum/stationtrauma_overmap_sector/space/sector = map.sector
 	for(var/datum/stationtrauma_overmap_site/space/docking_target/site as anything in sector?.fixed_combat_sites)
-		if(map.knows_site(site) && site.combat_berth(sector))
+		if(map.knows_site(site) && site.has_combat_territory(sector))
 			drop_sites += site.id
 	data["drop_sites"] = drop_sites
-	data["scan_ready"] = map.can_toggle_active_radar() && (map.active_radar_enabled || map.kinetic_flight_ready())
+	data["scan_ready"] = map.observer.can_toggle_active_radar() && (map.observer.active_radar_enabled || map.kinetic_flight_ready())
 	data["iron_cost"] = ST_DROP_POD_IRON_COST
 	var/list/launchers = list()
 	for(var/obj/machinery/stationtrauma_drop_launcher/launcher as anything in hull.drop_launchers)
@@ -99,7 +99,7 @@
 		return FALSE
 	switch(action)
 		if("scan")
-			return (map.active_radar_enabled || map.kinetic_flight_ready()) && map.toggle_active_radar()
+			return (map.observer.active_radar_enabled || map.kinetic_flight_ready()) && map.observer.toggle_active_radar()
 		if("assemble", "launch")
 			var/launcher_id = params["launcher"]
 			if(!istext(launcher_id))
@@ -127,7 +127,7 @@
 	return FALSE
 
 /obj/machinery/computer/stationtrauma_drop_pod_console/proc/launch_pod(datum/stationtrauma_overmap/space/source, obj/structure/closet/stationtrauma_drop_pod/pod, contact, section, mob/user)
-	if(source.quiet_phase)
+	if(source.quiet_running.phase)
 		return FALSE
 	var/datum/stationtrauma_overmap_sector/space/here = source.sector
 	var/datum/stationtrauma_overmap/space/target
@@ -137,7 +137,7 @@
 	var/target_y
 	if(istext(contact))
 		site = here.sites[contact]
-		if(!istype(site) || section != "site" || !source.knows_site(site) || !site.combat_berth(here))
+		if(!istype(site) || section != "site" || !source.knows_site(site) || !site.has_combat_territory(here))
 			return FALSE
 		contact_label = site.name
 		target_x = site.pos_x
@@ -145,11 +145,12 @@
 	else
 		if(!ISINTEGER(contact) || !(section in list("bow", "midship", "stern")))
 			return FALSE
-		for(var/id in source.ship_observations)
-			var/list/record = source.ship_observations[id]
+		for(var/id in source.observer.ship_observations)
+			var/list/record = source.observer.ship_observations[id]
 			if(record["id"] != contact)
 				continue
-			if(!source.radar_track(id) || (record["x"] - source.motion.pos_x) ** 2 + (record["y"] - source.motion.pos_y) ** 2 > ST_DROP_POD_RANGE ** 2)
+			var/list/fix = source.observer.radar_track(id)
+			if(!fix || (fix["x"] - source.motion.pos_x) ** 2 + (fix["y"] - source.motion.pos_y) ** 2 > ST_DROP_POD_RANGE ** 2)
 				return FALSE
 			target = here.ships[id]
 			contact_label = record["identity"]?["callsign"] || "Контакт [contact]"

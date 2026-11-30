@@ -161,8 +161,8 @@
 	if(src in owner.carrier_tree())
 		return TRUE
 	var/id = owner.vessel.shuttle_id
-	var/list/observation = ship_observations[id]
-	return has_contact_observation(id, observation) && !observation["unknown_object"]
+	var/list/observation = observer.ship_observations[id]
+	return observer.has_contact_observation(id, observation) && !observation["unknown_object"]
 
 /** A chart discovery alone cannot disclose or select a ship-owned bay. */
 /datum/stationtrauma_overmap/space/knows_site(datum/stationtrauma_overmap_site/site)
@@ -182,7 +182,7 @@
 	if(istype(destination) && destination.host && !(src in destination.host.carrier_tree()))
 		if(!knows_site(site))
 			return null
-		var/list/observation = ship_observations[destination.host.vessel.shuttle_id]
+		var/list/observation = observer.ship_observations[destination.host.vessel.shuttle_id]
 		return list(observation["x"], observation["y"])
 	return ..()
 
@@ -201,7 +201,7 @@
 		return TRUE
 	var/datum/stationtrauma_overmap_site/space/site = sites[vessel.starting_dock]
 	if(site?.host)
-		record_ship_observation(site.host.vessel.shuttle_id, site.host, "radio")
+		observer.record_ship_observation(site.host.vessel.shuttle_id, site.host, "radio")
 	return select_site(vessel.starting_dock) && dock(instant = TRUE, station_authorized = TRUE)
 
 /** Withdraw arrivals on teardown; an already moored guest retains its berth until it casts off. */
@@ -313,7 +313,7 @@
 		member.selected_destination = destination?.id
 		member.prepared_site = destination
 		member.rescue_bearing = null
-		member.ship_observations.Cut()
+		member.observer.ship_observations.Cut()
 		member.reset_radar_sector()
-		member.last_ping = null
+		member.observer.last_ping = null
 		origin.purge_sensor_traces(id, member)

@@ -17,7 +17,7 @@
 	sector.step_kinetics(world.time - 1 SECONDS, world.time, list())
 	TEST_ASSERT_EQUAL(worm.pos_x, initial_x, "The worm must ignore the nearby ship with its engines shut down.")
 	TEST_ASSERT(navigation.scan_sector(), "The active scanner must be available in free flight.")
-	TEST_ASSERT_EQUAL(length(navigation.ship_echo_data()), 0, "The worm outside sonar range must stay off the crew's chart.")
+	TEST_ASSERT_EQUAL(length(navigation.observer.ship_echo_data()), 0, "The worm outside sonar range must stay off the crew's chart.")
 
 	TEST_ASSERT(navigation.set_engines_running(TRUE), "The working engine must start from the helm.")
 	navigation.motion.pos_x -= navigation.sensor_range
@@ -32,9 +32,9 @@
 	TEST_ASSERT_EQUAL(worm.pos_x, stopped_x, "Cutting the engine must stop the pursuit.")
 
 	navigation.motion.pos_x = stopped_x - navigation.active_radar_range() + 1
-	navigation.next_scan = world.time
+	navigation.observer.next_scan = world.time
 	TEST_ASSERT(navigation.scan_sector(), "A fresh sonar pulse must cover the new position.")
-	var/list/echoes = navigation.ship_echo_data()
+	var/list/echoes = navigation.observer.ship_echo_data()
 	TEST_ASSERT_EQUAL(length(echoes), 1, "Crossing the sonar boundary must yield one fauna contact.")
 	var/list/echo = echoes[1]
 	var/list/fauna = echo["fauna"]
@@ -64,9 +64,9 @@
 	TEST_ASSERT_NULL(outside_deck.GetComponent(/datum/component/acid), "Splash must stay within the targeted hull, even next to an acidable tile.")
 
 	worm.take_damage(worm.health)
-	navigation.next_scan = world.time
+	navigation.observer.next_scan = world.time
 	TEST_ASSERT(navigation.scan_sector(), "The scanner must sample the worm again after the lethal hit.")
-	echoes = navigation.ship_echo_data()
+	echoes = navigation.observer.ship_echo_data()
 	TEST_ASSERT(length(echoes) == 1 && echoes[1]["id"] == echo["id"] && echoes[1]["fauna"]["dead"], "The same sonar contact must now identify the worm as dead.")
 
 /** Two crews cutting the same sector carcass must share a single harvest. */
@@ -145,7 +145,7 @@
 	TEST_ASSERT(separation > navigation.radius + worm.radius && separation <= navigation.sensor_range, "The new animal must be clear of the hull and inside its current sonar range.")
 	TEST_ASSERT(!navigation.scan_sector(), "The nebula must still suppress active pulses after a targeted spawn.")
 	navigation.listen()
-	var/list/echoes = navigation.ship_echo_data()
+	var/list/echoes = navigation.observer.ship_echo_data()
 	TEST_ASSERT_EQUAL(length(echoes), 1, "The sonar should report the single spawned animal.")
 	var/list/echo = echoes[1]
 	var/list/fauna = echo["fauna"]
@@ -209,21 +209,21 @@
 	var/datum/stationtrauma_overmap_sector/space/other_sector = allocate(__IMPLIED_TYPE__)
 	other_sector.id = "unit_test_biosignature_neighbor"
 	TEST_ASSERT(rescue_sector.unregister(navigation) && other_sector.register(ship.shuttle_id, navigation), "The search ship must enter the neighbouring sector.")
-	TEST_ASSERT(navigation.scan_sector() && !length(navigation.ship_echo_data()), "Another sector must not receive either human contact at the same chart coordinates.")
+	TEST_ASSERT(navigation.scan_sector() && !length(navigation.observer.ship_echo_data()), "Another sector must not receive either human contact at the same chart coordinates.")
 	TEST_ASSERT(other_sector.unregister(navigation) && rescue_sector.register(ship.shuttle_id, navigation), "The search ship must return to the lost crew's sector.")
-	navigation.next_scan = world.time
+	navigation.observer.next_scan = world.time
 	TEST_ASSERT(navigation.scan_sector(), "The navigation sonar must scan the site of the loss.")
-	var/list/echoes = navigation.ship_echo_data()
+	var/list/echoes = navigation.observer.ship_echo_data()
 	TEST_ASSERT_EQUAL(length(echoes), 2, "Two silent castaways at one chart position must have distinct sonar echoes.")
-	var/list/body_fix = navigation.ship_sensor_observation(WEAKREF(body))
-	var/list/survivor_fix = navigation.ship_sensor_observation(WEAKREF(survivor))
+	var/list/body_fix = navigation.observer.ship_sensor_observation(WEAKREF(body))
+	var/list/survivor_fix = navigation.observer.ship_sensor_observation(WEAKREF(survivor))
 	TEST_ASSERT(body_fix && survivor_fix && body_fix["id"] != survivor_fix["id"], "Each body needs its own stable crew contact number.")
 	var/number = body_fix["id"]
 	body.death()
 	TEST_ASSERT(!body_fix["fauna"]["dead"], "A stored live sample must not change between sonar observations.")
-	navigation.next_scan = world.time
+	navigation.observer.next_scan = world.time
 	TEST_ASSERT(navigation.scan_sector(), "The next pulse must sample the person's new state.")
-	echoes = navigation.ship_echo_data()
+	echoes = navigation.observer.ship_echo_data()
 	var/list/body_echo
 	for(var/list/echo as anything in echoes)
 		if(echo["id"] == number)
@@ -232,15 +232,15 @@
 	TEST_ASSERT(body_echo["x"] == loss.pos_x && body_echo["y"] == loss.pos_y, "A body in a container must retain the charted location of its loss.")
 	TEST_ASSERT(navigation.set_engines_running(TRUE), "The rescue helm must have real engine thrust.")
 	navigation.throttle = 50
-	body_fix = navigation.ship_sensor_observation(WEAKREF(body))
+	body_fix = navigation.observer.ship_sensor_observation(WEAKREF(body))
 	body_fix["seen"] = world.time - 5 MINUTES
 	TEST_ASSERT(!navigation.approach_biosignature(number), "An expired fix must not launch a rescue approach.")
-	navigation.next_scan = world.time
+	navigation.observer.next_scan = world.time
 	TEST_ASSERT(navigation.scan_sector(), "A recent fix must be available for the rescue.")
-	body_fix = navigation.ship_sensor_observation(WEAKREF(body))
+	body_fix = navigation.observer.ship_sensor_observation(WEAKREF(body))
 	number = body_fix["id"]
-	navigation.record_contact_observation("ship_only", loss.pos_x, loss.pos_y, "active")
-	TEST_ASSERT(!navigation.approach_biosignature(navigation.ship_observations["ship_only"]["id"]), "A ship's sensor fix must not launch a biological approach.")
+	navigation.observer.record_contact_observation("ship_only", loss.pos_x, loss.pos_y, "active")
+	TEST_ASSERT(!navigation.approach_biosignature(navigation.observer.ship_observations["ship_only"]["id"]), "A ship's sensor fix must not launch a biological approach.")
 	navigation.motion.pos_x -= 80
 	TEST_ASSERT(navigation.approach_biosignature(number), "The helm must accept a fresh human contact with its engines running.")
 	var/datum/stationtrauma_overmap_site/space/distress/casualty/target = loss.rescue_site(body)
@@ -281,13 +281,13 @@
 	TEST_ASSERT(findtext(measured_route, "[east_offset] кл. на восток"), "The scanner must report the local distance beyond the actual crossing.")
 	box.forceMove(locate(target.berth.x - 2, search_y, body_turf.z))
 	TEST_ASSERT_EQUAL(console.ui_data(null)["rescue_bearing"]?["route"], measured_route, "Opening the scanner again must not take a new local measurement.")
-	navigation.next_scan = world.time
+	navigation.observer.next_scan = world.time
 	TEST_ASSERT(navigation.scan_sector(), "The rescue sonar must be able to resample the moving target.")
 	bearing = console.ui_data(null)["rescue_bearing"]
 	TEST_ASSERT(!bearing?["exit"] && findtext(bearing?["route"], "Отстыкуйтесь"), "If the body moves behind an open passage, the scanner must replace the old exit with a call for a new approach.")
 	body_turf = locate(world.maxx, search_y, body_turf.z)
 	box.forceMove(body_turf)
-	navigation.next_scan = world.time
+	navigation.observer.next_scan = world.time
 	TEST_ASSERT(navigation.scan_sector(), "The next sonar pulse must sample the target at the map edge.")
 	bearing = console.ui_data(null)["rescue_bearing"]
 	TEST_ASSERT_EQUAL(bearing?["route"], "[world.maxx - target.berth.x] кл. на восток и 25 кл. на [search_y > middle_row ? "север" : "юг"]", "A new sonar pulse must report both local offsets to the body at the last map column.")
@@ -310,11 +310,11 @@
 	UNTIL(box.z == ship.z || world.time >= deadline)
 	TEST_ASSERT(rescuer.z == ship.z && box.z == ship.z && !(body in loss.casualties), "A body towed aboard inside a container must leave the loss registry immediately.")
 	TEST_ASSERT_NULL(console.ui_data(null)["rescue_bearing"], "Recovery must withdraw the old directions before the next measurement.")
-	navigation.next_scan = world.time
+	navigation.observer.next_scan = world.time
 	TEST_ASSERT(navigation.scan_sector(), "The ship must be able to check the silent signal while the passage is still open.")
 	bearing = console.ui_data(null)["rescue_bearing"]
 	TEST_ASSERT(bearing?["contact_id"] == number && !bearing["exit"] && findtext(bearing["route"], "Пеленг потерян"), "The remembered contact must report the loss of the local signal without retaining the old exit.")
-	body_fix = navigation.ship_sensor_observation(WEAKREF(body))
+	body_fix = navigation.observer.ship_sensor_observation(WEAKREF(body))
 	body_fix["seen"] = world.time - 5 MINUTES
 	TEST_ASSERT_NULL(console.ui_data(null)["rescue_bearing"], "The rescue reading must disappear with an expired contact.")
 	TEST_ASSERT(!navigation.approach_biosignature(number), "An earlier measurement must not target the rescued passenger.")

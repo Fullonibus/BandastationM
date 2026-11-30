@@ -91,8 +91,8 @@
 	var/datum/stationtrauma_overmap_sector/space/sector = map.sector
 	return map.helm_engaged || map.autopilot || map.planning || map.preparing || map.relocating \
 		|| map.approach_started || map.arrival_pending || map.jump_phase || map.ship_docking \
-		|| map.motion.speed > ST_NAV_STOPPED_SPEED || map.active_radar_enabled || map.next_scan > world.time \
-		|| !!map.boarding_attempt || !!map.docked?.landing || !!map.quiet_phase \
+		|| map.motion.speed > ST_NAV_STOPPED_SPEED || map.observer.active_radar_enabled || map.observer.next_scan > world.time \
+		|| !!map.boarding_attempt || !!map.docked?.landing || !!map.quiet_running.phase \
 		|| length(sector?.kinetic_shots) || length(sector?.kinetic_impacts) || length(sector?.active_drop_pods)
 
 /obj/machinery/computer/stationtrauma_space_navigation/ui_status(mob/user, datum/ui_state/state)
@@ -131,8 +131,8 @@
 		"shield_up" = vessel.combat_shield_active(),
 		"sensor_range" = radar_online() ? passive_radar_range() : 0,
 		"interference" = round(interference, 0.05),
-		"scan_age" = isnull(last_ping) ? null : (world.time - last_ping) / (1 SECONDS),
-		"radar" = radar_data(),
+		"scan_age" = isnull(observer.last_ping) ? null : (world.time - observer.last_ping) / (1 SECONDS),
+		"radar" = observer.radar_data(),
 		"emissions" = include_navigation ? snapshot["emissions"] : null,
 		"target_lock" = radar_lock_data(),
 		"target_lost" = radar_target_lost,
@@ -188,8 +188,8 @@
 		"engines_running" = vessel.engines_running,
 		"core_overdrive" = !!reactor?.overdrive_active(),
 		"afterburner" = !!reactor?.overdrive,
-		"can_afterburner" = !!reactor && reactor.active && !reactor.tripped && !map.quiet_phase,
-		"throttle_limit" = map.quiet_throttle_limit(),
+		"can_afterburner" = !!reactor && reactor.active && !reactor.tripped && !map.quiet_running.phase,
+		"throttle_limit" = map.quiet_running.quiet_throttle_limit(),
 		"core_heat" = reactor ? round(reactor.heat) : null,
 		"fuel" = vessel.fuel_gauges(),
 		"engine_fault" = engine_fault,
@@ -212,7 +212,7 @@
 		"can_cancel_release" = capture && !capture.closing && capture.release_helm == map,
 		"landing" = target?.landing, "distance" = distance,
 		"eta" = target_speed > 0 ? max(0, distance - map.radius - target.radius) / target_speed : null,
-		"scan_ready" = map.can_toggle_active_radar() && !panel_open && !(machine_stat & (NOPOWER|BROKEN)),
+		"scan_ready" = map.observer.can_toggle_active_radar() && !panel_open && !(machine_stat & (NOPOWER|BROKEN)),
 		"can_dock" = !map.preparing && !map.docked && !map.helm_engaged && map.motion.speed <= ST_NAV_STOPPED_SPEED \
 			&& (!map.station_clearance_required(dock_target) || map.has_station_clearance(dock_target)) && map.can_dock(dock_target, map.control_revision),
 		"encounter" = map.encounter_status,
@@ -252,7 +252,7 @@
 	data["planet_look"] = null
 	var/datum/stationtrauma_overmap_site/space/planet/planet = target
 	if(istype(planet))
-		var/datum/stationtrauma_planet_survey/survey = map.planet_survey(planet)
+		var/datum/overmap/planet_survey/survey = map.vessel.overmap_ship.get_planet_survey(planet)
 		data["survey"] = list(
 			"covered" = !!survey?.covered_at,
 			"mapping" = survey ? survey.mapping_progress() : 0,
@@ -267,7 +267,7 @@
 	data["inspected"] = inspected?.docking_target?.id || inspected?.id
 	var/datum/stationtrauma_overmap_site/space/planet/read_planet = inspected || target
 	if(istype(read_planet))
-		var/datum/stationtrauma_planet_survey/survey = map.planet_survey(read_planet)
+		var/datum/overmap/planet_survey/survey = map.vessel.overmap_ship.get_planet_survey(read_planet)
 		var/list/facts = survey?.facts()
 		data["planet"] = length(facts) ? facts : null
 		data["planet_look"] = read_planet.orbit_look
@@ -284,7 +284,7 @@
 	if(action == "cancel_station_dock")
 		return istext(value) && value == map.selected_destination && map.cancel_station_docking()
 	if(action == "scan")
-		return map.toggle_active_radar()
+		return map.observer.toggle_active_radar()
 	if(map.relocating || map.approach_started)
 		return FALSE
 	if(map.jump_phase && !(map.jump_target && action == "stop"))

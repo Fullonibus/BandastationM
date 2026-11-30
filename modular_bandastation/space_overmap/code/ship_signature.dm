@@ -22,7 +22,14 @@
 /// Active thermal/EM signature below which a quiet-running hull reads only as an unknown object, not a ship.
 #define ST_RADAR_QUIET_OBJECT_HEAT 0.12
 
+/datum/overmap/ship
+	var/datum/overmap/ship_signature/signature = new
+
 /datum/stationtrauma_overmap/space
+	/// The target's physical signature persists independently of whether this receiver is online.
+	var/datum/overmap/ship_signature/signature
+
+/datum/overmap/ship_signature
 	/// Cached cold hull return.
 	var/radar_hull_return = 1
 	/// Cached thermal return from casing temperature, output and ship systems.
@@ -39,7 +46,8 @@
 	var/radar_shot_until = 0
 
 /** Sample once per sensor cycle, including when our own receiver is unpowered. */
-/datum/stationtrauma_overmap/space/proc/refresh_radar_signature()
+/datum/overmap/ship_signature/proc/sample(datum/stationtrauma_overmap/space/navigation)
+	var/obj/docking_port/mobile/stationtrauma_space/vessel = navigation.vessel
 	var/static/list/class_return = list(
 		ST_SHIP_SMALL = ST_RADAR_SMALL_HULL_RETURN,
 		ST_SHIP_MEDIUM = ST_RADAR_MEDIUM_HULL_RETURN,
@@ -51,7 +59,7 @@
 	var/obj/machinery/atmospherics/components/binary/stationtrauma_fusion_core/core = vessel.fusion_core?.resolve()
 	var/core_heat = core ? clamp(core.heat / core.trip_heat, 0, 1) : 0
 	var/core_output = core?.active ? (core.is_electric ? core.power_draw / core.nominal_power : core.output) : 0
-	var/thrust = vessel.engines_running ? commanded_thrust() * engine_fraction() : 0
+	var/thrust = vessel.engines_running ? navigation.commanded_thrust() * navigation.engine_fraction() : 0
 
 	// APCs have already aggregated the compartment loads. The distributor runs after the APC sample.
 	var/compartment_energy = 0
@@ -74,20 +82,23 @@
 	radar_electromagnetic_return = load * ST_RADAR_LOAD_EM_RETURN + (vessel.combat_shield_active() ? ST_RADAR_SHIELD_RETURN : 0)
 
 /datum/stationtrauma_overmap/space/radar_signature()
+	return signature.effective_return(vessel)
+
+/datum/overmap/ship_signature/proc/effective_return(obj/docking_port/mobile/stationtrauma_space/vessel)
 	var/pulse = world.time < radar_pulse_until ? ST_RADAR_PULSE_RETURN : 0
 	var/shot = world.time < radar_shot_until ? ST_RADAR_SHOT_RETURN : 0
-	var/signature = radar_hull_return + radar_thermal_return + radar_electromagnetic_return + pulse + shot
+	var/strength = radar_hull_return + radar_thermal_return + radar_electromagnetic_return + pulse + shot
 	for(var/obj/machinery/computer/stationtrauma_stealth/device as anything in vessel?.stealth_devices)
 		if(device.cloaked && device.field_disruption == "thrust")
-			return signature * device.full_thrust_signature
-	return signature
+			return strength * device.full_thrust_signature
+	return strength
 
 /datum/stationtrauma_overmap/space/radar_visual_contact(distance_squared)
 	return distance_squared <= ST_SPACE_DOCK_RANGE ** 2
 
 /** A cold hull with the engines switched off loses its outline in quiet running. */
 /datum/stationtrauma_overmap/space/proc/radar_quiet_object()
-	return quiet_phase == "quiet" && !vessel?.engines_running && radar_thermal_return < ST_RADAR_QUIET_OBJECT_HEAT
+	return quiet_running.phase == "quiet" && !vessel?.engines_running && signature.radar_thermal_return < ST_RADAR_QUIET_OBJECT_HEAT
 
 #undef ST_RADAR_SMALL_HULL_RETURN
 #undef ST_RADAR_MEDIUM_HULL_RETURN
