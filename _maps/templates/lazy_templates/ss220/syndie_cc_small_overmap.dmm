@@ -2378,13 +2378,13 @@
 /turf/open/floor/plating,
 /area/centcom/syndicate_base)
 "xc" = (
-/obj/machinery/door/airlock/stationtrauma_docking/wall{
+/obj/machinery/door/airlock/overmap_docking/wall{
 	dir = 4
 	},
 /turf/open/floor/plating,
 /area/centcom/syndicate_base)
 "xe" = (
-/obj/machinery/computer/stationtrauma_dock_controller/medium/nukeops_base{
+/obj/machinery/computer/overmap_dock_controller/medium/nukeops_base{
 	dir = 2;
 	row_offset = 2
 	},

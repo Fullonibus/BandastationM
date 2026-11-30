@@ -9,12 +9,12 @@
 /turf/open/floor/iron/dark/side/airless{
 	initial_gas_mix = "TEMP=2.7"
 	},
-/area/ruin/space/has_grav/stationtrauma_icarus/driver/east)
+/area/ruin/space/has_grav/expedition_icarus/driver/east)
 "an" = (
 /turf/open/floor/engine{
 	initial_gas_mix = "TEMP=2.7"
 	},
-/area/ruin/space/has_grav/stationtrauma_icarus/driver/east)
+/area/ruin/space/has_grav/expedition_icarus/driver/east)
 "aI" = (
 /turf/template_noop,
 /area/template_noop)
@@ -29,7 +29,7 @@
 /turf/open/floor/iron/dark/airless{
 	initial_gas_mix = "TEMP=2.7"
 	},
-/area/ruin/space/has_grav/stationtrauma_icarus/bridge)
+/area/ruin/space/has_grav/expedition_icarus/bridge)
 "bc" = (
 /obj/effect/turf_decal/tile/blue{
 	dir = 10
@@ -39,20 +39,20 @@
 /turf/open/floor/iron/dark/airless{
 	initial_gas_mix = "TEMP=2.7"
 	},
-/area/ruin/space/has_grav/stationtrauma_icarus/bridge)
+/area/ruin/space/has_grav/expedition_icarus/bridge)
 "bf" = (
 /obj/item/wallframe/airalarm,
 /turf/open/floor/iron/airless{
 	initial_gas_mix = "TEMP=2.7"
 	},
-/area/ruin/space/has_grav/stationtrauma_icarus/eng)
+/area/ruin/space/has_grav/expedition_icarus/eng)
 "bg" = (
 /obj/effect/spawner/random/maintenance,
 /obj/effect/decal/cleanable/dirt,
 /turf/open/floor/iron/dark/side/airless{
 	initial_gas_mix = "TEMP=2.7"
 	},
-/area/ruin/space/has_grav/stationtrauma_icarus/driver/east)
+/area/ruin/space/has_grav/expedition_icarus/driver/east)
 "bi" = (
 /obj/effect/turf_decal/tile/red{
 	dir = 5
@@ -61,13 +61,13 @@
 /turf/open/floor/iron/airless{
 	initial_gas_mix = "TEMP=2.7"
 	},
-/area/ruin/space/has_grav/stationtrauma_icarus/sec)
+/area/ruin/space/has_grav/expedition_icarus/sec)
 "bo" = (
 /obj/item/wallframe/apc,
 /turf/open/floor/wood{
 	initial_gas_mix = "TEMP=2.7"
 	},
-/area/ruin/space/has_grav/stationtrauma_icarus/bridge)
+/area/ruin/space/has_grav/expedition_icarus/bridge)
 "bL" = (
 /obj/structure/chair/comfy/red{
 	dir = 8
@@ -75,7 +75,7 @@
 /turf/open/floor/carpet/red/airless{
 	initial_gas_mix = "TEMP=2.7"
 	},
-/area/ruin/space/has_grav/stationtrauma_icarus/sec)
+/area/ruin/space/has_grav/expedition_icarus/sec)
 "bP" = (
 /obj/structure/sign{
 	icon = 'modular_bandastation/overmap_ruins/icons/icarus.dmi';
@@ -83,30 +83,30 @@
 	name = "SEV Icarus"
 	},
 /turf/closed/wall/r_wall,
-/area/ruin/space/has_grav/stationtrauma_icarus/bridge)
+/area/ruin/space/has_grav/expedition_icarus/bridge)
 "cf" = (
 /obj/effect/decal/cleanable/dirt,
 /obj/structure/girder/reinforced,
 /turf/open/floor/plating/airless{
 	initial_gas_mix = "TEMP=2.7"
 	},
-/area/ruin/space/has_grav/stationtrauma_icarus/bridge)
+/area/ruin/space/has_grav/expedition_icarus/bridge)
 "cz" = (
 /obj/effect/decal/cleanable/dirt,
 /obj/item/stack/ore/slag,
 /turf/open/floor/iron/airless{
 	initial_gas_mix = "TEMP=2.7"
 	},
-/area/ruin/space/has_grav/stationtrauma_icarus/sec)
+/area/ruin/space/has_grav/expedition_icarus/sec)
 "dc" = (
 /obj/effect/decal/cleanable/dirt,
 /turf/open/floor/plating/airless{
 	initial_gas_mix = "TEMP=2.7"
 	},
-/area/ruin/space/has_grav/stationtrauma_icarus/sci)
+/area/ruin/space/has_grav/expedition_icarus/sci)
 "dd" = (
 /turf/closed/wall/r_wall,
-/area/ruin/space/has_grav/stationtrauma_icarus/sec)
+/area/ruin/space/has_grav/expedition_icarus/sec)
 "df" = (
 /obj/effect/turf_decal{
 	dir = 8;
@@ -119,18 +119,18 @@
 /turf/open/floor/iron/dark/airless{
 	initial_gas_mix = "TEMP=2.7"
 	},
-/area/ruin/space/has_grav/stationtrauma_icarus/bridge)
+/area/ruin/space/has_grav/expedition_icarus/bridge)
 "dj" = (
 /obj/effect/decal/cleanable/dirt,
 /turf/open/floor/plating/airless{
 	initial_gas_mix = "TEMP=2.7"
 	},
-/area/ruin/space/has_grav/stationtrauma_icarus/driver/west)
+/area/ruin/space/has_grav/expedition_icarus/driver/west)
 "dF" = (
 /turf/open/floor/iron/dark/airless{
 	initial_gas_mix = "TEMP=2.7"
 	},
-/area/ruin/space/has_grav/stationtrauma_icarus/armory)
+/area/ruin/space/has_grav/expedition_icarus/armory)
 "dJ" = (
 /obj/effect/turf_decal/tile/red{
 	dir = 6
@@ -139,20 +139,20 @@
 /turf/open/floor/iron/airless{
 	initial_gas_mix = "TEMP=2.7"
 	},
-/area/ruin/space/has_grav/stationtrauma_icarus/sec)
+/area/ruin/space/has_grav/expedition_icarus/sec)
 "eD" = (
 /obj/effect/decal/cleanable/dirt,
 /turf/open/floor/carpet/purple/airless{
 	initial_gas_mix = "TEMP=2.7"
 	},
-/area/ruin/space/has_grav/stationtrauma_icarus/sci)
+/area/ruin/space/has_grav/expedition_icarus/sci)
 "eQ" = (
 /obj/effect/spawner/random/trash/garbage,
 /obj/effect/decal/cleanable/dirt,
 /turf/open/floor/plating/airless{
 	initial_gas_mix = "TEMP=2.7"
 	},
-/area/ruin/space/has_grav/stationtrauma_icarus/sci)
+/area/ruin/space/has_grav/expedition_icarus/sci)
 "eU" = (
 /obj/structure/frame/computer,
 /obj/effect/spawner/random/techstorage/arcade_boards,
@@ -161,20 +161,20 @@
 /turf/open/floor/iron/dark/airless{
 	initial_gas_mix = "TEMP=2.7"
 	},
-/area/ruin/space/has_grav/stationtrauma_icarus/bridge)
+/area/ruin/space/has_grav/expedition_icarus/bridge)
 "eV" = (
 /obj/effect/decal/cleanable/dirt,
 /obj/structure/light_construct,
 /turf/open/floor/iron/airless{
 	initial_gas_mix = "TEMP=2.7"
 	},
-/area/ruin/space/has_grav/stationtrauma_icarus/eng)
+/area/ruin/space/has_grav/expedition_icarus/eng)
 "eX" = (
 /obj/structure/lattice/catwalk,
 /turf/open/floor/plating/airless{
 	initial_gas_mix = "TEMP=2.7"
 	},
-/area/ruin/space/has_grav/stationtrauma_icarus/bridge)
+/area/ruin/space/has_grav/expedition_icarus/bridge)
 "fb" = (
 /obj/effect/turf_decal/tile/red{
 	dir = 4
@@ -183,7 +183,7 @@
 /turf/open/floor/iron/airless{
 	initial_gas_mix = "TEMP=2.7"
 	},
-/area/ruin/space/has_grav/stationtrauma_icarus/sec)
+/area/ruin/space/has_grav/expedition_icarus/sec)
 "fw" = (
 /obj/effect/turf_decal/trimline/brown/line{
 	dir = 1
@@ -193,14 +193,14 @@
 /turf/open/floor/carpet/blue/airless{
 	initial_gas_mix = "TEMP=2.7"
 	},
-/area/ruin/space/has_grav/stationtrauma_icarus/bridge)
+/area/ruin/space/has_grav/expedition_icarus/bridge)
 "fA" = (
 /obj/structure/table,
 /obj/effect/spawner/random/exotic/technology,
 /turf/open/floor/iron/dark/airless{
 	initial_gas_mix = "TEMP=2.7"
 	},
-/area/ruin/space/has_grav/stationtrauma_icarus/bridge)
+/area/ruin/space/has_grav/expedition_icarus/bridge)
 "fI" = (
 /obj/structure/table,
 /obj/effect/turf_decal/tile/blue{
@@ -211,7 +211,7 @@
 /turf/open/floor/iron/dark/airless{
 	initial_gas_mix = "TEMP=2.7"
 	},
-/area/ruin/space/has_grav/stationtrauma_icarus/bridge)
+/area/ruin/space/has_grav/expedition_icarus/bridge)
 "fQ" = (
 /obj/effect/decal/cleanable/dirt,
 /obj/structure/frame/computer,
@@ -220,13 +220,13 @@
 /turf/open/floor/iron/dark/side/airless{
 	initial_gas_mix = "TEMP=2.7"
 	},
-/area/ruin/space/has_grav/stationtrauma_icarus/driver/west)
+/area/ruin/space/has_grav/expedition_icarus/driver/west)
 "fR" = (
 /obj/effect/spawner/random/structure/furniture_parts,
 /turf/open/floor/iron/white/airless{
 	initial_gas_mix = "TEMP=2.7"
 	},
-/area/ruin/space/has_grav/stationtrauma_icarus/sci)
+/area/ruin/space/has_grav/expedition_icarus/sci)
 "gl" = (
 /obj/effect/turf_decal/tile/blue/anticorner{
 	dir = 4
@@ -237,7 +237,7 @@
 /turf/open/floor/iron/dark/airless{
 	initial_gas_mix = "TEMP=2.7"
 	},
-/area/ruin/space/has_grav/stationtrauma_icarus/bridge)
+/area/ruin/space/has_grav/expedition_icarus/bridge)
 "gr" = (
 /obj/effect/turf_decal/tile/blue{
 	dir = 9
@@ -246,7 +246,7 @@
 /turf/open/floor/iron/dark/airless{
 	initial_gas_mix = "TEMP=2.7"
 	},
-/area/ruin/space/has_grav/stationtrauma_icarus/bridge)
+/area/ruin/space/has_grav/expedition_icarus/bridge)
 "gs" = (
 /obj/effect/turf_decal/tile/blue{
 	dir = 6
@@ -255,13 +255,13 @@
 /turf/open/floor/iron/dark/airless{
 	initial_gas_mix = "TEMP=2.7"
 	},
-/area/ruin/space/has_grav/stationtrauma_icarus/bridge)
+/area/ruin/space/has_grav/expedition_icarus/bridge)
 "gv" = (
 /obj/machinery/computer/records/security,
 /turf/open/floor/carpet/red/airless{
 	initial_gas_mix = "TEMP=2.7"
 	},
-/area/ruin/space/has_grav/stationtrauma_icarus/sec)
+/area/ruin/space/has_grav/expedition_icarus/sec)
 "gz" = (
 /obj/structure/frame/computer,
 /obj/effect/spawner/random/techstorage/arcade_boards,
@@ -269,7 +269,7 @@
 /turf/open/floor/iron/dark/airless{
 	initial_gas_mix = "TEMP=2.7"
 	},
-/area/ruin/space/has_grav/stationtrauma_icarus/bridge)
+/area/ruin/space/has_grav/expedition_icarus/bridge)
 "gD" = (
 /obj/structure/chair/comfy/red{
 	dir = 4
@@ -277,14 +277,14 @@
 /turf/open/floor/iron/airless{
 	initial_gas_mix = "TEMP=2.7"
 	},
-/area/ruin/space/has_grav/stationtrauma_icarus/sec)
+/area/ruin/space/has_grav/expedition_icarus/sec)
 "hd" = (
 /obj/effect/spawner/random/trash/garbage,
 /obj/effect/decal/cleanable/dirt,
 /turf/open/floor/plating/airless{
 	initial_gas_mix = "TEMP=2.7"
 	},
-/area/ruin/space/has_grav/stationtrauma_icarus/bridge)
+/area/ruin/space/has_grav/expedition_icarus/bridge)
 "hj" = (
 /obj/effect/turf_decal/tile/blue{
 	dir = 9
@@ -293,7 +293,7 @@
 /turf/open/floor/iron/dark/airless{
 	initial_gas_mix = "TEMP=2.7"
 	},
-/area/ruin/space/has_grav/stationtrauma_icarus/bridge)
+/area/ruin/space/has_grav/expedition_icarus/bridge)
 "hk" = (
 /obj/structure/sign{
 	pixel_y = 26;
@@ -308,7 +308,7 @@
 /turf/open/floor/iron/dark/airless{
 	initial_gas_mix = "TEMP=2.7"
 	},
-/area/ruin/space/has_grav/stationtrauma_icarus/bridge)
+/area/ruin/space/has_grav/expedition_icarus/bridge)
 "hl" = (
 /obj/effect/turf_decal/tile/blue{
 	dir = 9
@@ -320,7 +320,7 @@
 /turf/open/floor/iron/dark/airless{
 	initial_gas_mix = "TEMP=2.7"
 	},
-/area/ruin/space/has_grav/stationtrauma_icarus/bridge)
+/area/ruin/space/has_grav/expedition_icarus/bridge)
 "hs" = (
 /obj/structure/chair/comfy/yellow{
 	dir = 8
@@ -329,13 +329,13 @@
 /turf/open/floor/iron/airless{
 	initial_gas_mix = "TEMP=2.7"
 	},
-/area/ruin/space/has_grav/stationtrauma_icarus/eng)
+/area/ruin/space/has_grav/expedition_icarus/eng)
 "hy" = (
 /obj/effect/decal/cleanable/dirt,
 /turf/open/floor/iron/dark/side/airless{
 	initial_gas_mix = "TEMP=2.7"
 	},
-/area/ruin/space/has_grav/stationtrauma_icarus/driver/west)
+/area/ruin/space/has_grav/expedition_icarus/driver/west)
 "hK" = (
 /obj/effect/turf_decal/tile/red{
 	dir = 6
@@ -344,7 +344,7 @@
 /turf/open/floor/iron/airless{
 	initial_gas_mix = "TEMP=2.7"
 	},
-/area/ruin/space/has_grav/stationtrauma_icarus/sec)
+/area/ruin/space/has_grav/expedition_icarus/sec)
 "hU" = (
 /obj/effect/turf_decal/tile/red{
 	dir = 5
@@ -353,14 +353,14 @@
 /turf/open/floor/iron/airless{
 	initial_gas_mix = "TEMP=2.7"
 	},
-/area/ruin/space/has_grav/stationtrauma_icarus/sec)
+/area/ruin/space/has_grav/expedition_icarus/sec)
 "hW" = (
 /obj/effect/turf_decal/tile/yellow/full,
-/obj/structure/closet/crate/stationtrauma_icarus_sample,
+/obj/structure/closet/crate/expedition_icarus_sample,
 /turf/open/floor/iron/airless{
 	initial_gas_mix = "TEMP=2.7"
 	},
-/area/ruin/space/has_grav/stationtrauma_icarus/eng)
+/area/ruin/space/has_grav/expedition_icarus/eng)
 "hX" = (
 /obj/effect/turf_decal{
 	dir = 8;
@@ -371,7 +371,7 @@
 /turf/open/floor/iron/dark/airless{
 	initial_gas_mix = "TEMP=2.7"
 	},
-/area/ruin/space/has_grav/stationtrauma_icarus/bridge)
+/area/ruin/space/has_grav/expedition_icarus/bridge)
 "hZ" = (
 /obj/effect/turf_decal{
 	dir = 8;
@@ -386,7 +386,7 @@
 /turf/open/floor/iron/dark/airless{
 	initial_gas_mix = "TEMP=2.7"
 	},
-/area/ruin/space/has_grav/stationtrauma_icarus/bridge)
+/area/ruin/space/has_grav/expedition_icarus/bridge)
 "iE" = (
 /obj/item/paper_bin,
 /turf/template_noop,
@@ -397,7 +397,7 @@
 /turf/open/floor/plating/airless{
 	initial_gas_mix = "TEMP=2.7"
 	},
-/area/ruin/space/has_grav/stationtrauma_icarus/driver/east)
+/area/ruin/space/has_grav/expedition_icarus/driver/east)
 "jh" = (
 /obj/structure/chair/comfy/blue{
 	dir = 4
@@ -408,7 +408,7 @@
 /turf/open/floor/iron/dark/airless{
 	initial_gas_mix = "TEMP=2.7"
 	},
-/area/ruin/space/has_grav/stationtrauma_icarus/bridge)
+/area/ruin/space/has_grav/expedition_icarus/bridge)
 "jl" = (
 /obj/structure/bed,
 /obj/item/bedsheet/captain,
@@ -416,13 +416,13 @@
 /turf/open/floor/carpet/blue/airless{
 	initial_gas_mix = "TEMP=2.7"
 	},
-/area/ruin/space/has_grav/stationtrauma_icarus/bridge)
+/area/ruin/space/has_grav/expedition_icarus/bridge)
 "jm" = (
 /obj/structure/light_construct,
 /turf/open/floor/iron/dark/airless{
 	initial_gas_mix = "TEMP=2.7"
 	},
-/area/ruin/space/has_grav/stationtrauma_icarus/bridge)
+/area/ruin/space/has_grav/expedition_icarus/bridge)
 "jt" = (
 /obj/effect/turf_decal/tile/red{
 	dir = 10
@@ -433,19 +433,19 @@
 /turf/open/floor/iron/airless{
 	initial_gas_mix = "TEMP=2.7"
 	},
-/area/ruin/space/has_grav/stationtrauma_icarus/sec)
+/area/ruin/space/has_grav/expedition_icarus/sec)
 "jw" = (
 /obj/structure/filingcabinet,
 /turf/open/floor/iron/dark/airless{
 	initial_gas_mix = "TEMP=2.7"
 	},
-/area/ruin/space/has_grav/stationtrauma_icarus/bridge)
+/area/ruin/space/has_grav/expedition_icarus/bridge)
 "jN" = (
 /obj/item/paper_bin,
 /turf/open/floor/iron/white/airless{
 	initial_gas_mix = "TEMP=2.7"
 	},
-/area/ruin/space/has_grav/stationtrauma_icarus/sci)
+/area/ruin/space/has_grav/expedition_icarus/sci)
 "jP" = (
 /obj/effect/turf_decal{
 	dir = 8;
@@ -459,26 +459,26 @@
 /turf/open/floor/iron/dark/airless{
 	initial_gas_mix = "TEMP=2.7"
 	},
-/area/ruin/space/has_grav/stationtrauma_icarus/bridge)
+/area/ruin/space/has_grav/expedition_icarus/bridge)
 "jR" = (
 /obj/effect/turf_decal/tile/blue,
 /turf/open/floor/iron/dark/airless{
 	initial_gas_mix = "TEMP=2.7"
 	},
-/area/ruin/space/has_grav/stationtrauma_icarus/bridge)
+/area/ruin/space/has_grav/expedition_icarus/bridge)
 "kn" = (
 /obj/effect/decal/cleanable/dirt,
 /obj/structure/closet/wardrobe/mixed,
 /turf/open/floor/plating/airless{
 	initial_gas_mix = "TEMP=2.7"
 	},
-/area/ruin/space/has_grav/stationtrauma_icarus/bridge)
+/area/ruin/space/has_grav/expedition_icarus/bridge)
 "ko" = (
 /obj/item/wallframe/airalarm,
 /turf/open/floor/iron/airless{
 	initial_gas_mix = "TEMP=2.7"
 	},
-/area/ruin/space/has_grav/stationtrauma_icarus/sec)
+/area/ruin/space/has_grav/expedition_icarus/sec)
 "kw" = (
 /obj/effect/turf_decal/tile/blue{
 	dir = 6
@@ -488,7 +488,7 @@
 /turf/open/floor/iron/dark/airless{
 	initial_gas_mix = "TEMP=2.7"
 	},
-/area/ruin/space/has_grav/stationtrauma_icarus/bridge)
+/area/ruin/space/has_grav/expedition_icarus/bridge)
 "kA" = (
 /obj/machinery/computer/pod/old/mass_driver_controller{
 	pixel_y = 24;
@@ -499,97 +499,97 @@
 /turf/open/floor/iron/dark/side/airless{
 	initial_gas_mix = "TEMP=2.7"
 	},
-/area/ruin/space/has_grav/stationtrauma_icarus/driver/east)
+/area/ruin/space/has_grav/expedition_icarus/driver/east)
 "kG" = (
 /obj/effect/decal/cleanable/dirt,
 /turf/open/floor/plating/airless{
 	initial_gas_mix = "TEMP=2.7"
 	},
-/area/ruin/space/has_grav/stationtrauma_icarus/armory)
+/area/ruin/space/has_grav/expedition_icarus/armory)
 "kY" = (
 /obj/effect/decal/cleanable/dirt,
 /turf/open/floor/engine{
 	initial_gas_mix = "TEMP=2.7"
 	},
-/area/ruin/space/has_grav/stationtrauma_icarus/driver/west)
+/area/ruin/space/has_grav/expedition_icarus/driver/west)
 "ll" = (
 /obj/structure/girder,
 /obj/effect/decal/cleanable/dirt,
 /turf/open/floor/plating/airless{
 	initial_gas_mix = "TEMP=2.7"
 	},
-/area/ruin/space/has_grav/stationtrauma_icarus/bridge)
+/area/ruin/space/has_grav/expedition_icarus/bridge)
 "lD" = (
 /obj/structure/girder,
 /obj/effect/decal/cleanable/dirt,
 /turf/open/floor/plating/airless{
 	initial_gas_mix = "TEMP=2.7"
 	},
-/area/ruin/space/has_grav/stationtrauma_icarus/eng)
+/area/ruin/space/has_grav/expedition_icarus/eng)
 "lO" = (
 /turf/closed/wall/r_wall,
-/area/ruin/space/has_grav/stationtrauma_icarus/sci)
+/area/ruin/space/has_grav/expedition_icarus/sci)
 "me" = (
 /obj/structure/table/glass,
 /obj/effect/spawner/random/exotic/technology,
 /turf/open/floor/iron/dark/airless{
 	initial_gas_mix = "TEMP=2.7"
 	},
-/area/ruin/space/has_grav/stationtrauma_icarus/bridge)
+/area/ruin/space/has_grav/expedition_icarus/bridge)
 "mv" = (
 /obj/structure/girder,
 /turf/open/floor/plating/airless{
 	initial_gas_mix = "TEMP=2.7"
 	},
-/area/ruin/space/has_grav/stationtrauma_icarus/driver/east)
+/area/ruin/space/has_grav/expedition_icarus/driver/east)
 "my" = (
 /obj/effect/spawner/random/maintenance,
 /obj/effect/decal/cleanable/dirt,
 /turf/open/floor/plating/airless{
 	initial_gas_mix = "TEMP=2.7"
 	},
-/area/ruin/space/has_grav/stationtrauma_icarus/sci)
+/area/ruin/space/has_grav/expedition_icarus/sci)
 "mF" = (
 /obj/effect/decal/cleanable/dirt,
 /turf/open/floor/plating/airless{
 	initial_gas_mix = "TEMP=2.7"
 	},
-/area/ruin/space/has_grav/stationtrauma_icarus/sec)
+/area/ruin/space/has_grav/expedition_icarus/sec)
 "nc" = (
 /obj/item/wallframe/firealarm,
 /obj/effect/decal/cleanable/dirt,
 /turf/open/floor/plating/airless{
 	initial_gas_mix = "TEMP=2.7"
 	},
-/area/ruin/space/has_grav/stationtrauma_icarus/sec)
+/area/ruin/space/has_grav/expedition_icarus/sec)
 "nr" = (
 /obj/machinery/computer/records/medical,
 /turf/open/floor/carpet/purple/airless{
 	initial_gas_mix = "TEMP=2.7"
 	},
-/area/ruin/space/has_grav/stationtrauma_icarus/sci)
+/area/ruin/space/has_grav/expedition_icarus/sci)
 "nw" = (
 /obj/item/wallframe/airalarm,
 /turf/open/floor/iron/white/airless{
 	initial_gas_mix = "TEMP=2.7"
 	},
-/area/ruin/space/has_grav/stationtrauma_icarus/sci)
+/area/ruin/space/has_grav/expedition_icarus/sci)
 "ok" = (
 /turf/closed/wall/r_wall,
-/area/ruin/space/has_grav/stationtrauma_icarus/armory)
+/area/ruin/space/has_grav/expedition_icarus/armory)
 "os" = (
 /obj/structure/filingcabinet,
 /turf/open/floor/carpet/red/airless{
 	initial_gas_mix = "TEMP=2.7"
 	},
-/area/ruin/space/has_grav/stationtrauma_icarus/sec)
+/area/ruin/space/has_grav/expedition_icarus/sec)
 "oz" = (
 /obj/effect/turf_decal/trimline/white/line,
 /obj/structure/closet/emcloset,
 /turf/open/floor/iron/dark/smooth_large/airless{
 	initial_gas_mix = "TEMP=2.7"
 	},
-/area/ruin/space/has_grav/stationtrauma_icarus/bridge)
+/area/ruin/space/has_grav/expedition_icarus/bridge)
 "oK" = (
 /obj/effect/turf_decal/tile/blue{
 	dir = 6
@@ -598,14 +598,14 @@
 /turf/open/floor/iron/dark/airless{
 	initial_gas_mix = "TEMP=2.7"
 	},
-/area/ruin/space/has_grav/stationtrauma_icarus/bridge)
+/area/ruin/space/has_grav/expedition_icarus/bridge)
 "oQ" = (
 /obj/effect/spawner/random/trash/garbage,
 /obj/effect/decal/cleanable/dirt,
 /turf/open/floor/iron/dark/side/airless{
 	initial_gas_mix = "TEMP=2.7"
 	},
-/area/ruin/space/has_grav/stationtrauma_icarus/driver/east)
+/area/ruin/space/has_grav/expedition_icarus/driver/east)
 "oV" = (
 /obj/effect/turf_decal/tile/blue{
 	dir = 6
@@ -616,7 +616,7 @@
 /turf/open/floor/iron/dark/airless{
 	initial_gas_mix = "TEMP=2.7"
 	},
-/area/ruin/space/has_grav/stationtrauma_icarus/bridge)
+/area/ruin/space/has_grav/expedition_icarus/bridge)
 "oZ" = (
 /obj/structure/sign{
 	pixel_x = -26;
@@ -627,12 +627,12 @@
 /turf/open/floor/iron/dark/airless{
 	initial_gas_mix = "TEMP=2.7"
 	},
-/area/ruin/space/has_grav/stationtrauma_icarus/bridge)
+/area/ruin/space/has_grav/expedition_icarus/bridge)
 "pc" = (
 /turf/open/floor/plating/airless{
 	initial_gas_mix = "TEMP=2.7"
 	},
-/area/ruin/space/has_grav/stationtrauma_icarus/bridge)
+/area/ruin/space/has_grav/expedition_icarus/bridge)
 "ph" = (
 /obj/effect/spawner/random/maintenance,
 /turf/template_noop,
@@ -645,14 +645,14 @@
 /turf/open/floor/iron/white/airless{
 	initial_gas_mix = "TEMP=2.7"
 	},
-/area/ruin/space/has_grav/stationtrauma_icarus/sci)
+/area/ruin/space/has_grav/expedition_icarus/sci)
 "pH" = (
 /obj/structure/table,
 /obj/effect/spawner/random/contraband,
 /turf/open/floor/carpet/red/airless{
 	initial_gas_mix = "TEMP=2.7"
 	},
-/area/ruin/space/has_grav/stationtrauma_icarus/sec)
+/area/ruin/space/has_grav/expedition_icarus/sec)
 "pK" = (
 /obj/structure/sign{
 	pixel_y = 32;
@@ -667,7 +667,7 @@
 /turf/open/floor/iron/dark/airless{
 	initial_gas_mix = "TEMP=2.7"
 	},
-/area/ruin/space/has_grav/stationtrauma_icarus/bridge)
+/area/ruin/space/has_grav/expedition_icarus/bridge)
 "qa" = (
 /obj/effect/turf_decal/tile/blue{
 	dir = 6
@@ -676,7 +676,7 @@
 /turf/open/floor/iron/dark/airless{
 	initial_gas_mix = "TEMP=2.7"
 	},
-/area/ruin/space/has_grav/stationtrauma_icarus/bridge)
+/area/ruin/space/has_grav/expedition_icarus/bridge)
 "qb" = (
 /obj/structure/chair/comfy/purp{
 	dir = 1
@@ -685,7 +685,7 @@
 /turf/open/floor/carpet/purple/airless{
 	initial_gas_mix = "TEMP=2.7"
 	},
-/area/ruin/space/has_grav/stationtrauma_icarus/sci)
+/area/ruin/space/has_grav/expedition_icarus/sci)
 "qf" = (
 /obj/item/stack/rods,
 /turf/template_noop,
@@ -696,7 +696,7 @@
 /turf/open/floor/plating/airless{
 	initial_gas_mix = "TEMP=2.7"
 	},
-/area/ruin/space/has_grav/stationtrauma_icarus/sci)
+/area/ruin/space/has_grav/expedition_icarus/sci)
 "qX" = (
 /obj/effect/turf_decal/trimline/brown/line{
 	dir = 1
@@ -705,13 +705,13 @@
 /turf/open/floor/carpet/blue/airless{
 	initial_gas_mix = "TEMP=2.7"
 	},
-/area/ruin/space/has_grav/stationtrauma_icarus/bridge)
+/area/ruin/space/has_grav/expedition_icarus/bridge)
 "rm" = (
 /obj/effect/decal/cleanable/dirt,
 /turf/open/floor/iron/dark/airless{
 	initial_gas_mix = "TEMP=2.7"
 	},
-/area/ruin/space/has_grav/stationtrauma_icarus/bridge)
+/area/ruin/space/has_grav/expedition_icarus/bridge)
 "rt" = (
 /obj/effect/turf_decal/tile/blue{
 	dir = 5
@@ -721,18 +721,18 @@
 /turf/open/floor/iron/white/airless{
 	initial_gas_mix = "TEMP=2.7"
 	},
-/area/ruin/space/has_grav/stationtrauma_icarus/sci)
+/area/ruin/space/has_grav/expedition_icarus/sci)
 "ry" = (
 /obj/effect/decal/cleanable/dirt,
 /turf/open/floor/plating/airless{
 	initial_gas_mix = "TEMP=2.7"
 	},
-/area/ruin/space/has_grav/stationtrauma_icarus/bridge)
+/area/ruin/space/has_grav/expedition_icarus/bridge)
 "rD" = (
 /turf/open/floor/iron/airless{
 	initial_gas_mix = "TEMP=2.7"
 	},
-/area/ruin/space/has_grav/stationtrauma_icarus/sec)
+/area/ruin/space/has_grav/expedition_icarus/sec)
 "sC" = (
 /obj/structure/chair/comfy/shuttle{
 	dir = 8
@@ -740,13 +740,13 @@
 /turf/open/floor/wood{
 	initial_gas_mix = "TEMP=2.7"
 	},
-/area/ruin/space/has_grav/stationtrauma_icarus/bridge)
+/area/ruin/space/has_grav/expedition_icarus/bridge)
 "sP" = (
 /obj/machinery/door/airlock/maintenance,
 /turf/open/floor/iron/textured{
 	initial_gas_mix = "TEMP=2.7"
 	},
-/area/ruin/space/has_grav/stationtrauma_icarus/bridge)
+/area/ruin/space/has_grav/expedition_icarus/bridge)
 "sV" = (
 /obj/machinery/door/airlock/command{
 	name = "Bridge Storage"
@@ -754,32 +754,32 @@
 /turf/open/floor/iron/textured{
 	initial_gas_mix = "TEMP=2.7"
 	},
-/area/ruin/space/has_grav/stationtrauma_icarus/bridge)
+/area/ruin/space/has_grav/expedition_icarus/bridge)
 "td" = (
 /obj/effect/decal/cleanable/dirt,
 /obj/machinery/door/airlock/maintenance,
 /turf/open/floor/iron/textured{
 	initial_gas_mix = "TEMP=2.7"
 	},
-/area/ruin/space/has_grav/stationtrauma_icarus/bridge)
+/area/ruin/space/has_grav/expedition_icarus/bridge)
 "th" = (
 /obj/structure/light_construct,
 /turf/open/floor/wood{
 	initial_gas_mix = "TEMP=2.7"
 	},
-/area/ruin/space/has_grav/stationtrauma_icarus/bridge)
+/area/ruin/space/has_grav/expedition_icarus/bridge)
 "tl" = (
 /turf/open/floor/iron/dark/side/airless{
 	initial_gas_mix = "TEMP=2.7"
 	},
-/area/ruin/space/has_grav/stationtrauma_icarus/bridge)
+/area/ruin/space/has_grav/expedition_icarus/bridge)
 "tM" = (
 /obj/item/wallframe/airalarm,
 /obj/effect/decal/cleanable/dirt,
 /turf/open/floor/iron/dark/side/airless{
 	initial_gas_mix = "TEMP=2.7"
 	},
-/area/ruin/space/has_grav/stationtrauma_icarus/driver/west)
+/area/ruin/space/has_grav/expedition_icarus/driver/west)
 "tN" = (
 /obj/structure/chair/comfy/blue{
 	dir = 1
@@ -789,7 +789,7 @@
 /turf/open/floor/iron/dark/airless{
 	initial_gas_mix = "TEMP=2.7"
 	},
-/area/ruin/space/has_grav/stationtrauma_icarus/bridge)
+/area/ruin/space/has_grav/expedition_icarus/bridge)
 "uk" = (
 /obj/machinery/computer/pod/old/mass_driver_controller{
 	pixel_y = 24;
@@ -801,13 +801,13 @@
 /turf/open/floor/iron/dark/side/airless{
 	initial_gas_mix = "TEMP=2.7"
 	},
-/area/ruin/space/has_grav/stationtrauma_icarus/driver/west)
+/area/ruin/space/has_grav/expedition_icarus/driver/west)
 "uu" = (
 /turf/closed/wall/r_wall,
-/area/ruin/space/has_grav/stationtrauma_icarus/eng)
+/area/ruin/space/has_grav/expedition_icarus/eng)
 "uv" = (
 /turf/closed/wall/r_wall,
-/area/ruin/space/has_grav/stationtrauma_icarus/driver/east)
+/area/ruin/space/has_grav/expedition_icarus/driver/east)
 "uy" = (
 /obj/effect/turf_decal{
 	dir = 8;
@@ -818,14 +818,14 @@
 /turf/open/floor/iron/dark/airless{
 	initial_gas_mix = "TEMP=2.7"
 	},
-/area/ruin/space/has_grav/stationtrauma_icarus/bridge)
+/area/ruin/space/has_grav/expedition_icarus/bridge)
 "uz" = (
 /obj/structure/table/wood,
-/obj/item/toy/stationtrauma_icarus_model,
+/obj/item/toy/expedition_icarus_model,
 /turf/open/floor/wood{
 	initial_gas_mix = "TEMP=2.7"
 	},
-/area/ruin/space/has_grav/stationtrauma_icarus/bridge)
+/area/ruin/space/has_grav/expedition_icarus/bridge)
 "vs" = (
 /obj/effect/turf_decal/trimline/brown/line{
 	dir = 1
@@ -834,19 +834,19 @@
 /turf/open/floor/carpet/blue/airless{
 	initial_gas_mix = "TEMP=2.7"
 	},
-/area/ruin/space/has_grav/stationtrauma_icarus/bridge)
+/area/ruin/space/has_grav/expedition_icarus/bridge)
 "vH" = (
 /obj/item/wallframe/apc,
 /turf/open/floor/carpet/red/airless{
 	initial_gas_mix = "TEMP=2.7"
 	},
-/area/ruin/space/has_grav/stationtrauma_icarus/sec)
+/area/ruin/space/has_grav/expedition_icarus/sec)
 "wc" = (
 /obj/structure/light_construct,
 /turf/open/floor/carpet/red/airless{
 	initial_gas_mix = "TEMP=2.7"
 	},
-/area/ruin/space/has_grav/stationtrauma_icarus/sec)
+/area/ruin/space/has_grav/expedition_icarus/sec)
 "wg" = (
 /obj/machinery/door/airlock/highsecurity{
 	locked = 1
@@ -854,12 +854,12 @@
 /turf/open/floor/iron/textured{
 	initial_gas_mix = "TEMP=2.7"
 	},
-/area/ruin/space/has_grav/stationtrauma_icarus/armory)
+/area/ruin/space/has_grav/expedition_icarus/armory)
 "wk" = (
 /turf/open/floor/engine{
 	initial_gas_mix = "TEMP=2.7"
 	},
-/area/ruin/space/has_grav/stationtrauma_icarus/driver/west)
+/area/ruin/space/has_grav/expedition_icarus/driver/west)
 "wI" = (
 /obj/structure/girder/displaced,
 /turf/template_noop,
@@ -872,7 +872,7 @@
 /turf/open/floor/iron/dark/airless{
 	initial_gas_mix = "TEMP=2.7"
 	},
-/area/ruin/space/has_grav/stationtrauma_icarus/bridge)
+/area/ruin/space/has_grav/expedition_icarus/bridge)
 "wW" = (
 /obj/effect/turf_decal/tile/blue{
 	dir = 5
@@ -880,12 +880,12 @@
 /turf/open/floor/iron/dark/airless{
 	initial_gas_mix = "TEMP=2.7"
 	},
-/area/ruin/space/has_grav/stationtrauma_icarus/bridge)
+/area/ruin/space/has_grav/expedition_icarus/bridge)
 "xL" = (
 /turf/open/floor/carpet/purple/airless{
 	initial_gas_mix = "TEMP=2.7"
 	},
-/area/ruin/space/has_grav/stationtrauma_icarus/sci)
+/area/ruin/space/has_grav/expedition_icarus/sci)
 "xM" = (
 /obj/structure/closet/crate/freezer/organ,
 /turf/template_noop,
@@ -895,7 +895,7 @@
 /turf/open/floor/engine{
 	initial_gas_mix = "TEMP=2.7"
 	},
-/area/ruin/space/has_grav/stationtrauma_icarus/driver/west)
+/area/ruin/space/has_grav/expedition_icarus/driver/west)
 "yB" = (
 /obj/structure/window/reinforced/spawner/directional/west,
 /obj/structure/window/reinforced/spawner/directional/north,
@@ -905,13 +905,13 @@
 /turf/open/floor/iron/dark/smooth_large/airless{
 	initial_gas_mix = "TEMP=2.7"
 	},
-/area/ruin/space/has_grav/stationtrauma_icarus/armory)
+/area/ruin/space/has_grav/expedition_icarus/armory)
 "yE" = (
 /obj/effect/decal/cleanable/dirt,
 /turf/open/floor/plating/airless{
 	initial_gas_mix = "TEMP=2.7"
 	},
-/area/ruin/space/has_grav/stationtrauma_icarus/driver/east)
+/area/ruin/space/has_grav/expedition_icarus/driver/east)
 "yV" = (
 /obj/effect/turf_decal/tile/yellow/half{
 	dir = 8
@@ -921,7 +921,7 @@
 /turf/open/floor/iron/airless{
 	initial_gas_mix = "TEMP=2.7"
 	},
-/area/ruin/space/has_grav/stationtrauma_icarus/eng)
+/area/ruin/space/has_grav/expedition_icarus/eng)
 "yY" = (
 /obj/machinery/door/airlock/command{
 	name = "Commanding Officer"
@@ -929,7 +929,7 @@
 /turf/open/floor/iron/textured{
 	initial_gas_mix = "TEMP=2.7"
 	},
-/area/ruin/space/has_grav/stationtrauma_icarus/bridge)
+/area/ruin/space/has_grav/expedition_icarus/bridge)
 "zk" = (
 /obj/effect/turf_decal/tile/blue{
 	dir = 9
@@ -938,7 +938,7 @@
 /turf/open/floor/iron/dark/airless{
 	initial_gas_mix = "TEMP=2.7"
 	},
-/area/ruin/space/has_grav/stationtrauma_icarus/bridge)
+/area/ruin/space/has_grav/expedition_icarus/bridge)
 "zC" = (
 /obj/structure/chair/comfy/blue{
 	dir = 1
@@ -949,13 +949,13 @@
 /turf/open/floor/iron/dark/airless{
 	initial_gas_mix = "TEMP=2.7"
 	},
-/area/ruin/space/has_grav/stationtrauma_icarus/bridge)
+/area/ruin/space/has_grav/expedition_icarus/bridge)
 "zG" = (
 /obj/effect/decal/cleanable/dirt,
 /turf/open/floor/iron/dark/side/airless{
 	initial_gas_mix = "TEMP=2.7"
 	},
-/area/ruin/space/has_grav/stationtrauma_icarus/bridge)
+/area/ruin/space/has_grav/expedition_icarus/bridge)
 "zJ" = (
 /obj/effect/turf_decal/tile/red{
 	dir = 5
@@ -964,7 +964,7 @@
 /turf/open/floor/iron/airless{
 	initial_gas_mix = "TEMP=2.7"
 	},
-/area/ruin/space/has_grav/stationtrauma_icarus/sec)
+/area/ruin/space/has_grav/expedition_icarus/sec)
 "Aa" = (
 /obj/effect/spawner/random/maintenance,
 /obj/effect/spawner/random/trash/garbage,
@@ -972,7 +972,7 @@
 /turf/open/floor/plating/airless{
 	initial_gas_mix = "TEMP=2.7"
 	},
-/area/ruin/space/has_grav/stationtrauma_icarus/driver/west)
+/area/ruin/space/has_grav/expedition_icarus/driver/west)
 "Ak" = (
 /obj/effect/turf_decal/tile/blue{
 	dir = 6
@@ -980,27 +980,27 @@
 /turf/open/floor/iron/dark/airless{
 	initial_gas_mix = "TEMP=2.7"
 	},
-/area/ruin/space/has_grav/stationtrauma_icarus/bridge)
+/area/ruin/space/has_grav/expedition_icarus/bridge)
 "Am" = (
 /obj/structure/closet/crate,
 /obj/effect/spawner/random/exotic/technology,
 /turf/open/floor/iron/dark/side/airless{
 	initial_gas_mix = "TEMP=2.7"
 	},
-/area/ruin/space/has_grav/stationtrauma_icarus/bridge)
+/area/ruin/space/has_grav/expedition_icarus/bridge)
 "Ar" = (
 /obj/structure/mannequin/skeleton,
 /obj/effect/decal/cleanable/dirt,
 /turf/open/floor/iron/dark/side/airless{
 	initial_gas_mix = "TEMP=2.7"
 	},
-/area/ruin/space/has_grav/stationtrauma_icarus/bridge)
+/area/ruin/space/has_grav/expedition_icarus/bridge)
 "Av" = (
 /obj/effect/spawner/random/maintenance,
 /turf/open/floor/iron/dark/airless{
 	initial_gas_mix = "TEMP=2.7"
 	},
-/area/ruin/space/has_grav/stationtrauma_icarus/bridge)
+/area/ruin/space/has_grav/expedition_icarus/bridge)
 "Ax" = (
 /obj/structure/window/reinforced/spawner/directional/north,
 /obj/structure/rack,
@@ -1009,27 +1009,27 @@
 /turf/open/floor/iron/dark/smooth_large/airless{
 	initial_gas_mix = "TEMP=2.7"
 	},
-/area/ruin/space/has_grav/stationtrauma_icarus/armory)
+/area/ruin/space/has_grav/expedition_icarus/armory)
 "AY" = (
 /obj/structure/frame/computer,
 /obj/item/shard,
 /turf/open/floor/iron/dark/airless{
 	initial_gas_mix = "TEMP=2.7"
 	},
-/area/ruin/space/has_grav/stationtrauma_icarus/bridge)
+/area/ruin/space/has_grav/expedition_icarus/bridge)
 "BE" = (
 /obj/effect/spawner/random/maintenance,
 /turf/open/floor/iron/white/airless{
 	initial_gas_mix = "TEMP=2.7"
 	},
-/area/ruin/space/has_grav/stationtrauma_icarus/sci)
+/area/ruin/space/has_grav/expedition_icarus/sci)
 "BM" = (
 /obj/item/wallframe/airalarm,
 /obj/structure/light_construct,
 /turf/open/floor/iron/dark/airless{
 	initial_gas_mix = "TEMP=2.7"
 	},
-/area/ruin/space/has_grav/stationtrauma_icarus/armory)
+/area/ruin/space/has_grav/expedition_icarus/armory)
 "BT" = (
 /obj/effect/turf_decal/tile/yellow/half{
 	dir = 8
@@ -1038,21 +1038,21 @@
 /turf/open/floor/iron/airless{
 	initial_gas_mix = "TEMP=2.7"
 	},
-/area/ruin/space/has_grav/stationtrauma_icarus/eng)
+/area/ruin/space/has_grav/expedition_icarus/eng)
 "Ch" = (
 /obj/effect/decal/cleanable/dirt,
 /obj/structure/closet/crate,
-/obj/item/disk/stationtrauma_icarus,
+/obj/item/disk/expedition_icarus,
 /turf/open/floor/iron/white/airless{
 	initial_gas_mix = "TEMP=2.7"
 	},
-/area/ruin/space/has_grav/stationtrauma_icarus/sci)
+/area/ruin/space/has_grav/expedition_icarus/sci)
 "Cm" = (
 /obj/item/wallframe/firealarm,
 /turf/open/floor/iron/dark/airless{
 	initial_gas_mix = "TEMP=2.7"
 	},
-/area/ruin/space/has_grav/stationtrauma_icarus/bridge)
+/area/ruin/space/has_grav/expedition_icarus/bridge)
 "Cp" = (
 /obj/effect/turf_decal/tile/blue{
 	dir = 9
@@ -1061,7 +1061,7 @@
 /turf/open/floor/iron/dark/airless{
 	initial_gas_mix = "TEMP=2.7"
 	},
-/area/ruin/space/has_grav/stationtrauma_icarus/bridge)
+/area/ruin/space/has_grav/expedition_icarus/bridge)
 "Di" = (
 /obj/item/wallframe/apc,
 /obj/effect/turf_decal/tile/blue{
@@ -1070,19 +1070,19 @@
 /turf/open/floor/iron/dark/airless{
 	initial_gas_mix = "TEMP=2.7"
 	},
-/area/ruin/space/has_grav/stationtrauma_icarus/bridge)
+/area/ruin/space/has_grav/expedition_icarus/bridge)
 "Dp" = (
 /turf/open/floor/iron/white/airless{
 	initial_gas_mix = "TEMP=2.7"
 	},
-/area/ruin/space/has_grav/stationtrauma_icarus/sci)
+/area/ruin/space/has_grav/expedition_icarus/sci)
 "DQ" = (
 /obj/effect/decal/cleanable/dirt,
 /obj/item/folder/red,
 /turf/open/floor/iron/airless{
 	initial_gas_mix = "TEMP=2.7"
 	},
-/area/ruin/space/has_grav/stationtrauma_icarus/sec)
+/area/ruin/space/has_grav/expedition_icarus/sec)
 "Eq" = (
 /obj/effect/turf_decal/tile/blue{
 	dir = 10
@@ -1091,10 +1091,10 @@
 /turf/open/floor/iron/dark/airless{
 	initial_gas_mix = "TEMP=2.7"
 	},
-/area/ruin/space/has_grav/stationtrauma_icarus/bridge)
+/area/ruin/space/has_grav/expedition_icarus/bridge)
 "Er" = (
 /turf/closed/wall/r_wall,
-/area/ruin/space/has_grav/stationtrauma_icarus/driver/west)
+/area/ruin/space/has_grav/expedition_icarus/driver/west)
 "ED" = (
 /obj/effect/turf_decal/tile/blue{
 	dir = 6
@@ -1104,14 +1104,14 @@
 /turf/open/floor/iron/dark/airless{
 	initial_gas_mix = "TEMP=2.7"
 	},
-/area/ruin/space/has_grav/stationtrauma_icarus/bridge)
+/area/ruin/space/has_grav/expedition_icarus/bridge)
 "EF" = (
 /obj/effect/turf_decal/trimline/white/line,
 /obj/machinery/suit_storage_unit/security,
 /turf/open/floor/iron/dark/smooth_large/airless{
 	initial_gas_mix = "TEMP=2.7"
 	},
-/area/ruin/space/has_grav/stationtrauma_icarus/armory)
+/area/ruin/space/has_grav/expedition_icarus/armory)
 "EQ" = (
 /obj/machinery/door/airlock/command{
 	name = "Bridge"
@@ -1119,7 +1119,7 @@
 /turf/open/floor/iron/textured{
 	initial_gas_mix = "TEMP=2.7"
 	},
-/area/ruin/space/has_grav/stationtrauma_icarus/bridge)
+/area/ruin/space/has_grav/expedition_icarus/bridge)
 "Fm" = (
 /obj/structure/sign{
 	icon = 'modular_bandastation/overmap_ruins/icons/icarus.dmi';
@@ -1127,7 +1127,7 @@
 	name = "SEV Icarus"
 	},
 /turf/closed/wall/r_wall,
-/area/ruin/space/has_grav/stationtrauma_icarus/driver/east)
+/area/ruin/space/has_grav/expedition_icarus/driver/east)
 "Fv" = (
 /obj/effect/turf_decal/tile/yellow/half,
 /obj/effect/decal/cleanable/dirt,
@@ -1135,21 +1135,21 @@
 /turf/open/floor/iron/airless{
 	initial_gas_mix = "TEMP=2.7"
 	},
-/area/ruin/space/has_grav/stationtrauma_icarus/eng)
+/area/ruin/space/has_grav/expedition_icarus/eng)
 "FH" = (
 /obj/effect/decal/cleanable/dirt,
 /obj/effect/spawner/random/trash/garbage,
 /turf/open/floor/iron/airless{
 	initial_gas_mix = "TEMP=2.7"
 	},
-/area/ruin/space/has_grav/stationtrauma_icarus/sec)
+/area/ruin/space/has_grav/expedition_icarus/sec)
 "FJ" = (
 /obj/effect/decal/cleanable/dirt,
 /obj/effect/spawner/random/maintenance,
 /turf/open/floor/plating/airless{
 	initial_gas_mix = "TEMP=2.7"
 	},
-/area/ruin/space/has_grav/stationtrauma_icarus/sec)
+/area/ruin/space/has_grav/expedition_icarus/sec)
 "FU" = (
 /obj/structure/sign{
 	icon = 'modular_bandastation/overmap_ruins/icons/icarus.dmi';
@@ -1157,13 +1157,13 @@
 	name = "SEV Icarus"
 	},
 /turf/closed/wall/r_wall,
-/area/ruin/space/has_grav/stationtrauma_icarus/driver/west)
+/area/ruin/space/has_grav/expedition_icarus/driver/west)
 "Go" = (
 /obj/effect/decal/cleanable/dirt,
 /turf/open/floor/iron/white/airless{
 	initial_gas_mix = "TEMP=2.7"
 	},
-/area/ruin/space/has_grav/stationtrauma_icarus/sci)
+/area/ruin/space/has_grav/expedition_icarus/sci)
 "GH" = (
 /obj/effect/turf_decal/tile/blue{
 	dir = 6
@@ -1173,31 +1173,31 @@
 /turf/open/floor/iron/dark/airless{
 	initial_gas_mix = "TEMP=2.7"
 	},
-/area/ruin/space/has_grav/stationtrauma_icarus/bridge)
+/area/ruin/space/has_grav/expedition_icarus/bridge)
 "GU" = (
 /obj/effect/decal/cleanable/dirt,
 /turf/open/floor/engine{
 	initial_gas_mix = "TEMP=2.7"
 	},
-/area/ruin/space/has_grav/stationtrauma_icarus/driver/east)
+/area/ruin/space/has_grav/expedition_icarus/driver/east)
 "GX" = (
 /obj/effect/turf_decal/tile/red,
 /turf/open/floor/iron/airless{
 	initial_gas_mix = "TEMP=2.7"
 	},
-/area/ruin/space/has_grav/stationtrauma_icarus/sec)
+/area/ruin/space/has_grav/expedition_icarus/sec)
 "Hb" = (
 /obj/structure/girder,
 /turf/open/floor/plating/airless{
 	initial_gas_mix = "TEMP=2.7"
 	},
-/area/ruin/space/has_grav/stationtrauma_icarus/bridge)
+/area/ruin/space/has_grav/expedition_icarus/bridge)
 "Hg" = (
 /obj/structure/girder,
 /turf/open/floor/plating/airless{
 	initial_gas_mix = "TEMP=2.7"
 	},
-/area/ruin/space/has_grav/stationtrauma_icarus/driver/west)
+/area/ruin/space/has_grav/expedition_icarus/driver/west)
 "Ik" = (
 /obj/effect/turf_decal/tile/yellow/half{
 	dir = 8
@@ -1206,27 +1206,27 @@
 /turf/open/floor/iron/airless{
 	initial_gas_mix = "TEMP=2.7"
 	},
-/area/ruin/space/has_grav/stationtrauma_icarus/eng)
+/area/ruin/space/has_grav/expedition_icarus/eng)
 "Is" = (
 /obj/structure/closet/crate/secure/science,
 /turf/open/floor/iron/white/airless{
 	initial_gas_mix = "TEMP=2.7"
 	},
-/area/ruin/space/has_grav/stationtrauma_icarus/sci)
+/area/ruin/space/has_grav/expedition_icarus/sci)
 "IT" = (
 /obj/effect/decal/cleanable/dirt,
 /obj/item/stack/ore/slag,
 /turf/open/floor/plating/airless{
 	initial_gas_mix = "TEMP=2.7"
 	},
-/area/ruin/space/has_grav/stationtrauma_icarus/driver/west)
+/area/ruin/space/has_grav/expedition_icarus/driver/west)
 "Jc" = (
 /obj/effect/turf_decal/trimline/white/line,
 /obj/structure/closet/firecloset,
 /turf/open/floor/iron/dark/smooth_large/airless{
 	initial_gas_mix = "TEMP=2.7"
 	},
-/area/ruin/space/has_grav/stationtrauma_icarus/bridge)
+/area/ruin/space/has_grav/expedition_icarus/bridge)
 "Je" = (
 /obj/effect/turf_decal/tile/red{
 	dir = 6
@@ -1234,14 +1234,14 @@
 /turf/open/floor/iron/airless{
 	initial_gas_mix = "TEMP=2.7"
 	},
-/area/ruin/space/has_grav/stationtrauma_icarus/sec)
+/area/ruin/space/has_grav/expedition_icarus/sec)
 "Ji" = (
 /obj/item/wallframe/apc,
 /obj/effect/decal/cleanable/dirt,
 /turf/open/floor/iron/dark/side/airless{
 	initial_gas_mix = "TEMP=2.7"
 	},
-/area/ruin/space/has_grav/stationtrauma_icarus/driver/east)
+/area/ruin/space/has_grav/expedition_icarus/driver/east)
 "Jo" = (
 /obj/effect/turf_decal/tile/blue{
 	dir = 9
@@ -1249,13 +1249,13 @@
 /turf/open/floor/iron/dark/airless{
 	initial_gas_mix = "TEMP=2.7"
 	},
-/area/ruin/space/has_grav/stationtrauma_icarus/bridge)
+/area/ruin/space/has_grav/expedition_icarus/bridge)
 "Jp" = (
 /obj/effect/decal/cleanable/dirt,
 /turf/open/floor/iron/airless{
 	initial_gas_mix = "TEMP=2.7"
 	},
-/area/ruin/space/has_grav/stationtrauma_icarus/sec)
+/area/ruin/space/has_grav/expedition_icarus/sec)
 "Jz" = (
 /obj/effect/turf_decal/tile/blue{
 	dir = 5
@@ -1265,13 +1265,13 @@
 /turf/open/floor/iron/white/airless{
 	initial_gas_mix = "TEMP=2.7"
 	},
-/area/ruin/space/has_grav/stationtrauma_icarus/sci)
+/area/ruin/space/has_grav/expedition_icarus/sci)
 "JJ" = (
 /obj/structure/closet,
 /turf/open/floor/carpet/red/airless{
 	initial_gas_mix = "TEMP=2.7"
 	},
-/area/ruin/space/has_grav/stationtrauma_icarus/sec)
+/area/ruin/space/has_grav/expedition_icarus/sec)
 "Kd" = (
 /obj/effect/turf_decal/tile/blue{
 	dir = 6
@@ -1280,19 +1280,19 @@
 /turf/open/floor/iron/dark/airless{
 	initial_gas_mix = "TEMP=2.7"
 	},
-/area/ruin/space/has_grav/stationtrauma_icarus/bridge)
+/area/ruin/space/has_grav/expedition_icarus/bridge)
 "KO" = (
 /obj/structure/grille,
 /turf/open/floor/engine{
 	initial_gas_mix = "TEMP=2.7"
 	},
-/area/ruin/space/has_grav/stationtrauma_icarus/driver/east)
+/area/ruin/space/has_grav/expedition_icarus/driver/east)
 "KP" = (
 /obj/item/stack/ore/slag,
 /turf/open/floor/iron/dark/airless{
 	initial_gas_mix = "TEMP=2.7"
 	},
-/area/ruin/space/has_grav/stationtrauma_icarus/bridge)
+/area/ruin/space/has_grav/expedition_icarus/bridge)
 "Lc" = (
 /obj/structure/chair/comfy/blue{
 	dir = 8
@@ -1300,7 +1300,7 @@
 /turf/open/floor/iron/dark/airless{
 	initial_gas_mix = "TEMP=2.7"
 	},
-/area/ruin/space/has_grav/stationtrauma_icarus/bridge)
+/area/ruin/space/has_grav/expedition_icarus/bridge)
 "Lh" = (
 /obj/structure/table/reinforced,
 /obj/machinery/photocopier,
@@ -1308,7 +1308,7 @@
 /turf/open/floor/carpet/purple/airless{
 	initial_gas_mix = "TEMP=2.7"
 	},
-/area/ruin/space/has_grav/stationtrauma_icarus/sci)
+/area/ruin/space/has_grav/expedition_icarus/sci)
 "Ly" = (
 /obj/effect/turf_decal/tile/red{
 	dir = 6
@@ -1318,7 +1318,7 @@
 /turf/open/floor/iron/airless{
 	initial_gas_mix = "TEMP=2.7"
 	},
-/area/ruin/space/has_grav/stationtrauma_icarus/sec)
+/area/ruin/space/has_grav/expedition_icarus/sec)
 "LB" = (
 /obj/machinery/computer/communications{
 	dir = 4
@@ -1326,26 +1326,26 @@
 /turf/open/floor/wood{
 	initial_gas_mix = "TEMP=2.7"
 	},
-/area/ruin/space/has_grav/stationtrauma_icarus/bridge)
+/area/ruin/space/has_grav/expedition_icarus/bridge)
 "LC" = (
 /obj/effect/spawner/random/contraband,
 /turf/open/floor/plating/airless{
 	initial_gas_mix = "TEMP=2.7"
 	},
-/area/ruin/space/has_grav/stationtrauma_icarus/eng)
+/area/ruin/space/has_grav/expedition_icarus/eng)
 "LD" = (
 /obj/item/wallframe/apc,
 /obj/effect/decal/cleanable/dirt,
 /turf/open/floor/plating/airless{
 	initial_gas_mix = "TEMP=2.7"
 	},
-/area/ruin/space/has_grav/stationtrauma_icarus/driver/west)
+/area/ruin/space/has_grav/expedition_icarus/driver/west)
 "LM" = (
-/obj/structure/girder/stationtrauma_icarus_core,
+/obj/structure/girder/expedition_icarus_core,
 /turf/open/floor/iron/white/airless{
 	initial_gas_mix = "TEMP=2.7"
 	},
-/area/ruin/space/has_grav/stationtrauma_icarus/sci)
+/area/ruin/space/has_grav/expedition_icarus/sci)
 "LX" = (
 /obj/structure/window/reinforced/spawner/directional/east,
 /obj/structure/window/reinforced/spawner/directional/north,
@@ -1355,13 +1355,13 @@
 /turf/open/floor/iron/dark/smooth_large/airless{
 	initial_gas_mix = "TEMP=2.7"
 	},
-/area/ruin/space/has_grav/stationtrauma_icarus/armory)
+/area/ruin/space/has_grav/expedition_icarus/armory)
 "Mo" = (
 /obj/effect/decal/cleanable/dirt,
 /turf/open/floor/plating/airless{
 	initial_gas_mix = "TEMP=2.7"
 	},
-/area/ruin/space/has_grav/stationtrauma_icarus/eng)
+/area/ruin/space/has_grav/expedition_icarus/eng)
 "Mt" = (
 /obj/structure/ore_box{
 	name = "mass driver ammunition bin";
@@ -1371,7 +1371,7 @@
 /turf/open/floor/iron/dark/side/airless{
 	initial_gas_mix = "TEMP=2.7"
 	},
-/area/ruin/space/has_grav/stationtrauma_icarus/driver/east)
+/area/ruin/space/has_grav/expedition_icarus/driver/east)
 "MC" = (
 /obj/effect/turf_decal/tile/blue{
 	dir = 9
@@ -1380,33 +1380,33 @@
 /turf/open/floor/iron/dark/airless{
 	initial_gas_mix = "TEMP=2.7"
 	},
-/area/ruin/space/has_grav/stationtrauma_icarus/bridge)
+/area/ruin/space/has_grav/expedition_icarus/bridge)
 "MP" = (
 /obj/effect/spawner/random/maintenance,
 /obj/effect/decal/cleanable/dirt,
 /turf/open/floor/iron/white/airless{
 	initial_gas_mix = "TEMP=2.7"
 	},
-/area/ruin/space/has_grav/stationtrauma_icarus/sci)
+/area/ruin/space/has_grav/expedition_icarus/sci)
 "MT" = (
 /obj/effect/decal/cleanable/dirt,
 /obj/item/stack/rods,
 /turf/open/floor/plating/airless{
 	initial_gas_mix = "TEMP=2.7"
 	},
-/area/ruin/space/has_grav/stationtrauma_icarus/eng)
+/area/ruin/space/has_grav/expedition_icarus/eng)
 "MX" = (
 /obj/effect/spawner/structure/window/reinforced,
 /turf/open/floor/plating/airless{
 	initial_gas_mix = "TEMP=2.7"
 	},
-/area/ruin/space/has_grav/stationtrauma_icarus/sec)
+/area/ruin/space/has_grav/expedition_icarus/sec)
 "NI" = (
 /obj/structure/girder,
 /turf/open/floor/plating/airless{
 	initial_gas_mix = "TEMP=2.7"
 	},
-/area/ruin/space/has_grav/stationtrauma_icarus/armory)
+/area/ruin/space/has_grav/expedition_icarus/armory)
 "Oa" = (
 /obj/effect/turf_decal/tile/blue{
 	dir = 9
@@ -1416,14 +1416,14 @@
 /turf/open/floor/iron/dark/airless{
 	initial_gas_mix = "TEMP=2.7"
 	},
-/area/ruin/space/has_grav/stationtrauma_icarus/bridge)
+/area/ruin/space/has_grav/expedition_icarus/bridge)
 "Od" = (
-/obj/effect/anomaly/grav/stationtrauma_icarus,
+/obj/effect/anomaly/grav/expedition_icarus,
 /obj/effect/decal/cleanable/dirt,
 /turf/open/floor/iron/white/airless{
 	initial_gas_mix = "TEMP=2.7"
 	},
-/area/ruin/space/has_grav/stationtrauma_icarus/sci)
+/area/ruin/space/has_grav/expedition_icarus/sci)
 "Oo" = (
 /obj/structure/sign{
 	icon = 'modular_bandastation/overmap_ruins/icons/icarus.dmi';
@@ -1431,7 +1431,7 @@
 	name = "SEV Icarus"
 	},
 /turf/closed/wall/r_wall,
-/area/ruin/space/has_grav/stationtrauma_icarus/eng)
+/area/ruin/space/has_grav/expedition_icarus/eng)
 "Pb" = (
 /obj/machinery/mass_driver{
 	dir = 1;
@@ -1447,7 +1447,7 @@
 /turf/open/floor/engine{
 	initial_gas_mix = "TEMP=2.7"
 	},
-/area/ruin/space/has_grav/stationtrauma_icarus/driver/west)
+/area/ruin/space/has_grav/expedition_icarus/driver/west)
 "Pd" = (
 /obj/effect/turf_decal/tile/yellow/half{
 	dir = 1
@@ -1457,7 +1457,7 @@
 /turf/open/floor/iron/airless{
 	initial_gas_mix = "TEMP=2.7"
 	},
-/area/ruin/space/has_grav/stationtrauma_icarus/eng)
+/area/ruin/space/has_grav/expedition_icarus/eng)
 "Pf" = (
 /obj/structure/table/wood,
 /obj/item/paper{
@@ -1467,47 +1467,47 @@
 /turf/open/floor/wood{
 	initial_gas_mix = "TEMP=2.7"
 	},
-/area/ruin/space/has_grav/stationtrauma_icarus/bridge)
+/area/ruin/space/has_grav/expedition_icarus/bridge)
 "Pq" = (
 /obj/structure/chair/comfy/blue,
 /turf/open/floor/wood{
 	initial_gas_mix = "TEMP=2.7"
 	},
-/area/ruin/space/has_grav/stationtrauma_icarus/bridge)
+/area/ruin/space/has_grav/expedition_icarus/bridge)
 "PC" = (
 /obj/effect/decal/cleanable/dirt,
 /obj/item/stack/ore/slag,
 /turf/open/floor/iron/dark/side/airless{
 	initial_gas_mix = "TEMP=2.7"
 	},
-/area/ruin/space/has_grav/stationtrauma_icarus/driver/east)
+/area/ruin/space/has_grav/expedition_icarus/driver/east)
 "PG" = (
 /obj/effect/decal/cleanable/dirt,
 /obj/item/stack/rods,
 /turf/open/floor/plating/airless{
 	initial_gas_mix = "TEMP=2.7"
 	},
-/area/ruin/space/has_grav/stationtrauma_icarus/driver/east)
+/area/ruin/space/has_grav/expedition_icarus/driver/east)
 "PK" = (
 /obj/item/wallframe/airalarm,
 /turf/open/floor/iron/dark/airless{
 	initial_gas_mix = "TEMP=2.7"
 	},
-/area/ruin/space/has_grav/stationtrauma_icarus/bridge)
+/area/ruin/space/has_grav/expedition_icarus/bridge)
 "PX" = (
 /obj/effect/decal/cleanable/dirt,
 /obj/item/stack/ore/slag,
 /turf/open/floor/iron/dark/side/airless{
 	initial_gas_mix = "TEMP=2.7"
 	},
-/area/ruin/space/has_grav/stationtrauma_icarus/driver/west)
+/area/ruin/space/has_grav/expedition_icarus/driver/west)
 "Qe" = (
 /obj/item/wallframe/apc,
 /obj/structure/light_construct,
 /turf/open/floor/iron/dark/airless{
 	initial_gas_mix = "TEMP=2.7"
 	},
-/area/ruin/space/has_grav/stationtrauma_icarus/bridge)
+/area/ruin/space/has_grav/expedition_icarus/bridge)
 "QD" = (
 /obj/item/stack/rods,
 /obj/effect/turf_decal/tile/blue{
@@ -1516,13 +1516,13 @@
 /turf/open/floor/iron/dark/airless{
 	initial_gas_mix = "TEMP=2.7"
 	},
-/area/ruin/space/has_grav/stationtrauma_icarus/bridge)
+/area/ruin/space/has_grav/expedition_icarus/bridge)
 "QE" = (
 /obj/effect/spawner/structure/window/reinforced,
 /turf/open/floor/plating/airless{
 	initial_gas_mix = "TEMP=2.7"
 	},
-/area/ruin/space/has_grav/stationtrauma_icarus/bridge)
+/area/ruin/space/has_grav/expedition_icarus/bridge)
 "QO" = (
 /obj/effect/turf_decal/tile/blue{
 	dir = 4
@@ -1534,14 +1534,14 @@
 /turf/open/floor/iron/dark/airless{
 	initial_gas_mix = "TEMP=2.7"
 	},
-/area/ruin/space/has_grav/stationtrauma_icarus/bridge)
+/area/ruin/space/has_grav/expedition_icarus/bridge)
 "QT" = (
 /obj/effect/decal/cleanable/dirt,
 /obj/effect/spawner/random/techstorage/arcade_boards,
 /turf/open/floor/iron/dark/airless{
 	initial_gas_mix = "TEMP=2.7"
 	},
-/area/ruin/space/has_grav/stationtrauma_icarus/bridge)
+/area/ruin/space/has_grav/expedition_icarus/bridge)
 "Rf" = (
 /obj/item/folder/blue,
 /turf/template_noop,
@@ -1554,34 +1554,34 @@
 /turf/open/floor/iron/dark/airless{
 	initial_gas_mix = "TEMP=2.7"
 	},
-/area/ruin/space/has_grav/stationtrauma_icarus/bridge)
+/area/ruin/space/has_grav/expedition_icarus/bridge)
 "Rk" = (
 /obj/item/wallframe/airalarm,
 /obj/effect/decal/cleanable/dirt,
 /turf/open/floor/iron/dark/side/airless{
 	initial_gas_mix = "TEMP=2.7"
 	},
-/area/ruin/space/has_grav/stationtrauma_icarus/driver/east)
+/area/ruin/space/has_grav/expedition_icarus/driver/east)
 "Rl" = (
 /obj/effect/spawner/random/trash/garbage,
 /turf/open/floor/iron/airless{
 	initial_gas_mix = "TEMP=2.7"
 	},
-/area/ruin/space/has_grav/stationtrauma_icarus/eng)
+/area/ruin/space/has_grav/expedition_icarus/eng)
 "Rv" = (
 /obj/effect/spawner/random/engineering/toolbox,
 /turf/template_noop,
 /area/space/nearstation)
 "RB" = (
 /turf/closed/wall/r_wall,
-/area/ruin/space/has_grav/stationtrauma_icarus/bridge)
+/area/ruin/space/has_grav/expedition_icarus/bridge)
 "Se" = (
 /obj/effect/decal/cleanable/dirt,
 /obj/item/stack/ore/slag,
 /turf/open/floor/plating/airless{
 	initial_gas_mix = "TEMP=2.7"
 	},
-/area/ruin/space/has_grav/stationtrauma_icarus/eng)
+/area/ruin/space/has_grav/expedition_icarus/eng)
 "Si" = (
 /obj/structure/sign{
 	pixel_x = 26;
@@ -1593,34 +1593,34 @@
 /turf/open/floor/iron/dark/airless{
 	initial_gas_mix = "TEMP=2.7"
 	},
-/area/ruin/space/has_grav/stationtrauma_icarus/bridge)
+/area/ruin/space/has_grav/expedition_icarus/bridge)
 "Sl" = (
 /obj/item/stack/ore/slag,
 /turf/open/floor/iron/airless{
 	initial_gas_mix = "TEMP=2.7"
 	},
-/area/ruin/space/has_grav/stationtrauma_icarus/sec)
+/area/ruin/space/has_grav/expedition_icarus/sec)
 "SK" = (
 /obj/effect/spawner/random/trash/garbage,
 /obj/effect/decal/cleanable/dirt,
 /turf/open/floor/plating/airless{
 	initial_gas_mix = "TEMP=2.7"
 	},
-/area/ruin/space/has_grav/stationtrauma_icarus/eng)
+/area/ruin/space/has_grav/expedition_icarus/eng)
 "SN" = (
 /obj/effect/decal/cleanable/dirt,
 /obj/effect/decal/cleanable/dirt,
 /turf/open/floor/iron/airless{
 	initial_gas_mix = "TEMP=2.7"
 	},
-/area/ruin/space/has_grav/stationtrauma_icarus/sec)
+/area/ruin/space/has_grav/expedition_icarus/sec)
 "SR" = (
 /obj/effect/decal/cleanable/dirt,
 /obj/item/wallframe/apc,
 /turf/open/floor/iron/white/airless{
 	initial_gas_mix = "TEMP=2.7"
 	},
-/area/ruin/space/has_grav/stationtrauma_icarus/sci)
+/area/ruin/space/has_grav/expedition_icarus/sci)
 "ST" = (
 /obj/structure/chair/comfy/blue{
 	dir = 8
@@ -1632,33 +1632,33 @@
 /turf/open/floor/iron/dark/airless{
 	initial_gas_mix = "TEMP=2.7"
 	},
-/area/ruin/space/has_grav/stationtrauma_icarus/bridge)
+/area/ruin/space/has_grav/expedition_icarus/bridge)
 "Tk" = (
 /obj/item/shard,
 /turf/open/floor/iron/dark/airless{
 	initial_gas_mix = "TEMP=2.7"
 	},
-/area/ruin/space/has_grav/stationtrauma_icarus/bridge)
+/area/ruin/space/has_grav/expedition_icarus/bridge)
 "Tr" = (
 /obj/effect/decal/cleanable/dirt,
 /obj/item/stack/rods,
 /turf/open/floor/plating/airless{
 	initial_gas_mix = "TEMP=2.7"
 	},
-/area/ruin/space/has_grav/stationtrauma_icarus/bridge)
+/area/ruin/space/has_grav/expedition_icarus/bridge)
 "TI" = (
 /obj/structure/girder,
 /obj/effect/decal/cleanable/dirt,
 /turf/open/floor/plating/airless{
 	initial_gas_mix = "TEMP=2.7"
 	},
-/area/ruin/space/has_grav/stationtrauma_icarus/sci)
+/area/ruin/space/has_grav/expedition_icarus/sci)
 "TX" = (
 /obj/effect/decal/remains/human,
 /turf/open/floor/plating/airless{
 	initial_gas_mix = "TEMP=2.7"
 	},
-/area/ruin/space/has_grav/stationtrauma_icarus/eng)
+/area/ruin/space/has_grav/expedition_icarus/eng)
 "Um" = (
 /obj/structure/table/glass,
 /obj/effect/decal/cleanable/dirt,
@@ -1669,13 +1669,13 @@
 /turf/open/floor/iron/dark/airless{
 	initial_gas_mix = "TEMP=2.7"
 	},
-/area/ruin/space/has_grav/stationtrauma_icarus/bridge)
+/area/ruin/space/has_grav/expedition_icarus/bridge)
 "Ux" = (
 /obj/effect/decal/cleanable/dirt,
 /turf/open/floor/carpet/blue/airless{
 	initial_gas_mix = "TEMP=2.7"
 	},
-/area/ruin/space/has_grav/stationtrauma_icarus/bridge)
+/area/ruin/space/has_grav/expedition_icarus/bridge)
 "Uz" = (
 /obj/effect/turf_decal/tile/blue{
 	dir = 9
@@ -1685,7 +1685,7 @@
 /turf/open/floor/iron/dark/airless{
 	initial_gas_mix = "TEMP=2.7"
 	},
-/area/ruin/space/has_grav/stationtrauma_icarus/bridge)
+/area/ruin/space/has_grav/expedition_icarus/bridge)
 "UR" = (
 /obj/structure/chair,
 /turf/open/floor/plating/airless{
@@ -1699,7 +1699,7 @@
 /turf/open/floor/iron/dark/airless{
 	initial_gas_mix = "TEMP=2.7"
 	},
-/area/ruin/space/has_grav/stationtrauma_icarus/bridge)
+/area/ruin/space/has_grav/expedition_icarus/bridge)
 "UZ" = (
 /obj/effect/turf_decal{
 	dir = 8;
@@ -1708,11 +1708,11 @@
 	alpha = 230
 	},
 /obj/structure/table/glass,
-/obj/item/disk/stationtrauma_icarus,
+/obj/item/disk/expedition_icarus,
 /turf/open/floor/iron/dark/airless{
 	initial_gas_mix = "TEMP=2.7"
 	},
-/area/ruin/space/has_grav/stationtrauma_icarus/bridge)
+/area/ruin/space/has_grav/expedition_icarus/bridge)
 "Va" = (
 /obj/structure/sign{
 	pixel_y = 32;
@@ -1727,7 +1727,7 @@
 /turf/open/floor/iron/dark/airless{
 	initial_gas_mix = "TEMP=2.7"
 	},
-/area/ruin/space/has_grav/stationtrauma_icarus/bridge)
+/area/ruin/space/has_grav/expedition_icarus/bridge)
 "Vv" = (
 /obj/item/stack/tile/iron/dark_side,
 /turf/template_noop,
@@ -1741,7 +1741,7 @@
 /turf/open/floor/iron/white/airless{
 	initial_gas_mix = "TEMP=2.7"
 	},
-/area/ruin/space/has_grav/stationtrauma_icarus/sci)
+/area/ruin/space/has_grav/expedition_icarus/sci)
 "VA" = (
 /obj/item/stack/rods,
 /obj/effect/turf_decal/tile/blue{
@@ -1751,7 +1751,7 @@
 /turf/open/floor/iron/dark/airless{
 	initial_gas_mix = "TEMP=2.7"
 	},
-/area/ruin/space/has_grav/stationtrauma_icarus/bridge)
+/area/ruin/space/has_grav/expedition_icarus/bridge)
 "VD" = (
 /obj/effect/turf_decal/tile/red{
 	dir = 10
@@ -1760,7 +1760,7 @@
 /turf/open/floor/iron/airless{
 	initial_gas_mix = "TEMP=2.7"
 	},
-/area/ruin/space/has_grav/stationtrauma_icarus/sec)
+/area/ruin/space/has_grav/expedition_icarus/sec)
 "VK" = (
 /obj/structure/chair/comfy/blue{
 	dir = 4
@@ -1770,7 +1770,7 @@
 /turf/open/floor/iron/dark/airless{
 	initial_gas_mix = "TEMP=2.7"
 	},
-/area/ruin/space/has_grav/stationtrauma_icarus/bridge)
+/area/ruin/space/has_grav/expedition_icarus/bridge)
 "VN" = (
 /obj/effect/turf_decal{
 	dir = 8;
@@ -1781,7 +1781,7 @@
 /turf/open/floor/iron/dark/airless{
 	initial_gas_mix = "TEMP=2.7"
 	},
-/area/ruin/space/has_grav/stationtrauma_icarus/bridge)
+/area/ruin/space/has_grav/expedition_icarus/bridge)
 "VV" = (
 /obj/structure/table,
 /obj/item/paper_bin,
@@ -1789,7 +1789,7 @@
 /turf/open/floor/carpet/red/airless{
 	initial_gas_mix = "TEMP=2.7"
 	},
-/area/ruin/space/has_grav/stationtrauma_icarus/sec)
+/area/ruin/space/has_grav/expedition_icarus/sec)
 "Wd" = (
 /obj/effect/turf_decal/tile/blue{
 	dir = 9
@@ -1801,7 +1801,7 @@
 /turf/open/floor/iron/dark/airless{
 	initial_gas_mix = "TEMP=2.7"
 	},
-/area/ruin/space/has_grav/stationtrauma_icarus/bridge)
+/area/ruin/space/has_grav/expedition_icarus/bridge)
 "Wg" = (
 /obj/effect/turf_decal/tile/yellow/half{
 	dir = 8
@@ -1816,14 +1816,14 @@
 /turf/open/floor/iron/airless{
 	initial_gas_mix = "TEMP=2.7"
 	},
-/area/ruin/space/has_grav/stationtrauma_icarus/eng)
+/area/ruin/space/has_grav/expedition_icarus/eng)
 "Wk" = (
 /obj/effect/decal/cleanable/dirt,
 /obj/effect/spawner/random/structure/furniture_parts,
 /turf/open/floor/plating/airless{
 	initial_gas_mix = "TEMP=2.7"
 	},
-/area/ruin/space/has_grav/stationtrauma_icarus/eng)
+/area/ruin/space/has_grav/expedition_icarus/eng)
 "Wl" = (
 /obj/effect/decal/cleanable/dirt,
 /obj/structure/frame/computer,
@@ -1832,7 +1832,7 @@
 /turf/open/floor/plating/airless{
 	initial_gas_mix = "TEMP=2.7"
 	},
-/area/ruin/space/has_grav/stationtrauma_icarus/driver/east)
+/area/ruin/space/has_grav/expedition_icarus/driver/east)
 "Wn" = (
 /obj/effect/turf_decal/tile/blue{
 	dir = 6
@@ -1843,14 +1843,14 @@
 /turf/open/floor/iron/dark/airless{
 	initial_gas_mix = "TEMP=2.7"
 	},
-/area/ruin/space/has_grav/stationtrauma_icarus/bridge)
+/area/ruin/space/has_grav/expedition_icarus/bridge)
 "WK" = (
 /obj/effect/decal/cleanable/dirt,
 /obj/structure/light_construct,
 /turf/open/floor/iron/dark/side/airless{
 	initial_gas_mix = "TEMP=2.7"
 	},
-/area/ruin/space/has_grav/stationtrauma_icarus/driver/west)
+/area/ruin/space/has_grav/expedition_icarus/driver/west)
 "WT" = (
 /obj/effect/turf_decal{
 	dir = 8;
@@ -1863,7 +1863,7 @@
 /turf/open/floor/iron/dark/airless{
 	initial_gas_mix = "TEMP=2.7"
 	},
-/area/ruin/space/has_grav/stationtrauma_icarus/bridge)
+/area/ruin/space/has_grav/expedition_icarus/bridge)
 "WV" = (
 /obj/effect/turf_decal/tile/blue{
 	dir = 6
@@ -1872,7 +1872,7 @@
 /turf/open/floor/iron/dark/airless{
 	initial_gas_mix = "TEMP=2.7"
 	},
-/area/ruin/space/has_grav/stationtrauma_icarus/bridge)
+/area/ruin/space/has_grav/expedition_icarus/bridge)
 "Xn" = (
 /turf/closed/wall/r_wall,
 /area/space/nearstation)
@@ -1882,12 +1882,12 @@
 /turf/open/floor/plating/airless{
 	initial_gas_mix = "TEMP=2.7"
 	},
-/area/ruin/space/has_grav/stationtrauma_icarus/driver/east)
+/area/ruin/space/has_grav/expedition_icarus/driver/east)
 "XH" = (
 /turf/open/floor/iron/dark/airless{
 	initial_gas_mix = "TEMP=2.7"
 	},
-/area/ruin/space/has_grav/stationtrauma_icarus/bridge)
+/area/ruin/space/has_grav/expedition_icarus/bridge)
 "XT" = (
 /obj/effect/turf_decal/tile/red{
 	dir = 10
@@ -1896,9 +1896,9 @@
 /turf/open/floor/iron/airless{
 	initial_gas_mix = "TEMP=2.7"
 	},
-/area/ruin/space/has_grav/stationtrauma_icarus/sec)
+/area/ruin/space/has_grav/expedition_icarus/sec)
 "XV" = (
-/obj/structure/closet/crate/stationtrauma_icarus_tools,
+/obj/structure/closet/crate/expedition_icarus_tools,
 /turf/template_noop,
 /area/space/nearstation)
 "Ya" = (
@@ -1916,13 +1916,13 @@
 /turf/open/floor/iron/dark/airless{
 	initial_gas_mix = "TEMP=2.7"
 	},
-/area/ruin/space/has_grav/stationtrauma_icarus/bridge)
+/area/ruin/space/has_grav/expedition_icarus/bridge)
 "Yk" = (
 /obj/effect/spawner/random/trash/garbage,
 /turf/open/floor/iron/airless{
 	initial_gas_mix = "TEMP=2.7"
 	},
-/area/ruin/space/has_grav/stationtrauma_icarus/sec)
+/area/ruin/space/has_grav/expedition_icarus/sec)
 "Yx" = (
 /obj/effect/turf_decal/tile/yellow/full,
 /obj/structure/table/reinforced,
@@ -1931,14 +1931,14 @@
 /turf/open/floor/iron/airless{
 	initial_gas_mix = "TEMP=2.7"
 	},
-/area/ruin/space/has_grav/stationtrauma_icarus/eng)
+/area/ruin/space/has_grav/expedition_icarus/eng)
 "YA" = (
 /obj/effect/spawner/random/trash/garbage,
 /obj/effect/decal/cleanable/dirt,
 /turf/open/floor/iron/white/airless{
 	initial_gas_mix = "TEMP=2.7"
 	},
-/area/ruin/space/has_grav/stationtrauma_icarus/sci)
+/area/ruin/space/has_grav/expedition_icarus/sci)
 "YP" = (
 /obj/machinery/mass_driver{
 	dir = 1;
@@ -1950,7 +1950,7 @@
 /turf/open/floor/engine{
 	initial_gas_mix = "TEMP=2.7"
 	},
-/area/ruin/space/has_grav/stationtrauma_icarus/driver/east)
+/area/ruin/space/has_grav/expedition_icarus/driver/east)
 "YX" = (
 /obj/structure/table/reinforced,
 /obj/structure/window/reinforced/spawner/directional/west,
@@ -1958,20 +1958,20 @@
 /turf/open/floor/carpet/purple/airless{
 	initial_gas_mix = "TEMP=2.7"
 	},
-/area/ruin/space/has_grav/stationtrauma_icarus/sci)
+/area/ruin/space/has_grav/expedition_icarus/sci)
 "Zg" = (
 /obj/item/wallframe/apc,
 /turf/open/floor/iron/dark/airless{
 	initial_gas_mix = "TEMP=2.7"
 	},
-/area/ruin/space/has_grav/stationtrauma_icarus/armory)
+/area/ruin/space/has_grav/expedition_icarus/armory)
 "Zn" = (
 /obj/effect/decal/cleanable/dirt,
 /obj/item/stack/ore/slag,
 /turf/open/floor/plating/airless{
 	initial_gas_mix = "TEMP=2.7"
 	},
-/area/ruin/space/has_grav/stationtrauma_icarus/bridge)
+/area/ruin/space/has_grav/expedition_icarus/bridge)
 "Zz" = (
 /obj/machinery/door/poddoor/preopen{
 	id = "st_icarus_port"
@@ -1980,12 +1980,12 @@
 /turf/open/floor/engine{
 	initial_gas_mix = "TEMP=2.7"
 	},
-/area/ruin/space/has_grav/stationtrauma_icarus/driver/west)
+/area/ruin/space/has_grav/expedition_icarus/driver/west)
 "ZL" = (
 /turf/open/floor/wood{
 	initial_gas_mix = "TEMP=2.7"
 	},
-/area/ruin/space/has_grav/stationtrauma_icarus/bridge)
+/area/ruin/space/has_grav/expedition_icarus/bridge)
 "ZP" = (
 /obj/structure/frame/computer,
 /obj/effect/spawner/random/techstorage/arcade_boards,
@@ -1993,7 +1993,7 @@
 /turf/open/floor/iron/dark/airless{
 	initial_gas_mix = "TEMP=2.7"
 	},
-/area/ruin/space/has_grav/stationtrauma_icarus/bridge)
+/area/ruin/space/has_grav/expedition_icarus/bridge)
 
 (1,1,1) = {"
 aI

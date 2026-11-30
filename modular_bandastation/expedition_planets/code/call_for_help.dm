@@ -13,12 +13,12 @@
 /mob/living/proc/add_expedition_help()
 	if(!isbasicmob(src) || !istype(ai_controller, /datum/ai_controller/basic_controller))
 		return
-	AddElement(/datum/element/stationtrauma_call_for_help)
+	AddElement(/datum/element/expedition_call_for_help)
 
 /** Hurt planet fauna recruits idle faction members; ordinary station fauna is unchanged. */
-/datum/element/stationtrauma_call_for_help
+/datum/element/expedition_call_for_help
 
-/datum/element/stationtrauma_call_for_help/Attach(datum/target)
+/datum/element/expedition_call_for_help/Attach(datum/target)
 	. = ..()
 	var/mob/living/basic/creature = target
 	if(!istype(creature) || !istype(creature.ai_controller, /datum/ai_controller/basic_controller))
@@ -31,7 +31,7 @@
 	RegisterSignal(creature, COMSIG_PAWN_POSSESSED_BY_AI_CONTROLLER, PROC_REF(on_controller_changed))
 	install_investigation(creature.ai_controller)
 
-/datum/element/stationtrauma_call_for_help/Detach(datum/source, ...)
+/datum/element/expedition_call_for_help/Detach(datum/source, ...)
 	var/mob/living/basic/creature = source
 	UnregisterSignal(source, list(COMSIG_ATOM_WAS_ATTACKED, COMSIG_PAWN_POSSESSED_BY_AI_CONTROLLER))
 	var/datum/ai_controller/controller = creature.ai_controller
@@ -45,7 +45,7 @@
 	return ..()
 
 /** Retain the mob's original tree and give an outstanding investigation priority over idle wandering. */
-/datum/element/stationtrauma_call_for_help/proc/install_investigation(datum/ai_controller/controller)
+/datum/element/expedition_call_for_help/proc/install_investigation(datum/ai_controller/controller)
 	if(!istype(controller, /datum/ai_controller/basic_controller))
 		return
 	var/datum/bt_node/ai_behavior/move_to_target/expedition_help/existing = locate() in controller.behavior_nodes
@@ -55,11 +55,11 @@
 	controller.behavior_nodes.Insert(1, node)
 	controller.finalize_tree()
 
-/datum/element/stationtrauma_call_for_help/proc/on_controller_changed(mob/living/basic/source, datum/ai_controller/controller)
+/datum/element/expedition_call_for_help/proc/on_controller_changed(mob/living/basic/source, datum/ai_controller/controller)
 	SIGNAL_HANDLER
 	install_investigation(controller)
 
-/datum/element/stationtrauma_call_for_help/proc/on_attacked(mob/living/basic/victim, atom/attacker, attack_flags)
+/datum/element/expedition_call_for_help/proc/on_attacked(mob/living/basic/victim, atom/attacker, attack_flags)
 	SIGNAL_HANDLER
 	var/mob/living/hostile = attacker
 	var/datum/ai_controller/controller = victim.ai_controller
@@ -90,7 +90,7 @@
 		ally_controller.reset_ai_status()
 
 /** Speech can sleep, so it runs outside the attack signal. */
-/datum/element/stationtrauma_call_for_help/proc/shout(mob/living/victim, say_text, emote_text)
+/datum/element/expedition_call_for_help/proc/shout(mob/living/victim, say_text, emote_text)
 	if(QDELETED(victim) || victim.stat == DEAD)
 		return
 	if(say_text)
@@ -136,9 +136,9 @@
 	expires_at = 0
 
 /** Planet dens give the same local help behaviour to their future offspring. */
-/datum/element/stationtrauma_help_spawner
+/datum/element/expedition_help_spawner
 
-/datum/element/stationtrauma_help_spawner/Attach(datum/target)
+/datum/element/expedition_help_spawner/Attach(datum/target)
 	. = ..()
 	var/obj/structure/spawner/den = target
 	if(!istype(den))
@@ -154,7 +154,7 @@
 		var/mob/living/creature = member.resolve()
 		creature?.add_expedition_help()
 
-/datum/element/stationtrauma_help_spawner/Detach(datum/source, ...)
+/datum/element/expedition_help_spawner/Detach(datum/source, ...)
 	var/obj/structure/spawner/den = source
 	var/datum/component/spawner/spawning = den.GetComponent(/datum/component/spawner)
 	if(spawning)
@@ -162,7 +162,7 @@
 	REMOVE_TRAIT(den, TRAIT_EXPEDITION_HELP_SPAWNER, REF(src))
 	return ..()
 
-/datum/element/stationtrauma_help_spawner/proc/on_spawned(datum/source, mob/living/creature)
+/datum/element/expedition_help_spawner/proc/on_spawned(datum/source, mob/living/creature)
 	SIGNAL_HANDLER
 	creature.add_expedition_help()
 

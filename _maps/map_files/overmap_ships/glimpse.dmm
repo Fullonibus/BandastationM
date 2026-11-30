@@ -1,46 +1,46 @@
 //MAP CONVERTED BY dmm2tgm.py THIS HEADER COMMENT PREVENTS RECONVERSION, DO NOT REMOVE
 "aa" = (
 /obj/effect/decal/cleanable/dirt,
-/obj/machinery/computer/stationtrauma_bluespace{
+/obj/machinery/computer/overmap_bluespace{
 	dir = 8
 	},
 /turf/open/floor/iron/white,
-/area/shuttle/stationtrauma_space/glimpse/bridge)
+/area/shuttle/overmap_ship/glimpse/bridge)
 "ab" = (
 /obj/structure/chair/comfy/corp{
 	dir = 4
 	},
 /turf/open/floor/carpet/royalblue,
-/area/shuttle/stationtrauma_space/glimpse/bridge)
+/area/shuttle/overmap_ship/glimpse/bridge)
 "ac" = (
 /obj/machinery/computer/crew{
 	dir = 8
 	},
 /turf/open/floor/iron/white,
-/area/shuttle/stationtrauma_space/glimpse/bridge)
+/area/shuttle/overmap_ship/glimpse/bridge)
 "ad" = (
 /obj/effect/decal/cleanable/dirt,
 /obj/machinery/modular_computer/preset/command{
 	dir = 8
 	},
 /turf/open/floor/iron/white,
-/area/shuttle/stationtrauma_space/glimpse/bridge)
+/area/shuttle/overmap_ship/glimpse/bridge)
 "ae" = (
-/obj/machinery/computer/stationtrauma_space_navigation{
+/obj/machinery/computer/overmap_navigation{
 	dir = 8
 	},
 /turf/open/floor/iron/white,
-/area/shuttle/stationtrauma_space/glimpse/bridge)
+/area/shuttle/overmap_ship/glimpse/bridge)
 "af" = (
 /obj/effect/decal/cleanable/dirt,
 /obj/machinery/computer/records/security{
 	dir = 8
 	},
 /turf/open/floor/iron/white,
-/area/shuttle/stationtrauma_space/glimpse/bridge)
+/area/shuttle/overmap_ship/glimpse/bridge)
 "bb" = (
 /turf/closed/wall/mineral/titanium,
-/area/shuttle/stationtrauma_space/glimpse/engineering)
+/area/shuttle/overmap_ship/glimpse/engineering)
 "bh" = (
 /obj/machinery/atmospherics/pipe/smart/simple/supply/hidden/layer2{
 	dir = 4
@@ -62,7 +62,7 @@
 	dir = 8
 	},
 /turf/open/floor/iron/white,
-/area/shuttle/stationtrauma_space/glimpse/hallway/central)
+/area/shuttle/overmap_ship/glimpse/hallway/central)
 "bi" = (
 /obj/machinery/atmospherics/pipe/smart/simple/supply/hidden/layer2{
 	dir = 10
@@ -77,24 +77,24 @@
 	pixel_y = 21
 	},
 /turf/open/floor/iron/white,
-/area/shuttle/stationtrauma_space/glimpse/bridge)
+/area/shuttle/overmap_ship/glimpse/bridge)
 "bk" = (
 /obj/machinery/door/poddoor{
 	id = "exp_celadon_glimpse_glimpse_bayshutter"
 	},
 /turf/open/floor/iron/white,
-/area/shuttle/stationtrauma_space/glimpse/cargo)
+/area/shuttle/overmap_ship/glimpse/cargo)
 "cA" = (
 /obj/structure/cable,
 /turf/open/floor/iron/white,
-/area/shuttle/stationtrauma_space/glimpse/cargo)
+/area/shuttle/overmap_ship/glimpse/cargo)
 "cG" = (
 /obj/effect/turf_decal/siding/thinplating_new/dark{
 	dir = 1
 	},
 /obj/machinery/light/directional/west,
 /turf/open/floor/iron/white,
-/area/shuttle/stationtrauma_space/glimpse/hallway/central)
+/area/shuttle/overmap_ship/glimpse/hallway/central)
 "cY" = (
 /obj/machinery/atmospherics/pipe/smart/simple/supply/hidden/layer2{
 	dir = 4
@@ -114,7 +114,7 @@
 	name = "Electrical Room"
 	},
 /turf/open/floor/iron/white,
-/area/shuttle/stationtrauma_space/glimpse/engineering)
+/area/shuttle/overmap_ship/glimpse/engineering)
 "df" = (
 /obj/machinery/power/terminal{
 	dir = 8
@@ -132,7 +132,7 @@
 	dir = 10
 	},
 /turf/open/floor/iron/dark/textured_large,
-/area/shuttle/stationtrauma_space/glimpse/engineering)
+/area/shuttle/overmap_ship/glimpse/engineering)
 "do" = (
 /obj/structure/closet/secure_closet/freezer/fridge,
 /obj/item/food/grown/potato,
@@ -162,7 +162,7 @@
 /obj/item/reagent_containers/condiment/sugar,
 /obj/structure/sign/poster/official/random/directional/north,
 /turf/open/floor/wood/darkwood,
-/area/shuttle/stationtrauma_space/glimpse/crew/canteen/kitchen)
+/area/shuttle/overmap_ship/glimpse/crew/canteen/kitchen)
 "dr" = (
 /obj/effect/decal/cleanable/dirt,
 /obj/machinery/light/directional/south,
@@ -171,7 +171,7 @@
 	dir = 4
 	},
 /turf/open/floor/iron/white,
-/area/shuttle/stationtrauma_space/glimpse/bridge)
+/area/shuttle/overmap_ship/glimpse/bridge)
 "dy" = (
 /obj/effect/turf_decal/siding/thinplating_new/dark{
 	dir = 6
@@ -185,7 +185,7 @@
 /obj/machinery/portable_atmospherics/canister/oxygen,
 /obj/machinery/light/directional/south,
 /turf/open/floor/iron/dark/textured_large,
-/area/shuttle/stationtrauma_space/glimpse/engineering)
+/area/shuttle/overmap_ship/glimpse/engineering)
 "dX" = (
 /obj/structure/table/wood,
 /obj/item/storage/toolbox/mechanical,
@@ -194,18 +194,18 @@
 	},
 /obj/machinery/light/directional/east,
 /turf/open/floor/iron/dark/textured_large,
-/area/shuttle/stationtrauma_space/glimpse/cargo)
+/area/shuttle/overmap_ship/glimpse/cargo)
 "en" = (
 /obj/structure/cable,
-/obj/docking_port/mobile/stationtrauma_space{
+/obj/docking_port/mobile/overmap_ship{
 	name = "Glimpse";
 	shuttle_id = "stationtrauma_glimpse";
 	ship_class = "medium";
-	area_type = /area/shuttle/stationtrauma_space/glimpse;
+	area_type = /area/shuttle/overmap_ship/glimpse;
 	preferred_direction = 4
 	},
 /turf/open/floor/iron/white,
-/area/shuttle/stationtrauma_space/glimpse/engineering)
+/area/shuttle/overmap_ship/glimpse/engineering)
 "eq" = (
 /obj/effect/turf_decal/tile/blue/fourcorners,
 /obj/effect/turf_decal/siding/thinplating_new/dark{
@@ -213,7 +213,7 @@
 	},
 /obj/machinery/autolathe,
 /turf/open/floor/iron/dark/textured_large,
-/area/shuttle/stationtrauma_space/glimpse/engineering)
+/area/shuttle/overmap_ship/glimpse/engineering)
 "eA" = (
 /obj/machinery/atmospherics/pipe/smart/manifold/scrubbers/hidden/layer4{
 	dir = 8
@@ -224,7 +224,7 @@
 /obj/structure/cable,
 /obj/machinery/firealarm/directional/west,
 /turf/open/floor/iron/white,
-/area/shuttle/stationtrauma_space/glimpse/bridge)
+/area/shuttle/overmap_ship/glimpse/bridge)
 "eF" = (
 /obj/structure/table/wood/fancy/purple,
 /obj/machinery/door/firedoor/border_only,
@@ -233,7 +233,7 @@
 	pixel_y = 14
 	},
 /turf/open/floor/wood/darkwood,
-/area/shuttle/stationtrauma_space/glimpse/crew/canteen/kitchen)
+/area/shuttle/overmap_ship/glimpse/crew/canteen/kitchen)
 "eS" = (
 /obj/machinery/door/poddoor/preopen{
 	dir = 4;
@@ -243,7 +243,7 @@
 /obj/effect/spawner/structure/window/reinforced/shuttle,
 /obj/effect/turf_decal/tile/blue/fourcorners,
 /turf/open/floor/plating,
-/area/shuttle/stationtrauma_space/glimpse/hallway/central)
+/area/shuttle/overmap_ship/glimpse/hallway/central)
 "fe" = (
 /obj/machinery/atmospherics/pipe/smart/simple/supply/hidden/layer2{
 	dir = 4
@@ -260,7 +260,7 @@
 	amount = 20
 	},
 /turf/open/floor/iron/smooth_large,
-/area/shuttle/stationtrauma_space/glimpse/cargo)
+/area/shuttle/overmap_ship/glimpse/cargo)
 "fg" = (
 /obj/effect/turf_decal/siding/white{
 	dir = 5
@@ -274,7 +274,7 @@
 /obj/machinery/atmospherics/pipe/smart/simple/supply/hidden/layer2,
 /obj/structure/cable,
 /turf/open/floor/iron/white,
-/area/shuttle/stationtrauma_space/glimpse/crew/cryo)
+/area/shuttle/overmap_ship/glimpse/crew/cryo)
 "fi" = (
 /obj/structure/rack,
 /obj/item/pickaxe,
@@ -293,7 +293,7 @@
 	},
 /obj/structure/extinguisher_cabinet/directional/south,
 /turf/open/floor/iron/dark/textured_large,
-/area/shuttle/stationtrauma_space/glimpse/cargo)
+/area/shuttle/overmap_ship/glimpse/cargo)
 "fA" = (
 /obj/structure/table/wood,
 /obj/item/folder/blue,
@@ -302,10 +302,10 @@
 /obj/item/tank/jetpack/harness,
 /obj/item/tank/jetpack/harness,
 /turf/open/floor/iron/dark/textured_large,
-/area/shuttle/stationtrauma_space/glimpse/cargo)
+/area/shuttle/overmap_ship/glimpse/cargo)
 "fM" = (
 /turf/closed/wall/mineral/titanium/nodiagonal,
-/area/shuttle/stationtrauma_space/glimpse/hallway/central)
+/area/shuttle/overmap_ship/glimpse/hallway/central)
 "fX" = (
 /obj/machinery/cryopod{
 	dir = 8
@@ -319,11 +319,11 @@
 /obj/item/radio/intercom/directional/east,
 /obj/machinery/computer/cryopod/directional/north,
 /turf/open/floor/iron/white,
-/area/shuttle/stationtrauma_space/glimpse/crew/cryo)
+/area/shuttle/overmap_ship/glimpse/crew/cryo)
 "fZ" = (
 /obj/effect/turf_decal/tile/blue/fourcorners,
 /turf/open/floor/iron/dark/textured_large,
-/area/shuttle/stationtrauma_space/glimpse/engineering)
+/area/shuttle/overmap_ship/glimpse/engineering)
 "gd" = (
 /obj/effect/turf_decal/siding/thinplating_new/dark/corner{
 	dir = 8
@@ -333,19 +333,19 @@
 	dir = 8
 	},
 /turf/open/floor/iron/dark/textured_large,
-/area/shuttle/stationtrauma_space/glimpse/engineering)
+/area/shuttle/overmap_ship/glimpse/engineering)
 "gi" = (
 /obj/machinery/atmospherics/pipe/smart/simple/supply/hidden/layer2,
 /obj/structure/table/wood/fancy/purple,
 /turf/open/floor/wood/tile,
-/area/shuttle/stationtrauma_space/glimpse/hallway/central)
+/area/shuttle/overmap_ship/glimpse/hallway/central)
 "gr" = (
 /obj/machinery/atmospherics/pipe/smart/simple/supply/hidden/layer2{
 	dir = 8
 	},
 /obj/structure/cable,
 /turf/open/floor/wood/darkwood,
-/area/shuttle/stationtrauma_space/glimpse/crew/canteen/kitchen)
+/area/shuttle/overmap_ship/glimpse/crew/canteen/kitchen)
 "gx" = (
 /obj/structure/cable,
 /obj/effect/turf_decal/tile/blue/anticorner{
@@ -359,10 +359,10 @@
 	dir = 1
 	},
 /turf/open/floor/iron/dark/textured_large,
-/area/shuttle/stationtrauma_space/glimpse/engineering)
+/area/shuttle/overmap_ship/glimpse/engineering)
 "gI" = (
 /turf/open/floor/iron/white,
-/area/shuttle/stationtrauma_space/glimpse/cargo)
+/area/shuttle/overmap_ship/glimpse/cargo)
 "hD" = (
 /obj/effect/turf_decal/tile/blue/fourcorners,
 /obj/effect/turf_decal/siding/thinplating_new/dark{
@@ -380,30 +380,30 @@
 	amount = 5
 	},
 /turf/open/floor/iron/dark/textured_large,
-/area/shuttle/stationtrauma_space/glimpse/engineering)
+/area/shuttle/overmap_ship/glimpse/engineering)
 "hM" = (
 /obj/structure/table/wood,
 /obj/item/reagent_containers/cup/glass/mug/tea,
 /obj/machinery/light/directional/south,
 /turf/open/floor/carpet/blue,
-/area/shuttle/stationtrauma_space/glimpse/hallway/central)
+/area/shuttle/overmap_ship/glimpse/hallway/central)
 "hU" = (
 /obj/structure/cable,
 /obj/effect/turf_decal/tile/blue/fourcorners,
 /obj/item/radio/intercom/directional/south,
 /turf/open/floor/plating,
-/area/shuttle/stationtrauma_space/glimpse/engineering)
+/area/shuttle/overmap_ship/glimpse/engineering)
 "hV" = (
 /obj/machinery/atmospherics/components/unary/vent_pump/on/layer2{
 	dir = 8
 	},
 /obj/structure/cable,
 /turf/open/floor/wood/darkwood,
-/area/shuttle/stationtrauma_space/glimpse/crew/canteen/kitchen)
+/area/shuttle/overmap_ship/glimpse/crew/canteen/kitchen)
 "it" = (
 /obj/effect/turf_decal/tile/blue/fourcorners,
 /turf/open/floor/plating,
-/area/shuttle/stationtrauma_space/glimpse/engineering)
+/area/shuttle/overmap_ship/glimpse/engineering)
 "iy" = (
 /obj/machinery/atmospherics/pipe/smart/simple/supply/hidden/layer2{
 	dir = 4
@@ -414,7 +414,7 @@
 /obj/structure/cable,
 /obj/effect/turf_decal/siding/thinplating_new/dark,
 /turf/open/floor/iron/white,
-/area/shuttle/stationtrauma_space/glimpse/hallway/central)
+/area/shuttle/overmap_ship/glimpse/hallway/central)
 "jd" = (
 /obj/structure/closet/crate/secure/gear{
 	name = "emergency sauerkraut supplies";
@@ -444,13 +444,13 @@
 /obj/item/reagent_containers/condiment/saltshaker,
 /obj/structure/cable,
 /turf/open/floor/iron/white,
-/area/shuttle/stationtrauma_space/glimpse/cargo)
+/area/shuttle/overmap_ship/glimpse/cargo)
 "jt" = (
 /turf/open/floor/wood/tile,
-/area/shuttle/stationtrauma_space/glimpse/security/armory)
+/area/shuttle/overmap_ship/glimpse/security/armory)
 "jS" = (
 /turf/closed/wall/mineral/titanium/nodiagonal,
-/area/shuttle/stationtrauma_space/glimpse/general/science)
+/area/shuttle/overmap_ship/glimpse/general/science)
 "kI" = (
 /obj/machinery/door/airlock/security{
 	name = "Sonnensoldner Locker Room"
@@ -472,10 +472,10 @@
 	name = "Armoury Shutter"
 	},
 /turf/open/floor/wood/tile,
-/area/shuttle/stationtrauma_space/glimpse/security/armory)
+/area/shuttle/overmap_ship/glimpse/security/armory)
 "ll" = (
 /turf/open/floor/wood/tile,
-/area/shuttle/stationtrauma_space/glimpse/hallway/central)
+/area/shuttle/overmap_ship/glimpse/hallway/central)
 "lt" = (
 /obj/effect/turf_decal/siding/thinplating_new/dark{
 	dir = 4
@@ -487,7 +487,7 @@
 /obj/structure/cable,
 /obj/machinery/power/solar_control,
 /turf/open/floor/iron/dark/textured_large,
-/area/shuttle/stationtrauma_space/glimpse/engineering)
+/area/shuttle/overmap_ship/glimpse/engineering)
 "lw" = (
 /obj/structure/table/wood/fancy/purple,
 /obj/machinery/atmospherics/components/unary/vent_pump/on/layer2{
@@ -500,7 +500,7 @@
 	},
 /obj/item/documents,
 /turf/open/floor/carpet/royalblue,
-/area/shuttle/stationtrauma_space/glimpse/crew/dorm/captain)
+/area/shuttle/overmap_ship/glimpse/crew/dorm/captain)
 "lM" = (
 /obj/effect/turf_decal/tile/blue/fourcorners,
 /obj/effect/turf_decal/siding/thinplating_new/dark/corner{
@@ -512,7 +512,7 @@
 	},
 /obj/machinery/portable_atmospherics/canister/plasma,
 /turf/open/floor/iron/dark/textured_large,
-/area/shuttle/stationtrauma_space/glimpse/engineering)
+/area/shuttle/overmap_ship/glimpse/engineering)
 "lP" = (
 /obj/effect/spawner/structure/window/reinforced/shuttle,
 /obj/machinery/door/poddoor/shutters/preopen{
@@ -520,10 +520,10 @@
 	name = "External Shutters"
 	},
 /turf/open/floor/plating,
-/area/shuttle/stationtrauma_space/glimpse/bridge)
+/area/shuttle/overmap_ship/glimpse/bridge)
 "mF" = (
 /turf/closed/wall/mineral/titanium/nodiagonal,
-/area/shuttle/stationtrauma_space/glimpse/security/armory)
+/area/shuttle/overmap_ship/glimpse/security/armory)
 "mH" = (
 /obj/machinery/atmospherics/pipe/smart/simple/scrubbers/hidden/layer4{
 	dir = 8
@@ -533,7 +533,7 @@
 	},
 /obj/structure/cable,
 /turf/closed/wall/mineral/titanium/nodiagonal,
-/area/shuttle/stationtrauma_space/glimpse/hallway/central)
+/area/shuttle/overmap_ship/glimpse/hallway/central)
 "nf" = (
 /obj/machinery/power/terminal{
 	dir = 8
@@ -549,7 +549,7 @@
 	dir = 6
 	},
 /turf/open/floor/iron/dark/textured_large,
-/area/shuttle/stationtrauma_space/glimpse/engineering)
+/area/shuttle/overmap_ship/glimpse/engineering)
 "ng" = (
 /obj/machinery/door/poddoor/shutters{
 	dir = 1;
@@ -558,16 +558,16 @@
 /obj/structure/window/reinforced/shuttle,
 /obj/structure/grille,
 /turf/open/floor/plating,
-/area/shuttle/stationtrauma_space/glimpse/engineering)
+/area/shuttle/overmap_ship/glimpse/engineering)
 "nv" = (
 /obj/structure/rack,
 /obj/machinery/firealarm/directional/south,
 /turf/open/floor/iron/dark/textured_large,
-/area/shuttle/stationtrauma_space/glimpse/cargo)
+/area/shuttle/overmap_ship/glimpse/cargo)
 "nz" = (
 /obj/machinery/holopad/ship,
 /turf/open/floor/carpet/royalblue,
-/area/shuttle/stationtrauma_space/glimpse/bridge)
+/area/shuttle/overmap_ship/glimpse/bridge)
 "nC" = (
 /obj/machinery/vending/boozeomat{
 	pixel_x = 25;
@@ -577,12 +577,12 @@
 /obj/machinery/chem_dispenser/drinks,
 /obj/structure/table/wood,
 /turf/open/floor/wood/darkwood,
-/area/shuttle/stationtrauma_space/glimpse/crew/canteen/kitchen)
+/area/shuttle/overmap_ship/glimpse/crew/canteen/kitchen)
 "nE" = (
 /obj/structure/table/wood,
 /obj/effect/spawner/random/maintenance/three,
 /turf/open/floor/carpet/blue,
-/area/shuttle/stationtrauma_space/glimpse/hallway/central)
+/area/shuttle/overmap_ship/glimpse/hallway/central)
 "nM" = (
 /obj/machinery/atmospherics/pipe/smart/simple/scrubbers/hidden/layer4{
 	dir = 1
@@ -591,13 +591,13 @@
 /obj/machinery/atmospherics/components/unary/vent_pump/on/layer2,
 /obj/item/radio/intercom/directional/west,
 /turf/open/floor/iron/dark/textured_large,
-/area/shuttle/stationtrauma_space/glimpse/cargo)
+/area/shuttle/overmap_ship/glimpse/cargo)
 "nR" = (
 /obj/effect/turf_decal/siding/thinplating_new/dark/corner{
 	dir = 4
 	},
 /turf/open/floor/iron/white,
-/area/shuttle/stationtrauma_space/glimpse/hallway/central)
+/area/shuttle/overmap_ship/glimpse/hallway/central)
 "nU" = (
 /obj/structure/cable,
 /obj/machinery/atmospherics/pipe/smart/simple/supply/hidden/layer2,
@@ -605,7 +605,7 @@
 	dir = 1
 	},
 /turf/open/floor/iron/white,
-/area/shuttle/stationtrauma_space/glimpse/hallway/central)
+/area/shuttle/overmap_ship/glimpse/hallway/central)
 "nW" = (
 /obj/structure/table/wood,
 /obj/machinery/airalarm/directional/west,
@@ -618,19 +618,19 @@
 	},
 /obj/item/crowbar/large,
 /turf/open/floor/iron/dark/textured_large,
-/area/shuttle/stationtrauma_space/glimpse/cargo)
+/area/shuttle/overmap_ship/glimpse/cargo)
 "nZ" = (
 /obj/structure/table/wood/fancy/purple,
 /obj/machinery/door/firedoor/border_only,
 /turf/open/floor/wood/darkwood,
-/area/shuttle/stationtrauma_space/glimpse/crew/canteen/kitchen)
+/area/shuttle/overmap_ship/glimpse/crew/canteen/kitchen)
 "os" = (
 /obj/machinery/power/shuttle_engine/propulsion{
 	dir = 8
 	},
 /obj/structure/cable,
 /turf/open/floor/plating,
-/area/shuttle/stationtrauma_space/glimpse/engineering)
+/area/shuttle/overmap_ship/glimpse/engineering)
 "ox" = (
 /obj/machinery/atmospherics/pipe/smart/simple/supply/hidden/layer2{
 	dir = 4
@@ -646,7 +646,7 @@
 	dir = 8
 	},
 /turf/open/floor/iron/white,
-/area/shuttle/stationtrauma_space/glimpse/hallway/central)
+/area/shuttle/overmap_ship/glimpse/hallway/central)
 "oC" = (
 /obj/machinery/atmospherics/pipe/smart/simple/scrubbers/hidden/layer4{
 	dir = 1
@@ -654,13 +654,13 @@
 /obj/machinery/suit_storage_unit/standard_unit,
 /obj/machinery/light/directional/west,
 /turf/open/floor/iron/dark/textured_large,
-/area/shuttle/stationtrauma_space/glimpse/cargo)
+/area/shuttle/overmap_ship/glimpse/cargo)
 "pa" = (
 /obj/effect/turf_decal/siding/thinplating_new/dark{
 	dir = 4
 	},
 /turf/open/floor/iron/white,
-/area/shuttle/stationtrauma_space/glimpse/hallway/central)
+/area/shuttle/overmap_ship/glimpse/hallway/central)
 "pe" = (
 /obj/machinery/atmospherics/pipe/smart/simple/scrubbers/hidden/layer4{
 	dir = 4
@@ -671,7 +671,7 @@
 /obj/structure/cable,
 /obj/structure/chair/sofa/bench,
 /turf/open/floor/wood/tile,
-/area/shuttle/stationtrauma_space/glimpse/hallway/central)
+/area/shuttle/overmap_ship/glimpse/hallway/central)
 "pu" = (
 /obj/structure/chair/office/light{
 	dir = 4
@@ -680,19 +680,19 @@
 	dir = 8
 	},
 /turf/open/floor/wood/tile,
-/area/shuttle/stationtrauma_space/glimpse/security/armory)
+/area/shuttle/overmap_ship/glimpse/security/armory)
 "pZ" = (
 /obj/structure/table/wood/fancy/purple,
 /obj/effect/spawner/random/maintenance/three,
 /obj/machinery/door/firedoor/border_only,
 /turf/open/floor/wood/darkwood,
-/area/shuttle/stationtrauma_space/glimpse/crew/canteen/kitchen)
+/area/shuttle/overmap_ship/glimpse/crew/canteen/kitchen)
 "qb" = (
 /obj/structure/chair/sofa/bench{
 	dir = 4
 	},
 /turf/open/floor/wood/tile,
-/area/shuttle/stationtrauma_space/glimpse/hallway/central)
+/area/shuttle/overmap_ship/glimpse/hallway/central)
 "qg" = (
 /obj/machinery/atmospherics/pipe/smart/simple/supply/hidden/layer2{
 	dir = 6
@@ -703,7 +703,7 @@
 /obj/structure/cable,
 /obj/structure/extinguisher_cabinet/directional/west,
 /turf/open/floor/wood/darkwood,
-/area/shuttle/stationtrauma_space/glimpse/crew/canteen/kitchen)
+/area/shuttle/overmap_ship/glimpse/crew/canteen/kitchen)
 "qi" = (
 /obj/machinery/atmospherics/pipe/smart/simple/scrubbers/hidden/layer4{
 	dir = 4
@@ -712,11 +712,11 @@
 /obj/structure/cable,
 /obj/effect/turf_decal/siding/thinplating_new/dark,
 /turf/open/floor/iron/white,
-/area/shuttle/stationtrauma_space/glimpse/hallway/central)
+/area/shuttle/overmap_ship/glimpse/hallway/central)
 "qp" = (
 /obj/machinery/airalarm/directional/west,
 /turf/open/floor/carpet/royalblue,
-/area/shuttle/stationtrauma_space/glimpse/crew/dorm/captain)
+/area/shuttle/overmap_ship/glimpse/crew/dorm/captain)
 "qB" = (
 /obj/machinery/atmospherics/pipe/smart/simple/supply/hidden/layer2{
 	dir = 4
@@ -726,7 +726,7 @@
 	},
 /obj/structure/cable,
 /turf/open/floor/carpet/blue,
-/area/shuttle/stationtrauma_space/glimpse/hallway/central)
+/area/shuttle/overmap_ship/glimpse/hallway/central)
 "qJ" = (
 /obj/item/pickaxe/drill/jackhammer,
 /obj/item/storage/toolbox/mechanical,
@@ -758,7 +758,7 @@
 /obj/structure/closet/emcloset,
 /obj/item/clothing/under/suit/navy,
 /turf/open/floor/iron/dark/textured_large,
-/area/shuttle/stationtrauma_space/glimpse/cargo)
+/area/shuttle/overmap_ship/glimpse/cargo)
 "qS" = (
 /obj/effect/turf_decal/tile/blue/fourcorners,
 /obj/machinery/atmospherics/pipe/smart/simple/scrubbers/hidden/layer4{
@@ -770,7 +770,7 @@
 	dir = 10
 	},
 /turf/open/floor/iron/dark/textured_large,
-/area/shuttle/stationtrauma_space/glimpse/engineering)
+/area/shuttle/overmap_ship/glimpse/engineering)
 "qW" = (
 /obj/machinery/atmospherics/pipe/smart/simple/supply/hidden/layer2{
 	dir = 8
@@ -780,7 +780,7 @@
 	},
 /obj/structure/cable,
 /turf/open/floor/wood/darkwood,
-/area/shuttle/stationtrauma_space/glimpse/crew/canteen/kitchen)
+/area/shuttle/overmap_ship/glimpse/crew/canteen/kitchen)
 "rr" = (
 /obj/machinery/atmospherics/pipe/smart/simple/supply/hidden/layer2{
 	dir = 4
@@ -792,28 +792,28 @@
 /obj/effect/turf_decal/siding/thinplating_new/dark,
 /obj/machinery/firealarm/directional/south,
 /turf/open/floor/iron/white,
-/area/shuttle/stationtrauma_space/glimpse/hallway/central)
+/area/shuttle/overmap_ship/glimpse/hallway/central)
 "rE" = (
 /obj/structure/chair/comfy/brown{
 	dir = 4
 	},
 /turf/open/floor/carpet/blue,
-/area/shuttle/stationtrauma_space/glimpse/hallway/central)
+/area/shuttle/overmap_ship/glimpse/hallway/central)
 "rW" = (
 /turf/closed/wall/mineral/titanium/nodiagonal,
-/area/shuttle/stationtrauma_space/glimpse/crew/canteen/kitchen)
+/area/shuttle/overmap_ship/glimpse/crew/canteen/kitchen)
 "si" = (
 /obj/effect/turf_decal/siding/thinplating_new/dark{
 	dir = 1
 	},
 /turf/open/floor/iron/white,
-/area/shuttle/stationtrauma_space/glimpse/hallway/central)
+/area/shuttle/overmap_ship/glimpse/hallway/central)
 "su" = (
 /obj/machinery/power/shuttle_engine/propulsion{
 	dir = 8
 	},
 /turf/open/floor/plating,
-/area/shuttle/stationtrauma_space/glimpse/engineering)
+/area/shuttle/overmap_ship/glimpse/engineering)
 "sB" = (
 /obj/machinery/atmospherics/pipe/smart/simple/scrubbers/hidden/layer4{
 	dir = 10
@@ -838,14 +838,14 @@
 	pixel_y = -4
 	},
 /turf/open/floor/iron/showroomfloor,
-/area/shuttle/stationtrauma_space/glimpse/hallway/central)
+/area/shuttle/overmap_ship/glimpse/hallway/central)
 "sM" = (
 /obj/effect/turf_decal/tile/dark_blue/fourcorners,
 /obj/structure/bed/medical/emergency,
 /obj/structure/cable,
 /obj/structure/window/reinforced/plasma/spawner/directional/north,
 /turf/open/floor/wood/tile,
-/area/shuttle/stationtrauma_space/glimpse/general/science)
+/area/shuttle/overmap_ship/glimpse/general/science)
 "td" = (
 /obj/effect/turf_decal/tile/dark_blue/fourcorners,
 /obj/structure/table/optable{
@@ -859,10 +859,10 @@
 	pixel_y = 8
 	},
 /turf/open/floor/wood/tile,
-/area/shuttle/stationtrauma_space/glimpse/general/science)
+/area/shuttle/overmap_ship/glimpse/general/science)
 "ti" = (
 /turf/closed/wall/mineral/titanium/nodiagonal,
-/area/shuttle/stationtrauma_space/glimpse/cargo)
+/area/shuttle/overmap_ship/glimpse/cargo)
 "ty" = (
 /obj/effect/turf_decal/tile/dark_blue/fourcorners,
 /obj/structure/closet/secure_closet/medical1{
@@ -892,7 +892,7 @@
 /obj/item/radio/headset,
 /obj/item/clothing/glasses/hud/health/sunglasses,
 /turf/open/floor/wood/tile,
-/area/shuttle/stationtrauma_space/glimpse/general/science)
+/area/shuttle/overmap_ship/glimpse/general/science)
 "tC" = (
 /obj/effect/turf_decal/tile/blue{
 	dir = 9
@@ -904,7 +904,7 @@
 /obj/structure/window/reinforced/plasma/spawner,
 /obj/machinery/door/window/right/directional/east,
 /turf/open/floor/iron/dark/textured_large,
-/area/shuttle/stationtrauma_space/glimpse/engineering)
+/area/shuttle/overmap_ship/glimpse/engineering)
 "tF" = (
 /obj/machinery/atmospherics/pipe/smart/simple/scrubbers/hidden/layer4{
 	dir = 5
@@ -915,7 +915,7 @@
 /obj/structure/cable,
 /obj/item/radio/intercom/directional/east,
 /turf/open/floor/wood/tile,
-/area/shuttle/stationtrauma_space/glimpse/hallway/central)
+/area/shuttle/overmap_ship/glimpse/hallway/central)
 "tN" = (
 /obj/machinery/newscaster/directional/north,
 /obj/machinery/atmospherics/pipe/smart/simple/scrubbers/hidden/layer4{
@@ -927,7 +927,7 @@
 	pixel_y = 21
 	},
 /turf/open/floor/wood/tile,
-/area/shuttle/stationtrauma_space/glimpse/security/armory)
+/area/shuttle/overmap_ship/glimpse/security/armory)
 "ut" = (
 /obj/structure/cable,
 /obj/machinery/power/shieldwallgen{
@@ -937,7 +937,7 @@
 	id = "exp_celadon_glimpse_glimpse_bayshutter"
 	},
 /turf/open/floor/iron/white,
-/area/shuttle/stationtrauma_space/glimpse/cargo)
+/area/shuttle/overmap_ship/glimpse/cargo)
 "uv" = (
 /obj/machinery/atmospherics/pipe/smart/simple/scrubbers/hidden/layer4{
 	dir = 4
@@ -948,7 +948,7 @@
 /obj/structure/cable,
 /obj/structure/chair/sofa/bench,
 /turf/open/floor/wood/tile,
-/area/shuttle/stationtrauma_space/glimpse/hallway/central)
+/area/shuttle/overmap_ship/glimpse/hallway/central)
 "uw" = (
 /obj/machinery/atmospherics/pipe/smart/simple/supply/hidden/layer2{
 	dir = 4
@@ -963,12 +963,12 @@
 	name = "Armoury Lockdown"
 	},
 /turf/open/floor/iron/white,
-/area/shuttle/stationtrauma_space/glimpse/hallway/central)
+/area/shuttle/overmap_ship/glimpse/hallway/central)
 "uE" = (
 /obj/effect/turf_decal/tile/blue/fourcorners,
 /obj/structure/cable,
 /turf/open/floor/iron/dark/textured_large,
-/area/shuttle/stationtrauma_space/glimpse/engineering)
+/area/shuttle/overmap_ship/glimpse/engineering)
 "uO" = (
 /obj/effect/turf_decal/tile/blue/fourcorners,
 /obj/structure/cable,
@@ -979,7 +979,7 @@
 	dir = 8
 	},
 /turf/open/floor/iron/dark/textured_large,
-/area/shuttle/stationtrauma_space/glimpse/engineering)
+/area/shuttle/overmap_ship/glimpse/engineering)
 "vb" = (
 /obj/effect/turf_decal/siding/thinplating_new/dark{
 	dir = 8
@@ -991,25 +991,25 @@
 	dir = 4
 	},
 /turf/open/floor/iron/dark/textured_large,
-/area/shuttle/stationtrauma_space/glimpse/engineering)
+/area/shuttle/overmap_ship/glimpse/engineering)
 "vd" = (
 /obj/effect/turf_decal/siding/blue{
 	dir = 1
 	},
 /turf/open/floor/iron/smooth_large,
-/area/shuttle/stationtrauma_space/glimpse/cargo)
+/area/shuttle/overmap_ship/glimpse/cargo)
 "vD" = (
 /obj/machinery/suit_storage_unit,
 /obj/machinery/light/directional/south,
 /turf/open/floor/wood/tile,
-/area/shuttle/stationtrauma_space/glimpse/security/armory)
+/area/shuttle/overmap_ship/glimpse/security/armory)
 "wl" = (
 /obj/effect/turf_decal/tile/blue/fourcorners,
 /obj/effect/turf_decal/siding/thinplating_new/dark/corner{
 	dir = 8
 	},
 /turf/open/floor/iron/dark/textured_large,
-/area/shuttle/stationtrauma_space/glimpse/engineering)
+/area/shuttle/overmap_ship/glimpse/engineering)
 "wy" = (
 /obj/machinery/atmospherics/pipe/smart/simple/supply/hidden/layer2{
 	dir = 9
@@ -1020,7 +1020,7 @@
 /obj/structure/cable,
 /obj/effect/turf_decal/siding/thinplating_new/dark,
 /turf/open/floor/iron/white,
-/area/shuttle/stationtrauma_space/glimpse/hallway/central)
+/area/shuttle/overmap_ship/glimpse/hallway/central)
 "wC" = (
 /obj/effect/spawner/structure/window/reinforced/shuttle,
 /obj/machinery/door/poddoor/shutters/preopen{
@@ -1029,12 +1029,12 @@
 	dir = 8
 	},
 /turf/open/floor/plating,
-/area/shuttle/stationtrauma_space/glimpse/bridge)
+/area/shuttle/overmap_ship/glimpse/bridge)
 "wJ" = (
 /obj/structure/cable,
 /obj/machinery/power/solar,
 /turf/open/floor/plating,
-/area/shuttle/stationtrauma_space/glimpse/engineering)
+/area/shuttle/overmap_ship/glimpse/engineering)
 "xf" = (
 /obj/effect/turf_decal/tile/blue/fourcorners,
 /obj/effect/turf_decal/siding/thinplating_new/dark{
@@ -1051,22 +1051,22 @@
 	},
 /obj/item/tank/jetpack/carbondioxide,
 /turf/open/floor/iron/dark/textured_large,
-/area/shuttle/stationtrauma_space/glimpse/engineering)
+/area/shuttle/overmap_ship/glimpse/engineering)
 "xi" = (
 /turf/closed/wall/mineral/titanium/nodiagonal,
-/area/shuttle/stationtrauma_space/glimpse/crew/cryo)
+/area/shuttle/overmap_ship/glimpse/crew/cryo)
 "xj" = (
 /obj/structure/bed/double,
 /obj/item/bedsheet/double,
 /obj/item/toy/plush/shark,
 /turf/open/floor/carpet/royalblue,
-/area/shuttle/stationtrauma_space/glimpse/crew/dorm/captain)
+/area/shuttle/overmap_ship/glimpse/crew/dorm/captain)
 "xr" = (
 /obj/machinery/atmospherics/pipe/smart/simple/scrubbers/hidden/layer4{
 	dir = 1
 	},
 /turf/closed/wall/mineral/titanium/nodiagonal,
-/area/shuttle/stationtrauma_space/glimpse/engineering)
+/area/shuttle/overmap_ship/glimpse/engineering)
 "xs" = (
 /obj/machinery/atmospherics/components/unary/vent_pump/on/layer2{
 	dir = 8
@@ -1076,13 +1076,13 @@
 	dir = 4
 	},
 /turf/open/floor/carpet/blue,
-/area/shuttle/stationtrauma_space/glimpse/hallway/central)
+/area/shuttle/overmap_ship/glimpse/hallway/central)
 "xD" = (
 /obj/machinery/door/airlock{
 	id_tag = "exp_celadon_glimpse_toilet"
 	},
 /turf/open/floor/iron/showroomfloor,
-/area/shuttle/stationtrauma_space/glimpse/hallway/central)
+/area/shuttle/overmap_ship/glimpse/hallway/central)
 "xF" = (
 /obj/item/clothing/shoes/laceup,
 /obj/item/storage/belt/sheath/sabre,
@@ -1109,7 +1109,7 @@
 /obj/item/clothing/suit/armor/vest/marine,
 /obj/item/clothing/glasses/hud/spacecop/hidden,
 /turf/open/floor/carpet/royalblue,
-/area/shuttle/stationtrauma_space/glimpse/crew/dorm/captain)
+/area/shuttle/overmap_ship/glimpse/crew/dorm/captain)
 "xG" = (
 /obj/structure/closet/secure_closet/security{
 	name = "marine locker";
@@ -1138,13 +1138,13 @@
 /obj/item/clothing/head/helmet/alt,
 /obj/item/clothing/head/helmet/alt,
 /turf/open/floor/wood/tile,
-/area/shuttle/stationtrauma_space/glimpse/security/armory)
+/area/shuttle/overmap_ship/glimpse/security/armory)
 "xJ" = (
 /obj/machinery/atmospherics/pipe/smart/manifold/supply/hidden/layer2,
 /obj/machinery/atmospherics/pipe/smart/manifold/scrubbers/hidden/layer4,
 /obj/structure/cable,
 /turf/open/floor/iron/white,
-/area/shuttle/stationtrauma_space/glimpse/hallway/central)
+/area/shuttle/overmap_ship/glimpse/hallway/central)
 "yc" = (
 /obj/machinery/atmospherics/pipe/smart/simple/supply/hidden/layer2{
 	dir = 4
@@ -1154,14 +1154,14 @@
 	},
 /obj/effect/decal/cleanable/dirt,
 /turf/open/floor/iron/white,
-/area/shuttle/stationtrauma_space/glimpse/bridge)
+/area/shuttle/overmap_ship/glimpse/bridge)
 "yh" = (
 /obj/effect/turf_decal/tile/blue/fourcorners,
 /obj/machinery/atmospherics/components/binary/volume_pump{
 	dir = 1
 	},
 /turf/open/floor/iron/dark/textured_large,
-/area/shuttle/stationtrauma_space/glimpse/engineering)
+/area/shuttle/overmap_ship/glimpse/engineering)
 "ys" = (
 /obj/machinery/atmospherics/pipe/smart/simple/supply/hidden/layer2{
 	dir = 4
@@ -1174,7 +1174,7 @@
 /obj/effect/turf_decal/siding/thinplating_new/dark,
 /obj/machinery/light/directional/south,
 /turf/open/floor/iron/white,
-/area/shuttle/stationtrauma_space/glimpse/hallway/central)
+/area/shuttle/overmap_ship/glimpse/hallway/central)
 "zj" = (
 /obj/machinery/atmospherics/pipe/smart/manifold/scrubbers/hidden/layer4{
 	dir = 1
@@ -1185,7 +1185,7 @@
 /obj/structure/cable,
 /obj/effect/turf_decal/siding/thinplating_new/dark,
 /turf/open/floor/iron/white,
-/area/shuttle/stationtrauma_space/glimpse/hallway/central)
+/area/shuttle/overmap_ship/glimpse/hallway/central)
 "zo" = (
 /obj/structure/table/wood,
 /obj/machinery/door/poddoor/preopen{
@@ -1197,18 +1197,18 @@
 	dir = 1
 	},
 /turf/open/floor/wood/tile,
-/area/shuttle/stationtrauma_space/glimpse/security/armory)
+/area/shuttle/overmap_ship/glimpse/security/armory)
 "zu" = (
 /obj/machinery/griddle,
 /turf/open/floor/wood/darkwood,
-/area/shuttle/stationtrauma_space/glimpse/crew/canteen/kitchen)
+/area/shuttle/overmap_ship/glimpse/crew/canteen/kitchen)
 "zH" = (
 /turf/template_noop,
 /area/template_noop)
 "zW" = (
 /obj/effect/turf_decal/tile/blue/fourcorners,
 /turf/open/floor/iron/white,
-/area/shuttle/stationtrauma_space/glimpse/hallway/central)
+/area/shuttle/overmap_ship/glimpse/hallway/central)
 "Aj" = (
 /obj/machinery/atmospherics/pipe/smart/simple/scrubbers/hidden/layer4{
 	dir = 6
@@ -1218,7 +1218,7 @@
 	},
 /obj/structure/cable,
 /turf/open/floor/carpet/royalblue,
-/area/shuttle/stationtrauma_space/glimpse/crew/dorm/captain)
+/area/shuttle/overmap_ship/glimpse/crew/dorm/captain)
 "Au" = (
 /obj/machinery/atmospherics/pipe/smart/manifold/scrubbers/hidden/layer4,
 /obj/machinery/atmospherics/pipe/smart/manifold/supply/hidden/layer2,
@@ -1230,13 +1230,13 @@
 	dir = 8
 	},
 /turf/open/floor/iron/white,
-/area/shuttle/stationtrauma_space/glimpse/hallway/central)
+/area/shuttle/overmap_ship/glimpse/hallway/central)
 "Av" = (
 /obj/effect/turf_decal/siding/blue{
 	dir = 6
 	},
 /turf/open/floor/iron/smooth_large,
-/area/shuttle/stationtrauma_space/glimpse/cargo)
+/area/shuttle/overmap_ship/glimpse/cargo)
 "AC" = (
 /obj/item/radio/intercom/directional/north,
 /obj/structure/table/wood/fancy/purple,
@@ -1249,7 +1249,7 @@
 	pixel_y = 5
 	},
 /turf/open/floor/carpet/royalblue,
-/area/shuttle/stationtrauma_space/glimpse/bridge)
+/area/shuttle/overmap_ship/glimpse/bridge)
 "AF" = (
 /obj/effect/turf_decal/tile/blue/fourcorners,
 /obj/structure/cable,
@@ -1258,10 +1258,10 @@
 	},
 /obj/machinery/atmospherics/pipe/smart/simple/supply/hidden/layer2,
 /turf/open/floor/iron/dark/textured_large,
-/area/shuttle/stationtrauma_space/glimpse/engineering)
+/area/shuttle/overmap_ship/glimpse/engineering)
 "AT" = (
 /turf/closed/wall/mineral/titanium/nodiagonal,
-/area/shuttle/stationtrauma_space/glimpse/crew/dorm/captain)
+/area/shuttle/overmap_ship/glimpse/crew/dorm/captain)
 "Bf" = (
 /obj/structure/bed/dogbed,
 /mob/living/basic/mothroach{
@@ -1269,7 +1269,7 @@
 	faction = list("neutral","playerSolFed")
 	},
 /turf/open/floor/iron/white,
-/area/shuttle/stationtrauma_space/glimpse/bridge)
+/area/shuttle/overmap_ship/glimpse/bridge)
 "Bq" = (
 /obj/machinery/atmospherics/pipe/smart/simple/supply/hidden/layer2{
 	dir = 4
@@ -1280,14 +1280,14 @@
 /turf/open/floor/iron/stairs/right{
 	dir = 4
 	},
-/area/shuttle/stationtrauma_space/glimpse/bridge)
+/area/shuttle/overmap_ship/glimpse/bridge)
 "Bx" = (
 /obj/machinery/atmospherics/components/unary/vent_scrubber/on/layer4{
 	dir = 1
 	},
 /obj/structure/cable,
 /turf/open/floor/carpet/royalblue,
-/area/shuttle/stationtrauma_space/glimpse/crew/dorm/captain)
+/area/shuttle/overmap_ship/glimpse/crew/dorm/captain)
 "BA" = (
 /obj/machinery/power/apc/auto_name/directional/north,
 /obj/structure/cable,
@@ -1297,7 +1297,7 @@
 	},
 /obj/machinery/firealarm/directional/north,
 /turf/open/floor/carpet/blue,
-/area/shuttle/stationtrauma_space/glimpse/hallway/central)
+/area/shuttle/overmap_ship/glimpse/hallway/central)
 "BF" = (
 /obj/effect/turf_decal/tile/blue/fourcorners,
 /obj/structure/cable,
@@ -1306,7 +1306,7 @@
 	},
 /obj/machinery/atmospherics/components/unary/vent_pump/on/layer2,
 /turf/open/floor/iron/dark/textured_large,
-/area/shuttle/stationtrauma_space/glimpse/engineering)
+/area/shuttle/overmap_ship/glimpse/engineering)
 "BZ" = (
 /obj/machinery/atmospherics/pipe/smart/simple/supply/hidden/layer2{
 	dir = 4
@@ -1329,7 +1329,7 @@
 	name = "Electrical Room"
 	},
 /turf/open/floor/iron/white,
-/area/shuttle/stationtrauma_space/glimpse/engineering)
+/area/shuttle/overmap_ship/glimpse/engineering)
 "Ct" = (
 /obj/machinery/atmospherics/pipe/smart/simple/supply/hidden/layer2{
 	dir = 4
@@ -1343,7 +1343,7 @@
 /obj/structure/cable,
 /obj/effect/turf_decal/siding/thinplating_new/dark,
 /turf/open/floor/iron/white,
-/area/shuttle/stationtrauma_space/glimpse/hallway/central)
+/area/shuttle/overmap_ship/glimpse/hallway/central)
 "CJ" = (
 /obj/machinery/power/terminal{
 	dir = 8
@@ -1356,7 +1356,7 @@
 	dir = 6
 	},
 /turf/open/floor/iron/dark/textured_large,
-/area/shuttle/stationtrauma_space/glimpse/engineering)
+/area/shuttle/overmap_ship/glimpse/engineering)
 "Dz" = (
 /obj/structure/closet/cardboard{
 	desc = "Contains a lifetime supply of Solarian Marine Society Shark plushies!";
@@ -1372,7 +1372,7 @@
 /obj/item/toy/plush/shark,
 /obj/machinery/light/directional/east,
 /turf/open/floor/carpet/blue,
-/area/shuttle/stationtrauma_space/glimpse/hallway/central)
+/area/shuttle/overmap_ship/glimpse/hallway/central)
 "DC" = (
 /obj/effect/turf_decal/tile/blue/fourcorners,
 /obj/machinery/atmospherics/pipe/smart/simple/scrubbers/hidden/layer4{
@@ -1381,7 +1381,7 @@
 	},
 /obj/effect/spawner/random/maintenance/three,
 /turf/open/floor/iron/dark/textured_large,
-/area/shuttle/stationtrauma_space/glimpse/engineering)
+/area/shuttle/overmap_ship/glimpse/engineering)
 "DF" = (
 /obj/effect/turf_decal/siding/blue{
 	dir = 5
@@ -1397,22 +1397,22 @@
 /obj/item/storage/box/rxglasses,
 /obj/item/storage/box/masks,
 /turf/open/floor/iron/smooth_large,
-/area/shuttle/stationtrauma_space/glimpse/cargo)
+/area/shuttle/overmap_ship/glimpse/cargo)
 "DK" = (
 /obj/machinery/power/apc/auto_name/directional/east,
 /obj/structure/cable,
 /obj/machinery/light_switch/directional/west,
 /turf/open/floor/iron/dark/textured_large,
-/area/shuttle/stationtrauma_space/glimpse/cargo)
+/area/shuttle/overmap_ship/glimpse/cargo)
 "DX" = (
 /obj/structure/hedge/opaque,
 /turf/open/floor/carpet/blue,
-/area/shuttle/stationtrauma_space/glimpse/hallway/central)
+/area/shuttle/overmap_ship/glimpse/hallway/central)
 "Eb" = (
 /obj/structure/table/wood,
 /obj/item/reagent_containers/cup/glass/mug/tea,
 /turf/open/floor/carpet/blue,
-/area/shuttle/stationtrauma_space/glimpse/hallway/central)
+/area/shuttle/overmap_ship/glimpse/hallway/central)
 "Ed" = (
 /obj/effect/turf_decal/siding/thinplating_new/dark{
 	dir = 8
@@ -1425,7 +1425,7 @@
 	dir = 6
 	},
 /turf/open/floor/iron/dark/textured_large,
-/area/shuttle/stationtrauma_space/glimpse/engineering)
+/area/shuttle/overmap_ship/glimpse/engineering)
 "EE" = (
 /obj/machinery/atmospherics/pipe/smart/simple/scrubbers/hidden/layer4{
 	dir = 4
@@ -1439,7 +1439,7 @@
 	dir = 4
 	},
 /turf/open/floor/iron/white,
-/area/shuttle/stationtrauma_space/glimpse/cargo)
+/area/shuttle/overmap_ship/glimpse/cargo)
 "EK" = (
 /obj/effect/turf_decal/siding/white{
 	dir = 10
@@ -1461,7 +1461,7 @@
 /obj/item/radio/headset,
 /obj/item/radio/headset,
 /turf/open/floor/iron/white,
-/area/shuttle/stationtrauma_space/glimpse/crew/cryo)
+/area/shuttle/overmap_ship/glimpse/crew/cryo)
 "EW" = (
 /obj/effect/decal/cleanable/dirt,
 /obj/structure/chair/comfy/corp{
@@ -1469,11 +1469,11 @@
 	},
 /obj/machinery/light/directional/north,
 /turf/open/floor/carpet/royalblue,
-/area/shuttle/stationtrauma_space/glimpse/bridge)
+/area/shuttle/overmap_ship/glimpse/bridge)
 "Fb" = (
 /obj/machinery/suit_storage_unit,
 /turf/open/floor/wood/tile,
-/area/shuttle/stationtrauma_space/glimpse/security/armory)
+/area/shuttle/overmap_ship/glimpse/security/armory)
 "Fl" = (
 /obj/machinery/atmospherics/pipe/smart/simple/scrubbers/hidden/layer4{
 	dir = 1
@@ -1484,11 +1484,11 @@
 /obj/structure/cable,
 /obj/machinery/light/directional/west,
 /turf/open/floor/iron/white,
-/area/shuttle/stationtrauma_space/glimpse/bridge)
+/area/shuttle/overmap_ship/glimpse/bridge)
 "Fx" = (
 /obj/structure/cable,
 /turf/open/floor/iron/white,
-/area/shuttle/stationtrauma_space/glimpse/engineering)
+/area/shuttle/overmap_ship/glimpse/engineering)
 "FJ" = (
 /obj/machinery/door/firedoor/border_only{
 	dir = 8
@@ -1498,11 +1498,11 @@
 	},
 /obj/machinery/light/directional/south,
 /turf/open/floor/carpet/blue,
-/area/shuttle/stationtrauma_space/glimpse/hallway/central)
+/area/shuttle/overmap_ship/glimpse/hallway/central)
 "FS" = (
 /obj/structure/chair/comfy/purp,
 /turf/open/floor/carpet/blue,
-/area/shuttle/stationtrauma_space/glimpse/hallway/central)
+/area/shuttle/overmap_ship/glimpse/hallway/central)
 "Ge" = (
 /obj/machinery/atmospherics/pipe/smart/simple/scrubbers/hidden/layer4{
 	dir = 10
@@ -1514,7 +1514,7 @@
 /obj/machinery/airalarm/directional/east,
 /obj/machinery/jukebox,
 /turf/open/floor/wood/tile,
-/area/shuttle/stationtrauma_space/glimpse/hallway/central)
+/area/shuttle/overmap_ship/glimpse/hallway/central)
 "Gk" = (
 /obj/machinery/atmospherics/pipe/smart/simple/supply/hidden/layer2{
 	dir = 4
@@ -1530,18 +1530,18 @@
 	dir = 4
 	},
 /turf/open/floor/iron/white,
-/area/shuttle/stationtrauma_space/glimpse/hallway/central)
+/area/shuttle/overmap_ship/glimpse/hallway/central)
 "Gv" = (
 /obj/machinery/power/smes/engineering,
 /obj/effect/turf_decal/stripes/line,
 /obj/structure/cable,
 /turf/open/floor/iron/dark/textured_large,
-/area/shuttle/stationtrauma_space/glimpse/engineering)
+/area/shuttle/overmap_ship/glimpse/engineering)
 "Hh" = (
 /turf/closed/wall/mineral/titanium,
-/area/shuttle/stationtrauma_space/glimpse/bridge)
+/area/shuttle/overmap_ship/glimpse/bridge)
 "Hm" = (
-/obj/machinery/computer/stationtrauma_transponder/glimpse{
+/obj/machinery/computer/overmap_transponder/glimpse{
 	dir = 8
 	},
 /obj/machinery/atmospherics/pipe/smart/simple/supply/hidden/layer2{
@@ -1550,7 +1550,7 @@
 /turf/open/floor/iron/stairs/right{
 	dir = 4
 	},
-/area/shuttle/stationtrauma_space/glimpse/bridge)
+/area/shuttle/overmap_ship/glimpse/bridge)
 "HS" = (
 /obj/structure/chair/comfy/corp{
 	dir = 4
@@ -1563,7 +1563,7 @@
 	},
 /obj/item/radio/intercom/directional/north,
 /turf/open/floor/carpet/royalblue,
-/area/shuttle/stationtrauma_space/glimpse/bridge)
+/area/shuttle/overmap_ship/glimpse/bridge)
 "HV" = (
 /obj/effect/turf_decal/tile/blue/fourcorners,
 /obj/machinery/atmospherics/pipe/smart/simple/orange/visible{
@@ -1572,7 +1572,7 @@
 /obj/machinery/airalarm/directional/north,
 /obj/structure/closet/crate/solarpanel_small,
 /turf/open/floor/iron/dark/textured_large,
-/area/shuttle/stationtrauma_space/glimpse/engineering)
+/area/shuttle/overmap_ship/glimpse/engineering)
 "HY" = (
 /obj/machinery/atmospherics/pipe/smart/simple/scrubbers/hidden/layer4{
 	dir = 4
@@ -1585,7 +1585,7 @@
 	dir = 1
 	},
 /turf/open/floor/wood/tile,
-/area/shuttle/stationtrauma_space/glimpse/hallway/central)
+/area/shuttle/overmap_ship/glimpse/hallway/central)
 "Ia" = (
 /obj/effect/turf_decal/tile/blue/fourcorners,
 /obj/structure/table/wood/fancy/purple,
@@ -1593,7 +1593,7 @@
 /obj/machinery/cell_charger,
 /obj/item/stock_parts/power_store/cell/high,
 /turf/open/floor/iron/dark/textured_large,
-/area/shuttle/stationtrauma_space/glimpse/engineering)
+/area/shuttle/overmap_ship/glimpse/engineering)
 "Ii" = (
 /obj/effect/turf_decal/tile/blue/fourcorners,
 /obj/structure/cable,
@@ -1601,12 +1601,12 @@
 	dir = 10
 	},
 /turf/open/floor/iron/dark/textured,
-/area/shuttle/stationtrauma_space/glimpse/engineering)
+/area/shuttle/overmap_ship/glimpse/engineering)
 "Ik" = (
 /obj/structure/cable,
 /obj/machinery/power/tracker,
 /turf/open/floor/plating,
-/area/shuttle/stationtrauma_space/glimpse/engineering)
+/area/shuttle/overmap_ship/glimpse/engineering)
 "Il" = (
 /obj/machinery/atmospherics/pipe/smart/simple/scrubbers/hidden/layer4{
 	dir = 8
@@ -1617,24 +1617,24 @@
 /obj/structure/cable,
 /obj/structure/sink/directional/south,
 /turf/open/floor/iron/showroomfloor,
-/area/shuttle/stationtrauma_space/glimpse/hallway/central)
+/area/shuttle/overmap_ship/glimpse/hallway/central)
 "Iy" = (
 /obj/machinery/microwave,
 /obj/structure/table/wood/fancy/purple,
 /obj/machinery/door/firedoor/border_only,
 /turf/open/floor/wood/darkwood,
-/area/shuttle/stationtrauma_space/glimpse/crew/canteen/kitchen)
+/area/shuttle/overmap_ship/glimpse/crew/canteen/kitchen)
 "II" = (
 /obj/effect/decal/cleanable/dirt,
 /obj/structure/chair/comfy/corp{
 	dir = 4
 	},
 /turf/open/floor/carpet/royalblue,
-/area/shuttle/stationtrauma_space/glimpse/bridge)
+/area/shuttle/overmap_ship/glimpse/bridge)
 "IP" = (
 /obj/structure/rack,
 /turf/open/floor/iron/dark/textured_large,
-/area/shuttle/stationtrauma_space/glimpse/cargo)
+/area/shuttle/overmap_ship/glimpse/cargo)
 "IT" = (
 /obj/machinery/power/terminal{
 	dir = 8
@@ -1650,19 +1650,19 @@
 	dir = 10
 	},
 /turf/open/floor/iron/dark/textured_large,
-/area/shuttle/stationtrauma_space/glimpse/engineering)
+/area/shuttle/overmap_ship/glimpse/engineering)
 "JF" = (
 /turf/open/floor/iron/stairs/right{
 	dir = 4
 	},
-/area/shuttle/stationtrauma_space/glimpse/bridge)
+/area/shuttle/overmap_ship/glimpse/bridge)
 "Ko" = (
 /obj/machinery/atmospherics/pipe/smart/simple/scrubbers/hidden/layer4{
 	dir = 4
 	},
 /obj/effect/turf_decal/tile/purple/fourcorners,
 /turf/open/floor/wood/tile,
-/area/shuttle/stationtrauma_space/glimpse/general/science)
+/area/shuttle/overmap_ship/glimpse/general/science)
 "Kr" = (
 /obj/effect/turf_decal/siding/blue/corner,
 /obj/effect/turf_decal/siding/blue/corner{
@@ -1676,7 +1676,7 @@
 	},
 /obj/structure/cable,
 /turf/open/floor/iron/smooth_large,
-/area/shuttle/stationtrauma_space/glimpse/cargo)
+/area/shuttle/overmap_ship/glimpse/cargo)
 "Kt" = (
 /obj/effect/turf_decal/tile/dark_blue/fourcorners,
 /obj/machinery/iv_drip,
@@ -1686,7 +1686,7 @@
 /obj/structure/window/reinforced/plasma/spawner/directional/north,
 /obj/machinery/light_switch/directional/west,
 /turf/open/floor/wood/tile,
-/area/shuttle/stationtrauma_space/glimpse/general/science)
+/area/shuttle/overmap_ship/glimpse/general/science)
 "Ld" = (
 /obj/machinery/cryopod{
 	dir = 8
@@ -1700,14 +1700,14 @@
 /obj/machinery/light/directional/east,
 /obj/structure/sign/poster/official/random/directional/south,
 /turf/open/floor/iron/white,
-/area/shuttle/stationtrauma_space/glimpse/crew/cryo)
+/area/shuttle/overmap_ship/glimpse/crew/cryo)
 "Ls" = (
 /obj/effect/turf_decal/siding/blue{
 	dir = 1
 	},
 /obj/structure/cable,
 /turf/open/floor/iron/smooth_large,
-/area/shuttle/stationtrauma_space/glimpse/cargo)
+/area/shuttle/overmap_ship/glimpse/cargo)
 "Lz" = (
 /obj/machinery/atmospherics/pipe/smart/simple/supply/hidden/layer2,
 /obj/machinery/atmospherics/pipe/smart/simple/scrubbers/hidden/layer4{
@@ -1715,7 +1715,7 @@
 	},
 /obj/structure/cable,
 /turf/closed/wall/mineral/titanium/nodiagonal,
-/area/shuttle/stationtrauma_space/glimpse/hallway/central)
+/area/shuttle/overmap_ship/glimpse/hallway/central)
 "LC" = (
 /obj/structure/cable,
 /obj/effect/turf_decal/siding/thinplating_new/dark{
@@ -1729,14 +1729,14 @@
 	},
 /obj/machinery/firealarm/directional/west,
 /turf/open/floor/iron/dark/textured_large,
-/area/shuttle/stationtrauma_space/glimpse/engineering)
+/area/shuttle/overmap_ship/glimpse/engineering)
 "LP" = (
 /obj/structure/tank_dispenser/oxygen,
 /obj/effect/turf_decal/siding/thinplating_new/dark{
 	dir = 1
 	},
 /turf/open/floor/iron/dark/textured_large,
-/area/shuttle/stationtrauma_space/glimpse/cargo)
+/area/shuttle/overmap_ship/glimpse/cargo)
 "LW" = (
 /obj/effect/turf_decal/siding/white{
 	dir = 6
@@ -1751,7 +1751,7 @@
 /obj/machinery/power/apc/auto_name/directional/south,
 /obj/structure/cable,
 /turf/open/floor/iron/white,
-/area/shuttle/stationtrauma_space/glimpse/crew/cryo)
+/area/shuttle/overmap_ship/glimpse/crew/cryo)
 "Mf" = (
 /obj/effect/turf_decal/tile/dark_blue/fourcorners,
 /obj/machinery/light/directional/south,
@@ -1759,7 +1759,7 @@
 	dir = 1
 	},
 /turf/open/floor/wood/tile,
-/area/shuttle/stationtrauma_space/glimpse/general/science)
+/area/shuttle/overmap_ship/glimpse/general/science)
 "Ml" = (
 /obj/machinery/atmospherics/components/unary/vent_pump/on/layer2{
 	dir = 1
@@ -1785,12 +1785,12 @@
 /obj/item/ammo_box/magazine/m223,
 /obj/item/ammo_box/magazine/m223,
 /turf/open/floor/wood/tile,
-/area/shuttle/stationtrauma_space/glimpse/security/armory)
+/area/shuttle/overmap_ship/glimpse/security/armory)
 "Mt" = (
 /obj/structure/cable,
 /obj/effect/turf_decal/tile/blue/fourcorners,
 /turf/open/floor/plating,
-/area/shuttle/stationtrauma_space/glimpse/engineering)
+/area/shuttle/overmap_ship/glimpse/engineering)
 "Mw" = (
 /obj/machinery/atmospherics/pipe/smart/simple/supply/hidden/layer2{
 	dir = 4
@@ -1800,27 +1800,27 @@
 	},
 /obj/structure/cable,
 /turf/open/floor/iron/smooth_large,
-/area/shuttle/stationtrauma_space/glimpse/cargo)
+/area/shuttle/overmap_ship/glimpse/cargo)
 "Na" = (
 /obj/machinery/atmospherics/components/unary/vent_scrubber/on/layer4{
 	dir = 8
 	},
 /obj/effect/turf_decal/tile/dark_blue/fourcorners,
 /turf/open/floor/wood/tile,
-/area/shuttle/stationtrauma_space/glimpse/general/science)
+/area/shuttle/overmap_ship/glimpse/general/science)
 "Nf" = (
 /obj/structure/chair/sofa/bench{
 	dir = 4
 	},
 /obj/machinery/firealarm/directional/west,
 /turf/open/floor/wood/tile,
-/area/shuttle/stationtrauma_space/glimpse/hallway/central)
+/area/shuttle/overmap_ship/glimpse/hallway/central)
 "Ni" = (
 /obj/effect/turf_decal/tile/purple/fourcorners,
 /obj/structure/window/reinforced/plasma/spawner/directional/east,
 /obj/machinery/airalarm/directional/south,
 /turf/open/floor/wood/tile,
-/area/shuttle/stationtrauma_space/glimpse/general/science)
+/area/shuttle/overmap_ship/glimpse/general/science)
 "No" = (
 /obj/structure/table/wood,
 /obj/item/paper_bin,
@@ -1836,22 +1836,22 @@
 /obj/machinery/airalarm/directional/west,
 /obj/item/pen/fountain,
 /turf/open/floor/iron/white,
-/area/shuttle/stationtrauma_space/glimpse/crew/cryo)
+/area/shuttle/overmap_ship/glimpse/crew/cryo)
 "NA" = (
 /obj/machinery/atmospherics/components/unary/vent_pump/on/layer2,
 /obj/machinery/suit_storage_unit,
 /obj/item/clothing/suit/space,
 /obj/item/clothing/mask/gas,
 /turf/open/floor/iron/dark/textured_large,
-/area/shuttle/stationtrauma_space/glimpse/cargo)
+/area/shuttle/overmap_ship/glimpse/cargo)
 "NJ" = (
 /obj/structure/table/wood,
 /turf/open/floor/carpet/blue,
-/area/shuttle/stationtrauma_space/glimpse/hallway/central)
+/area/shuttle/overmap_ship/glimpse/hallway/central)
 "NU" = (
 /obj/effect/turf_decal/siding/blue,
 /turf/open/floor/iron/smooth_large,
-/area/shuttle/stationtrauma_space/glimpse/cargo)
+/area/shuttle/overmap_ship/glimpse/cargo)
 "NZ" = (
 /obj/structure/cable,
 /obj/effect/turf_decal/siding/thinplating_new/dark{
@@ -1862,10 +1862,10 @@
 	},
 /obj/machinery/light/directional/west,
 /turf/open/floor/iron/dark/textured_large,
-/area/shuttle/stationtrauma_space/glimpse/engineering)
+/area/shuttle/overmap_ship/glimpse/engineering)
 "Of" = (
 /turf/closed/wall/mineral/titanium/nodiagonal,
-/area/shuttle/stationtrauma_space/glimpse/engineering)
+/area/shuttle/overmap_ship/glimpse/engineering)
 "Ok" = (
 /obj/machinery/atmospherics/pipe/smart/simple/scrubbers/hidden/layer4{
 	dir = 4
@@ -1876,13 +1876,13 @@
 /obj/structure/cable,
 /obj/effect/turf_decal/siding/thinplating_new/dark,
 /turf/open/floor/iron/white,
-/area/shuttle/stationtrauma_space/glimpse/hallway/central)
+/area/shuttle/overmap_ship/glimpse/hallway/central)
 "Ol" = (
 /obj/machinery/power/apc/auto_name/directional/east,
 /obj/structure/cable,
 /obj/machinery/light_switch/directional/west,
 /turf/open/floor/wood/darkwood,
-/area/shuttle/stationtrauma_space/glimpse/crew/canteen/kitchen)
+/area/shuttle/overmap_ship/glimpse/crew/canteen/kitchen)
 "Oy" = (
 /obj/effect/turf_decal/tile/blue/fourcorners,
 /obj/machinery/atmospherics/pipe/smart/simple/scrubbers/hidden/layer4{
@@ -1890,7 +1890,7 @@
 	},
 /obj/structure/reagent_dispensers/fueltank,
 /turf/open/floor/iron/dark/textured_large,
-/area/shuttle/stationtrauma_space/glimpse/engineering)
+/area/shuttle/overmap_ship/glimpse/engineering)
 "OE" = (
 /obj/machinery/power/smes/full{
 	dir = 4
@@ -1906,7 +1906,7 @@
 	name = "Engine Blast Door"
 	},
 /turf/open/floor/plating,
-/area/shuttle/stationtrauma_space/glimpse/engineering)
+/area/shuttle/overmap_ship/glimpse/engineering)
 "OM" = (
 /obj/machinery/atmospherics/pipe/smart/simple/supply/hidden/layer2{
 	dir = 1
@@ -1916,7 +1916,7 @@
 	},
 /obj/structure/cable,
 /turf/open/floor/wood/tile,
-/area/shuttle/stationtrauma_space/glimpse/security/armory)
+/area/shuttle/overmap_ship/glimpse/security/armory)
 "Pg" = (
 /obj/machinery/door/firedoor/border_only{
 	dir = 8
@@ -1927,7 +1927,7 @@
 /obj/structure/hedge/opaque,
 /obj/structure/sign/poster/official/random/directional/north,
 /turf/open/floor/carpet/royalblue,
-/area/shuttle/stationtrauma_space/glimpse/hallway/central)
+/area/shuttle/overmap_ship/glimpse/hallway/central)
 "Pv" = (
 /obj/effect/turf_decal/tile/blue/fourcorners,
 /obj/effect/turf_decal/siding/thinplating_new/dark{
@@ -1939,14 +1939,14 @@
 	},
 /obj/structure/cable,
 /turf/open/floor/iron/dark/textured_large,
-/area/shuttle/stationtrauma_space/glimpse/engineering)
+/area/shuttle/overmap_ship/glimpse/engineering)
 "Py" = (
 /obj/structure/table/wood,
 /obj/item/radio/off{
 	dir = 4
 	},
 /turf/open/floor/carpet/blue,
-/area/shuttle/stationtrauma_space/glimpse/hallway/central)
+/area/shuttle/overmap_ship/glimpse/hallway/central)
 "PX" = (
 /obj/machinery/atmospherics/pipe/smart/simple/scrubbers/hidden/layer4{
 	dir = 1
@@ -1961,7 +1961,7 @@
 	name = "Bridge"
 	},
 /turf/open/floor/iron/white,
-/area/shuttle/stationtrauma_space/glimpse/bridge)
+/area/shuttle/overmap_ship/glimpse/bridge)
 "Qn" = (
 /obj/structure/closet/secure_closet/engineering_personal{
 	name = "ship engineer's locker";
@@ -1988,7 +1988,7 @@
 /obj/item/radio/headset,
 /obj/item/clothing/gloves/color/yellow,
 /turf/open/floor/iron/dark/textured_large,
-/area/shuttle/stationtrauma_space/glimpse/engineering)
+/area/shuttle/overmap_ship/glimpse/engineering)
 "QP" = (
 /obj/structure/window/reinforced/plasma/spawner/directional/west,
 /obj/structure/window/reinforced/plasma/spawner/directional/east,
@@ -1998,7 +1998,7 @@
 	name = "Engine Blast Door"
 	},
 /turf/open/floor/plating,
-/area/shuttle/stationtrauma_space/glimpse/engineering)
+/area/shuttle/overmap_ship/glimpse/engineering)
 "Rt" = (
 /obj/machinery/atmospherics/pipe/smart/simple/scrubbers/hidden/layer4{
 	dir = 1
@@ -2007,7 +2007,7 @@
 /obj/structure/cable,
 /obj/machinery/airalarm/directional/west,
 /turf/open/floor/iron/white,
-/area/shuttle/stationtrauma_space/glimpse/bridge)
+/area/shuttle/overmap_ship/glimpse/bridge)
 "Sl" = (
 /obj/machinery/atmospherics/pipe/smart/simple/supply/hidden/layer2,
 /obj/machinery/atmospherics/pipe/smart/simple/scrubbers/hidden/layer4{
@@ -2018,12 +2018,12 @@
 /obj/machinery/firealarm/directional/west,
 /obj/machinery/door/firedoor/border_only,
 /turf/open/floor/wood/darkwood,
-/area/shuttle/stationtrauma_space/glimpse/crew/canteen/kitchen)
+/area/shuttle/overmap_ship/glimpse/crew/canteen/kitchen)
 "Sp" = (
 /obj/machinery/suit_storage_unit/standard_unit,
 /obj/machinery/light/directional/east,
 /turf/open/floor/iron/dark/textured_large,
-/area/shuttle/stationtrauma_space/glimpse/cargo)
+/area/shuttle/overmap_ship/glimpse/cargo)
 "Sz" = (
 /obj/effect/turf_decal/tile/blue/fourcorners,
 /obj/effect/turf_decal/siding/thinplating_new/dark{
@@ -2033,7 +2033,7 @@
 /obj/machinery/atmospherics/components/unary/thermomachine,
 /obj/structure/extinguisher_cabinet/directional/east,
 /turf/open/floor/iron/dark/textured_large,
-/area/shuttle/stationtrauma_space/glimpse/engineering)
+/area/shuttle/overmap_ship/glimpse/engineering)
 "SL" = (
 /obj/effect/turf_decal/tile/purple/fourcorners,
 /obj/structure/cable,
@@ -2042,7 +2042,7 @@
 	},
 /obj/structure/curtain/cloth,
 /turf/open/floor/wood/tile,
-/area/shuttle/stationtrauma_space/glimpse/general/science)
+/area/shuttle/overmap_ship/glimpse/general/science)
 "SU" = (
 /obj/effect/turf_decal/tile/blue{
 	dir = 9
@@ -2054,7 +2054,7 @@
 	pixel_x = -10
 	},
 /turf/open/floor/iron/dark/textured_large,
-/area/shuttle/stationtrauma_space/glimpse/engineering)
+/area/shuttle/overmap_ship/glimpse/engineering)
 "Ta" = (
 /obj/effect/turf_decal/siding/thinplating_new/dark{
 	dir = 10
@@ -2067,7 +2067,7 @@
 	},
 /obj/structure/window/reinforced/plasma/spawner/directional/east,
 /turf/open/floor/iron/dark/textured_large,
-/area/shuttle/stationtrauma_space/glimpse/engineering)
+/area/shuttle/overmap_ship/glimpse/engineering)
 "Td" = (
 /obj/effect/turf_decal/tile/blue/fourcorners,
 /obj/effect/turf_decal/siding/thinplating_new/dark{
@@ -2079,7 +2079,7 @@
 /obj/structure/cable,
 /obj/machinery/light_switch/directional/west,
 /turf/open/floor/iron/dark/textured_large,
-/area/shuttle/stationtrauma_space/glimpse/engineering)
+/area/shuttle/overmap_ship/glimpse/engineering)
 "Tn" = (
 /obj/effect/turf_decal/stripes/line{
 	dir = 1
@@ -2096,10 +2096,10 @@
 	name = "Cryogenics"
 	},
 /turf/open/floor/iron/dark,
-/area/shuttle/stationtrauma_space/glimpse/crew/cryo)
+/area/shuttle/overmap_ship/glimpse/crew/cryo)
 "Tv" = (
 /turf/open/floor/carpet/blue,
-/area/shuttle/stationtrauma_space/glimpse/hallway/central)
+/area/shuttle/overmap_ship/glimpse/hallway/central)
 "TR" = (
 /obj/machinery/atmospherics/pipe/smart/manifold/scrubbers/hidden/layer4{
 	dir = 1
@@ -2111,7 +2111,7 @@
 /obj/effect/turf_decal/siding/thinplating_new/dark,
 /obj/item/radio/intercom/directional/north,
 /turf/open/floor/iron/white,
-/area/shuttle/stationtrauma_space/glimpse/hallway/central)
+/area/shuttle/overmap_ship/glimpse/hallway/central)
 "Us" = (
 /obj/machinery/atmospherics/pipe/smart/simple/supply/hidden/layer2,
 /obj/machinery/atmospherics/pipe/smart/simple/scrubbers/hidden/layer4{
@@ -2122,7 +2122,7 @@
 /obj/effect/turf_decal/tile/purple/fourcorners,
 /obj/item/radio/intercom/directional/west,
 /turf/open/floor/wood/tile,
-/area/shuttle/stationtrauma_space/glimpse/general/science)
+/area/shuttle/overmap_ship/glimpse/general/science)
 "Uv" = (
 /obj/machinery/atmospherics/pipe/smart/manifold/scrubbers/hidden/layer4,
 /obj/machinery/atmospherics/pipe/smart/manifold/supply/hidden/layer2,
@@ -2134,7 +2134,7 @@
 	dir = 8
 	},
 /turf/open/floor/iron/white,
-/area/shuttle/stationtrauma_space/glimpse/cargo)
+/area/shuttle/overmap_ship/glimpse/cargo)
 "Vd" = (
 /obj/effect/turf_decal/tile/blue/fourcorners,
 /obj/effect/turf_decal/siding/thinplating_new/dark{
@@ -2143,17 +2143,17 @@
 /obj/structure/cable,
 /obj/machinery/light/directional/east,
 /turf/open/floor/iron/dark/textured_large,
-/area/shuttle/stationtrauma_space/glimpse/engineering)
+/area/shuttle/overmap_ship/glimpse/engineering)
 "Vk" = (
 /obj/structure/cable,
 /obj/machinery/power/solar,
 /obj/item/ammo_box/c9mm,
 /turf/open/floor/plating,
-/area/shuttle/stationtrauma_space/glimpse/engineering)
+/area/shuttle/overmap_ship/glimpse/engineering)
 "Vm" = (
 /obj/machinery/atmospherics/components/unary/outlet_injector/on/layer4,
 /turf/open/floor/plating,
-/area/shuttle/stationtrauma_space/glimpse/engineering)
+/area/shuttle/overmap_ship/glimpse/engineering)
 "VC" = (
 /obj/machinery/atmospherics/pipe/smart/manifold/supply/hidden/layer2{
 	dir = 8
@@ -2162,7 +2162,7 @@
 	dir = 1
 	},
 /turf/open/floor/iron/white,
-/area/shuttle/stationtrauma_space/glimpse/hallway/central)
+/area/shuttle/overmap_ship/glimpse/hallway/central)
 "VH" = (
 /obj/structure/railing,
 /obj/machinery/atmospherics/pipe/smart/simple/supply/hidden/layer2{
@@ -2175,14 +2175,14 @@
 /turf/open/floor/iron/stairs/old{
 	dir = 4
 	},
-/area/shuttle/stationtrauma_space/glimpse/engineering)
+/area/shuttle/overmap_ship/glimpse/engineering)
 "VJ" = (
 /obj/machinery/atmospherics/components/unary/vent_pump/on/layer2{
 	dir = 8
 	},
 /obj/effect/decal/cleanable/dirt,
 /turf/open/floor/wood/tile,
-/area/shuttle/stationtrauma_space/glimpse/bridge)
+/area/shuttle/overmap_ship/glimpse/bridge)
 "VP" = (
 /obj/machinery/atmospherics/pipe/smart/manifold/supply/hidden/layer2{
 	dir = 8
@@ -2195,7 +2195,7 @@
 	dir = 1
 	},
 /turf/open/floor/iron/white,
-/area/shuttle/stationtrauma_space/glimpse/hallway/central)
+/area/shuttle/overmap_ship/glimpse/hallway/central)
 "Wm" = (
 /obj/machinery/atmospherics/components/unary/vent_scrubber/on/layer4{
 	dir = 8
@@ -2203,7 +2203,7 @@
 /obj/structure/hedge/opaque,
 /obj/machinery/airalarm/directional/north,
 /turf/open/floor/carpet/royalblue,
-/area/shuttle/stationtrauma_space/glimpse/hallway/central)
+/area/shuttle/overmap_ship/glimpse/hallway/central)
 "WB" = (
 /obj/machinery/atmospherics/pipe/smart/simple/supply/hidden/layer2{
 	dir = 4
@@ -2224,7 +2224,7 @@
 	id_tag = "exp_celadon_glimpse_sgi_captainbolt"
 	},
 /turf/open/floor/iron/white,
-/area/shuttle/stationtrauma_space/glimpse/crew/dorm/captain)
+/area/shuttle/overmap_ship/glimpse/crew/dorm/captain)
 "WE" = (
 /obj/effect/turf_decal/tile/blue/fourcorners,
 /obj/structure/cable,
@@ -2235,7 +2235,7 @@
 	dir = 8
 	},
 /turf/open/floor/iron/dark/textured_large,
-/area/shuttle/stationtrauma_space/glimpse/engineering)
+/area/shuttle/overmap_ship/glimpse/engineering)
 "WI" = (
 /obj/effect/turf_decal/siding/thinplating_new/dark{
 	dir = 8
@@ -2245,20 +2245,20 @@
 	},
 /obj/item/radio/intercom/directional/west,
 /turf/open/floor/iron/dark/textured_large,
-/area/shuttle/stationtrauma_space/glimpse/engineering)
+/area/shuttle/overmap_ship/glimpse/engineering)
 "WR" = (
 /obj/effect/decal/cleanable/dirt,
 /obj/machinery/fax,
 /obj/structure/table/wood/fancy/purple,
 /turf/open/floor/iron/white,
-/area/shuttle/stationtrauma_space/glimpse/bridge)
+/area/shuttle/overmap_ship/glimpse/bridge)
 "WT" = (
 /obj/structure/chair/comfy/red,
 /turf/open/floor/carpet/blue,
-/area/shuttle/stationtrauma_space/glimpse/hallway/central)
+/area/shuttle/overmap_ship/glimpse/hallway/central)
 "Xe" = (
 /turf/closed/wall/mineral/titanium/nodiagonal,
-/area/shuttle/stationtrauma_space/glimpse/bridge)
+/area/shuttle/overmap_ship/glimpse/bridge)
 "Xm" = (
 /obj/machinery/atmospherics/components/unary/vent_pump/on/layer2{
 	dir = 1
@@ -2269,7 +2269,7 @@
 	dir = 4
 	},
 /turf/open/floor/wood/tile,
-/area/shuttle/stationtrauma_space/glimpse/general/science)
+/area/shuttle/overmap_ship/glimpse/general/science)
 "Xv" = (
 /obj/machinery/reagentgrinder{
 	pixel_x = -8;
@@ -2279,7 +2279,7 @@
 /obj/machinery/airalarm/directional/north,
 /obj/item/knife/kitchen,
 /turf/open/floor/wood/darkwood,
-/area/shuttle/stationtrauma_space/glimpse/crew/canteen/kitchen)
+/area/shuttle/overmap_ship/glimpse/crew/canteen/kitchen)
 "XJ" = (
 /obj/structure/table/wood/fancy/purple,
 /obj/item/paper_bin,
@@ -2299,7 +2299,7 @@
 	},
 /obj/machinery/light/directional/south,
 /turf/open/floor/wood,
-/area/shuttle/stationtrauma_space/glimpse/security/armory)
+/area/shuttle/overmap_ship/glimpse/security/armory)
 "XP" = (
 /obj/machinery/atmospherics/pipe/smart/simple/supply/hidden/layer2,
 /obj/structure/table/wood/fancy/purple,
@@ -2308,7 +2308,7 @@
 	pixel_y = 9
 	},
 /turf/open/floor/wood/tile,
-/area/shuttle/stationtrauma_space/glimpse/hallway/central)
+/area/shuttle/overmap_ship/glimpse/hallway/central)
 "Yl" = (
 /obj/structure/guncase{
 	desc = "A locker that holds weapons.";
@@ -2321,11 +2321,11 @@
 /obj/item/gun/ballistic/automatic/ar,
 /obj/item/gun/ballistic/automatic/ar,
 /turf/open/floor/wood/tile,
-/area/shuttle/stationtrauma_space/glimpse/security/armory)
+/area/shuttle/overmap_ship/glimpse/security/armory)
 "Yt" = (
 /obj/machinery/oven,
 /turf/open/floor/wood/darkwood,
-/area/shuttle/stationtrauma_space/glimpse/crew/canteen/kitchen)
+/area/shuttle/overmap_ship/glimpse/crew/canteen/kitchen)
 "Zd" = (
 /obj/machinery/atmospherics/pipe/smart/simple/supply/hidden/layer2,
 /obj/machinery/atmospherics/pipe/smart/simple/scrubbers/hidden/layer4{
@@ -2335,7 +2335,7 @@
 /obj/effect/turf_decal/tile/purple/fourcorners,
 /obj/structure/window/reinforced/plasma/spawner/directional/north,
 /turf/open/floor/wood/tile,
-/area/shuttle/stationtrauma_space/glimpse/general/science)
+/area/shuttle/overmap_ship/glimpse/general/science)
 "Zi" = (
 /obj/machinery/atmospherics/components/unary/vent_pump/on/layer2{
 	dir = 8
@@ -2344,13 +2344,13 @@
 	dir = 1
 	},
 /turf/open/floor/iron/white,
-/area/shuttle/stationtrauma_space/glimpse/hallway/central)
+/area/shuttle/overmap_ship/glimpse/hallway/central)
 "Zo" = (
 /obj/effect/turf_decal/siding/thinplating_new/dark{
 	dir = 5
 	},
 /turf/open/floor/iron/white,
-/area/shuttle/stationtrauma_space/glimpse/hallway/central)
+/area/shuttle/overmap_ship/glimpse/hallway/central)
 "Zz" = (
 /obj/structure/cable,
 /obj/machinery/power/shieldwallgen{
@@ -2360,7 +2360,7 @@
 	id = "exp_celadon_glimpse_glimpse_bayshutter"
 	},
 /turf/open/floor/iron/white,
-/area/shuttle/stationtrauma_space/glimpse/cargo)
+/area/shuttle/overmap_ship/glimpse/cargo)
 
 (1,1,1) = {"
 zH

@@ -134,7 +134,7 @@ GLOBAL_DATUM_INIT(latejoin_menu, /datum/latejoin_menu, new)
 /// Offer resident sites, existing hulls and the option to launch another hull on boarding.
 /datum/latejoin_menu/proc/get_away_destinations(mob/dead/new_player/owner, client/requester, datum/mind/request_mind, editing_slot)
 	var/list/destinations = list()
-	if(!SSmapping.current_map?.space_overmap || !SSovermap.initialized)
+	if(!SSmapping.current_map?.overmap || !SSovermap.initialized)
 		return destinations
 	for(var/datum/roundstart_away_mission/mission as anything in roundstart_away_missions())
 		if(!mission.get_instance_limit())
@@ -159,14 +159,14 @@ GLOBAL_DATUM_INIT(latejoin_menu, /datum/latejoin_menu, new)
 			continue
 		var/list/vessels = mission.get_loaded_ships()
 		var/list/boardable_roles = list()
-		for(var/obj/docking_port/mobile/stationtrauma_space/vessel as anything in vessels)
+		for(var/obj/docking_port/mobile/overmap_ship/vessel as anything in vessels)
 			destinations += list(get_away_destination(mission, vessel, role_rows, details, boardable_roles))
 		if(length(vessels) < limit && length(boardable_roles) < length(role_rows))
 			destinations += list(get_away_destination(mission, null, role_rows, details, boardable_roles))
 	return destinations
 
 /// Show vacancies and arrival availability using the same checks that authorize joining.
-/datum/latejoin_menu/proc/get_away_destination(datum/roundstart_away_mission/mission, obj/docking_port/mobile/stationtrauma_space/vessel, list/role_rows, list/details, list/boardable_roles)
+/datum/latejoin_menu/proc/get_away_destination(datum/roundstart_away_mission/mission, obj/docking_port/mobile/overmap_ship/vessel, list/role_rows, list/details, list/boardable_roles)
 	var/list/jobs = list()
 	var/vacancies = 0
 	var/arrival_ready = (!(vessel || mission.fixed_site_area) || mission.find_latejoin_spawn(vessel))

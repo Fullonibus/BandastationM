@@ -9,7 +9,7 @@
 	ambientsounds = list(null)
 
 /** Generated surface destination with a persistent landing berth and environmental survey. */
-/datum/stationtrauma_overmap_site/space/planet
+/datum/overmap/site/space/planet
 	name = "Каменистая экзопланета"
 	landing = TRUE
 	needs_scan = FALSE
@@ -57,11 +57,11 @@
 	var/datum/expedition_surface/surface_chunks
 
 /** Serialize environment observations without exposing the planet generation seed. */
-/datum/stationtrauma_overmap_site/space/planet/proc/survey_data()
+/datum/overmap/site/space/planet/proc/survey_data()
 	return list("biome" = biome, "atmosphere" = atmosphere, "temperature" = surface_temperature, "breathable" = breathable, "modifiers" = modifier_names, "caves" = cave_survey, "ore" = ore_survey)
 
 /// The look of this planet on the consoles' displays
-/datum/stationtrauma_overmap_site/space/planet/proc/glyph_kind()
+/datum/overmap/site/space/planet/proc/glyph_kind()
 	switch(parallax_layer)
 		if(/atom/movable/screen/parallax_layer/expedition_planet/lava)
 			return "lava"
@@ -74,7 +74,7 @@
 	return "barren"
 
 /// Reads the caves and the ore off the charted generator, for the survey to report before the surface exists
-/datum/stationtrauma_overmap_site/space/planet/proc/read_survey_facts()
+/datum/overmap/site/space/planet/proc/read_survey_facts()
 	var/list/systems = list()
 	if(generator.underground)
 		systems += "глубинный пещерный ярус"
@@ -94,10 +94,10 @@
  * Optional selected_modifiers selects exact compatible traits for admin generation; null preserves random rolls.
  * Optional required_modifiers are applied on top of the random rolls, outside the budget, wherever the profile allows them.
  */
-/proc/create_stationtrauma_planet(seed = rand(1, 1000000), planet_id = "moon", planet_name = "Каменистая экзопланета", planet_type = /datum/stationtrauma_overmap_site/space/planet, modifier_level = 1, list/selected_modifiers = null, list/required_modifiers = null)
-	if(!ispath(planet_type, /datum/stationtrauma_overmap_site/space/planet))
+/proc/create_expedition_planet(seed = rand(1, 1000000), planet_id = "moon", planet_name = "Каменистая экзопланета", planet_type = /datum/overmap/site/space/planet, modifier_level = 1, list/selected_modifiers = null, list/required_modifiers = null)
+	if(!ispath(planet_type, /datum/overmap/site/space/planet))
 		CRASH("Invalid expedition planet profile [planet_type]")
-	var/datum/stationtrauma_overmap_site/space/planet/site = new planet_type
+	var/datum/overmap/site/space/planet/site = new planet_type
 	site.id = planet_id
 	site.name = planet_name
 	site.seed = seed
@@ -122,7 +122,7 @@
  * Pick this planet's air from its seed: oxygen is as likely on a frozen world as on an arid one. The profile says
  * whether there is an atmosphere and how hot it is; a profile of plant life always breathes oxygen.
  */
-/datum/stationtrauma_overmap_site/space/planet/proc/roll_atmosphere()
+/datum/overmap/site/space/planet/proc/roll_atmosphere()
 	if(!has_atmosphere)
 		return
 	// Gases with moles per tile, survey name and breathability; the first is the oxygen one, rolled for half of the planets.
@@ -142,29 +142,29 @@
 	breathable = composition[3]
 	atmosphere = "[composition[2]], [round(moles * R_IDEAL_GAS_EQUATION * surface_temperature / CELL_VOLUME)] кПа"
 
-/datum/stationtrauma_overmap_site/space/planet/awaits_map()
+/datum/overmap/site/space/planet/awaits_map()
 	return !!generator
 
 /** Build the surface once; subsequent landings only move the vessel onto the retained native berth. */
-/datum/stationtrauma_overmap_site/space/planet/build_map()
+/datum/overmap/site/space/planet/build_map()
 	. = build_surface()
 	QDEL_NULL(generator)
 
-/datum/stationtrauma_overmap_site/space/planet/on_map_loaded()
+/datum/overmap/site/space/planet/on_map_loaded()
 	surface_chunks.build_on()
 
-/datum/stationtrauma_overmap_site/space/planet/ruins_ready()
+/datum/overmap/site/space/planet/ruins_ready()
 	return ..() && !surface_chunks?.ruins_pending
 
-/datum/stationtrauma_overmap_site/space/planet/Destroy()
+/datum/overmap/site/space/planet/Destroy()
 	QDEL_NULL(surface_chunks)
 	return ..()
 
 /** Generate every level of the surface, yielding between work slices; returns whether the planet is ready for landing. */
-/datum/stationtrauma_overmap_site/space/planet/proc/build_surface()
+/datum/overmap/site/space/planet/proc/build_surface()
 	// When each step of the build ended, in order: logged, to see where the time goes
 	var/list/marks = list("start" = REALTIMEOFDAY)
-	var/datum/stationtrauma_work_budget/budget = new
+	var/datum/overmap/work_budget/budget = new
 	// Landings generate beside live gameplay; a quarter of each tick builds the surface within the descent.
 	budget.allowance = 25
 	generator.budget = budget
@@ -228,7 +228,7 @@
 	marks["landing ground"] = REALTIMEOFDAY
 	var/list/ports = list()
 	for(var/list/rect as anything in generator.landing_pads)
-		var/obj/docking_port/stationary/stationtrauma_space_station/standard/planet_pad/pad = new(locate(bottom.x + rect[1] - 1, bottom.y + rect[2] - 1, bottom.z))
+		var/obj/docking_port/stationary/overmap_berth/standard/planet_pad/pad = new(locate(bottom.x + rect[1] - 1, bottom.y + rect[2] - 1, bottom.z))
 		pad.width = hull_width
 		pad.height = hull_height
 		if(length(ports))
@@ -237,12 +237,12 @@
 	berth = ports[1]
 	territory = new(level.z_value, list(bottom.x, bottom.y, caves ? caves.z_value : level.z_value, bottom.x + generator.width - 1, bottom.y + generator.width - 1, level.z_value))
 	for(var/index in 1 to length(pads))
-		var/datum/stationtrauma_overmap_site/space/pad_site = pads[index]
+		var/datum/overmap/site/space/pad_site = pads[index]
 		if(index < length(ports))
 			pad_site.berth = ports[index + 1]
 		else
 			pad_site.failed = TRUE
-	var/obj/effect/landmark/stationtrauma_research_site/marker = new(get_turf(berth))
+	var/obj/effect/landmark/expedition_research_site/marker = new(get_turf(berth))
 	marker.site_id = id
 	marker.name = name
 	SSmapping.reg_in_areas_in_z(list(surface))
@@ -285,7 +285,7 @@
  * * structures - ruins, each list(west, south, east, north)
  * * organic - where creatures and their dens gather, each list(x, y, radius)
  */
-/datum/stationtrauma_overmap_site/space/planet/proc/survey_schematic(list/ruins, datum/stationtrauma_work_budget/budget)
+/datum/overmap/site/space/planet/proc/survey_schematic(list/ruins, datum/overmap/work_budget/budget)
 	var/side = generator.width
 	var/grain = CEILING(side / SURVEY_SCHEMATIC_CELLS, 1)
 	var/cells = CEILING(side / grain, 1)
@@ -384,11 +384,11 @@
  * Fits an M hull even if the planet is generated before that ship is commissioned.
  * The result is the longest short side and longest long side of the allowed hulls.
  */
-/datum/stationtrauma_overmap_site/space/planet/proc/landing_dims()
-	var/short_side = ST_STANDARD_M_WIDTH
-	var/long_side = ST_STANDARD_M_HEIGHT
+/datum/overmap/site/space/planet/proc/landing_dims()
+	var/short_side = OVERMAP_STANDARD_M_WIDTH
+	var/long_side = OVERMAP_STANDARD_M_HEIGHT
 	for(var/datum/overmap/ship/ship as anything in SSovermap.get_ships())
-		var/obj/docking_port/mobile/stationtrauma_space/vessel = ship.port
+		var/obj/docking_port/mobile/overmap_ship/vessel = ship.port
 		if(QDELETED(vessel) || !vessel.permits_docking(src))
 			continue
 		short_side = max(short_side, min(vessel.width, vessel.height))

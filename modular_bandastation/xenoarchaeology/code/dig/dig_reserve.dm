@@ -6,7 +6,7 @@
  * cut boulder owns its own state. Adapted from Voidcrew's planet dig reserve.
  */
 
-/datum/stationtrauma_overmap_site/space/planet
+/datum/overmap/site/space/planet
 	/// Dig sites placed on this planet's surface; owns their records for the round.
 	var/list/datum/dig_site_record/dig_sites
 

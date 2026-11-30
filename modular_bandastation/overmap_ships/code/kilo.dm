@@ -4,39 +4,39 @@
  * Layout: CC BY-SA 3.0. Rooms are kept; Shiptest machinery, items and inhabitants use local TG types.
  */
 /** Mapped ship area: Kilo. */
-/area/shuttle/stationtrauma_space/kilo
+/area/shuttle/overmap_ship/kilo
 	name = "Kilo"
 
 /** Mapped ship area: Kilo: рубка. */
-/area/shuttle/stationtrauma_space/kilo/bridge
+/area/shuttle/overmap_ship/kilo/bridge
 	name = "Kilo: рубка"
 
 /** Mapped ship area: Kilo: грузовой отсек. */
-/area/shuttle/stationtrauma_space/kilo/cargo
+/area/shuttle/overmap_ship/kilo/cargo
 	name = "Kilo: грузовой отсек"
 
 /** Mapped ship area: Kilo: жилой отсек. */
-/area/shuttle/stationtrauma_space/kilo/crew
+/area/shuttle/overmap_ship/kilo/crew
 	name = "Kilo: жилой отсек"
 
 /** Mapped ship area: Kilo: камбуз. */
-/area/shuttle/stationtrauma_space/kilo/crew/canteen/kitchen
+/area/shuttle/overmap_ship/kilo/crew/canteen/kitchen
 	name = "Kilo: камбуз"
 
 /** Mapped ship area: Kilo: машинное отделение. */
-/area/shuttle/stationtrauma_space/kilo/engineering/engine
+/area/shuttle/overmap_ship/kilo/engineering/engine
 	name = "Kilo: машинное отделение"
 
 /** Mapped ship area: Kilo: наружный шлюз. */
-/area/shuttle/stationtrauma_space/kilo/external
+/area/shuttle/overmap_ship/kilo/external
 	name = "Kilo: наружный шлюз"
 	vacuum_by_design = TRUE
 
 /** Transponder preset kilo; identity remains on the removable board. */
-/obj/item/circuitboard/computer/stationtrauma_transponder/kilo
+/obj/item/circuitboard/computer/overmap_transponder/kilo
 	registration_faction = "Независимые"
 	callsign = "Kilo"
 
 /** Transponder preset kilo; identity remains on the removable board. */
-/obj/machinery/computer/stationtrauma_transponder/kilo
-	circuit = /obj/item/circuitboard/computer/stationtrauma_transponder/kilo
+/obj/machinery/computer/overmap_transponder/kilo
+	circuit = /obj/item/circuitboard/computer/overmap_transponder/kilo

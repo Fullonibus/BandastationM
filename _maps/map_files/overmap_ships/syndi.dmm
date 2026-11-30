@@ -4,39 +4,39 @@
 /area/space)
 "ab" = (
 /turf/closed/wall/mineral/plastitanium/wall_fill,
-/area/shuttle/stationtrauma_space/syndi/exterior)
+/area/shuttle/overmap_ship/syndi/exterior)
 "ac" = (
 /obj/machinery/power/shuttle_engine/propulsion/standard,
 /turf/open/floor/engine/airless,
-/area/shuttle/stationtrauma_space/syndi/exterior)
+/area/shuttle/overmap_ship/syndi/exterior)
 "ad" = (
 /obj/structure/cable/layer1,
-/obj/machinery/atmospherics/components/binary/stationtrauma_fusion_core,
+/obj/machinery/atmospherics/components/binary/overmap_fusion_core,
 /turf/open/floor/engine,
-/area/shuttle/stationtrauma_space/syndi/engineering/reactor)
+/area/shuttle/overmap_ship/syndi/engineering/reactor)
 "ae" = (
 /turf/closed/wall/mineral/plastitanium/wall_fill,
-/area/shuttle/stationtrauma_space/syndi/engineering)
+/area/shuttle/overmap_ship/syndi/engineering)
 "af" = (
 /obj/machinery/nuclearbomb/syndicate/shershen,
 /obj/machinery/light/cold/directional/west,
 /turf/open/floor/mineral/plastitanium,
-/area/shuttle/stationtrauma_space/syndi)
+/area/shuttle/overmap_ship/syndi)
 "ag" = (
-/obj/machinery/stationtrauma_drop_launcher/nukeops{
+/obj/machinery/overmap_drop_launcher/nukeops{
 	launcher_number = 5;
 	iron = 10
 	},
 /obj/effect/turf_decal/stripes/box,
 /obj/machinery/light/cold/directional/east,
 /turf/open/floor/mineral/plastitanium,
-/area/shuttle/stationtrauma_space/syndi)
+/area/shuttle/overmap_ship/syndi)
 "ah" = (
-/obj/machinery/computer/stationtrauma_stealth/syndicate{
+/obj/machinery/computer/overmap_stealth/syndicate{
 	dir = 8
 	},
 /turf/open/floor/mineral/plastitanium,
-/area/shuttle/stationtrauma_space/syndi)
+/area/shuttle/overmap_ship/syndi)
 "ai" = (
 /obj/structure/cable/layer1,
 /obj/structure/cable,
@@ -44,29 +44,29 @@
 /obj/machinery/atmospherics/pipe/smart/manifold4w/scrubbers/hidden/layer2,
 /obj/machinery/atmospherics/pipe/smart/manifold4w/dark/hidden,
 /turf/closed/wall/mineral/plastitanium/nodiagonal,
-/area/shuttle/stationtrauma_space/syndi/engineering)
+/area/shuttle/overmap_ship/syndi/engineering)
 "aj" = (
-/obj/machinery/stationtrauma_autocannon_loader/compact,
+/obj/machinery/overmap_autocannon_loader/compact,
 /obj/effect/turf_decal/stripes/box,
 /turf/open/floor/mineral/plastitanium/red,
-/area/shuttle/stationtrauma_space/syndi/medical)
+/area/shuttle/overmap_ship/syndi/medical)
 "ak" = (
-/obj/machinery/stationtrauma_autocannon_loader/compact,
+/obj/machinery/overmap_autocannon_loader/compact,
 /obj/effect/turf_decal/stripes/box,
 /turf/open/floor/mineral/plastitanium/red,
-/area/shuttle/stationtrauma_space/syndi/crew)
+/area/shuttle/overmap_ship/syndi/crew)
 "am" = (
 /obj/effect/turf_decal/stripes/line{
 	dir = 10
 	},
 /turf/open/floor/engine,
-/area/shuttle/stationtrauma_space/syndi/engineering/reactor)
+/area/shuttle/overmap_ship/syndi/engineering/reactor)
 "an" = (
 /obj/effect/turf_decal/stripes/line{
 	dir = 2
 	},
 /turf/open/floor/engine,
-/area/shuttle/stationtrauma_space/syndi/engineering/reactor)
+/area/shuttle/overmap_ship/syndi/engineering/reactor)
 "ao" = (
 /obj/machinery/atmospherics/components/unary/vent_scrubber/on/layer2{
 	dir = 1
@@ -75,7 +75,7 @@
 	dir = 6
 	},
 /turf/open/floor/engine,
-/area/shuttle/stationtrauma_space/syndi/engineering/reactor)
+/area/shuttle/overmap_ship/syndi/engineering/reactor)
 "ap" = (
 /obj/machinery/atmospherics/components/unary/vent_pump/on/layer4{
 	dir = 1
@@ -84,7 +84,7 @@
 	dir = 8
 	},
 /turf/open/floor/engine,
-/area/shuttle/stationtrauma_space/syndi/engineering/reactor)
+/area/shuttle/overmap_ship/syndi/engineering/reactor)
 "ar" = (
 /obj/machinery/atmospherics/components/unary/heat_exchanger/nt_patrol_coolant{
 	dir = 4
@@ -94,17 +94,17 @@
 	dir = 4
 	},
 /turf/open/floor/engine,
-/area/shuttle/stationtrauma_space/syndi/engineering/reactor)
+/area/shuttle/overmap_ship/syndi/engineering/reactor)
 "as" = (
 /turf/closed/wall/mineral/plastitanium/wall_fill,
-/area/shuttle/stationtrauma_space/syndi/armory)
+/area/shuttle/overmap_ship/syndi/armory)
 "at" = (
 /obj/machinery/atmospherics/pipe/smart/manifold4w/supply/hidden/layer4,
 /obj/effect/turf_decal/stripes/line{
 	dir = 8
 	},
 /turf/open/floor/engine,
-/area/shuttle/stationtrauma_space/syndi/engineering/reactor)
+/area/shuttle/overmap_ship/syndi/engineering/reactor)
 "au" = (
 /obj/machinery/light/directional/east,
 /obj/machinery/atmospherics/pipe/smart/manifold4w/scrubbers/hidden/layer2,
@@ -112,14 +112,14 @@
 	dir = 4
 	},
 /turf/open/floor/engine,
-/area/shuttle/stationtrauma_space/syndi/engineering/reactor)
+/area/shuttle/overmap_ship/syndi/engineering/reactor)
 "av" = (
 /obj/machinery/atmospherics/pipe/smart/manifold4w/supply/hidden/layer4,
 /obj/effect/turf_decal/stripes/line{
 	dir = 9
 	},
 /turf/open/floor/engine,
-/area/shuttle/stationtrauma_space/syndi/engineering/reactor)
+/area/shuttle/overmap_ship/syndi/engineering/reactor)
 "aw" = (
 /obj/structure/cable,
 /obj/machinery/power/apc/auto_name/directional/north{
@@ -130,19 +130,19 @@
 	dir = 1
 	},
 /turf/open/floor/engine,
-/area/shuttle/stationtrauma_space/syndi/engineering/reactor)
+/area/shuttle/overmap_ship/syndi/engineering/reactor)
 "ay" = (
 /obj/machinery/suit_storage_unit/syndicate,
 /obj/machinery/light/cold/directional/south,
 /turf/open/floor/mineral/plastitanium,
-/area/shuttle/stationtrauma_space/syndi/armory)
+/area/shuttle/overmap_ship/syndi/armory)
 "az" = (
 /obj/machinery/suit_storage_unit/syndicate,
 /obj/machinery/atmospherics/components/unary/vent_scrubber/on/layer2{
 	dir = 1
 	},
 /turf/open/floor/mineral/plastitanium,
-/area/shuttle/stationtrauma_space/syndi/armory)
+/area/shuttle/overmap_ship/syndi/armory)
 "aA" = (
 /obj/structure/cable/layer1,
 /obj/machinery/atmospherics/pipe/smart/manifold4w/dark/hidden,
@@ -152,37 +152,37 @@
 	dir = 1
 	},
 /turf/open/floor/engine,
-/area/shuttle/stationtrauma_space/syndi/engineering/reactor)
+/area/shuttle/overmap_ship/syndi/engineering/reactor)
 "aB" = (
 /obj/effect/turf_decal/stripes/line{
 	dir = 1
 	},
 /turf/open/floor/engine,
-/area/shuttle/stationtrauma_space/syndi/engineering/reactor)
+/area/shuttle/overmap_ship/syndi/engineering/reactor)
 "aC" = (
 /obj/machinery/atmospherics/components/unary/ship_engine_heater,
 /obj/structure/window/reinforced/plasma/spawner/directional/north,
 /turf/open/floor/engine/airless,
-/area/shuttle/stationtrauma_space/syndi/exterior)
+/area/shuttle/overmap_ship/syndi/exterior)
 "aD" = (
 /obj/structure/cable,
 /obj/machinery/atmospherics/components/tank/nitrogen/nt_patrol_coolant{
 	dir = 8
 	},
 /turf/open/floor/mineral/plastitanium,
-/area/shuttle/stationtrauma_space/syndi/engineering)
+/area/shuttle/overmap_ship/syndi/engineering)
 "aE" = (
 /obj/machinery/atmospherics/components/unary/thermomachine/freezer/on/nt_patrol_coolant{
 	dir = 1
 	},
 /turf/open/floor/mineral/plastitanium,
-/area/shuttle/stationtrauma_space/syndi/engineering)
+/area/shuttle/overmap_ship/syndi/engineering)
 "aF" = (
 /obj/machinery/atmospherics/components/tank/air/layer4{
 	dir = 1
 	},
 /turf/open/floor/mineral/plastitanium,
-/area/shuttle/stationtrauma_space/syndi/engineering)
+/area/shuttle/overmap_ship/syndi/engineering)
 "aG" = (
 /obj/structure/rack,
 /obj/item/gun/ballistic/automatic/c20r,
@@ -199,7 +199,7 @@
 /obj/item/ammo_box/magazine/smgm45,
 /obj/item/ammo_box/magazine/smgm45,
 /turf/open/floor/mineral/plastitanium,
-/area/shuttle/stationtrauma_space/syndi/armory)
+/area/shuttle/overmap_ship/syndi/armory)
 "aH" = (
 /obj/structure/cable,
 /obj/machinery/atmospherics/components/unary/vent_pump/on/layer4{
@@ -210,13 +210,13 @@
 	},
 /obj/effect/mapping_helpers/apc/syndicate_access,
 /turf/open/floor/mineral/plastitanium,
-/area/shuttle/stationtrauma_space/syndi/armory)
+/area/shuttle/overmap_ship/syndi/armory)
 "aI" = (
 /obj/structure/cable,
 /obj/machinery/atmospherics/pipe/smart/manifold4w/supply/hidden/layer4,
 /obj/machinery/atmospherics/pipe/smart/manifold4w/scrubbers/hidden/layer2,
 /turf/open/floor/mineral/plastitanium,
-/area/shuttle/stationtrauma_space/syndi/armory)
+/area/shuttle/overmap_ship/syndi/armory)
 "aJ" = (
 /obj/structure/cable,
 /obj/machinery/atmospherics/pipe/smart/manifold4w/supply/hidden/layer4,
@@ -226,50 +226,50 @@
 /obj/structure/closet/crate/secure/syndicate/gorlex/weapons{
 	name = "Корабельный боезапас"
 	},
-/obj/item/stack/stationtrauma_autocannon_shell/heavy{
+/obj/item/stack/overmap_autocannon_shell/heavy{
 	amount = 8
 	},
-/obj/item/stack/stationtrauma_autocannon_shell/heavy{
+/obj/item/stack/overmap_autocannon_shell/heavy{
 	amount = 8
 	},
-/obj/item/stack/stationtrauma_autocannon_shell/heavy{
+/obj/item/stack/overmap_autocannon_shell/heavy{
 	amount = 8
 	},
-/obj/item/stack/stationtrauma_autocannon_shell/heavy{
+/obj/item/stack/overmap_autocannon_shell/heavy{
 	amount = 8
 	},
-/obj/item/stack/stationtrauma_autocannon_shell/heavy{
+/obj/item/stack/overmap_autocannon_shell/heavy{
 	amount = 8
 	},
-/obj/item/stack/stationtrauma_autocannon_shell/heavy{
+/obj/item/stack/overmap_autocannon_shell/heavy{
 	amount = 8
 	},
-/obj/item/stack/stationtrauma_autocannon_shell/heavy{
+/obj/item/stack/overmap_autocannon_shell/heavy{
 	amount = 8
 	},
-/obj/item/stack/stationtrauma_autocannon_shell/heavy{
+/obj/item/stack/overmap_autocannon_shell/heavy{
 	amount = 8
 	},
-/obj/item/stack/stationtrauma_autocannon_shell/heavy{
+/obj/item/stack/overmap_autocannon_shell/heavy{
 	amount = 8
 	},
-/obj/item/stack/stationtrauma_autocannon_shell/heavy{
+/obj/item/stack/overmap_autocannon_shell/heavy{
 	amount = 8
 	},
 /turf/open/floor/mineral/plastitanium,
-/area/shuttle/stationtrauma_space/syndi/armory)
+/area/shuttle/overmap_ship/syndi/armory)
 "aK" = (
 /obj/structure/cable,
 /obj/machinery/atmospherics/pipe/smart/manifold4w/supply/hidden/layer4,
 /obj/machinery/atmospherics/pipe/smart/manifold4w/scrubbers/hidden/layer2,
 /turf/closed/wall/mineral/plastitanium/wall_fill,
-/area/shuttle/stationtrauma_space/syndi/armory)
+/area/shuttle/overmap_ship/syndi/armory)
 "aL" = (
 /obj/structure/cable,
 /obj/machinery/atmospherics/pipe/smart/manifold4w/supply/hidden/layer4,
 /obj/machinery/atmospherics/pipe/smart/manifold4w/scrubbers/hidden/layer2,
 /turf/closed/wall/mineral/plastitanium/nodiagonal,
-/area/shuttle/stationtrauma_space/syndi)
+/area/shuttle/overmap_ship/syndi)
 "aM" = (
 /obj/machinery/atmospherics/pipe/smart/manifold4w/scrubbers/hidden/layer2,
 /obj/effect/turf_decal/stripes/line{
@@ -277,7 +277,7 @@
 	},
 /obj/structure/window/reinforced/plasma/spawner/directional/east,
 /turf/open/floor/engine,
-/area/shuttle/stationtrauma_space/syndi/engineering/reactor)
+/area/shuttle/overmap_ship/syndi/engineering/reactor)
 "aN" = (
 /obj/machinery/power/smes/ship{
 	input_level = 80000;
@@ -287,7 +287,7 @@
 /obj/machinery/atmospherics/pipe/smart/manifold4w/cyan/hidden/layer5,
 /obj/structure/window/reinforced/plasma/spawner/directional/west,
 /turf/open/floor/mineral/plastitanium,
-/area/shuttle/stationtrauma_space/syndi/engineering)
+/area/shuttle/overmap_ship/syndi/engineering)
 "aO" = (
 /turf/closed/wall/mineral/plastitanium/wall_fill,
 /area/space)
@@ -295,7 +295,7 @@
 /obj/machinery/atmospherics/pipe/smart/manifold4w/orange/visible,
 /obj/structure/window/reinforced/plasma/spawner/directional/south,
 /turf/open/floor/engine,
-/area/shuttle/stationtrauma_space/syndi/engineering/reactor)
+/area/shuttle/overmap_ship/syndi/engineering/reactor)
 "aQ" = (
 /obj/structure/table/optable,
 /obj/structure/cable,
@@ -316,35 +316,35 @@
 	pixel_y = 3
 	},
 /turf/open/floor/iron/white/smooth_large,
-/area/shuttle/stationtrauma_space/syndi/medical)
+/area/shuttle/overmap_ship/syndi/medical)
 "aV" = (
 /turf/closed/wall/mineral/plastitanium/wall_fill,
-/area/shuttle/stationtrauma_space/syndi)
+/area/shuttle/overmap_ship/syndi)
 "aX" = (
 /obj/machinery/door/airlock/highsecurity/syndicate{
 	req_access = list("syndicate")
 	},
 /turf/open/floor/mineral/plastitanium,
-/area/shuttle/stationtrauma_space/syndi/armory)
+/area/shuttle/overmap_ship/syndi/armory)
 "aZ" = (
 /obj/machinery/atmospherics/pipe/smart/manifold4w/supply/hidden/layer4,
 /obj/machinery/atmospherics/pipe/smart/manifold4w/scrubbers/hidden/layer2,
 /turf/closed/wall/mineral/plastitanium/nodiagonal,
-/area/shuttle/stationtrauma_space/syndi)
+/area/shuttle/overmap_ship/syndi)
 "ba" = (
-/obj/machinery/door/airlock/stationtrauma_docking/ship{
+/obj/machinery/door/airlock/overmap_docking/ship{
 	dir = 8;
 	req_access = list("syndicate");
 	require_gangway_access = 1
 	},
 /turf/open/floor/mineral/plastitanium,
-/area/shuttle/stationtrauma_space/syndi)
+/area/shuttle/overmap_ship/syndi)
 "bb" = (
 /obj/effect/turf_decal/stripes/line{
 	dir = 4
 	},
 /turf/open/floor/mineral/plastitanium,
-/area/shuttle/stationtrauma_space/syndi)
+/area/shuttle/overmap_ship/syndi)
 "bc" = (
 /obj/structure/closet/wall/engineering/directional/south{
 	name = "Аварийный запас"
@@ -368,20 +368,20 @@
 	dir = 4
 	},
 /turf/open/floor/mineral/plastitanium,
-/area/shuttle/stationtrauma_space/syndi)
+/area/shuttle/overmap_ship/syndi)
 "bd" = (
 /obj/structure/cable,
 /obj/machinery/atmospherics/pipe/smart/manifold4w/supply/hidden/layer4,
 /obj/machinery/atmospherics/pipe/smart/manifold4w/scrubbers/hidden/layer2,
 /turf/open/floor/mineral/plastitanium,
-/area/shuttle/stationtrauma_space/syndi)
+/area/shuttle/overmap_ship/syndi)
 "be" = (
 /obj/machinery/light/cold/directional/north,
 /obj/structure/cable,
 /obj/machinery/atmospherics/pipe/smart/manifold4w/supply/hidden/layer4,
 /obj/machinery/atmospherics/pipe/smart/manifold4w/scrubbers/hidden/layer2,
 /turf/open/floor/mineral/plastitanium,
-/area/shuttle/stationtrauma_space/syndi)
+/area/shuttle/overmap_ship/syndi)
 "bf" = (
 /obj/structure/cable,
 /obj/machinery/atmospherics/pipe/smart/manifold4w/supply/hidden/layer4,
@@ -391,7 +391,7 @@
 	},
 /obj/effect/mapping_helpers/apc/syndicate_access,
 /turf/open/floor/mineral/plastitanium,
-/area/shuttle/stationtrauma_space/syndi)
+/area/shuttle/overmap_ship/syndi)
 "bg" = (
 /obj/structure/cable,
 /obj/machinery/atmospherics/pipe/smart/manifold4w/supply/hidden/layer4,
@@ -399,124 +399,124 @@
 /obj/machinery/airalarm/directional/south,
 /obj/effect/mapping_helpers/airalarm/syndicate_access,
 /turf/open/floor/mineral/plastitanium,
-/area/shuttle/stationtrauma_space/syndi)
+/area/shuttle/overmap_ship/syndi)
 "bh" = (
 /obj/structure/extinguisher_cabinet/directional/south,
 /obj/structure/cable,
 /obj/machinery/atmospherics/pipe/smart/manifold4w/supply/hidden/layer4,
 /obj/machinery/atmospherics/pipe/smart/manifold4w/scrubbers/hidden/layer2,
 /turf/open/floor/mineral/plastitanium,
-/area/shuttle/stationtrauma_space/syndi)
+/area/shuttle/overmap_ship/syndi)
 "bi" = (
 /obj/machinery/atmospherics/components/unary/vent_scrubber/on/layer2{
 	dir = 8
 	},
 /turf/open/floor/mineral/plastitanium,
-/area/shuttle/stationtrauma_space/syndi)
+/area/shuttle/overmap_ship/syndi)
 "bj" = (
 /obj/effect/turf_decal/stripes/line{
 	dir = 8
 	},
 /turf/open/floor/mineral/plastitanium,
-/area/shuttle/stationtrauma_space/syndi)
+/area/shuttle/overmap_ship/syndi)
 "bk" = (
-/obj/machinery/door/airlock/stationtrauma_docking/ship{
+/obj/machinery/door/airlock/overmap_docking/ship{
 	dir = 4;
 	req_access = list("syndicate");
 	require_gangway_access = 1
 	},
 /turf/open/floor/mineral/plastitanium,
-/area/shuttle/stationtrauma_space/syndi)
+/area/shuttle/overmap_ship/syndi)
 "bl" = (
 /obj/machinery/door/airlock/highsecurity/syndicate,
 /obj/structure/cable,
 /obj/machinery/atmospherics/pipe/smart/manifold4w/supply/hidden/layer4,
 /obj/machinery/atmospherics/pipe/smart/manifold4w/scrubbers/hidden/layer2,
 /turf/open/floor/mineral/plastitanium,
-/area/shuttle/stationtrauma_space/syndi)
+/area/shuttle/overmap_ship/syndi)
 "bm" = (
 /turf/closed/wall/mineral/plastitanium/nodiagonal,
-/area/shuttle/stationtrauma_space/syndi)
+/area/shuttle/overmap_ship/syndi)
 "bn" = (
-/obj/machinery/stationtrauma_drop_launcher/nukeops{
+/obj/machinery/overmap_drop_launcher/nukeops{
 	launcher_number = 1;
 	iron = 10
 	},
 /obj/effect/turf_decal/stripes/box,
 /turf/open/floor/mineral/plastitanium,
-/area/shuttle/stationtrauma_space/syndi)
+/area/shuttle/overmap_ship/syndi)
 "bo" = (
-/obj/machinery/stationtrauma_drop_launcher/nukeops{
+/obj/machinery/overmap_drop_launcher/nukeops{
 	launcher_number = 2;
 	iron = 10
 	},
 /obj/effect/turf_decal/stripes/box,
 /turf/open/floor/mineral/plastitanium,
-/area/shuttle/stationtrauma_space/syndi)
+/area/shuttle/overmap_ship/syndi)
 "bp" = (
-/obj/machinery/stationtrauma_combat_power,
+/obj/machinery/overmap_combat_power,
 /obj/structure/cable,
 /turf/open/floor/mineral/plastitanium,
-/area/shuttle/stationtrauma_space/syndi)
+/area/shuttle/overmap_ship/syndi)
 "bq" = (
-/obj/docking_port/mobile/stationtrauma_space/nukeops{
+/obj/docking_port/mobile/overmap_ship/nukeops{
 	name = "Шершень";
 	shuttle_id = "syndi";
-	area_type = /area/shuttle/stationtrauma_space/syndi;
+	area_type = /area/shuttle/overmap_ship/syndi;
 	ship_class = "medium";
 	combat_power_managed = 1;
 	dir = 1;
 	preferred_direction = 1;
-	overmap_x = -2060;
-	overmap_y = 360
+	spawn_sector_x = -2060;
+	spawn_sector_y = 360
 	},
 /obj/structure/cable,
 /obj/machinery/atmospherics/pipe/smart/manifold4w/supply/hidden/layer4,
 /obj/machinery/atmospherics/pipe/smart/manifold4w/scrubbers/hidden/layer2,
 /turf/open/floor/mineral/plastitanium/red,
-/area/shuttle/stationtrauma_space/syndi)
+/area/shuttle/overmap_ship/syndi)
 "br" = (
-/obj/machinery/stationtrauma_ship_shield,
+/obj/machinery/overmap_ship_shield,
 /obj/structure/cable,
 /turf/open/floor/mineral/plastitanium,
-/area/shuttle/stationtrauma_space/syndi)
+/area/shuttle/overmap_ship/syndi)
 "bs" = (
-/obj/machinery/stationtrauma_drop_launcher/nukeops{
+/obj/machinery/overmap_drop_launcher/nukeops{
 	launcher_number = 3;
 	iron = 10
 	},
 /obj/effect/turf_decal/stripes/box,
 /turf/open/floor/mineral/plastitanium,
-/area/shuttle/stationtrauma_space/syndi)
+/area/shuttle/overmap_ship/syndi)
 "bt" = (
-/obj/machinery/stationtrauma_drop_launcher/nukeops{
+/obj/machinery/overmap_drop_launcher/nukeops{
 	launcher_number = 4;
 	iron = 10
 	},
 /obj/effect/turf_decal/stripes/box,
 /turf/open/floor/mineral/plastitanium,
-/area/shuttle/stationtrauma_space/syndi)
+/area/shuttle/overmap_ship/syndi)
 "bu" = (
 /turf/closed/wall/mineral/plastitanium/wall_fill,
-/area/shuttle/stationtrauma_space/syndi/medical)
+/area/shuttle/overmap_ship/syndi/medical)
 "bv" = (
 /obj/effect/spawner/surgery_tray/full/deployed,
 /obj/machinery/airalarm/directional/west,
 /obj/effect/mapping_helpers/airalarm/syndicate_access,
 /turf/open/floor/iron/white/smooth_large,
-/area/shuttle/stationtrauma_space/syndi/medical)
+/area/shuttle/overmap_ship/syndi/medical)
 "bw" = (
 /obj/structure/cable,
 /obj/machinery/atmospherics/pipe/smart/manifold4w/supply/hidden/layer4,
 /obj/machinery/atmospherics/pipe/smart/manifold4w/scrubbers/hidden/layer2,
 /turf/open/floor/iron/white/smooth_large,
-/area/shuttle/stationtrauma_space/syndi/medical)
+/area/shuttle/overmap_ship/syndi/medical)
 "bA" = (
 /obj/structure/cable,
 /obj/machinery/atmospherics/pipe/smart/manifold4w/supply/hidden/layer4,
 /obj/machinery/atmospherics/pipe/smart/manifold4w/scrubbers/hidden/layer2,
 /turf/open/floor/mineral/plastitanium/red,
-/area/shuttle/stationtrauma_space/syndi)
+/area/shuttle/overmap_ship/syndi)
 "bD" = (
 /obj/structure/cable,
 /obj/machinery/power/apc/auto_name/directional/south{
@@ -527,13 +527,13 @@
 /obj/machinery/microwave,
 /obj/machinery/light/cold/directional/west,
 /turf/open/floor/carpet/neon,
-/area/shuttle/stationtrauma_space/syndi/crew)
+/area/shuttle/overmap_ship/syndi/crew)
 "bE" = (
 /obj/structure/cable,
 /obj/machinery/atmospherics/pipe/smart/manifold4w/supply/hidden/layer4,
 /obj/machinery/atmospherics/pipe/smart/manifold4w/scrubbers/hidden/layer2,
 /turf/open/floor/carpet/neon,
-/area/shuttle/stationtrauma_space/syndi/crew)
+/area/shuttle/overmap_ship/syndi/crew)
 "bF" = (
 /obj/structure/bed/pod,
 /obj/item/bedsheet/syndie,
@@ -543,63 +543,63 @@
 /obj/machinery/airalarm/directional/east,
 /obj/effect/mapping_helpers/airalarm/syndicate_access,
 /turf/open/floor/carpet/neon,
-/area/shuttle/stationtrauma_space/syndi/crew)
+/area/shuttle/overmap_ship/syndi/crew)
 "bG" = (
 /turf/closed/wall/mineral/plastitanium/wall_fill,
-/area/shuttle/stationtrauma_space/syndi/crew)
+/area/shuttle/overmap_ship/syndi/crew)
 "bH" = (
 /obj/effect/spawner/structure/window/survival_pod,
 /turf/open/floor/mineral/plastitanium,
-/area/shuttle/stationtrauma_space/syndi/medical)
+/area/shuttle/overmap_ship/syndi/medical)
 "bI" = (
 /obj/machinery/sleeper/syndie/fullupgrade,
 /turf/open/floor/iron/white/smooth_large,
-/area/shuttle/stationtrauma_space/syndi/medical)
+/area/shuttle/overmap_ship/syndi/medical)
 "bJ" = (
 /obj/machinery/atmospherics/components/unary/vent_pump/on/layer4{
 	dir = 2
 	},
 /turf/open/floor/iron/white/smooth_large,
-/area/shuttle/stationtrauma_space/syndi/medical)
+/area/shuttle/overmap_ship/syndi/medical)
 "bK" = (
 /obj/machinery/computer/operating{
 	dir = 8
 	},
 /turf/open/floor/iron/white/smooth_large,
-/area/shuttle/stationtrauma_space/syndi/medical)
+/area/shuttle/overmap_ship/syndi/medical)
 "bL" = (
 /obj/machinery/telecomms/allinone/ship,
 /turf/open/floor/mineral/plastitanium,
-/area/shuttle/stationtrauma_space/syndi)
+/area/shuttle/overmap_ship/syndi)
 "bM" = (
-/obj/machinery/stationtrauma_bluespace_drive{
+/obj/machinery/overmap_bluespace_drive{
 	charges = 2
 	},
 /turf/open/floor/mineral/plastitanium,
-/area/shuttle/stationtrauma_space/syndi)
+/area/shuttle/overmap_ship/syndi)
 "bN" = (
 /obj/machinery/recharge_station,
 /turf/open/floor/carpet/neon,
-/area/shuttle/stationtrauma_space/syndi/crew)
+/area/shuttle/overmap_ship/syndi/crew)
 "bO" = (
 /obj/structure/table/wood,
 /obj/item/storage/box/donkpockets,
 /obj/machinery/atmospherics/components/unary/vent_pump/on/layer4,
 /turf/open/floor/carpet/neon,
-/area/shuttle/stationtrauma_space/syndi/crew)
+/area/shuttle/overmap_ship/syndi/crew)
 "bP" = (
 /obj/structure/chair/comfy/shuttle{
 	dir = 8
 	},
 /turf/open/floor/carpet/neon,
-/area/shuttle/stationtrauma_space/syndi/crew)
+/area/shuttle/overmap_ship/syndi/crew)
 "bQ" = (
 /obj/effect/spawner/structure/window/survival_pod,
 /turf/open/floor/mineral/plastitanium,
-/area/shuttle/stationtrauma_space/syndi/crew)
+/area/shuttle/overmap_ship/syndi/crew)
 "bS" = (
 /turf/closed/wall/mineral/plastitanium/wall_fill,
-/area/shuttle/stationtrauma_space/syndi/bridge)
+/area/shuttle/overmap_ship/syndi/bridge)
 "bU" = (
 /obj/machinery/door/airlock/highsecurity/syndicate{
 	req_access = list("syndicate")
@@ -608,10 +608,10 @@
 /obj/machinery/atmospherics/pipe/smart/manifold4w/supply/hidden/layer4,
 /obj/machinery/atmospherics/pipe/smart/manifold4w/scrubbers/hidden/layer2,
 /turf/open/floor/mineral/plastitanium/red,
-/area/shuttle/stationtrauma_space/syndi/bridge)
+/area/shuttle/overmap_ship/syndi/bridge)
 "bW" = (
 /turf/closed/wall/mineral/plastitanium/nodiagonal,
-/area/shuttle/stationtrauma_space/syndi/bridge)
+/area/shuttle/overmap_ship/syndi/bridge)
 "bX" = (
 /obj/structure/cable,
 /obj/machinery/atmospherics/pipe/smart/manifold4w/supply/hidden/layer4,
@@ -619,47 +619,47 @@
 	start_charge = 100
 	},
 /obj/effect/mapping_helpers/apc/syndicate_access,
-/obj/machinery/computer/stationtrauma_drop_pod_console{
+/obj/machinery/computer/overmap_drop_pod_console{
 	desc = "Управляет сборкой десантных капсул. Если причал M занят, подлетите к Кибериаде и выберите её на этой консоли, пока корабль в свободном полёте, а станция в пределах дальности пуска. Одна капсула вмещает двух человек. Незакреплённую боеголовку можно перетащить на открытую капсулу перед посадкой экипажа.";
 	dir = 1
 	},
 /turf/open/floor/mineral/plastitanium/red,
-/area/shuttle/stationtrauma_space/syndi/bridge)
+/area/shuttle/overmap_ship/syndi/bridge)
 "bY" = (
 /obj/structure/cable,
 /obj/machinery/atmospherics/pipe/smart/manifold4w/supply/hidden/layer4,
 /obj/machinery/atmospherics/pipe/smart/manifold4w/scrubbers/hidden/layer2,
 /turf/open/floor/mineral/plastitanium/red,
-/area/shuttle/stationtrauma_space/syndi/bridge)
+/area/shuttle/overmap_ship/syndi/bridge)
 "bZ" = (
 /obj/machinery/atmospherics/pipe/smart/manifold4w/scrubbers/hidden/layer2,
 /obj/machinery/airalarm/directional/south,
 /obj/effect/mapping_helpers/airalarm/syndicate_access,
-/obj/machinery/computer/stationtrauma_engine_console{
+/obj/machinery/computer/overmap_engine_console{
 	dir = 1
 	},
 /turf/open/floor/mineral/plastitanium/red,
-/area/shuttle/stationtrauma_space/syndi/bridge)
+/area/shuttle/overmap_ship/syndi/bridge)
 "ca" = (
 /obj/machinery/atmospherics/pipe/smart/manifold4w/supply/hidden/layer4,
 /turf/closed/wall/mineral/plastitanium/nodiagonal,
-/area/shuttle/stationtrauma_space/syndi)
+/area/shuttle/overmap_ship/syndi)
 "cb" = (
-/obj/machinery/stationtrauma_autocannon/heavy{
+/obj/machinery/overmap_autocannon/heavy{
 	dir = 1
 	},
 /turf/open/floor/engine/airless,
-/area/shuttle/stationtrauma_space/syndi/exterior)
+/area/shuttle/overmap_ship/syndi/exterior)
 "cc" = (
 /obj/effect/spawner/structure/window/survival_pod,
 /turf/open/floor/mineral/plastitanium,
-/area/shuttle/stationtrauma_space/syndi/bridge)
+/area/shuttle/overmap_ship/syndi/bridge)
 "cd" = (
-/obj/machinery/computer/stationtrauma_weapon_console{
+/obj/machinery/computer/overmap_weapon_console{
 	dir = 4
 	},
 /turf/open/floor/mineral/plastitanium/red,
-/area/shuttle/stationtrauma_space/syndi/bridge)
+/area/shuttle/overmap_ship/syndi/bridge)
 "ce" = (
 /obj/structure/chair/comfy/shuttle{
 	dir = 8
@@ -668,11 +668,11 @@
 	dir = 2
 	},
 /turf/open/floor/mineral/plastitanium/red,
-/area/shuttle/stationtrauma_space/syndi/bridge)
+/area/shuttle/overmap_ship/syndi/bridge)
 "cf" = (
 /obj/machinery/holopad/secure/ship,
 /turf/open/floor/mineral/plastitanium/red,
-/area/shuttle/stationtrauma_space/syndi/bridge)
+/area/shuttle/overmap_ship/syndi/bridge)
 "cg" = (
 /obj/structure/chair/comfy/shuttle{
 	dir = 4
@@ -681,68 +681,68 @@
 	dir = 2
 	},
 /turf/open/floor/mineral/plastitanium/red,
-/area/shuttle/stationtrauma_space/syndi/bridge)
+/area/shuttle/overmap_ship/syndi/bridge)
 "ch" = (
-/obj/machinery/computer/stationtrauma_combat_power_console{
+/obj/machinery/computer/overmap_combat_power_console{
 	dir = 8
 	},
 /turf/open/floor/mineral/plastitanium/red,
-/area/shuttle/stationtrauma_space/syndi/bridge)
+/area/shuttle/overmap_ship/syndi/bridge)
 "ci" = (
-/obj/structure/stationtrauma_autocannon_barrel{
+/obj/structure/overmap_autocannon_barrel{
 	dir = 1
 	},
 /turf/open/floor/engine/airless,
-/area/shuttle/stationtrauma_space/syndi/exterior)
+/area/shuttle/overmap_ship/syndi/exterior)
 "cj" = (
 /obj/structure/table/reinforced,
 /obj/machinery/fax/admin/syndicate,
 /turf/open/floor/mineral/plastitanium/red,
-/area/shuttle/stationtrauma_space/syndi/bridge)
+/area/shuttle/overmap_ship/syndi/bridge)
 "ck" = (
 /turf/open/floor/mineral/plastitanium/red,
-/area/shuttle/stationtrauma_space/syndi/bridge)
+/area/shuttle/overmap_ship/syndi/bridge)
 "cl" = (
 /obj/structure/chair/comfy/shuttle{
 	dir = 1
 	},
 /turf/open/floor/mineral/plastitanium/red,
-/area/shuttle/stationtrauma_space/syndi/bridge)
+/area/shuttle/overmap_ship/syndi/bridge)
 "cm" = (
-/obj/machinery/computer/stationtrauma_fusion_monitor{
+/obj/machinery/computer/overmap_fusion_monitor{
 	dir = 8
 	},
 /turf/open/floor/mineral/plastitanium/red,
-/area/shuttle/stationtrauma_space/syndi/bridge)
+/area/shuttle/overmap_ship/syndi/bridge)
 "cn" = (
 /obj/item/banner/syndicate/mundane,
 /obj/machinery/light/cold/directional/north,
 /turf/open/floor/mineral/plastitanium/red,
-/area/shuttle/stationtrauma_space/syndi/bridge)
+/area/shuttle/overmap_ship/syndi/bridge)
 "co" = (
-/obj/machinery/computer/stationtrauma_transponder/syndi,
+/obj/machinery/computer/overmap_transponder/syndi,
 /turf/open/floor/mineral/plastitanium/red,
-/area/shuttle/stationtrauma_space/syndi/bridge)
+/area/shuttle/overmap_ship/syndi/bridge)
 "cp" = (
-/obj/machinery/computer/stationtrauma_space_navigation{
+/obj/machinery/computer/overmap_navigation{
 	desc = "Орбитальная карта, управление тягой и стыковкой корабля. Если причал M занят, выберите «Кибериада — внешняя высадка», сблизьтесь с точкой и остановитесь для стыковки. Выход в открытый космос находится в оружейной."
 	},
 /turf/open/floor/mineral/plastitanium/red,
-/area/shuttle/stationtrauma_space/syndi/bridge)
+/area/shuttle/overmap_ship/syndi/bridge)
 "cq" = (
-/obj/machinery/computer/stationtrauma_bluespace,
+/obj/machinery/computer/overmap_bluespace,
 /turf/open/floor/mineral/plastitanium/red,
-/area/shuttle/stationtrauma_space/syndi/bridge)
+/area/shuttle/overmap_ship/syndi/bridge)
 "fJ" = (
 /obj/machinery/atmospherics/pipe/smart/manifold4w/cyan/hidden/layer5,
 /turf/closed/wall/mineral/plastitanium/nodiagonal,
-/area/shuttle/stationtrauma_space/syndi/engineering/reactor)
+/area/shuttle/overmap_ship/syndi/engineering/reactor)
 "gd" = (
 /obj/machinery/door/airlock/highsecurity/syndicate{
 	req_access = list("syndicate")
 	},
 /turf/open/floor/mineral/plastitanium,
-/area/shuttle/stationtrauma_space/syndi)
+/area/shuttle/overmap_ship/syndi)
 "gB" = (
 /obj/machinery/atmospherics/components/unary/portables_connector/visible{
 	dir = 8
@@ -750,13 +750,13 @@
 /obj/machinery/portable_atmospherics/canister/tritium,
 /obj/machinery/atmospherics/pipe/smart/manifold4w/scrubbers/hidden/layer2,
 /turf/open/floor/mineral/plastitanium,
-/area/shuttle/stationtrauma_space/syndi/engineering)
+/area/shuttle/overmap_ship/syndi/engineering)
 "gI" = (
 /turf/closed/wall/mineral/plastitanium/nodiagonal,
-/area/shuttle/stationtrauma_space/syndi/armory)
+/area/shuttle/overmap_ship/syndi/armory)
 "hM" = (
 /turf/open/floor/mineral/plastitanium,
-/area/shuttle/stationtrauma_space/syndi)
+/area/shuttle/overmap_ship/syndi)
 "os" = (
 /obj/structure/cable,
 /obj/machinery/atmospherics/pipe/smart/manifold4w/cyan/hidden/layer5,
@@ -767,7 +767,7 @@
 /obj/effect/mapping_helpers/apc/syndicate_access,
 /obj/machinery/atmospherics/pipe/smart/manifold4w/dark/hidden,
 /turf/open/floor/mineral/plastitanium,
-/area/shuttle/stationtrauma_space/syndi/engineering)
+/area/shuttle/overmap_ship/syndi/engineering)
 "pm" = (
 /obj/structure/cable/layer1,
 /obj/structure/cable,
@@ -775,7 +775,7 @@
 /obj/machinery/atmospherics/pipe/smart/manifold4w/scrubbers/hidden/layer2,
 /obj/machinery/atmospherics/pipe/smart/manifold4w/dark/hidden,
 /turf/closed/wall/mineral/plastitanium/nodiagonal,
-/area/shuttle/stationtrauma_space/syndi/engineering/reactor)
+/area/shuttle/overmap_ship/syndi/engineering/reactor)
 "sa" = (
 /obj/machinery/atmospherics/pipe/smart/manifold4w/cyan/hidden/layer5,
 /obj/machinery/atmospherics/components/unary/vent_scrubber/on/layer2{
@@ -785,7 +785,7 @@
 /obj/effect/mapping_helpers/airalarm/syndicate_access,
 /obj/machinery/atmospherics/pipe/smart/manifold4w/dark/hidden,
 /turf/open/floor/mineral/plastitanium,
-/area/shuttle/stationtrauma_space/syndi/engineering)
+/area/shuttle/overmap_ship/syndi/engineering)
 "ss" = (
 /obj/machinery/door/airlock/external{
 	dir = 8;
@@ -797,7 +797,7 @@
 	},
 /obj/structure/fans/tiny,
 /turf/open/floor/mineral/plastitanium,
-/area/shuttle/stationtrauma_space/syndi/armory)
+/area/shuttle/overmap_ship/syndi/armory)
 "sD" = (
 /obj/structure/cable,
 /obj/machinery/atmospherics/pipe/smart/manifold4w/supply/hidden/layer4,
@@ -807,7 +807,7 @@
 	req_access = list("syndicate")
 	},
 /turf/open/floor/engine,
-/area/shuttle/stationtrauma_space/syndi/engineering/reactor)
+/area/shuttle/overmap_ship/syndi/engineering/reactor)
 "tJ" = (
 /obj/effect/turf_decal/stripes/box,
 /obj/machinery/light/small/directional/north,
@@ -815,7 +815,7 @@
 	dir = 4
 	},
 /turf/open/floor/mineral/plastitanium,
-/area/shuttle/stationtrauma_space/syndi/armory)
+/area/shuttle/overmap_ship/syndi/armory)
 "vN" = (
 /obj/machinery/door/airlock/highsecurity/syndicate{
 	dir = 8;
@@ -827,7 +827,7 @@
 	},
 /obj/machinery/atmospherics/pipe/smart/manifold4w/supply/hidden/layer4,
 /turf/open/floor/mineral/plastitanium,
-/area/shuttle/stationtrauma_space/syndi/armory)
+/area/shuttle/overmap_ship/syndi/armory)
 "za" = (
 /obj/machinery/light/cold/directional/north,
 /obj/machinery/power/terminal{
@@ -842,7 +842,7 @@
 	},
 /obj/machinery/atmospherics/pipe/smart/manifold4w/dark/hidden,
 /turf/open/floor/mineral/plastitanium,
-/area/shuttle/stationtrauma_space/syndi/engineering)
+/area/shuttle/overmap_ship/syndi/engineering)
 "zz" = (
 /obj/machinery/atmospherics/components/binary/pump/on/layer4{
 	dir = 1;
@@ -851,15 +851,15 @@
 /obj/machinery/atmospherics/pipe/smart/manifold4w/scrubbers/hidden/layer2,
 /obj/machinery/atmospherics/pipe/smart/manifold4w/dark/hidden,
 /turf/open/floor/mineral/plastitanium,
-/area/shuttle/stationtrauma_space/syndi/engineering)
+/area/shuttle/overmap_ship/syndi/engineering)
 "zC" = (
 /obj/machinery/portable_atmospherics/canister/tritium,
 /turf/open/floor/mineral/plastitanium,
-/area/shuttle/stationtrauma_space/syndi/engineering)
+/area/shuttle/overmap_ship/syndi/engineering)
 "Et" = (
 /obj/structure/cable/layer1,
 /turf/open/floor/engine,
-/area/shuttle/stationtrauma_space/syndi/engineering/reactor)
+/area/shuttle/overmap_ship/syndi/engineering/reactor)
 "EZ" = (
 /obj/structure/cable/layer1,
 /obj/structure/cable,
@@ -867,23 +867,23 @@
 /obj/machinery/atmospherics/pipe/smart/manifold4w/supply/hidden/layer4,
 /obj/machinery/atmospherics/pipe/smart/manifold4w/scrubbers/hidden/layer2,
 /turf/closed/wall/mineral/plastitanium/wall_fill,
-/area/shuttle/stationtrauma_space/syndi/engineering/reactor)
+/area/shuttle/overmap_ship/syndi/engineering/reactor)
 "FI" = (
 /turf/closed/wall/mineral/plastitanium/wall_fill,
-/area/shuttle/stationtrauma_space/syndi/engineering/reactor)
+/area/shuttle/overmap_ship/syndi/engineering/reactor)
 "GH" = (
 /turf/open/floor/engine,
-/area/shuttle/stationtrauma_space/syndi/engineering/reactor)
+/area/shuttle/overmap_ship/syndi/engineering/reactor)
 "JQ" = (
 /obj/machinery/atmospherics/pipe/smart/manifold4w/supply/hidden/layer4,
 /turf/closed/wall/mineral/plastitanium/wall_fill,
-/area/shuttle/stationtrauma_space/syndi)
+/area/shuttle/overmap_ship/syndi)
 "MG" = (
 /obj/structure/cable,
 /obj/machinery/atmospherics/pipe/smart/manifold4w/supply/hidden/layer4,
 /obj/machinery/atmospherics/pipe/smart/manifold4w/scrubbers/hidden/layer2,
 /turf/closed/wall/mineral/plastitanium/wall_fill,
-/area/shuttle/stationtrauma_space/syndi/engineering/reactor)
+/area/shuttle/overmap_ship/syndi/engineering/reactor)
 "TY" = (
 /obj/machinery/atmospherics/components/tank/air/layer2{
 	dir = 1;
@@ -891,15 +891,15 @@
 	name = "waste gas tank"
 	},
 /turf/open/floor/mineral/plastitanium,
-/area/shuttle/stationtrauma_space/syndi/engineering)
+/area/shuttle/overmap_ship/syndi/engineering)
 "Uc" = (
 /turf/closed/wall/mineral/plastitanium/nodiagonal,
-/area/shuttle/stationtrauma_space/syndi/engineering/reactor)
+/area/shuttle/overmap_ship/syndi/engineering/reactor)
 "XR" = (
 /obj/machinery/atmospherics/pipe/smart/manifold4w/dark/hidden,
 /obj/machinery/atmospherics/pipe/smart/manifold4w/scrubbers/hidden/layer2,
 /turf/open/floor/mineral/plastitanium,
-/area/shuttle/stationtrauma_space/syndi/engineering)
+/area/shuttle/overmap_ship/syndi/engineering)
 
 (1,1,1) = {"
 aa

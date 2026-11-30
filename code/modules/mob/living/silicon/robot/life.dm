@@ -3,7 +3,7 @@
 		return
 
 	. = ..()
-	if(deployed && mainframe && !stationtrauma_comms_in_range(mainframe, src))
+	if(deployed && mainframe && !overmap_comms_in_range(mainframe, src))
 		to_chat(src, span_warning("Connection to the AI core lost."))
 		undeploy()
 	handle_robot_hud_updates()

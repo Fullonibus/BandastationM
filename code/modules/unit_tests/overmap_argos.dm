@@ -1,15 +1,15 @@
 /** Exercise the shipped Argos template through native map initialization and sector attachment. */
 /datum/unit_test/overmap_argos
 	/// Retain the loader's exact footprint for cleanup even if a check fails early.
-	var/datum/map_template/stationtrauma_space/ship/template
+	var/datum/map_template/overmap/ship/template
 	/// Actual loaded vessel, never replaced with a synthetic hull.
-	var/obj/docking_port/mobile/stationtrauma_space/ship
+	var/obj/docking_port/mobile/overmap_ship/ship
 	/// Isolated sector; no live round sector is changed.
-	var/datum/stationtrauma_overmap_sector/space/sector
+	var/datum/overmap/sector/space/sector
 	/// Native berth used by this test, including before it is moved into the loaded deck.
-	var/obj/docking_port/stationary/stationtrauma_space_station/standard/bay
+	var/obj/docking_port/stationary/overmap_berth/standard/bay
 	/// Exterior created by attachment on this template's private level.
-	var/area/space/stationtrauma_space_home/exterior
+	var/area/space/overmap_flight/exterior
 	/// Native registration counters survive port deletion and need restoring.
 	var/list/mobile_ids
 	/// Native stationary registration counters before this test.
@@ -31,7 +31,7 @@
 /datum/unit_test/overmap_argos/proc/exercise_argos()
 	mobile_ids = SSshuttle.assoc_mobile.Copy()
 	stationary_ids = SSshuttle.assoc_stationary.Copy()
-	template = allocate(/datum/map_template/stationtrauma_space/ship, "_maps/map_files/overmap_ships/argos.dmm", "Argos integration test")
+	template = allocate(/datum/map_template/overmap/ship, "_maps/map_files/overmap_ships/argos.dmm", "Argos integration test")
 	previous_sound_loops_can_fire = SSsound_loops.can_fire
 	sound_loops_paused = TRUE
 	SSsound_loops.can_fire = FALSE
@@ -46,14 +46,14 @@
 	TEST_ASSERT_EQUAL(length(ship.owned_z_levels), 1, "Argos must own exactly its loaded deck")
 	TEST_ASSERT_EQUAL(ship.width, 14, "Native hull bounds must include the entire fourteen-tile-wide map")
 	TEST_ASSERT_EQUAL(ship.height, 22, "Native hull bounds must include the added engineering compartment")
-	sector = allocate(/datum/stationtrauma_overmap_sector/space)
+	sector = allocate(/datum/overmap/sector/space)
 	sector.id = "unit_test_argos"
 	sector.ready = TRUE
 	TEST_ASSERT(SSovermap.register_ship(ship, sector), "Sector attachment must accept the actual loaded Argos hull")
-	var/datum/stationtrauma_overmap/space/navigation = ship.get_navigation()
+	var/datum/overmap/navigation/space/navigation = ship.get_navigation()
 	exterior = navigation.exterior
 	STOP_PROCESSING(SSfastprocess, sector)
-	bay = allocate(/obj/docking_port/stationary/stationtrauma_space_station/standard_m)
+	bay = allocate(/obj/docking_port/stationary/overmap_berth/standard_m)
 	TEST_ASSERT(bay.accepts(ship), "Native measured Argos bounds and class must fit a standard M berth")
 	ship.initialize_docking_layers()
 	var/list/hatches = list()
@@ -68,13 +68,13 @@
 	var/list/regulators = list()
 	for(var/turf/tile as anything in ship.return_turfs())
 		for(var/obj/machinery/machine in tile)
-			if(istype(machine, /obj/machinery/door/airlock/stationtrauma_docking/ship))
+			if(istype(machine, /obj/machinery/door/airlock/overmap_docking/ship))
 				hatches += machine
-			if(istype(machine, /obj/machinery/computer/stationtrauma_space_navigation))
+			if(istype(machine, /obj/machinery/computer/overmap_navigation))
 				helms += machine
-			if(istype(machine, /obj/machinery/computer/stationtrauma_bluespace))
+			if(istype(machine, /obj/machinery/computer/overmap_bluespace))
 				terminals += machine
-			if(istype(machine, /obj/machinery/computer/stationtrauma_transponder))
+			if(istype(machine, /obj/machinery/computer/overmap_transponder))
 				transponders += machine
 			if(istype(machine, /obj/machinery/power/smes))
 				storage += machine
@@ -89,10 +89,10 @@
 			if(istype(machine, /obj/machinery/atmospherics/components/binary/pump))
 				regulators += machine
 	TEST_ASSERT_EQUAL(length(hatches), 2, "Both side docking hatches must survive map initialization")
-	for(var/obj/machinery/door/airlock/stationtrauma_docking/ship/hatch as anything in hatches)
+	for(var/obj/machinery/door/airlock/overmap_docking/ship/hatch as anything in hatches)
 		TEST_ASSERT_NULL(bay.hatch_problem(ship, hatch), "Each mapped docking hatch needs unobstructed interior floor and clear space outside at [COORD(hatch)]")
 	TEST_ASSERT_EQUAL(length(helms), 1, "The actual bridge needs one navigation console")
-	var/obj/machinery/computer/stationtrauma_space_navigation/helm = helms[1]
+	var/obj/machinery/computer/overmap_navigation/helm = helms[1]
 	TEST_ASSERT_EQUAL(helm.vessel, ship, "Sector attachment must bind the mapped helm to Argos")
 	var/turf/seat_tile = locate(template.loaded_min_x + 3, template.loaded_min_y + 19, ship.z)
 	var/obj/structure/chair/pilot_seat = locate() in seat_tile
@@ -102,7 +102,7 @@
 	TEST_ASSERT(pilot_seat.user_buckle_mob(pilot, pilot) && pilot.Adjacent(helm), "The pilot must be able to buckle in within reach of the helm")
 	qdel(pilot)
 	TEST_ASSERT_EQUAL(length(terminals), 1, "The actual bridge needs one jump terminal")
-	var/obj/machinery/computer/stationtrauma_bluespace/terminal = terminals[1]
+	var/obj/machinery/computer/overmap_bluespace/terminal = terminals[1]
 	TEST_ASSERT_EQUAL(terminal.navigation(), navigation, "The mapped jump terminal must resolve its real containing hull")
 	TEST_ASSERT_EQUAL(length(ship.engine_list), 8, "Native linkup must register all eight mapped propulsion engines")
 	for(var/obj/machinery/power/shuttle_engine/engine as anything in ship.engine_list)
@@ -111,7 +111,7 @@
 	TEST_ASSERT(ship.hull_mass > 0, "Thrust must be measured against the loaded hull mass")
 	TEST_ASSERT_NOTNULL(navigation.jump_drive(), "The mapped charged drive must bind to the loaded hull and have power")
 	TEST_ASSERT_EQUAL(length(transponders), 1, "The actual bridge needs one transponder")
-	var/obj/machinery/computer/stationtrauma_transponder/transponder = transponders[1]
+	var/obj/machinery/computer/overmap_transponder/transponder = transponders[1]
 	TEST_ASSERT_EQUAL(transponder.vessel, ship, "Native linkup must bind the mapped transponder")
 	var/list/identity = navigation.transponder_identity()
 	TEST_ASSERT(identity && identity["callsign"] == "Argos" && identity["faction"] == "НТ", "The mapped board must actually answer hull identification queries")
@@ -187,7 +187,7 @@
 	template.height = max(template.height, bay.height)
 	bay.forceMove(locate(slot_x, slot_y, ship.z))
 	bay.setDir(NORTH)
-	var/area/station_area = new /area/stationtrauma_space_site/unit_test_standard_dock
+	var/area/station_area = new /area/overmap_site/unit_test_standard_dock
 	allocated += station_area
 	for(var/wall_x in slot_x + 20 to slot_x + 22)
 		var/turf/tile = locate(wall_x, slot_y + 4, ship.z)
@@ -199,22 +199,22 @@
 			continue
 		tile = tile.ChangeTurf(/turf/closed/wall, /turf/open/space)
 		tile.change_area(get_area(tile), station_area)
-	var/obj/machinery/door/airlock/stationtrauma_docking/wall/wall = allocate(/obj/machinery/door/airlock/stationtrauma_docking/wall, locate(slot_x + 20, slot_y + 4, ship.z))
+	var/obj/machinery/door/airlock/overmap_docking/wall/wall = allocate(/obj/machinery/door/airlock/overmap_docking/wall, locate(slot_x + 20, slot_y + 4, ship.z))
 	wall.setDir(WEST)
 	var/datum/gas_mixture/station_air = SSair.parse_gas_string(OPENTURF_DEFAULT_ATMOS, /datum/gas_mixture/turf)
 	for(var/turf/open/floor/tile in block(get_turf(wall), locate(slot_x + 22, slot_y + 4, ship.z)))
 		tile.copy_air(station_air)
 		tile.air_update_turf(TRUE, FALSE)
 	qdel(station_air)
-	var/datum/stationtrauma_overmap_site/space/dock_site = allocate(/datum/stationtrauma_overmap_site/space)
+	var/datum/overmap/site/space/dock_site = allocate(/datum/overmap/site/space)
 	dock_site.id = "unit_test_argos_berth"
 	dock_site.physical_docking = TRUE
 	dock_site.berth = bay
-	dock_site.pos_x = navigation.motion.pos_x
-	dock_site.pos_y = navigation.motion.pos_y
+	dock_site.sector_x = navigation.motion.sector_x
+	dock_site.sector_y = navigation.motion.sector_y
 	sector.sites[dock_site.id] = dock_site
 	var/turf/flight_anchor = get_turf(ship)
-	var/obj/machinery/stationtrauma_combat_power/distributor = ship.combat_power_ref?.resolve()
+	var/obj/machinery/overmap_combat_power/distributor = ship.combat_power_ref?.resolve()
 	TEST_ASSERT_NOTNULL(distributor, "Argos must bind its mapped power distributor")
 	TEST_ASSERT(distributor.set_allocation(0, 100, 0, distributor.allocation_revision), "The distributor must accept full engine allocation")
 	var/deadline = world.time + 3 * SSmachines.wait
@@ -226,11 +226,11 @@
 	TEST_ASSERT_EQUAL(navigation.thrust_ratio(), 16 / ship.hull_mass, "Eight powered Argos nozzles must deliver sixteen units of thrust to the loaded hull")
 	TEST_ASSERT(navigation.select_site(dock_site.id), "Argos must select the physical M berth")
 	TEST_ASSERT(navigation.dock(instant = TRUE, station_authorized = TRUE), "The actual Argos hull must physically dock at an M berth: [navigation.status]")
-	var/obj/docking_port/stationary/stationtrauma_space_site/standard/arrival = ship.get_docked()
+	var/obj/docking_port/stationary/overmap_site/standard/arrival = ship.get_docked()
 	TEST_ASSERT(istype(arrival) && arrival == bay.active_berth && length(arrival.gangways) == 1, "Argos must deploy a real gangway from its compatible side hatch")
-	var/datum/stationtrauma_dock_gangway/gangway = arrival.gangways[1]
+	var/datum/overmap/dock_gangway/gangway = arrival.gangways[1]
 	var/turf/bridge = locate(slot_x + 19, slot_y + 4, ship.z)
-	TEST_ASSERT(istype(bridge, /turf/open/floor/plating/stationtrauma_dock_gangway), "The actual mapped hatch must deploy its passage floor")
+	TEST_ASSERT(istype(bridge, /turf/open/floor/plating/overmap_dock_gangway), "The actual mapped hatch must deploy its passage floor")
 	deadline = world.time + 5 SECONDS
 	UNTIL(!gangway.busy || world.time >= deadline)
 	TEST_ASSERT(!gangway.busy, "The real Argos gangway must finish its arrival operation")
@@ -306,11 +306,11 @@
 	/// Original test-cell area, restored before disposing of the temporary area.
 	var/area/original_area
 	/// Unmetered area isolates permission checks from the separate mapped-grid integration test.
-	var/area/shuttle/stationtrauma_space/test_area
+	var/area/shuttle/overmap_ship/test_area
 
 /datum/unit_test/overmap_argos_access/Run()
 	original_area = get_area(run_loc_floor_bottom_left)
-	test_area = new /area/shuttle/stationtrauma_space/unit_test_docking
+	test_area = new /area/shuttle/overmap_ship/unit_test_docking
 	allocated += test_area
 	run_loc_floor_bottom_left.change_area(original_area, test_area)
 	var/mob/living/carbon/human/consistent/operator = allocate(/mob/living/carbon/human/consistent)
@@ -319,15 +319,15 @@
 	var/obj/item/card/id/advanced/card = allocate(/obj/item/card/id/advanced)
 	card.set_access(list(), FORCE_ADD_ALL)
 	TEST_ASSERT(operator.equip_to_slot_if_possible(card, ITEM_SLOT_ID), "The operator must wear a real ID")
-	for(var/preset in list(/obj/machinery/computer/stationtrauma_space_navigation/argos, /obj/machinery/computer/stationtrauma_bluespace/argos, /obj/machinery/computer/stationtrauma_transponder/argos))
+	for(var/preset in list(/obj/machinery/computer/overmap_navigation/argos, /obj/machinery/computer/overmap_bluespace/argos, /obj/machinery/computer/overmap_transponder/argos))
 		var/obj/machinery/computer/console = allocate(preset)
 		TEST_ASSERT(!console.can_interact(operator), "An operator without Central Command access must be denied by [preset]")
 		card.set_access(list(ACCESS_CENT_GENERAL), FORCE_ADD_ALL)
 		TEST_ASSERT(console.can_interact(operator), "Central Command credentials must permit [preset]")
 		card.set_access(list(), FORCE_ADD_ALL)
-		if(!istype(console, /obj/machinery/computer/stationtrauma_transponder))
+		if(!istype(console, /obj/machinery/computer/overmap_transponder))
 			continue
-		var/obj/machinery/computer/stationtrauma_transponder/transponder = console
+		var/obj/machinery/computer/overmap_transponder/transponder = console
 		var/datum/tgui/ui = allocate(/datum/tgui, operator, transponder, "ShipTransponder")
 		ui.status = UI_INTERACTIVE
 		TEST_ASSERT(!transponder.ui_act("toggle", list(), ui), "The server action must reject an unauthorized transmitter toggle")

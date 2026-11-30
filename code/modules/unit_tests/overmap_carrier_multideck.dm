@@ -1,22 +1,22 @@
 /** Separate template areas expose ownership on both loaded decks without inheriting a station's mapping rules. */
-/area/shuttle/stationtrauma_space/unit_test_carrier_multideck
+/area/shuttle/overmap_ship/unit_test_carrier_multideck
 	area_flags_mapping = NONE
 
-/area/shuttle/stationtrauma_space/unit_test_carrier_multideck/lower
+/area/shuttle/overmap_ship/unit_test_carrier_multideck/lower
 	name = "Carrier test lower deck"
 
-/area/shuttle/stationtrauma_space/unit_test_carrier_multideck/upper
+/area/shuttle/overmap_ship/unit_test_carrier_multideck/upper
 	name = "Carrier test upper deck"
 
 /** Load one real two-deck hull and use its upper-deck berth through the normal guest docking path. */
 /datum/unit_test/overmap_carrier_multideck
 	parent_type = /datum/unit_test/overmap_carrier
 	/// Actual upper-deck helm, bound by sector.attach rather than manually linked by the fixture.
-	var/obj/machinery/computer/stationtrauma_space_navigation/upper_helm
+	var/obj/machinery/computer/overmap_navigation/upper_helm
 	/// Loaded footprint restored to empty space during teardown.
 	var/list/turf/loaded_turfs = list()
 	/// Destination used by the real inter-sector jump completion.
-	var/datum/stationtrauma_overmap_sector/space/destination_sector
+	var/datum/overmap/sector/space/destination_sector
 
 /datum/unit_test/overmap_carrier_multideck/New()
 	..()
@@ -33,18 +33,18 @@
 	TEST_ASSERT_EQUAL(length(host_ship.owned_z_levels), 2, "The loader must retain both managed template levels")
 	var/min_x = round((world.maxx - 11) / 2) + 1
 	var/min_y = round((world.maxy - 15) / 2) + 1
-	var/obj/machinery/computer/stationtrauma_dock_controller/controller
+	var/obj/machinery/computer/overmap_dock_controller/controller
 	var/mobile_count = 0
 	for(var/deck in host_ship.owned_z_levels)
 		for(var/turf/tile as anything in block(locate(min_x, min_y, deck), locate(min_x + 10, min_y + 14, deck)))
 			loaded_turfs += tile
 			for(var/obj/docking_port/mobile/loaded_ship in tile)
 				mobile_count++
-			for(var/obj/machinery/computer/stationtrauma_dock_controller/mapped_controller in tile)
+			for(var/obj/machinery/computer/overmap_dock_controller/mapped_controller in tile)
 				controller = mapped_controller
-			for(var/obj/machinery/computer/stationtrauma_space_navigation/console in tile)
+			for(var/obj/machinery/computer/overmap_navigation/console in tile)
 				upper_helm = console
-			for(var/obj/machinery/computer/stationtrauma_station_traffic/console in tile)
+			for(var/obj/machinery/computer/overmap_station_traffic/console in tile)
 				traffic = console
 	TEST_ASSERT_EQUAL(mobile_count, 1, "Two template decks must create exactly one native mobile port")
 	TEST_ASSERT_NOTNULL(controller, "The upper deck must contain its mapped dock controller")
@@ -58,8 +58,8 @@
 	site = carrier_sector.sites[bay.site_id]
 	TEST_ASSERT_NOTNULL(site, "Attachment must publish the berth on the carrier's other deck")
 	operator.forceMove(get_step(traffic, NORTH))
-	navigation.motion.pos_x = host_navigation.motion.pos_x
-	navigation.motion.pos_y = host_navigation.motion.pos_y
+	navigation.motion.sector_x = host_navigation.motion.sector_x
+	navigation.motion.sector_y = host_navigation.motion.sector_y
 	TEST_ASSERT(host_navigation.set_engines_running(TRUE), "Mapped engines must power the complete orbital carrier")
 
 /datum/unit_test/overmap_carrier_multideck/Destroy()
@@ -94,14 +94,14 @@
 	TEST_ASSERT_EQUAL(get_step_multiz(upper_origin, DOWN), lower_origin, "DOWN must return to the same base-deck coordinate")
 	TEST_ASSERT(host_ship.contains_deck(bay.z) && host_ship.is_in_shuttle_bounds(upper_helm), "Native containment must recognize actual owned upper-deck cells")
 	TEST_ASSERT_EQUAL(upper_helm.vessel, host_ship, "Attachment must bind the upper-deck helm to the only ship")
-	TEST_ASSERT_EQUAL(stationtrauma_carrier_at(traffic), host_navigation, "The upper-deck command console must resolve the same carrier")
+	TEST_ASSERT_EQUAL(overmap_carrier_at(traffic), host_navigation, "The upper-deck command console must resolve the same carrier")
 	TEST_ASSERT_EQUAL(length(host_ship.engine_list), 2, "The loader must connect engines on both decks")
 	var/list/engine_decks = list()
 	for(var/obj/machinery/power/shuttle_engine/engine as anything in host_ship.engine_list)
 		engine_decks |= engine.z
 	TEST_ASSERT_EQUAL(length(engine_decks), 2, "The connected engines must actually occupy two distinct decks")
 	TEST_ASSERT(!host_ship.canMove() && !host_navigation.available_for_ship_docking(), "An orbital carrier cannot initiate native movement or a voluntary ship pair")
-	var/datum/stationtrauma_overmap_site/space/forbidden_site = allocate(/datum/stationtrauma_overmap_site/space)
+	var/datum/overmap/site/space/forbidden_site = allocate(/datum/overmap/site/space)
 	TEST_ASSERT(!host_ship.permits_docking(forbidden_site), "An orbital carrier must reject even seamless outgoing docking")
 	forbidden_site.landing = TRUE
 	TEST_ASSERT(!host_ship.permits_docking(forbidden_site), "An orbital carrier must reject a planetary landing")
@@ -142,12 +142,12 @@
 	host_navigation.helm_engaged = TRUE
 	host_navigation.throttle = 50
 	carrier_sector.simulated_until = host_navigation.motion.last_update = world.time - 1 SECONDS
-	var/previous_x = host_navigation.motion.pos_x
+	var/previous_x = host_navigation.motion.sector_x
 	carrier_sector.advance_to(world.time)
-	TEST_ASSERT_NOTEQUAL(host_navigation.motion.pos_x, previous_x, "Orbital restriction must still allow actual virtual carrier motion")
-	TEST_ASSERT_EQUAL(navigation.motion.pos_x, host_navigation.motion.pos_x, "The upper-deck guest must follow virtual host movement")
+	TEST_ASSERT_NOTEQUAL(host_navigation.motion.sector_x, previous_x, "Orbital restriction must still allow actual virtual carrier motion")
+	TEST_ASSERT_EQUAL(navigation.motion.sector_x, host_navigation.motion.sector_x, "The upper-deck guest must follow virtual host movement")
 	host_navigation.stop()
-	destination_sector = allocate(/datum/stationtrauma_overmap_sector/space)
+	destination_sector = allocate(/datum/overmap/sector/space)
 	destination_sector.id = "unit_test_multideck_destination"
 	destination_sector.ready = TRUE
 	SSovermap.register_sector(carrier_sector)
@@ -174,7 +174,7 @@
 	var/list/previous_stations = SSshuttle.stationary_docking_ports.Copy()
 	var/list/previous_mobile_ids = SSshuttle.assoc_mobile.Copy()
 	var/list/previous_station_ids = SSshuttle.assoc_stationary.Copy()
-	var/obj/docking_port/mobile/stationtrauma_space/invalid_ship = SSovermap.create_ship_from_template("_maps/templates/unit_tests/carrier_invalid_multideck.dmm")
+	var/obj/docking_port/mobile/overmap_ship/invalid_ship = SSovermap.create_ship_from_template("_maps/templates/unit_tests/carrier_invalid_multideck.dmm")
 	TEST_ASSERT_NULL(invalid_ship, "A real two-deck template with two mobile ports must be rejected")
 	TEST_ASSERT_EQUAL(world.maxz - previous_max_z, 2, "The malformed template must exercise cleanup of both newly reserved physical decks")
 	var/footprint_is_space = TRUE

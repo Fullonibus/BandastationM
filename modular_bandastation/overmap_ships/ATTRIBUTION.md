@@ -1,7 +1,7 @@
 # Источники кораблей овермапы
 
 Атрибуция кораблей `overmap_ships`. Механики кораблей указаны в
-[space_overmap/ATTRIBUTION.md](../space_overmap/ATTRIBUTION.md). Карты лежат в
+[overmap/ATTRIBUTION.md](../overmap/ATTRIBUTION.md). Карты лежат в
 `_maps/map_files/overmap_ships/`; пути в таблице — от корня репозитория.
 
 ## Лицензии и авторы
@@ -16,7 +16,7 @@
 | CeladonSS13/Shiptest, участники Celadon, Shiptest, Whitesands и TG | [4214796c7289b74779f10dd25df2d695c264aa8f](https://github.com/CeladonSS13/Shiptest/blob/4214796c7289b74779f10dd25df2d695c264aa8f/README.md) |
 | TG, BandaStation и Primera contributors | [65a9bd040b816783f0b6c24ba1e84ee7aab48456](https://github.com/SpaceStation220/Primera/blob/65a9bd040b816783f0b6c24ba1e84ee7aab48456/README.md#license) |
 
-[Полный текст CC BY-SA 3.0](../space_overmap/LICENSE-ASSETS-CC-BY-SA-3.0.txt),
+[Полный текст CC BY-SA 3.0](../overmap/LICENSE-ASSETS-CC-BY-SA-3.0.txt),
 [официальная страница лицензии](https://creativecommons.org/licenses/by-sa/3.0/).
 Указание авторства не означает одобрения этой адаптации исходными проектами.
 

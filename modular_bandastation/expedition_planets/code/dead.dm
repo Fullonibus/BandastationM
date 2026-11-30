@@ -1,7 +1,7 @@
 // Dead world after an old war; biomes follow Celadon's waste planet generator on local TG parts, no donor code is copied.
 // https://github.com/CeladonSS13/Shiptest/blob/4214796c7289b74779f10dd25df2d695c264aa8f/code/datums/mapgen/planetary/WasteGenerator.dm
 /** Scorched world of an old war: unbreathable air, radioactive craters and the ruins of its towns. */
-/datum/stationtrauma_overmap_site/space/planet/dead
+/datum/overmap/site/space/planet/dead
 	name = "Мёртвая экзопланета"
 	orbit_look = "Тусклый серый мир без облаков и признаков жизни."
 	generator_type = /datum/map_generator/expedition_barren/dead
@@ -18,7 +18,7 @@
 	wildlife = TRUE
 	sky_color = "#c8b8a0"
 	floor_type = /turf/open/misc/asteroid/expedition_dead
-	source_type = /obj/structure/stationtrauma_research_source/mineral/expedition_dead
+	source_type = /obj/structure/expedition_research_source/mineral/expedition_dead
 	rock_color = "#6e665c"
 	mountain_height = 0.75
 	mineral_chance = 6
@@ -173,7 +173,7 @@
 	infection_chance = 25
 
 /** Finite research source: оплавленный обломок, with authored survey and laboratory observations. */
-/obj/structure/stationtrauma_research_source/mineral/expedition_dead
+/obj/structure/expedition_research_source/mineral/expedition_dead
 	name = "оплавленный обломок"
 	desc = "Спёкшийся кусок металла и породы. Его можно обследовать и отобрать пробы."
 	icon_state = "uranium"

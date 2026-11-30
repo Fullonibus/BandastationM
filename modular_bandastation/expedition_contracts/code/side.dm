@@ -23,69 +23,69 @@ GLOBAL_LIST_INIT(expedition_side_own_types, list(
 	var/sector_id
 	var/planet_id
 
-/datum/expedition_contract/side/build_steps(datum/stationtrauma_overmap_site/space/site)
+/datum/expedition_contract/side/build_steps(datum/overmap/site/space/site)
 	steps += new /datum/expedition_contract_step/salvage(target_name)
 	steps += new /datum/expedition_contract_step/catalogue("каталогизировать этот предмет на сканирующей площадке станции")
 
 /// The journal follows the actual local ruin where the crew will recover the item.
-/datum/expedition_contract/side/proc/retarget(datum/stationtrauma_overmap_site/space/site)
+/datum/expedition_contract/side/proc/retarget(datum/overmap/site/space/site)
 	target_id = site.id
 	target_name = site.name
-	target_x = site.pos_x
-	target_y = site.pos_y
+	target_x = site.sector_x
+	target_y = site.sector_y
 	var/datum/expedition_contract_step/salvage/step = steps[1]
 	step.place = site.name
 	step.text = "найти и забрать предмет в руинах на [site.name]"
-	GLOB.expedition_contracts.notify("[summary()]: разведка указывает на объект [site.name] ([site.pos_x], [site.pos_y]).")
+	GLOB.expedition_contracts.notify("[summary()]: разведка указывает на объект [site.name] ([site.sector_x], [site.sector_y]).")
 
 /// Prefer a confirmed planetary ruin, then the nearest charted ruin in this same sector.
 /datum/expedition_contract/side/proc/salvage_target()
-	RETURN_TYPE(/datum/stationtrauma_overmap_site/space)
-	var/datum/stationtrauma_overmap_sector/space/sector = SSovermap.get_sector(sector_id)
-	var/datum/stationtrauma_overmap_site/space/planet/planet = sector?.sites[planet_id]
+	RETURN_TYPE(/datum/overmap/site/space)
+	var/datum/overmap/sector/space/sector = SSovermap.get_sector(sector_id)
+	var/datum/overmap/site/space/planet/planet = sector?.sites[planet_id]
 	if(!istype(planet))
 		return null
 	if(planet.can_supply_salvage())
 		return planet
-	var/datum/stationtrauma_overmap_site/space/ruin/best
+	var/datum/overmap/site/space/ruin/best
 	var/best_distance = INFINITY
 	for(var/id in sector.sites)
-		var/datum/stationtrauma_overmap_site/space/ruin/site = sector.sites[id]
+		var/datum/overmap/site/space/ruin/site = sector.sites[id]
 		if(!istype(site))
 			continue
-		var/distance = (site.pos_x - planet.pos_x) ** 2 + (site.pos_y - planet.pos_y) ** 2
+		var/distance = (site.sector_x - planet.sector_x) ** 2 + (site.sector_y - planet.sector_y) ** 2
 		if(distance < best_distance && site.can_supply_salvage())
 			best = site
 			best_distance = distance
 	return best
 
 /// A planet may already have confirmed template placements while the ruin chunks are still building.
-/datum/stationtrauma_overmap_site/space/planet/can_supply_salvage()
+/datum/overmap/site/space/planet/can_supply_salvage()
 	if(!ruins_ready())
 		return !failed && length(ruin_ids)
 	return ..()
 
 /// Only a charted ruin template can promise a space salvage site before its first approach.
-/datum/stationtrauma_overmap_site/space/ruin/can_supply_salvage()
+/datum/overmap/site/space/ruin/can_supply_salvage()
 	if(!ruins_ready())
 		return !failed && awaits_map()
 	return ..()
 
-/datum/stationtrauma_overmap_site/space/proc/can_supply_salvage()
+/datum/overmap/site/space/proc/can_supply_salvage()
 	return length(salvage_candidates(first_only = TRUE)) > 0
 
-/datum/stationtrauma_overmap_site/space/proc/salvage_bounds()
+/datum/overmap/site/space/proc/salvage_bounds()
 	return null
 
-/datum/stationtrauma_overmap_site/space/ruin/salvage_bounds()
+/datum/overmap/site/space/ruin/salvage_bounds()
 	var/list/bounds = get_territory()?.footprint
 	return bounds ? list(bounds) : null
 
-/datum/stationtrauma_overmap_site/space/planet/salvage_bounds()
+/datum/overmap/site/space/planet/salvage_bounds()
 	return loaded_ruin_bounds
 
 /// Prefer existing loot (including closet contents) over creating an item on an accessible floor.
-/datum/stationtrauma_overmap_site/space/proc/salvage_candidates(first_only = FALSE)
+/datum/overmap/site/space/proc/salvage_candidates(first_only = FALSE)
 	var/list/found = list()
 	var/list/floors = list()
 	for(var/list/bounds as anything in salvage_bounds())
@@ -131,11 +131,11 @@ GLOBAL_LIST_INIT(expedition_side_own_types, list(
 	for(var/atom/movable/thing as anything in contract?.bound)
 		UnregisterSignal(thing, COMSIG_ITEM_PICKUP)
 
-/datum/expedition_contract_step/salvage/on_event(datum/source, datum/stationtrauma_overmap_site/space/site)
+/datum/expedition_contract_step/salvage/on_event(datum/source, datum/overmap/site/space/site)
 	var/datum/expedition_contract/side/order = contract
 	if(length(order.bound) || (site.id != order.planet_id && site.id != order.target_id))
 		return
-	var/datum/stationtrauma_overmap_sector/space/sector = SSovermap.get_sector(order.sector_id)
+	var/datum/overmap/sector/space/sector = SSovermap.get_sector(order.sector_id)
 	if(sector?.sites[site.id] == site)
 		place_item()
 
@@ -143,7 +143,7 @@ GLOBAL_LIST_INIT(expedition_side_own_types, list(
 	var/datum/expedition_contract/side/order = contract
 	if(order.state != EXPEDITION_CONTRACT_ACTIVE || length(order.bound))
 		return
-	var/datum/stationtrauma_overmap_site/space/site = order.salvage_target()
+	var/datum/overmap/site/space/site = order.salvage_target()
 	if(!site)
 		order.fail("в секторе больше нет подходящей руины")
 		return

@@ -1,9 +1,9 @@
-ADMIN_VERB(stationtrauma_hull_hit, R_FUN, "Overmap - Удар по кораблю", "Нанести внешний удар по корпусу корабля овермапы.", ADMIN_CATEGORY_FUN)
+ADMIN_VERB(overmap_hull_hit, R_FUN, "Overmap - Удар по кораблю", "Нанести внешний удар по корпусу корабля овермапы.", ADMIN_CATEGORY_FUN)
 	// Dialogs sleep, so only IDs survive them; the hull is looked up again afterwards.
 	var/list/ships = list()
-	for(var/datum/stationtrauma_overmap_sector/space/sector as anything in SSovermap.get_sectors())
+	for(var/datum/overmap/sector/space/sector as anything in SSovermap.get_sectors())
 		for(var/id in sector.ships)
-			var/datum/stationtrauma_overmap/space/listed = sector.ships[id]
+			var/datum/overmap/navigation/space/listed = sector.ships[id]
 			ships["[listed.vessel.name] ([id], [sector.name])"] = list(sector.id, id)
 	var/ship_choice = tgui_input_list(user, "Корабль", "Удар по кораблю", ships)
 	if(!ship_choice)
@@ -23,13 +23,13 @@ ADMIN_VERB(stationtrauma_hull_hit, R_FUN, "Overmap - Удар по корабл�
 	if(!check_rights_for(user, R_FUN))
 		return
 	var/list/ship_ids = ships[ship_choice]
-	var/datum/stationtrauma_overmap_sector/space/target_sector = SSovermap.get_sector(ship_ids[1])
-	var/datum/stationtrauma_overmap/space/navigation = target_sector ? target_sector.ships[ship_ids[2]] : null
+	var/datum/overmap/sector/space/target_sector = SSovermap.get_sector(ship_ids[1])
+	var/datum/overmap/navigation/space/navigation = target_sector ? target_sector.ships[ship_ids[2]] : null
 	if(QDELETED(navigation) || QDELETED(navigation.vessel))
 		to_chat(user, span_warning("Корабль больше не на овермапе."), confidential = TRUE)
 		return
-	var/bearing = navigation.motion.course + sides[side_choice]
-	var/atom/target = stationtrauma_hull_hit(navigation.vessel, navigation.motion.course, sin(bearing), cos(bearing), kinds[kind_choice], power)
+	var/bearing = navigation.motion.heading + sides[side_choice]
+	var/atom/target = overmap_hull_hit(navigation.vessel, navigation.motion.heading, sin(bearing), cos(bearing), kinds[kind_choice], power)
 	if(!target)
 		to_chat(user, span_warning("[navigation.vessel.name]: с этой стороны луч не нашёл обшивку."), confidential = TRUE)
 		return

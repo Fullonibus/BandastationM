@@ -1163,7 +1163,7 @@ SUBSYSTEM_DEF(shuttle)
 				return FALSE
 			var/admin_name = key_name(administrator)
 			var/admin_notice = key_name_admin(administrator)
-			var/obj/docking_port/mobile/stationtrauma_space/ship
+			var/obj/docking_port/mobile/overmap_ship/ship
 			var/datum/callback/authorized = CALLBACK(GLOBAL_PROC, GLOBAL_PROC_REF(check_rights_for), administrator, R_ADMIN)
 			try
 				ship = SSovermap.load_ship_template(map_path, validate_ship = authorized, admin_spawn = TRUE)

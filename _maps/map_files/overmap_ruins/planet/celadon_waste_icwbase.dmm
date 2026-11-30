@@ -1169,7 +1169,7 @@
 /turf/template_noop,
 /area/ruin/space/has_grav/expedition_content/exp_celadon_waste_icwbase/exterior)
 "fV" = (
-/obj/effect/abstract/stationtrauma_radiation/intense,
+/obj/effect/abstract/expedition_radiation/intense,
 /turf/template_noop,
 /area/ruin/space/has_grav/expedition_content/exp_celadon_waste_icwbase/exterior)
 "fX" = (
@@ -1848,7 +1848,7 @@
 /area/ruin/space/has_grav/expedition_content/exp_celadon_waste_icwbase/ruin/wasteplanet/wasteplanet_icwbase/cybersun)
 "jg" = (
 /obj/structure/cable,
-/obj/effect/abstract/stationtrauma_radiation,
+/obj/effect/abstract/expedition_radiation,
 /turf/template_noop,
 /area/ruin/space/has_grav/expedition_content/exp_celadon_waste_icwbase/exterior)
 "jl" = (
@@ -1903,7 +1903,7 @@
 /turf/open/floor/iron/dark,
 /area/ruin/space/has_grav/expedition_content/exp_celadon_waste_icwbase/ruin/wasteplanet/wasteplanet_icwbase/warehouse)
 "jr" = (
-/obj/effect/abstract/stationtrauma_radiation/intense,
+/obj/effect/abstract/expedition_radiation/intense,
 /turf/open/floor/concrete/pavement,
 /area/ruin/space/has_grav/expedition_content/exp_celadon_waste_icwbase/exterior)
 "jt" = (
@@ -2663,7 +2663,7 @@
 /turf/open/floor/engine,
 /area/ruin/space/has_grav/expedition_content/exp_celadon_waste_icwbase/exterior)
 "mX" = (
-/obj/effect/abstract/stationtrauma_radiation,
+/obj/effect/abstract/expedition_radiation,
 /turf/template_noop,
 /area/ruin/space/has_grav/expedition_content/exp_celadon_waste_icwbase/exterior)
 "mZ" = (
@@ -2718,7 +2718,7 @@
 /area/ruin/space/has_grav/expedition_content/exp_celadon_waste_icwbase/ruin/wasteplanet/wasteplanet_icwbase/cybersun)
 "nm" = (
 /obj/structure/cable,
-/obj/effect/abstract/stationtrauma_radiation/intense,
+/obj/effect/abstract/expedition_radiation/intense,
 /turf/template_noop,
 /area/ruin/space/has_grav/expedition_content/exp_celadon_waste_icwbase/exterior)
 "no" = (
@@ -5220,7 +5220,7 @@
 /obj/effect/turf_decal/stripes/asteroid/line{
 	dir = 8
 	},
-/obj/effect/abstract/stationtrauma_radiation/intense,
+/obj/effect/abstract/expedition_radiation/intense,
 /turf/open/floor/concrete/pavement,
 /area/ruin/space/has_grav/expedition_content/exp_celadon_waste_icwbase/exterior)
 "zq" = (
@@ -7041,7 +7041,7 @@
 /area/ruin/space/has_grav/expedition_content/exp_celadon_waste_icwbase/ruin/wasteplanet/wasteplanet_icwbase/hab)
 "Hx" = (
 /obj/structure/cable,
-/obj/effect/abstract/stationtrauma_radiation,
+/obj/effect/abstract/expedition_radiation,
 /turf/open/floor/plating/rust,
 /area/ruin/space/has_grav/expedition_content/exp_celadon_waste_icwbase/exterior)
 "Hy" = (
@@ -7571,7 +7571,7 @@
 "JV" = (
 /obj/effect/decal/cleanable/dirt,
 /obj/structure/cable,
-/obj/effect/abstract/stationtrauma_radiation,
+/obj/effect/abstract/expedition_radiation,
 /turf/open/floor/concrete/pavement,
 /area/ruin/space/has_grav/expedition_content/exp_celadon_waste_icwbase/exterior)
 "JX" = (
@@ -8778,7 +8778,7 @@
 	},
 /obj/effect/turf_decal/trimline/dark_red/filled/line,
 /obj/effect/turf_decal/sand,
-/obj/effect/abstract/stationtrauma_radiation,
+/obj/effect/abstract/expedition_radiation,
 /turf/open/floor/engine,
 /area/ruin/space/has_grav/expedition_content/exp_celadon_waste_icwbase/exterior)
 "Pz" = (
@@ -9088,7 +9088,7 @@
 /turf/open/floor/iron/dark/smooth_large,
 /area/ruin/space/has_grav/expedition_content/exp_celadon_waste_icwbase/ruin/wasteplanet/wasteplanet_icwbase/hab)
 "QV" = (
-/obj/effect/abstract/stationtrauma_radiation/intense,
+/obj/effect/abstract/expedition_radiation/intense,
 /turf/open/floor/plating/rust,
 /area/ruin/space/has_grav/expedition_content/exp_celadon_waste_icwbase/exterior)
 "QY" = (
@@ -9622,7 +9622,7 @@
 /area/ruin/space/has_grav/expedition_content/exp_celadon_waste_icwbase/ruin/wasteplanet/wasteplanet_icwbase/hab)
 "TW" = (
 /obj/structure/cable,
-/obj/effect/abstract/stationtrauma_radiation/intense,
+/obj/effect/abstract/expedition_radiation/intense,
 /turf/open/floor/plating/rust,
 /area/ruin/space/has_grav/expedition_content/exp_celadon_waste_icwbase/exterior)
 "TX" = (
@@ -9735,7 +9735,7 @@
 /turf/open/floor/vault,
 /area/ruin/space/has_grav/expedition_content/exp_celadon_waste_icwbase/ruin/wasteplanet/wasteplanet_icwbase/vault)
 "Us" = (
-/obj/effect/abstract/stationtrauma_radiation,
+/obj/effect/abstract/expedition_radiation,
 /turf/open/floor/plating/rust,
 /area/ruin/space/has_grav/expedition_content/exp_celadon_waste_icwbase/exterior)
 "Uw" = (
@@ -10581,7 +10581,7 @@
 /obj/effect/turf_decal/stripes/asteroid/line{
 	dir = 4
 	},
-/obj/effect/abstract/stationtrauma_radiation/intense,
+/obj/effect/abstract/expedition_radiation/intense,
 /turf/open/floor/concrete/pavement,
 /area/ruin/space/has_grav/expedition_content/exp_celadon_waste_icwbase/exterior)
 "YE" = (

@@ -156,7 +156,7 @@ SUBSYSTEM_DEF(mapping)
 			CRASH("Ice wilds failed to load!")
 
 	// Pick a random away mission. An overmap station has no gateway: its crews fly to their destinations instead.
-	if(CONFIG_GET(flag/roundstart_away) && !current_map.space_overmap)
+	if(CONFIG_GET(flag/roundstart_away) && !current_map.overmap)
 		createRandomZlevel(prob(CONFIG_GET(number/config_gateway_chance)))
 
 	else if (SSmapping.current_map.load_all_away_missions) // we're likely in a local testing environment, so punch it.

@@ -1,8 +1,8 @@
 // Expedition science events, sent through SSdcs so that orders can follow them without coupling the modules.
 
-/// An expedition specimen source got its first field survey: (datum/stationtrauma_research_record/record, mob/living/user, atom/location)
+/// An expedition specimen source got its first field survey: (datum/expedition_research_record/record, mob/living/user, atom/location)
 #define COMSIG_GLOB_EXPEDITION_SOURCE_SURVEYED "!expedition_source_surveyed"
-/// An expedition specimen finished its laboratory analysis: (datum/stationtrauma_research_record/record, mob/living/user, atom/location)
+/// An expedition specimen finished its laboratory analysis: (datum/expedition_research_record/record, mob/living/user, atom/location)
 #define COMSIG_GLOB_EXPEDITION_SAMPLE_ANALYZED "!expedition_sample_analyzed"
 /// A find came out where it was found: a large find freed from its boulder, a field artefact taken from its field, a core left by a neutralized anomaly: (atom/movable/find, mob/user, atom/location)
 #define COMSIG_GLOB_EXPEDITION_FIND_RECOVERED "!expedition_find_recovered"
@@ -12,5 +12,5 @@
 #define COMSIG_GLOB_EXPEDITION_CORE_TAKEN "!expedition_core_taken"
 /// The spectrometer finished reading the core in a sampler: (obj/item/excavation/core_sampler/sampler, mob/user, atom/location)
 #define COMSIG_GLOB_EXPEDITION_CORE_READ "!expedition_core_read"
-/// The ruin build has finished or the destination failed to load: (datum/stationtrauma_overmap_site/space/site)
+/// The ruin build has finished or the destination failed to load: (datum/overmap/site/space/site)
 #define COMSIG_GLOB_EXPEDITION_RUINS_RESOLVED "!expedition_ruins_resolved"

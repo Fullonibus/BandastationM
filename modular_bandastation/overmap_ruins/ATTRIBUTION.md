@@ -1,7 +1,7 @@
 # Источники руин овермапы
 
 Атрибуция космических и наземных руин `overmap_ruins`. Механики загрузки и размещения
-указаны в [space_overmap/ATTRIBUTION.md](../space_overmap/ATTRIBUTION.md) и
+указаны в [overmap/ATTRIBUTION.md](../overmap/ATTRIBUTION.md) и
 [expedition_planets/ATTRIBUTION.md](../expedition_planets/ATTRIBUTION.md). Карты лежат в
 `_maps/map_files/overmap_ruins/` (`space/` и `planet/`); пути в таблицах — от корня репозитория.
 
@@ -18,7 +18,7 @@
 | CeladonSS13/Shiptest, участники Celadon, Shiptest, Whitesands и TG | [4214796c7289b74779f10dd25df2d695c264aa8f](https://github.com/CeladonSS13/Shiptest/blob/4214796c7289b74779f10dd25df2d695c264aa8f/README.md) |
 | ParadiseSS13/Paradise, участники Paradise | [8e4ad940e497f64443c3fc635a09840a8fa7a1d2](https://github.com/ParadiseSS13/Paradise/blob/8e4ad940e497f64443c3fc635a09840a8fa7a1d2/README.md#licenses) |
 
-[Полный текст CC BY-SA 3.0](../space_overmap/LICENSE-ASSETS-CC-BY-SA-3.0.txt),
+[Полный текст CC BY-SA 3.0](../overmap/LICENSE-ASSETS-CC-BY-SA-3.0.txt),
 [официальная страница лицензии](https://creativecommons.org/licenses/by-sa/3.0/).
 Указание авторства не означает одобрения этой адаптации исходными проектами.
 

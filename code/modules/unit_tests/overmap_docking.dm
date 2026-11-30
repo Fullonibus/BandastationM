@@ -1,5 +1,5 @@
 /// Pause the real native preflight at a deterministic point; retain all movement and occupancy checks.
-/obj/docking_port/mobile/stationtrauma_space/unit_test_docking
+/obj/docking_port/mobile/overmap_ship/unit_test_docking
 	width = 2
 	height = 3
 	/// One-shot callback run inside the real native preflight, after its yield.
@@ -7,13 +7,13 @@
 	/// The ascent had already started when native cleanup first gained a chance to yield.
 	var/launched_before_cleanup = FALSE
 
-/obj/docking_port/mobile/stationtrauma_space/unit_test_docking/cleanup_runway(obj/docking_port/stationary/new_dock, list/old_turfs, list/new_turfs, list/areas_to_move, list/underlying_areas, list/moved_atoms, rotation, movement_direction, area/fallback_area, list/shuttle_depths)
-	var/datum/stationtrauma_overmap/space/navigation = get_navigation()
+/obj/docking_port/mobile/overmap_ship/unit_test_docking/cleanup_runway(obj/docking_port/stationary/new_dock, list/old_turfs, list/new_turfs, list/areas_to_move, list/underlying_areas, list/moved_atoms, rotation, movement_direction, area/fallback_area, list/shuttle_depths)
+	var/datum/overmap/navigation/space/navigation = get_navigation()
 	if(navigation?.planet_flight?.departing)
 		launched_before_cleanup = !!navigation.planet_ascent?.liftoff
 	return ..()
 
-/obj/docking_port/mobile/stationtrauma_space/unit_test_docking/preflight_check(list/old_turfs, list/new_turfs, list/areas_to_move, list/underlying_areas, rotation)
+/obj/docking_port/mobile/overmap_ship/unit_test_docking/preflight_check(list/old_turfs, list/new_turfs, list/areas_to_move, list/underlying_areas, rotation)
 	. = ..()
 	if(. || !preflight_action)
 		return
@@ -22,16 +22,16 @@
 	sleep(0)
 	action.Invoke()
 
-/obj/docking_port/mobile/stationtrauma_space/unit_test_docking/Destroy(force)
+/obj/docking_port/mobile/overmap_ship/unit_test_docking/Destroy(force)
 	preflight_action = null
 	return ..()
 
 /// A small real shuttle and two physical berths, without loading a map template.
-/area/space/stationtrauma_space_home/unit_test_docking
+/area/space/overmap_flight/unit_test_docking
 	area_flags_mapping = NONE
 
 /// Hull area of the fixture shuttle.
-/area/shuttle/stationtrauma_space/unit_test_docking
+/area/shuttle/overmap_ship/unit_test_docking
 	area_flags_mapping = NONE
 
 /// Shared fixture: a two-by-three shuttle with a real engine, a station bay and a docking site in reserved space.
@@ -40,19 +40,19 @@
 	/// Reserved space holding the fixture; released in Destroy().
 	var/datum/turf_reservation/space
 	/// The fixture shuttle.
-	var/obj/docking_port/mobile/stationtrauma_space/unit_test_docking/ship
+	var/obj/docking_port/mobile/overmap_ship/unit_test_docking/ship
 	/// Shared station bay the ship docks at.
-	var/obj/docking_port/stationary/stationtrauma_space_station/bay
+	var/obj/docking_port/stationary/overmap_berth/bay
 	/// Native evacuation home port on the same turf as the bay.
 	var/obj/docking_port/stationary/home
 	/// Overmap navigation of the fixture ship; its processing is stopped for determinism.
-	var/datum/stationtrauma_overmap/space/navigation
+	var/datum/overmap/navigation/space/navigation
 	/// Docking site backed by the bay.
-	var/datum/stationtrauma_overmap_site/space/site
+	var/datum/overmap/site/space/site
 	/// Flight-level exterior area covering the reservation.
-	var/area/space/stationtrauma_space_home/exterior
+	var/area/space/overmap_flight/exterior
 	/// Area of the fixture hull tiles.
-	var/area/shuttle/stationtrauma_space/hull_area
+	var/area/shuttle/overmap_ship/hull_area
 	/// Native stationary port ID counters, restored after the test.
 	var/list/stationary_ids
 	/// Native mobile port ID counters, restored after the test.
@@ -65,8 +65,8 @@
 	stationary_ids = SSshuttle.assoc_stationary.Copy()
 	mobile_ids = SSshuttle.assoc_mobile.Copy()
 	space = SSmapping.request_turf_block_reservation(18, 10)
-	exterior = new /area/space/stationtrauma_space_home/unit_test_docking
-	hull_area = new /area/shuttle/stationtrauma_space/unit_test_docking
+	exterior = new /area/space/overmap_flight/unit_test_docking
+	hull_area = new /area/shuttle/overmap_ship/unit_test_docking
 	allocated += exterior
 	allocated += hull_area
 	for(var/turf/tile as anything in space.reserved_turfs)
@@ -78,7 +78,7 @@
 		tile = tile.ChangeTurf(/turf/open/floor/plating)
 		tile.change_area(get_area(tile), hull_area)
 	anchor = locate(corner.x + 2, corner.y + 2, corner.z)
-	ship = allocate(/obj/docking_port/mobile/stationtrauma_space/unit_test_docking, anchor, list(hull_area))
+	ship = allocate(/obj/docking_port/mobile/overmap_ship/unit_test_docking, anchor, list(hull_area))
 	ship.register()
 	for(var/turf/tile as anything in ship.return_ordered_turfs(ship.x, ship.y, ship.z, ship.dir))
 		TEST_ASSERT_EQUAL(get_area(tile), hull_area, "Every fixture hull tile must belong to the shuttle area")
@@ -88,25 +88,25 @@
 	engine.engine_state = initial(engine.engine_state)
 	engine.connect_to_shuttle(TRUE, ship)
 	var/datum/overmap/ship/entity = allocate(/datum/overmap/ship, ship)
-	entity.navigation = allocate(/datum/stationtrauma_overmap/space, ship)
+	entity.navigation = allocate(/datum/overmap/navigation/space, ship)
 	navigation = entity.navigation
 	navigation.exterior = exterior
 	navigation.preparing = FALSE
 	var/turf/destination = locate(corner.x + 11, corner.y + 5, corner.z)
-	bay = allocate(/obj/docking_port/stationary/stationtrauma_space_station, destination)
+	bay = allocate(/obj/docking_port/stationary/overmap_berth, destination)
 	bay.width = ship.width
 	bay.height = ship.height
 	bay.setDir(EAST)
 	home = allocate(/obj/docking_port/stationary, destination)
-	site = allocate(/datum/stationtrauma_overmap_site/space)
+	site = allocate(/datum/overmap/site/space)
 	site.id = "unit_test_dock"
 	site.name = "Unit test bay"
 	site.physical_docking = TRUE
 	site.berth = bay
-	site.pos_x = navigation.motion.pos_x
-	site.pos_y = navigation.motion.pos_y
+	site.sector_x = navigation.motion.sector_x
+	site.sector_y = navigation.motion.sector_y
 	navigation.sites[site.id] = site
-	navigation.selected_destination = site.id
+	navigation.selected_site_id = site.id
 	navigation.prepared_site = site
 
 /datum/unit_test/overmap_docking/Destroy()
@@ -137,21 +137,21 @@
 	var/list/slots = list()
 
 /datum/unit_test/overmap_docking/ruin_pads/Destroy()
-	for(var/obj/docking_port/stationary/stationtrauma_space_station/standard/ruin_pad/slot as anything in slots)
+	for(var/obj/docking_port/stationary/overmap_berth/standard/ruin_pad/slot as anything in slots)
 		slot.clear_berth()
 	slots.Cut()
 	return ..()
 
 /datum/unit_test/overmap_docking/ruin_pads/Run()
 	var/turf/corner = space.bottom_left_turfs[1]
-	var/datum/stationtrauma_overmap_site/space/ruin = allocate(/datum/stationtrauma_overmap_site/space)
+	var/datum/overmap/site/space/ruin = allocate(/datum/overmap/site/space)
 	ruin.id = "unit_test_ruin"
 	ruin.name = "Unit test ruin"
-	ruin.pos_x = navigation.motion.pos_x
-	ruin.pos_y = navigation.motion.pos_y
+	ruin.sector_x = navigation.motion.sector_x
+	ruin.sector_y = navigation.motion.sector_y
 	navigation.sites[ruin.id] = ruin
 	for(var/index in 1 to 2)
-		var/datum/stationtrauma_overmap_site/space/pad = allocate(/datum/stationtrauma_overmap_site/space)
+		var/datum/overmap/site/space/pad = allocate(/datum/overmap/site/space)
 		pad.id = "[ruin.id]:pad[index]"
 		pad.name = ruin.name
 		pad.discovered = TRUE
@@ -160,24 +160,24 @@
 		LAZYADD(ruin.pads, pad)
 		navigation.sites[pad.id] = pad
 		// The fixture hull is tiny, so the pads shrink to fit the reservation while staying open space.
-		var/obj/docking_port/stationary/stationtrauma_space_station/standard/ruin_pad/slot = allocate(/obj/docking_port/stationary/stationtrauma_space_station/standard/ruin_pad, locate(corner.x + 2 + index * 4, corner.y + 1, corner.z))
+		var/obj/docking_port/stationary/overmap_berth/standard/ruin_pad/slot = allocate(/obj/docking_port/stationary/overmap_berth/standard/ruin_pad, locate(corner.x + 2 + index * 4, corner.y + 1, corner.z))
 		slot.width = 3
 		slot.height = 4
 		slots += slot
 		pad.berth = slot
-	var/datum/stationtrauma_overmap_site/space/taken = ruin.pads[1]
-	var/datum/stationtrauma_overmap_site/space/free = ruin.pads[2]
+	var/datum/overmap/site/space/taken = ruin.pads[1]
+	var/datum/overmap/site/space/free = ruin.pads[2]
 	// Another hull already holds the first pad.
 	var/datum/overmap/berth_reservation/taken_claim = taken.reserve_berth(src)
-	navigation.selected_destination = ruin.id
+	navigation.selected_site_id = ruin.id
 	navigation.prepared_site = ruin
 	TEST_ASSERT_EQUAL(navigation.selected_docking_site(), free, "The ruin must offer its free corner pad, not the taken one or the seam")
 	TEST_ASSERT(navigation.dock(instant = TRUE), "An S/M hull must moor at the ruin's free corner pad")
 	TEST_ASSERT_EQUAL(navigation.docked, free, "The hull must be docked at the pad it took")
-	var/obj/docking_port/stationary/stationtrauma_space_station/standard/ruin_pad/free_slot = free.berth
+	var/obj/docking_port/stationary/overmap_berth/standard/ruin_pad/free_slot = free.berth
 	TEST_ASSERT(free_slot.active_berth && ship.get_docked() == free_slot.active_berth, "The hull must physically stand on the pad")
 	TEST_ASSERT_NULL(ruin.berth_reservation, "Mooring at a pad must leave the ruin free for another hull")
-	var/obj/machinery/computer/stationtrauma_space_navigation/console = allocate(/obj/machinery/computer/stationtrauma_space_navigation, get_turf(ship))
+	var/obj/machinery/computer/overmap_navigation/console = allocate(/obj/machinery/computer/overmap_navigation, get_turf(ship))
 	console.vessel = ship
 	TEST_ASSERT_EQUAL(console.ui_data(null)["docked"], ruin.id, "The helm must read a pad mooring as docked at the ruin")
 	taken_claim.release(src)
@@ -225,7 +225,7 @@
 	return ..()
 
 /datum/unit_test/overmap_docking/lost_occupied_berth/Run()
-	var/datum/stationtrauma_overmap_sector/space/sector = allocate(__IMPLIED_TYPE__)
+	var/datum/overmap/sector/space/sector = allocate(__IMPLIED_TYPE__)
 	navigation.sites -= site.id
 	TEST_ASSERT(sector.register(ship.shuttle_id, navigation), "The test hull must enter its sector")
 	sector.sites[site.id] = site
@@ -289,7 +289,7 @@
 	var/deadline = world.time + 5 SECONDS
 	UNTIL(navigation.approach_started || finished || world.time >= deadline)
 	var/thrust = navigation.commanded_thrust()
-	var/obj/machinery/computer/stationtrauma_space_navigation/console = allocate(/obj/machinery/computer/stationtrauma_space_navigation, get_turf(ship))
+	var/obj/machinery/computer/overmap_navigation/console = allocate(/obj/machinery/computer/overmap_navigation, get_turf(ship))
 	console.vessel = ship
 	var/list/data = console.ui_data(null)
 	navigation.set_engines_running(FALSE)
@@ -319,7 +319,7 @@
 	var/departed = FALSE
 
 /datum/unit_test/overmap_docking/early_departure/Run()
-	var/datum/stationtrauma_overmap_sector/space/chart = allocate(/datum/stationtrauma_overmap_sector/space)
+	var/datum/overmap/sector/space/chart = allocate(/datum/overmap/sector/space)
 	navigation.sites.Cut()
 	chart.sites[site.id] = site
 	TEST_ASSERT(chart.register(ship.shuttle_id, navigation), "The departure must be integrated by the same sector that owns the departure berth.")
@@ -335,11 +335,11 @@
 	var/thrust = navigation.commanded_thrust()
 	var/locked = navigation.preparing && !navigation.sail()
 	var/moving_parallax = hull_area.parallax_movedir == ship.preferred_direction
-	var/departure_x = navigation.motion.pos_x
-	var/departure_y = navigation.motion.pos_y
+	var/departure_x = navigation.motion.sector_x
+	var/departure_y = navigation.motion.sector_y
 	var/duration = navigation.approach_duration
 	sleep(2 SECONDS)
-	var/opening_distance = navigation.motion.pos_x != departure_x || navigation.motion.pos_y != departure_y
+	var/opening_distance = navigation.motion.sector_x != departure_x || navigation.motion.sector_y != departure_y
 	if(planetary || !left_early)
 		navigation.set_engines_running(FALSE)
 	deadline = world.time + 25 SECONDS
@@ -381,16 +381,16 @@
 /datum/unit_test/overmap_docking/stop_after_departure_move/Run()
 	TEST_ASSERT(navigation.set_engines_running(TRUE), "The departure fixture needs its real engine")
 	TEST_ASSERT(navigation.dock(instant = TRUE), "The fixture must first be physically moored")
-	var/origin_x = navigation.motion.pos_x
-	var/origin_y = navigation.motion.pos_y
+	var/origin_x = navigation.motion.sector_x
+	var/origin_y = navigation.motion.sector_y
 	RegisterSignal(ship, COMSIG_ATOM_AFTER_SHUTTLE_MOVE, PROC_REF(stop_after_move))
 	TEST_ASSERT(!navigation.depart(), "A newer stop must cancel automatic flight after the committed native release")
 	TEST_ASSERT(interrupted, "The stop must run during real relocation")
 	TEST_ASSERT_EQUAL(ship.get_docked(), navigation.flight_berth, "The stop must retain the already committed physical departure")
 	TEST_ASSERT_NULL(navigation.docked, "The physically vacated berth must stay released")
 	TEST_ASSERT(!navigation.helm_engaged && !navigation.preparing && !navigation.approach_started, "Automatic flight must not relaunch a stopped hull")
-	TEST_ASSERT_EQUAL(navigation.motion.pos_x, origin_x, "The old departure must not move the stopped hull east or west")
-	TEST_ASSERT_EQUAL(navigation.motion.pos_y, origin_y, "The old departure must not move the stopped hull north or south")
+	TEST_ASSERT_EQUAL(navigation.motion.sector_x, origin_x, "The old departure must not move the stopped hull east or west")
+	TEST_ASSERT_EQUAL(navigation.motion.sector_y, origin_y, "The old departure must not move the stopped hull north or south")
 	TEST_ASSERT_EQUAL(hull_area.parallax_movedir, NONE, "The stopped hull must retain stationary parallax")
 
 /** Stop with the engines still lit, after relocation committed but before the old departure starts flight. */
@@ -413,7 +413,7 @@
 	var/old_maxz = world.maxz
 	TEST_ASSERT(!ship.check_dock(navigation.flight_berth, TRUE), "The abandoned flight footprint must actually block native return")
 	TEST_ASSERT_EQUAL(SSshuttle.emergency.canDock(home), SHUTTLE_SOMEONE_ELSE_DOCKED, "The emergency shuttle must not crush the expedition hull")
-	SSshuttle.emergency.clear_stationtrauma_bay(home)
+	SSshuttle.emergency.clear_overmap_bay(home)
 	var/deadline = world.time + 10 SECONDS
 	UNTIL((!navigation.relocating && !navigation.preparing) || world.time >= deadline)
 	TEST_ASSERT(!navigation.relocating && !navigation.preparing, "Service departure must finish within its bounded search")
@@ -423,10 +423,10 @@
 	TEST_ASSERT_EQUAL(world.maxz, old_maxz, "An available berth on the existing flight level must not allocate another z-level")
 	TEST_ASSERT_NULL(navigation.docked, "Service departure must release the virtual dock")
 	TEST_ASSERT_NULL(site.berth_reservation, "Service departure must release site ownership")
-	TEST_ASSERT_NULL(navigation.selected_destination, "Service departure must clear the old arrival order")
+	TEST_ASSERT_NULL(navigation.selected_site_id, "Service departure must clear the old arrival order")
 	TEST_ASSERT(!QDELETED(eva) && get_turf(eva) == old_flight_anchor && eva.health == old_health, "The stranded EVA occupant must remain alive and unmoved")
 	TEST_ASSERT(!QDELETED(blocker) && get_turf(blocker) == old_flight_anchor, "The item left outside must remain intact and unmoved")
-	SSshuttle.emergency.clear_stationtrauma_bay(home)
+	SSshuttle.emergency.clear_overmap_bay(home)
 	TEST_ASSERT_EQUAL(world.maxz, old_maxz, "Repeated evacuation attempts must not allocate new space")
 
 /// With every flight berth blocked, evacuation keeps the hull at the bay and moves nothing.
@@ -441,7 +441,7 @@
 		if(get_area(tile) == exterior)
 			var/obj/item/blocker = allocate(/obj/item, tile)
 			blockers[blocker] = tile
-	SSshuttle.emergency.clear_stationtrauma_bay(home)
+	SSshuttle.emergency.clear_overmap_bay(home)
 	var/deadline = world.time + 10 SECONDS
 	UNTIL((!navigation.relocating && !navigation.preparing) || world.time >= deadline)
 	TEST_ASSERT(!navigation.relocating && !navigation.preparing, "An exhausted search must release its preparation lock")
@@ -464,7 +464,7 @@
 	var/turf/original_position = get_turf(navigation.flight_berth)
 	allocate(/obj/item, original_position)
 	ship.preflight_action = CALLBACK(src, PROC_REF(block_service_departure))
-	SSshuttle.emergency.clear_stationtrauma_bay(home)
+	SSshuttle.emergency.clear_overmap_bay(home)
 	var/deadline = world.time + 10 SECONDS
 	UNTIL((!navigation.relocating && !navigation.preparing) || world.time >= deadline)
 	TEST_ASSERT(!navigation.relocating && !navigation.preparing, "A rejected service departure must release its preparation lock")
@@ -481,7 +481,7 @@
 	TEST_ASSERT(navigation.relocating && navigation.preparing, "The callback must run during the service departure")
 	rejected_position = get_turf(navigation.flight_berth)
 	late_blocker = allocate(/obj/item, rejected_position)
-	SSshuttle.emergency.clear_stationtrauma_bay(home)
+	SSshuttle.emergency.clear_overmap_bay(home)
 	TEST_ASSERT_EQUAL(home.get_docked(), ship, "Repeated evacuation cannot start a second relocation during preflight")
 
 /// A service departure must leave the ship able to visit a virtual site through a real map seam.
@@ -544,15 +544,15 @@
 	for(var/gate_z in list(flight_z, remote_z))
 		for(var/turf/tile as anything in block(locate(10, 1, gate_z), locate(11, world.maxy, gate_z)))
 			borrow_space(tile)
-	virtual_berth = allocate(/obj/docking_port/stationary/stationtrauma_space_site, locate(10, 32, remote_z))
-	var/datum/stationtrauma_overmap_site/space/virtual_site = allocate(/datum/stationtrauma_overmap_site/space)
+	virtual_berth = allocate(/obj/docking_port/stationary/overmap_site, locate(10, 32, remote_z))
+	var/datum/overmap/site/space/virtual_site = allocate(/datum/overmap/site/space)
 	virtual_site.id = "unit_test_virtual_dock"
 	virtual_site.name = "Unit test virtual site"
 	virtual_site.berth = virtual_berth
-	virtual_site.pos_x = navigation.motion.pos_x
-	virtual_site.pos_y = navigation.motion.pos_y
+	virtual_site.sector_x = navigation.motion.sector_x
+	virtual_site.sector_y = navigation.motion.sector_y
 	navigation.sites[virtual_site.id] = virtual_site
-	SSshuttle.emergency.clear_stationtrauma_bay(home)
+	SSshuttle.emergency.clear_overmap_bay(home)
 	var/deadline = world.time + 10 SECONDS
 	UNTIL((!navigation.relocating && !navigation.preparing) || world.time >= deadline)
 	TEST_ASSERT(!navigation.relocating && !navigation.preparing, "Service departure must complete")
@@ -569,7 +569,7 @@
 
 /datum/unit_test/overmap_docking/console_sessions/Run()
 	var/turf/console_turf = get_turf(ship)
-	var/obj/machinery/computer/stationtrauma_space_navigation/console = allocate(/obj/machinery/computer/stationtrauma_space_navigation, console_turf)
+	var/obj/machinery/computer/overmap_navigation/console = allocate(/obj/machinery/computer/overmap_navigation, console_turf)
 	console.vessel = ship
 	var/mob/living/carbon/human/consistent/pilot = allocate(/mob/living/carbon/human/consistent, get_step(console_turf, NORTH))
 	ADD_TRAIT(pilot, TRAIT_PRESERVE_UI_WITHOUT_CLIENT, TRAIT_SOURCE_UNIT_TESTS)
@@ -601,7 +601,7 @@
 	TEST_ASSERT_EQUAL(hull_area.parallax_movedir, ship.preferred_direction, "Ordinary movement must scroll the stars")
 	var/destination = "unit_test_jump"
 	var/revision = navigation.control_revision
-	var/datum/stationtrauma_overmap_sector/space/target = allocate(__IMPLIED_TYPE__)
+	var/datum/overmap/sector/space/target = allocate(__IMPLIED_TYPE__)
 	target.id = destination
 	navigation.jump_target = target
 	TEST_ASSERT(navigation.set_jump_phase(HYPERSPACE_WARMUP, destination, revision), "The drive must start warming up")
@@ -656,31 +656,31 @@
 	var/ground_tint = "#6c85a2"
 	marked_ground.color = ground_tint
 	site.landing = TRUE
-	var/datum/stationtrauma_overmap_site/space/planet/lava/planet = allocate(/datum/stationtrauma_overmap_site/space/planet/lava)
+	var/datum/overmap/site/space/planet/lava/planet = allocate(/datum/overmap/site/space/planet/lava)
 	site.pad_parent = planet
 	planet.id = "unit_test_planet"
 	// The planet itself must be off the flight level even though the rotated child pad uses the fixture bay.
 	planet_berth = new(run_loc_floor_top_right)
 	planet.berth = planet_berth
 	TEST_ASSERT(navigation.set_engines_running(TRUE), "The fixture needs main propulsion to land")
-	navigation.motion.pos_x = site.pos_x + 150
+	navigation.motion.sector_x = site.sector_x + 150
 	TEST_ASSERT(!navigation.can_dock(site, navigation.control_revision), "A planet must not be landed on before this ship has surveyed it")
 	var/datum/overmap/planet_survey/survey = ship.overmap_ship.get_planet_survey(planet, begin = TRUE)
 	// covered and mapped long enough ago; never zero, which reads as not covered
 	survey.covered_at = (world.time - 3 MINUTES) || -1
 	TEST_ASSERT(navigation.can_dock(site, navigation.control_revision), "A landing must be available on the helm ring")
-	navigation.motion.pos_x++
+	navigation.motion.sector_x++
 	TEST_ASSERT(!navigation.can_dock(site, navigation.control_revision), "A landing past the helm ring must be out of range")
-	navigation.motion.pos_x = site.pos_x
+	navigation.motion.sector_x = site.sector_x
 
 	// A generated planet supplies a clearing, then fits a separate native port for the ship.
-	var/obj/docking_port/stationary/stationtrauma_space_station/standard/planet_pad/clearing = allocate(/obj/docking_port/stationary/stationtrauma_space_station/standard/planet_pad, locate(corner.x + 9, corner.y + 2, corner.z))
+	var/obj/docking_port/stationary/overmap_berth/standard/planet_pad/clearing = allocate(/obj/docking_port/stationary/overmap_berth/standard/planet_pad, locate(corner.x + 9, corner.y + 2, corner.z))
 	clearing.width = 7
 	clearing.height = 7
 	site.berth = null
 	site.loading_map = TRUE
 	navigation.begin_approach(site, 2 MINUTES)
-	var/datum/stationtrauma_planet_flight/flight = navigation.planet_flight
+	var/datum/overmap/planet_flight/flight = navigation.planet_flight
 	TEST_ASSERT_NOTNULL(navigation.planet_hover, "The disk must already be visible when the map is still loading")
 	TEST_ASSERT(!flight.descent && !navigation.entry_heat(), "Atmospheric entry must wait for the terrain")
 	// the orbital zoom is planned once: it grows, then barely creeps on while the descent waits to take over
@@ -776,7 +776,7 @@
 /// Probes fly the server's ballistics and cover both faces; the planet is mapped only once built, and a landing waits for the pilot's pad.
 /datum/unit_test/overmap_docking/planet_survey/Run()
 	// thrown from the launcher at the bottom of the orbit at the middle of the face
-	var/list/centre = stationtrauma_survey_flight(0, 0, 0.5)
+	var/list/centre = overmap_survey_flight(0, 0, 0.5)
 	var/list/impact = centre[3]
 	TEST_ASSERT_NOTNULL(impact, "A probe aimed at the middle of the face must strike the planet")
 	TEST_ASSERT(impact[3] > 0, "A probe thrown at the front face must strike the front face")
@@ -785,19 +785,19 @@
 	var/list/path = centre[1]
 	var/list/midway = path[round(length(path) / 2)]
 	TEST_ASSERT(midway[1] > 0.1, "A probe's flight must bend along the orbit, to the right of a straight throw")
-	var/list/weak = stationtrauma_survey_flight(0, 0, 0)
-	var/list/strong = stationtrauma_survey_flight(0, 0, 1)
+	var/list/weak = overmap_survey_flight(0, 0, 0)
+	var/list/strong = overmap_survey_flight(0, 0, 1)
 	var/list/weak_impact = weak[3]
 	var/list/strong_impact = strong[3]
 	TEST_ASSERT(weak_impact && strong_impact && strong_impact[2] - weak_impact[2] > 0.1, "A weaker throw must fall short of the aim and a stronger one carry past it")
-	var/list/wide = stationtrauma_survey_flight(2.4, 2.4, 1)
+	var/list/wide = overmap_survey_flight(2.4, 2.4, 1)
 	TEST_ASSERT_NULL(wide[3], "A full-power probe thrown wide of the planet must miss")
 
-	var/datum/stationtrauma_overmap_site/space/planet/lava/planet = allocate(/datum/stationtrauma_overmap_site/space/planet/lava)
+	var/datum/overmap/site/space/planet/lava/planet = allocate(/datum/overmap/site/space/planet/lava)
 	planet.id = "unit_test_survey"
 	planet.berth = bay
-	planet.pos_x = navigation.motion.pos_x
-	planet.pos_y = navigation.motion.pos_y
+	planet.sector_x = navigation.motion.sector_x
+	planet.sector_y = navigation.motion.sector_y
 	navigation.sites[planet.id] = planet
 	TEST_ASSERT_EQUAL(navigation.survey_target(), planet, "A stopped ship beside a charted planet must be able to survey it")
 	var/datum/overmap/planet_survey/survey = ship.overmap_ship.get_planet_survey(planet, begin = TRUE)
@@ -838,7 +838,7 @@
 	qdel(spent)
 
 	planet.survey_map = list("pads" = list(list(0.1, 0.1, 0.2, 0.2, FALSE, TRUE)))
-	navigation.selected_destination = planet.id
+	navigation.selected_site_id = planet.id
 	TEST_ASSERT_NULL(navigation.selected_docking_site(), "A surveyed planet must wait for the pilot to choose a pad")
 	TEST_ASSERT(!navigation.choose_landing_pad(2), "A pad the planet does not have cannot be chosen")
 	TEST_ASSERT(navigation.choose_landing_pad(1), "The pilot must be able to choose a free pad")
@@ -847,7 +847,7 @@
 	TEST_ASSERT(length(pads) == 1 && pads[1]["chosen"], "The helm must show the chosen pad")
 	TEST_ASSERT_EQUAL(pads[1]["label"], "у входа в пещеры", "A pad beside a cave entrance must say so")
 	planet.berth = null
-	navigation.selected_destination = site.id
+	navigation.selected_site_id = site.id
 
 /// Both crews chart the same world independently and compete for the same physical pad.
 /datum/unit_test/overmap_docking/planet_survey_crews
@@ -860,13 +860,13 @@
 	survey.covered_at = (world.time - 3 MINUTES) || -1
 
 /datum/unit_test/overmap_docking/planet_survey_crews/Run()
-	var/datum/stationtrauma_overmap_site/space/planet/planet = allocate(/datum/stationtrauma_overmap_site/space/planet)
+	var/datum/overmap/site/space/planet/planet = allocate(/datum/overmap/site/space/planet)
 	planet.id = "shared_survey_planet"
 	planet.berth = bay
 	planet.survey_map = list("pads" = list(list(0, 0, 1, 1)))
 	ship_sector.sites[planet.id] = planet
-	navigation.selected_destination = planet.id
-	host_navigation.selected_destination = planet.id
+	navigation.selected_site_id = planet.id
+	host_navigation.selected_site_id = planet.id
 	var/datum/overmap/planet_survey/first = ship.overmap_ship.get_planet_survey(planet, begin = TRUE)
 	complete_survey(first, 1)
 	TEST_ASSERT(navigation.choose_landing_pad(1), "A crew with a completed map can select its pad")
@@ -887,8 +887,8 @@
 	area_flags_mapping = NONE
 
 /datum/unit_test/expedition_ruin_contract
-	var/datum/stationtrauma_overmap_sector/space/local_sector
-	var/datum/stationtrauma_overmap_sector/space/foreign_sector
+	var/datum/overmap/sector/space/local_sector
+	var/datum/overmap/sector/space/foreign_sector
 	var/datum/expedition_contract_board/board
 	var/turf/ruin_floor
 	var/area/original_area
@@ -905,7 +905,7 @@
 		qdel(port, force = TRUE)
 	return ..()
 
-/datum/unit_test/expedition_ruin_contract/proc/publish_main(datum/stationtrauma_overmap_site/space/planet/planet)
+/datum/unit_test/expedition_ruin_contract/proc/publish_main(datum/overmap/site/space/planet/planet)
 	RETURN_TYPE(/datum/expedition_contract)
 	var/datum/expedition_contract/survey/main = allocate(/datum/expedition_contract/survey)
 	main.setup(board.customers[1], planet)
@@ -916,24 +916,24 @@
 		allocated += main.side_order
 	return main
 
-/datum/unit_test/expedition_ruin_contract/proc/load_ruin(datum/stationtrauma_overmap_site/space/ruin/site)
+/datum/unit_test/expedition_ruin_contract/proc/load_ruin(datum/overmap/site/space/ruin/site)
 	site.berth = port
 	site.territory = new /datum/overmap/site_territory(ruin_floor.z, list(ruin_floor.x, ruin_floor.y, ruin_floor.z, ruin_floor.x, ruin_floor.y, ruin_floor.z))
 	return TRUE
 
-/datum/unit_test/expedition_ruin_contract/proc/chart_ruin(datum/stationtrauma_overmap_sector/space/sector, id, distance)
-	RETURN_TYPE(/datum/stationtrauma_overmap_site/space/ruin)
-	var/datum/stationtrauma_overmap_site/space/ruin/site = new
+/datum/unit_test/expedition_ruin_contract/proc/chart_ruin(datum/overmap/sector/space/sector, id, distance)
+	RETURN_TYPE(/datum/overmap/site/space/ruin)
+	var/datum/overmap/site/space/ruin/site = new
 	site.id = id
-	site.pos_x = distance
-	site.pos_y = 0
+	site.sector_x = distance
+	site.sector_y = 0
 	site.map_loader = CALLBACK(src, PROC_REF(load_ruin), site)
 	sector.sites[id] = site
 	return site
 
 /datum/unit_test/expedition_ruin_contract/Run()
-	local_sector = allocate(/datum/stationtrauma_overmap_sector/space)
-	foreign_sector = allocate(/datum/stationtrauma_overmap_sector/space)
+	local_sector = allocate(/datum/overmap/sector/space)
+	foreign_sector = allocate(/datum/overmap/sector/space)
 	local_sector.id = "ruin_contract_sector"
 	foreign_sector.id = "ruin_contract_neighbor"
 	TEST_ASSERT(SSovermap.register_sector(local_sector) && SSovermap.register_sector(foreign_sector), "Both charts must be registered")
@@ -945,12 +945,12 @@
 	ruin_floor.change_area(original_area, ruin_area)
 	port = allocate(/obj/docking_port/stationary, ruin_floor)
 	var/obj/item/disk/data/find = allocate(/obj/item/disk/data, ruin_floor)
-	var/datum/stationtrauma_overmap_site/space/planet/planet = new
+	var/datum/overmap/site/space/planet/planet = new
 	planet.id = "contract_planet"
-	planet.pos_x = 0
-	planet.pos_y = 0
+	planet.sector_x = 0
+	planet.sector_y = 0
 	local_sector.sites[planet.id] = planet
-	var/datum/stationtrauma_overmap_site/space/ruin/foreign = chart_ruin(foreign_sector, "same-id", 1)
+	var/datum/overmap/site/space/ruin/foreign = chart_ruin(foreign_sector, "same-id", 1)
 	planet.generator = allocate(/datum/map_generator/expedition_barren, 332)
 	var/datum/expedition_contract/main = publish_main(planet)
 	TEST_ASSERT_NULL(main.side_order, "Foreign ruins must not justify publishing a side order for an ungenerated planet")
@@ -961,11 +961,11 @@
 	main = publish_main(planet)
 	TEST_ASSERT(!main.side_order && board.serial == 0, "A loaded planet with no local ruin must not consume a side order ID")
 	chart_ruin(local_sector, "further", 30)
-	var/datum/stationtrauma_overmap_site/space/ruin/near = chart_ruin(local_sector, foreign.id, 10)
+	var/datum/overmap/site/space/ruin/near = chart_ruin(local_sector, foreign.id, 10)
 	main = publish_main(planet)
 	var/datum/expedition_contract/side/side = main.side_order
 	TEST_ASSERT_NOTNULL(side, "The board must publish the local alternative")
-	TEST_ASSERT(side.target_id == near.id && side.target_x == near.pos_x, "Pick the closest eligible local ruin despite a closer foreign ruin")
+	TEST_ASSERT(side.target_id == near.id && side.target_x == near.sector_x, "Pick the closest eligible local ruin despite a closer foreign ruin")
 	var/mob/living/carbon/human/operator = allocate(/mob/living/carbon/human/consistent)
 	TEST_ASSERT(main.accept(operator), "The side order is activated with the main order")
 	foreign.load_map()

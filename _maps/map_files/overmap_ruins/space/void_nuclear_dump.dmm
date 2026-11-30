@@ -93,7 +93,7 @@
 /area/ruin/space/has_grav/expedition_content/exp_void_nuclear_dump/ruin/space/has_grav/powered)
 "gk" = (
 /obj/effect/decal/cleanable/greenglow,
-/obj/structure/girder/stationtrauma_icarus_core,
+/obj/structure/girder/expedition_icarus_core,
 /turf/open/floor/engine/plasma,
 /area/ruin/space/has_grav/expedition_content/exp_void_nuclear_dump/ruin/space/has_grav/powered)
 "gl" = (
@@ -101,7 +101,7 @@
 /turf/open/floor/vault,
 /area/ruin/space/has_grav/expedition_content/exp_void_nuclear_dump/ruin/space/has_grav/powered)
 "gR" = (
-/obj/structure/girder/stationtrauma_icarus_core,
+/obj/structure/girder/expedition_icarus_core,
 /turf/open/floor/engine/plasma,
 /area/ruin/space/has_grav/expedition_content/exp_void_nuclear_dump/ruin/space/has_grav/powered)
 "hW" = (
@@ -191,7 +191,7 @@
 /turf/open/floor/vault,
 /area/ruin/space/has_grav/expedition_content/exp_void_nuclear_dump/ruin/space/has_grav/powered)
 "nw" = (
-/obj/structure/girder/stationtrauma_icarus_core,
+/obj/structure/girder/expedition_icarus_core,
 /turf/open/floor/vault,
 /area/ruin/space/has_grav/expedition_content/exp_void_nuclear_dump/ruin/space/has_grav/powered)
 "ny" = (
@@ -237,7 +237,7 @@
 /area/ruin/space/has_grav/expedition_content/exp_void_nuclear_dump/ruin/space/has_grav/powered)
 "pz" = (
 /obj/effect/spawner/structure/window/reinforced/plasma,
-/obj/structure/girder/stationtrauma_icarus_core,
+/obj/structure/girder/expedition_icarus_core,
 /turf/open/floor/plating,
 /area/ruin/space/has_grav/expedition_content/exp_void_nuclear_dump/ruin/space/has_grav/powered)
 "pQ" = (
@@ -249,17 +249,17 @@
 /area/ruin/space/has_grav/expedition_content/exp_void_nuclear_dump/space/nearstation)
 "pR" = (
 /obj/effect/decal/cleanable/cobweb,
-/obj/structure/girder/stationtrauma_icarus_core,
+/obj/structure/girder/expedition_icarus_core,
 /turf/open/floor/iron,
 /area/ruin/space/has_grav/expedition_content/exp_void_nuclear_dump/ruin/space/has_grav/powered)
 "qx" = (
-/obj/structure/girder/stationtrauma_icarus_core,
+/obj/structure/girder/expedition_icarus_core,
 /turf/open/misc/asteroid/airless{
 	initial_gas_mix = "TEMP=2.7"
 	},
 /area/ruin/space/has_grav/expedition_content/exp_void_nuclear_dump/ruin/unpowered)
 "qG" = (
-/obj/structure/girder/stationtrauma_icarus_core,
+/obj/structure/girder/expedition_icarus_core,
 /obj/effect/decal/cleanable/greenglow,
 /turf/open/floor/plating/airless{
 	initial_gas_mix = "TEMP=2.7"
@@ -318,7 +318,7 @@
 /obj/effect/turf_decal/tile/neutral{
 	dir = 4
 	},
-/obj/structure/girder/stationtrauma_icarus_core,
+/obj/structure/girder/expedition_icarus_core,
 /obj/effect/turf_decal/tile/neutral{
 	color = "#B20000";
 	pixel_x = 32
@@ -327,7 +327,7 @@
 /turf/open/floor/iron,
 /area/ruin/space/has_grav/expedition_content/exp_void_nuclear_dump/ruin/space/has_grav/powered)
 "tF" = (
-/obj/structure/girder/stationtrauma_icarus_core,
+/obj/structure/girder/expedition_icarus_core,
 /obj/effect/decal/cleanable/greenglow,
 /turf/open/floor/mineral/plastitanium,
 /area/ruin/space/has_grav/expedition_content/exp_void_nuclear_dump/ruin/space/has_grav/powered)
@@ -340,7 +340,7 @@
 /area/ruin/space/has_grav/expedition_content/exp_void_nuclear_dump/ruin/space/has_grav/powered)
 "uc" = (
 /obj/effect/decal/cleanable/greenglow,
-/obj/structure/girder/stationtrauma_icarus_core,
+/obj/structure/girder/expedition_icarus_core,
 /turf/open/floor/mineral/plastitanium,
 /area/ruin/space/has_grav/expedition_content/exp_void_nuclear_dump/ruin/space/has_grav/powered)
 "um" = (
@@ -350,7 +350,7 @@
 /area/ruin/space/has_grav/expedition_content/exp_void_nuclear_dump/ruin/space/has_grav/powered)
 "uQ" = (
 /obj/effect/decal/cleanable/cobweb/cobweb2,
-/obj/structure/girder/stationtrauma_icarus_core,
+/obj/structure/girder/expedition_icarus_core,
 /obj/effect/decal/cleanable/greenglow,
 /turf/open/floor/mineral/plastitanium,
 /area/ruin/space/has_grav/expedition_content/exp_void_nuclear_dump/ruin/space/has_grav/powered)
@@ -573,7 +573,7 @@
 /obj/machinery/light{
 	dir = 8
 	},
-/obj/structure/girder/stationtrauma_icarus_core,
+/obj/structure/girder/expedition_icarus_core,
 /turf/open/floor/iron,
 /area/ruin/space/has_grav/expedition_content/exp_void_nuclear_dump/ruin/space/has_grav/powered)
 "Ka" = (

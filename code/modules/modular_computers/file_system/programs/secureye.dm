@@ -139,7 +139,7 @@
 	switch(action)
 		if("switch_camera")
 			var/obj/machinery/camera/selected_camera = locate(params["camera"]) in SScameras.cameras
-			if(selected_camera && !stationtrauma_comms_in_range(computer, selected_camera))
+			if(selected_camera && !overmap_comms_in_range(computer, selected_camera))
 				return FALSE
 			var/obj/machinery/camera/active_camera = camera_ref?.resolve()
 			if(!spying && active_camera)
@@ -170,7 +170,7 @@
 
 /datum/computer_file/program/secureye/proc/on_track_target(datum/trackable/source, mob/living/target)
 	SIGNAL_HANDLER
-	if(!stationtrauma_comms_in_range(computer, target))
+	if(!overmap_comms_in_range(computer, target))
 		return
 	var/target_turf = get_turf(target)
 	var/datum/camerachunk/target_camerachunk = SScameras.get_turf_camera_chunk(target_turf)
@@ -224,13 +224,13 @@
 /datum/computer_file/program/secureye/process_tick(seconds_per_tick)
 	. = ..()
 	var/obj/machinery/camera/active_camera = camera_ref?.resolve()
-	if(active_camera && !stationtrauma_comms_in_range(computer, active_camera))
+	if(active_camera && !overmap_comms_in_range(computer, active_camera))
 		on_camera_disabled(active_camera)
 
 /datum/computer_file/program/secureye/proc/update_active_camera_screen()
 	var/obj/machinery/camera/active_camera = camera_ref?.resolve()
 	// Show static if can't use the camera
-	if(!active_camera?.can_use() || !stationtrauma_comms_in_range(computer, active_camera))
+	if(!active_camera?.can_use() || !overmap_comms_in_range(computer, active_camera))
 		cam_screen.show_camera_static()
 		return
 

@@ -5,12 +5,12 @@
 	anchored = FALSE
 
 /obj/machinery/nuclearbomb/syndicate/shershen/ui_status(mob/user, datum/ui_state/state)
-	if(istype(loc, /obj/structure/closet/stationtrauma_drop_pod/nukeops))
+	if(istype(loc, /obj/structure/closet/overmap_drop_pod/nukeops))
 		return UI_CLOSE
 	return ..()
 
 /obj/machinery/nuclearbomb/syndicate/shershen/ui_act(action, list/params, datum/tgui/ui, datum/ui_state/state)
-	if(istype(loc, /obj/structure/closet/stationtrauma_drop_pod/nukeops))
+	if(istype(loc, /obj/structure/closet/overmap_drop_pod/nukeops))
 		return FALSE
 	return ..()
 

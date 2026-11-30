@@ -4,33 +4,33 @@
  * Layout: CC BY-SA 3.0. Rooms are kept; Shiptest machinery, items and inhabitants use local TG types.
  */
 /** Mapped ship area: Venture. */
-/area/shuttle/stationtrauma_space/venture
+/area/shuttle/overmap_ship/venture
 	name = "Venture"
 
 /** Mapped ship area: Venture: рубка. */
-/area/shuttle/stationtrauma_space/venture/bridge
+/area/shuttle/overmap_ship/venture/bridge
 	name = "Venture: рубка"
 
 /** Mapped ship area: Venture: левый грузовой отсек. */
-/area/shuttle/stationtrauma_space/venture/cargo/port
+/area/shuttle/overmap_ship/venture/cargo/port
 	name = "Venture: левый грузовой отсек"
 
 /** Mapped ship area: Venture: правый грузовой отсек. */
-/area/shuttle/stationtrauma_space/venture/cargo/starboard
+/area/shuttle/overmap_ship/venture/cargo/starboard
 	name = "Venture: правый грузовой отсек"
 
 /** Mapped ship area: Venture: каюты. */
-/area/shuttle/stationtrauma_space/venture/crew/dorm
+/area/shuttle/overmap_ship/venture/crew/dorm
 	name = "Venture: каюты"
 
 /** Mapped ship area: Venture: инженерный отсек. */
-/area/shuttle/stationtrauma_space/venture/engineering
+/area/shuttle/overmap_ship/venture/engineering
 	name = "Venture: инженерный отсек"
 
 /** Transponder preset venture; identity remains on the removable board. */
-/obj/item/circuitboard/computer/stationtrauma_transponder/nt/venture
+/obj/item/circuitboard/computer/overmap_transponder/nt/venture
 	callsign = "Venture"
 
 /** Transponder preset venture; identity remains on the removable board. */
-/obj/machinery/computer/stationtrauma_transponder/venture
-	circuit = /obj/item/circuitboard/computer/stationtrauma_transponder/nt/venture
+/obj/machinery/computer/overmap_transponder/venture
+	circuit = /obj/item/circuitboard/computer/overmap_transponder/nt/venture

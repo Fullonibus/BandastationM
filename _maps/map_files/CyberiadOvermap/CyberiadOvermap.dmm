@@ -2646,7 +2646,7 @@
 /turf/open/space/openspace,
 /area/space)
 "aFP" = (
-/obj/docking_port/stationary/stationtrauma_space_site/nukeops_eva{
+/obj/docking_port/stationary/overmap_site/nukeops_eva{
 	dir = 1;
 	dheight = 10;
 	dwidth = 9;
@@ -11470,7 +11470,7 @@
 /obj/effect/turf_decal/tile/blue/half/contrasted{
 	dir = 1
 	},
-/obj/machinery/computer/stationtrauma_station_traffic,
+/obj/machinery/computer/overmap_station_traffic,
 /turf/open/floor/iron,
 /area/station/command/bridge_low)
 "cIJ" = (
@@ -18839,7 +18839,7 @@
 /turf/open/space/openspace,
 /area/space/nearstation)
 "euS" = (
-/obj/machinery/door/airlock/stationtrauma_docking/wall,
+/obj/machinery/door/airlock/overmap_docking/wall,
 /turf/open/floor/plating,
 /area/station/cargo/storage/ghetto)
 "euV" = (
@@ -42279,7 +42279,7 @@
 /obj/effect/turf_decal/tile/blue/anticorner/contrasted{
 	dir = 4
 	},
-/obj/machinery/computer/stationtrauma_space_navigation{
+/obj/machinery/computer/overmap_navigation{
 	use_power = 1
 	},
 /turf/open/floor/iron,
@@ -46321,7 +46321,7 @@
 "kKr" = (
 /obj/machinery/atmospherics/pipe/smart/manifold4w/scrubbers/hidden/layer2,
 /obj/machinery/atmospherics/pipe/smart/manifold4w/supply/hidden/layer4,
-/obj/machinery/computer/stationtrauma_dock_controller/medium{
+/obj/machinery/computer/overmap_dock_controller/medium{
 	dock_name = "Кибериада прибытие М 2";
 	site_id = "cyberiadm2";
 	dir = 1;
@@ -49710,7 +49710,7 @@
 /turf/open/floor/iron/cafeteria,
 /area/station/service/kitchen)
 "lyb" = (
-/obj/machinery/computer/stationtrauma_dispatch{
+/obj/machinery/computer/overmap_dispatch{
 	site_id = "cyberiad";
 	dir = 4
 	},
@@ -53107,7 +53107,7 @@
 /turf/open/floor/iron/white,
 /area/station/medical/psychology)
 "mot" = (
-/obj/machinery/computer/stationtrauma_dock_controller{
+/obj/machinery/computer/overmap_dock_controller{
 	dir = 8;
 	dock_name = "Кибериада: грузовой причал S  #2";
 	site_id = "cyberiad_cargo_s_dock_2";
@@ -60818,7 +60818,7 @@
 /turf/open/floor/plating,
 /area/station/maintenance/fore)
 "odO" = (
-/obj/machinery/door/airlock/stationtrauma_docking/wall{
+/obj/machinery/door/airlock/overmap_docking/wall{
 	dir = 4
 	},
 /turf/open/floor/plating,
@@ -63307,7 +63307,7 @@
 /turf/open/floor/iron/dark,
 /area/station/security/brig)
 "oIu" = (
-/obj/machinery/door/airlock/stationtrauma_docking/wall{
+/obj/machinery/door/airlock/overmap_docking/wall{
 	dir = 8
 	},
 /turf/open/floor/plating,
@@ -64699,7 +64699,7 @@
 /turf/open/floor/iron/dark,
 /area/station/security/lockers)
 "oZU" = (
-/obj/machinery/computer/stationtrauma_dock_controller{
+/obj/machinery/computer/overmap_dock_controller{
 	dir = 4;
 	dock_name = "Кибериада: грузовой причал S #1";
 	site_id = "cyberiad_cargo_s_dock_1";
@@ -69569,7 +69569,7 @@
 "qgZ" = (
 /obj/machinery/atmospherics/pipe/smart/manifold4w/scrubbers/hidden/layer2,
 /obj/machinery/atmospherics/pipe/smart/manifold4w/supply/hidden/layer4,
-/obj/machinery/computer/stationtrauma_dock_controller/medium{
+/obj/machinery/computer/overmap_dock_controller/medium{
 	dock_name = "Кибериада прибытие М 1";
 	site_id = "cyberiad";
 	name = "контроллер причала M 1"
@@ -70179,7 +70179,7 @@
 "qoG" = (
 /obj/machinery/atmospherics/pipe/smart/manifold4w/scrubbers/hidden/layer2,
 /obj/machinery/atmospherics/pipe/smart/manifold4w/supply/hidden/layer4,
-/obj/machinery/computer/stationtrauma_space_navigation{
+/obj/machinery/computer/overmap_navigation{
 	use_power = 1;
 	dir = 8
 	},
@@ -76642,7 +76642,7 @@
 /obj/effect/turf_decal/tile/blue/anticorner/contrasted{
 	dir = 1
 	},
-/obj/machinery/computer/stationtrauma_space_navigation{
+/obj/machinery/computer/overmap_navigation{
 	use_power = 1
 	},
 /turf/open/floor/iron,
@@ -86039,7 +86039,7 @@
 /turf/open/floor/plating,
 /area/station/maintenance/starboard/fore)
 "tYC" = (
-/obj/machinery/computer/stationtrauma_dispatch{
+/obj/machinery/computer/overmap_dispatch{
 	site_id = "cyberiad";
 	dir = 4
 	},
@@ -86809,7 +86809,7 @@
 /turf/open/floor/plating,
 /area/station/maintenance/ghetto/aft)
 "uhI" = (
-/obj/machinery/door/airlock/stationtrauma_docking/wall{
+/obj/machinery/door/airlock/overmap_docking/wall{
 	dir = 1
 	},
 /turf/open/floor/plating,
@@ -97511,7 +97511,7 @@
 /obj/effect/turf_decal/tile/blue/half/contrasted{
 	dir = 1
 	},
-/obj/machinery/computer/stationtrauma_space_navigation{
+/obj/machinery/computer/overmap_navigation{
 	use_power = 1
 	},
 /turf/open/floor/iron,
@@ -103843,7 +103843,7 @@
 /turf/open/floor/iron/white,
 /area/station/science/robotics/lab)
 "ymh" = (
-/obj/machinery/computer/stationtrauma_station_radar,
+/obj/machinery/computer/overmap_station_radar,
 /turf/open/floor/iron,
 /area/station/command/bridge)
 

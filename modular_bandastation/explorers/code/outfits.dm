@@ -15,8 +15,8 @@
 	r_pocket = /obj/item/flashlight
 	implants = list(/obj/item/implant/resonance)
 	backpack_contents = list(
-		/obj/item/stationtrauma_distress_beacon = 1,
-		/obj/item/storage/box/stationtrauma_research = 1,
+		/obj/item/overmap_distress_beacon = 1,
+		/obj/item/storage/box/expedition_research = 1,
 	)
 
 /datum/outfit/job/explorer/leader
@@ -48,7 +48,7 @@
 	pda_slot = ITEM_SLOT_LPOCKET
 	box = /obj/item/storage/box/survival/medical
 	backpack_contents = list(
-		/obj/item/stationtrauma_distress_beacon = 1,
+		/obj/item/overmap_distress_beacon = 1,
 		/obj/item/storage/medkit/regular = 1,
 		/obj/item/emergency_bed = 1,
 		/obj/item/gps/expedition = 1,
@@ -67,7 +67,7 @@
 	box = /obj/item/storage/box/survival/engineer
 	skillchips = list(/obj/item/skillchip/job/engineer)
 	backpack_contents = list(
-		/obj/item/stationtrauma_distress_beacon = 1,
+		/obj/item/overmap_distress_beacon = 1,
 		/obj/item/stack/sheet/iron/fifty = 1,
 		/obj/item/gps/expedition = 1,
 	)

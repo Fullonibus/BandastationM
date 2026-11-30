@@ -10,7 +10,7 @@
 	/// Authored outside areas of a marked template, in west, south, east, north order.
 	var/list/surface_open_areas
 
-/datum/stationtrauma_overmap_site/space/planet
+/datum/overmap/site/space/planet
 	/// Surface biome key used to select compatible ruin templates.
 	var/ruin_biome = "barren"
 	/// Templates reserved in the surface plan, including ruins awaiting their chunk.
@@ -18,13 +18,13 @@
 	/// Native rectangles of successfully loaded ruin templates on this particular planet.
 	var/list/loaded_ruin_bounds
 
-/datum/stationtrauma_overmap_site/space/planet/frozen
+/datum/overmap/site/space/planet/frozen
 	ruin_biome = "frozen"
 
-/datum/stationtrauma_overmap_site/space/planet/arid
+/datum/overmap/site/space/planet/arid
 	ruin_biome = "arid"
 
-/datum/stationtrauma_overmap_site/space/planet/lush
+/datum/overmap/site/space/planet/lush
 	ruin_biome = "lush"
 
 /datum/map_generator/expedition_barren
@@ -45,7 +45,7 @@
  *
  * Each template appears on one planet per round, so planets surveyed later may get fewer ruins, or none, once their biome's pool runs dry.
  */
-/datum/stationtrauma_overmap_site/space/planet/proc/prepare_ruins(datum/map_generator/expedition_barren/generator)
+/datum/overmap/site/space/planet/proc/prepare_ruins(datum/map_generator/expedition_barren/generator)
 	var/list/biomes = list(ruin_biome)
 	// Bombarded planets also carry the ruins of a radioactive wasteland.
 	if(generator.craters)
@@ -188,7 +188,7 @@
 
 
 /// Plans the reserved ruins on the surface being decorated and retains their IDs. A ruin that fails to load fails the surface.
-/datum/stationtrauma_overmap_site/space/planet/proc/plan_ruins(list/placements, area/surface)
+/datum/overmap/site/space/planet/proc/plan_ruins(list/placements, area/surface)
 	for(var/list/placement as anything in placements)
 		var/datum/map_template/ruin/expedition/template = placement[1]
 		var/x = placement[2]
@@ -202,12 +202,12 @@
  *
  * Placeholder ground and rock inside a ruin take the planet's own types, as they do in surface features.
  */
-/datum/stationtrauma_overmap_site/space/planet/proc/load_ruin(datum/map_template/ruin/expedition/template, turf/bottom, area/surface, datum/map_generator/expedition_barren/builder)
+/datum/overmap/site/space/planet/proc/load_ruin(datum/map_template/ruin/expedition/template, turf/bottom, area/surface, datum/map_generator/expedition_barren/builder)
 	if(!template.load(bottom))
 		return FALSE
 	var/list/covered = template.get_affected_turfs(bottom)
 	builder.adapt_template_turfs(covered, surface)
 	LAZYADD(loaded_ruin_bounds, list(list(bottom.x, bottom.y, bottom.z, bottom.x + template.width - 1, bottom.y + template.height - 1, bottom.z)))
-	stationtrauma_fuel_cache(covered, ST_FUEL_CACHE_PLANET_CHANCE)
+	expedition_fuel_cache(covered, OVERMAP_FUEL_CACHE_PLANET_CHANCE)
 	new /obj/effect/landmark/ruin(locate(bottom.x + round(template.width / 2), bottom.y + round(template.height / 2), bottom.z), template)
 	return TRUE

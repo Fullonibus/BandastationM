@@ -36,7 +36,7 @@
 		},
 		{
 			"path": "_maps/map_files/overmap_ruins/space/icarus.dmm",
-			"sha256": "f81b45476e2e6fef7ec4013cacbe7080cd0bdc945c2414d77c8c9ce7563b52f5",
+			"sha256": "3bc62722eb869531e6f0e759dad21f065e086646945650327a961720256e976e",
 			"license": "CC-BY-SA-3.0",
 			"authors": ["SierraBay and Baystation contributors"],
 			"source": {
@@ -120,7 +120,7 @@
 		},
 		{
 			"path": "_maps/map_files/overmap_ruins/space/scav_mining.dmm",
-			"sha256": "6bc09ec7e03dcdb72735c2403cc0f63d8f2d946a03ba3cc565207b4ada49d914",
+			"sha256": "32425d7e2223f71cfd2fee621098ed03aba3ca92f34183d18b9108365f2d61ee",
 			"license": "CC-BY-SA-3.0",
 			"authors": ["Voidcrew-LRP, Shiptest, Whitesands and TG contributors"],
 			"source": {
@@ -168,7 +168,7 @@
 		},
 		{
 			"path": "_maps/map_files/overmap_ruins/space/void_nuclear_dump.dmm",
-			"sha256": "33a93f0e2aae977925fa1dee5ccc8dbbbfc34094becf0b69a8ce88891de20525",
+			"sha256": "6590e2280833995a083239d6ddb36a7d99f9a974647a9b6b43e8b10a853231e5",
 			"license": "CC-BY-SA-3.0",
 			"authors": ["Voidcrew-LRP, Shiptest, Whitesands and TG contributors"],
 			"source": {
@@ -264,7 +264,7 @@
 		},
 		{
 			"path": "_maps/map_files/overmap_ruins/planet/sierra_deserted_lab.dmm",
-			"sha256": "8cce8a828a464c5ee92464c2d3c7de8fbe540f3961294988fbe6575c7ea3c9fa",
+			"sha256": "c3d1de88f7d9ef8cbf34a31db2977224d35968abd418f9dbd288b8aa0514a619",
 			"license": "CC-BY-SA-3.0",
 			"authors": ["SierraBay and Baystation contributors"],
 			"source": {
@@ -312,7 +312,7 @@
 		},
 		{
 			"path": "_maps/map_files/overmap_ruins/planet/sierra_excavation_site.dmm",
-			"sha256": "9e11bc3292a3ff0041cb15d509cd315432291bfae928cd9b33abd52bbbd9f9c5",
+			"sha256": "04d1a34b6a4cc8093b2144596ac62d9121343893ca0ac8a8741ee12d6723a9e9",
 			"license": "CC-BY-SA-3.0",
 			"authors": ["SierraBay and Baystation contributors"],
 			"source": {
@@ -328,7 +328,7 @@
 		},
 		{
 			"path": "_maps/map_files/overmap_ruins/planet/sierra_hut.dmm",
-			"sha256": "eedf4d1e0e76e6c6151e8c2e0f2bb32575b353d22cfe9d139fa83c0855c118f9",
+			"sha256": "09e34f6b40b06faaa4bed0d4e6df850dcdc48947d7f6c9f33cf513c0a9a65b42",
 			"license": "CC-BY-SA-3.0",
 			"authors": ["SierraBay and Baystation contributors"],
 			"source": {
@@ -376,7 +376,7 @@
 		},
 		{
 			"path": "_maps/map_files/overmap_ruins/planet/sierra_monoliths.dmm",
-			"sha256": "a7857eca497a371630d635474318ae56411a68e13eb245f2ecff7c92afec116c",
+			"sha256": "05336910d6789731d9bb0b2c229aaa0039268ce9de5244c2b018643284198aba",
 			"license": "CC-BY-SA-3.0",
 			"authors": ["SierraBay and Baystation contributors"],
 			"source": {
@@ -456,7 +456,7 @@
 		},
 		{
 			"path": "_maps/map_files/overmap_ruins/planet/sierra_oldlab2.dmm",
-			"sha256": "84a65a0d6f6a356cf1985f1fd2ec2a5c4fff05eab61031829ea832644a6a52a2",
+			"sha256": "8f5be7917a94f16af1e01031ff7d5db47e90a18751937e6703fd22b8d27da5ed",
 			"license": "CC-BY-SA-3.0",
 			"authors": ["SierraBay and Baystation contributors"],
 			"source": {
@@ -488,7 +488,7 @@
 		},
 		{
 			"path": "_maps/map_files/overmap_ruins/planet/sierra_radshrine.dmm",
-			"sha256": "079c86ce7b32d598412625cdb3f679771da55166b57224d6157ff54966a14211",
+			"sha256": "45f2a88f80d2828b3c96a01af0ba3f6d97fefca3e0ebc94ea52554ee0a56de84",
 			"license": "CC-BY-SA-3.0",
 			"authors": ["SierraBay and Baystation contributors"],
 			"source": {
@@ -536,7 +536,7 @@
 		},
 		{
 			"path": "_maps/map_files/overmap_ruins/planet/sierra_tar_anomaly.dmm",
-			"sha256": "e7acc390d8454f0d21d84194d33fb0744f72937a36a5128cc0720a20d22e61c8",
+			"sha256": "e7c3b0db77c182f3e34983a5cb0b970abbf9b2dfac035eb20d5492fd3ec2d18b",
 			"license": "CC-BY-SA-3.0",
 			"authors": ["SierraBay and Baystation contributors"],
 			"source": {
@@ -1064,7 +1064,7 @@
 		},
 		{
 			"path": "_maps/map_files/overmap_ruins/planet/celadon_waste_unhonorable.dmm",
-			"sha256": "d0a49e40f492dbce9f90861a8ae38cd4900f6396595c4fb1774eefd11d5a53f6",
+			"sha256": "f0073a7ce1eec765a609b24bf795e058e8ea3192c58b54bc66c1be10ffad1275",
 			"license": "CC-BY-SA-3.0",
 			"authors": ["CeladonSS13/Shiptest, Shiptest, Whitesands and TG contributors"],
 			"source": {
@@ -1144,7 +1144,7 @@
 		},
 		{
 			"path": "_maps/map_files/overmap_ruins/planet/celadon_waste_abductor_ship.dmm",
-			"sha256": "674afa4e2784be065b58ea1c401a45d549f5703b59bddfc7911fc79f651f8f79",
+			"sha256": "28645199ba396201ae7fd5aee9b89580f7025b1899e3de6ea6f62c582cdff0cf",
 			"license": "CC-BY-SA-3.0",
 			"authors": ["CeladonSS13/Shiptest, Shiptest, Whitesands and TG contributors"],
 			"source": {
@@ -1208,7 +1208,7 @@
 		},
 		{
 			"path": "_maps/map_files/overmap_ruins/planet/celadon_el_town.dmm",
-			"sha256": "f94dcdc0054616d1577806ca69fb65feeffa71c58a26f62ccbd42ed4a072a710",
+			"sha256": "57554b8e4144a9ebaa912dca4bde3f7406289ec55fed0d68fe6aec055a497592",
 			"license": "CC-BY-SA-3.0",
 			"authors": ["CeladonSS13/Shiptest, Shiptest, Whitesands and TG contributors"],
 			"source": {
@@ -1224,7 +1224,7 @@
 		},
 		{
 			"path": "_maps/map_files/overmap_ruins/planet/celadon_bombed_starport.dmm",
-			"sha256": "5419943f82710fcdbef3528f5b54f07729c1afe0a61a71f9c9b5dc64c3ff1233",
+			"sha256": "330447383a7003e906249af75a35eeeb49e67d2d45d8aeeafd4e6f6781cd8396",
 			"license": "CC-BY-SA-3.0",
 			"authors": ["CeladonSS13/Shiptest, Shiptest, Whitesands and TG contributors"],
 			"source": {
@@ -1240,7 +1240,7 @@
 		},
 		{
 			"path": "_maps/map_files/overmap_ruins/planet/celadon_waste_facility.dmm",
-			"sha256": "06d7eb6cd0de0db095180e8c5700040b4e016fc0fc49e1d2a51a97cfd94f00e4",
+			"sha256": "d8fde273c0c44f6d67c15c64e9f5577b2ab897fb744507fad47915317b8fa788",
 			"license": "CC-BY-SA-3.0",
 			"authors": ["CeladonSS13/Shiptest, Shiptest, Whitesands and TG contributors"],
 			"source": {
@@ -1256,7 +1256,7 @@
 		},
 		{
 			"path": "_maps/map_files/overmap_ruins/planet/celadon_waste_icwbase.dmm",
-			"sha256": "0b9cd53c10209ba18d221925e38dc7d21daf64b4c6db11d45067e61724d3e1f2",
+			"sha256": "dc26e8a575e608e0ed145b0f64f654a88ad1980c417e61d3759bbd083edf075b",
 			"license": "CC-BY-SA-3.0",
 			"authors": ["CeladonSS13/Shiptest, Shiptest, Whitesands and TG contributors"],
 			"source": {
@@ -1272,7 +1272,7 @@
 		},
 		{
 			"path": "_maps/map_files/overmap_ruins/planet/celadon_waste_recyclebay.dmm",
-			"sha256": "d30a113cfbf628b694e9568891ba77118d158c8eff3d35d69292e7cba4973994",
+			"sha256": "75dcf8454b30c21f97af5da120826bbcdd342134c87bd231b3656cd5e2bc4f87",
 			"license": "CC-BY-SA-3.0",
 			"authors": ["CeladonSS13/Shiptest, Shiptest, Whitesands and TG contributors"],
 			"source": {

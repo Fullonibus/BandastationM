@@ -34,7 +34,7 @@
 /datum/team/nuclear/proc/load_overmap_ship()
 	if(overmap_ship_ref)
 		return get_overmap_ship()
-	var/obj/docking_port/mobile/stationtrauma_space/nukeops/ship = SSovermap.load_nukeops_shershen()
+	var/obj/docking_port/mobile/overmap_ship/nukeops/ship = SSovermap.load_nukeops_shershen()
 	if(!ship)
 		return null
 	var/datum/team/nuclear/assigned_team = ship.nuclear_team_ref?.resolve()
@@ -201,9 +201,9 @@
 	if(infil_or_nukebase == SPAWN_AT_INFILTRATOR)
 		var/area/spawn_in
 		if(overmap_ship_ref)
-			var/obj/docking_port/mobile/stationtrauma_space/nukeops/ship = get_overmap_ship()
+			var/obj/docking_port/mobile/overmap_ship/nukeops/ship = get_overmap_ship()
 			for(var/area/compartment as anything in ship?.shuttle_areas)
-				if(compartment.type == /area/shuttle/stationtrauma_space/syndi)
+				if(compartment.type == /area/shuttle/overmap_ship/syndi)
 					spawn_in = compartment
 					break
 		else
@@ -332,7 +332,7 @@
 /proc/get_nukeop_infiltration_ship(datum/team/nuclear/nuke_team)
 	if(nuke_team?.overmap_ship_ref)
 		return nuke_team.get_overmap_ship()
-	if(!nuke_team && SSmapping.current_map?.space_overmap?["nukeops"])
+	if(!nuke_team && SSmapping.current_map?.overmap?["nukeops"])
 		for(var/datum/team/nuclear/team in GLOB.antagonist_teams)
 			if(team.overmap_ship_ref)
 				return team.get_overmap_ship()
@@ -341,13 +341,13 @@
 /// Returns whether or not syndicate operatives escaped.
 /proc/is_infiltrator_docked_at_syndiebase(datum/team/nuclear/nuke_team)
 	var/obj/docking_port/mobile/infiltrator_port = get_nukeop_infiltration_ship(nuke_team)
-	if(istype(infiltrator_port, /obj/docking_port/mobile/stationtrauma_space/nukeops))
-		var/obj/docking_port/mobile/stationtrauma_space/nukeops/ship = infiltrator_port
-		var/datum/stationtrauma_overmap_site/space/nukeops_base/base = ship.get_navigation()?.docked
+	if(istype(infiltrator_port, /obj/docking_port/mobile/overmap_ship/nukeops))
+		var/obj/docking_port/mobile/overmap_ship/nukeops/ship = infiltrator_port
+		var/datum/overmap/site/space/nukeops_base/base = ship.get_navigation()?.docked
 		if(!istype(base))
 			return FALSE
-		var/obj/docking_port/stationary/stationtrauma_space_station/standard/slot = base.berth
-		var/obj/docking_port/stationary/stationtrauma_space_site/standard/active_berth = slot?.active_berth
+		var/obj/docking_port/stationary/overmap_berth/standard/slot = base.berth
+		var/obj/docking_port/stationary/overmap_site/standard/active_berth = slot?.active_berth
 		return !QDELETED(active_berth) && ship.get_docked() == active_berth
 
 	var/datum/lazy_template/nukie_base/nukie_template = GLOB.lazy_templates[LAZY_TEMPLATE_KEY_NUKIEBASE]
@@ -378,7 +378,7 @@
 		synd_datum?.memorize_code()
 
 /datum/team/nuclear/proc/assign_nuke()
-	var/obj/docking_port/mobile/stationtrauma_space/nukeops/ship = get_overmap_ship()
+	var/obj/docking_port/mobile/overmap_ship/nukeops/ship = get_overmap_ship()
 	if(overmap_ship_ref && !ship)
 		return FALSE
 	var/obj/machinery/nuclearbomb/syndicate/nuke

@@ -1,5 +1,5 @@
 /** A cool temperate woodland, distinct from the jungle profile. */
-/datum/stationtrauma_overmap_site/space/planet/forest
+/datum/overmap/site/space/planet/forest
 	name = "Лесная экзопланета"
 	orbit_look = "Тёмно-зелёные леса, синие жилы рек и озёр под облаками."
 	generator_type = /datum/map_generator/expedition_barren/forest
@@ -14,7 +14,7 @@
 	floor_type = /turf/open/misc/grass
 	wildlife = TRUE
 	mountain_height = 0.84
-	source_type = /obj/structure/stationtrauma_research_source/expedition_lush
+	source_type = /obj/structure/expedition_research_source/expedition_lush
 	cave_biome_table = /datum/biome/expedition/woodland/cave
 
 /datum/map_generator/expedition_barren/forest/biome_at(x, y, mountain)

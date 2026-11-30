@@ -1,66 +1,66 @@
 //MAP CONVERTED BY dmm2tgm.py THIS HEADER COMMENT PREVENTS RECONVERSION, DO NOT REMOVE
 "dN" = (
-/obj/machinery/computer/stationtrauma_transponder{
+/obj/machinery/computer/overmap_transponder{
 	dir = 2;
-	circuit = /obj/item/circuitboard/computer/stationtrauma_transponder/nt/droid_relay
+	circuit = /obj/item/circuitboard/computer/overmap_transponder/nt/droid_relay
 	},
 /turf/open/floor/iron/dark/smooth_large,
-/area/shuttle/stationtrauma_space/droid_relay/bridge)
+/area/shuttle/overmap_ship/droid_relay/bridge)
 "fa" = (
 /turf/open/floor/iron/dark,
-/area/shuttle/stationtrauma_space/droid_relay)
+/area/shuttle/overmap_ship/droid_relay)
 "gm" = (
 /obj/effect/turf_decal/trimline/blue/line{
 	dir = 8
 	},
 /turf/open/floor/iron/dark/smooth_large,
-/area/shuttle/stationtrauma_space/droid_relay/bridge)
+/area/shuttle/overmap_ship/droid_relay/bridge)
 "gz" = (
 /turf/closed/wall/mineral/titanium/nodiagonal{
 	color = "#a5b2c2"
 	},
-/area/shuttle/stationtrauma_space/droid_relay/bridge)
+/area/shuttle/overmap_ship/droid_relay/bridge)
 "gF" = (
 /obj/structure/cable,
 /obj/machinery/power/apc/auto_name/directional/west{
 	start_charge = 100
 	},
 /turf/open/floor/iron/dark,
-/area/shuttle/stationtrauma_space/droid_relay)
+/area/shuttle/overmap_ship/droid_relay)
 "hs" = (
 /obj/machinery/relay_transport/pod,
 /obj/effect/turf_decal/trimline/blue/line{
 	dir = 8
 	},
 /turf/open/floor/iron/dark/textured,
-/area/shuttle/stationtrauma_space/droid_relay)
+/area/shuttle/overmap_ship/droid_relay)
 "hQ" = (
-/obj/machinery/door/airlock/stationtrauma_docking/ship{
+/obj/machinery/door/airlock/overmap_docking/ship{
 	dir = 4
 	},
 /obj/effect/turf_decal/stripes/full{
 	dir = 4
 	},
 /turf/open/floor/iron/dark/smooth_large,
-/area/shuttle/stationtrauma_space/droid_relay)
+/area/shuttle/overmap_ship/droid_relay)
 "it" = (
 /obj/machinery/relay_fabricator,
 /obj/effect/turf_decal/trimline/blue/line{
 	dir = 4
 	},
 /turf/open/floor/iron/dark/textured,
-/area/shuttle/stationtrauma_space/droid_relay)
+/area/shuttle/overmap_ship/droid_relay)
 "iK" = (
 /obj/effect/turf_decal/trimline/blue/line{
 	dir = 8
 	},
 /turf/open/floor/iron/dark/textured,
-/area/shuttle/stationtrauma_space/droid_relay)
+/area/shuttle/overmap_ship/droid_relay)
 "nk" = (
 /turf/closed/wall/mineral/titanium/nodiagonal{
 	color = "#a5b2c2"
 	},
-/area/shuttle/stationtrauma_space/droid_relay)
+/area/shuttle/overmap_ship/droid_relay)
 "pi" = (
 /obj/machinery/atmospherics/pipe/smart/simple/scrubbers/hidden/layer2{
 	dir = 2
@@ -68,11 +68,11 @@
 /turf/closed/wall/mineral/titanium/nodiagonal{
 	color = "#a5b2c2"
 	},
-/area/shuttle/stationtrauma_space/droid_relay)
+/area/shuttle/overmap_ship/droid_relay)
 "qd" = (
 /obj/structure/window/reinforced/fulltile,
 /turf/open/floor/iron/dark,
-/area/shuttle/stationtrauma_space/droid_relay/bridge)
+/area/shuttle/overmap_ship/droid_relay/bridge)
 "rG" = (
 /obj/machinery/atmospherics/components/binary/pump/on/layer4{
 	dir = 1;
@@ -80,7 +80,7 @@
 	},
 /obj/structure/cable,
 /turf/open/floor/iron/dark/textured,
-/area/shuttle/stationtrauma_space/droid_relay)
+/area/shuttle/overmap_ship/droid_relay)
 "sY" = (
 /obj/machinery/holopad/ship,
 /obj/machinery/light/directional/west{
@@ -88,7 +88,7 @@
 	bulb_colour = "#b8d1ff"
 	},
 /turf/open/floor/iron/dark/smooth_large,
-/area/shuttle/stationtrauma_space/droid_relay/bridge)
+/area/shuttle/overmap_ship/droid_relay/bridge)
 "tj" = (
 /obj/machinery/atmospherics/components/unary/vent_pump/on/layer4{
 	dir = 2
@@ -98,7 +98,7 @@
 	dir = 1
 	},
 /turf/open/floor/iron/dark/smooth_large,
-/area/shuttle/stationtrauma_space/droid_relay/bridge)
+/area/shuttle/overmap_ship/droid_relay/bridge)
 "tp" = (
 /obj/machinery/door/airlock/external{
 	dir = 2;
@@ -110,7 +110,7 @@
 	dir = 2
 	},
 /turf/open/floor/iron/dark,
-/area/shuttle/stationtrauma_space/droid_relay)
+/area/shuttle/overmap_ship/droid_relay)
 "tN" = (
 /obj/effect/decal/nt_logo{
 	color = "#8eafda";
@@ -118,7 +118,7 @@
 	pixel_x = 16
 	},
 /turf/open/floor/iron/dark/smooth_large,
-/area/shuttle/stationtrauma_space/droid_relay)
+/area/shuttle/overmap_ship/droid_relay)
 "xi" = (
 /obj/machinery/door/airlock/shuttle/glass{
 	dir = 1;
@@ -126,9 +126,9 @@
 	name = "Рубка"
 	},
 /turf/open/floor/iron/dark/smooth_large,
-/area/shuttle/stationtrauma_space/droid_relay)
+/area/shuttle/overmap_ship/droid_relay)
 "xM" = (
-/obj/docking_port/mobile/stationtrauma_space/droid_relay,
+/obj/docking_port/mobile/overmap_ship/droid_relay,
 /obj/effect/turf_decal/stripes/white/line{
 	dir = 1
 	},
@@ -137,27 +137,27 @@
 	},
 /obj/structure/cable,
 /turf/open/floor/iron/dark/smooth_large,
-/area/shuttle/stationtrauma_space/droid_relay)
+/area/shuttle/overmap_ship/droid_relay)
 "xU" = (
 /obj/effect/turf_decal/trimline/yellow/line{
 	dir = 8
 	},
 /turf/open/floor/iron/dark/textured,
-/area/shuttle/stationtrauma_space/droid_relay)
+/area/shuttle/overmap_ship/droid_relay)
 "As" = (
 /obj/structure/cable,
-/obj/machinery/stationtrauma_bluespace_drive{
+/obj/machinery/overmap_bluespace_drive{
 	charges = 2
 	},
 /obj/effect/turf_decal/trimline/yellow/line{
 	dir = 8
 	},
 /turf/open/floor/iron/dark/textured,
-/area/shuttle/stationtrauma_space/droid_relay)
+/area/shuttle/overmap_ship/droid_relay)
 "Az" = (
 /obj/machinery/overmap_droid_relay,
 /turf/open/floor/iron/dark/smooth_large,
-/area/shuttle/stationtrauma_space/droid_relay/bridge)
+/area/shuttle/overmap_ship/droid_relay/bridge)
 "AF" = (
 /obj/machinery/light/directional/east{
 	brightness = 5;
@@ -167,7 +167,7 @@
 	dir = 8
 	},
 /turf/open/floor/iron/dark/textured,
-/area/shuttle/stationtrauma_space/droid_relay)
+/area/shuttle/overmap_ship/droid_relay)
 "Bb" = (
 /obj/machinery/atmospherics/pipe/smart/simple/supply/hidden/layer4{
 	dir = 2
@@ -176,7 +176,7 @@
 /turf/closed/wall/mineral/titanium/nodiagonal{
 	color = "#a5b2c2"
 	},
-/area/shuttle/stationtrauma_space/droid_relay)
+/area/shuttle/overmap_ship/droid_relay)
 "Bk" = (
 /obj/machinery/atmospherics/pipe/smart/simple/supply/hidden/layer4{
 	dir = 2
@@ -188,7 +188,7 @@
 	pixel_x = 16
 	},
 /turf/open/floor/iron/dark/smooth_large,
-/area/shuttle/stationtrauma_space/droid_relay)
+/area/shuttle/overmap_ship/droid_relay)
 "Df" = (
 /obj/effect/turf_decal/stripes/white/line{
 	dir = 1
@@ -197,13 +197,13 @@
 	dir = 8
 	},
 /turf/open/floor/iron/dark/smooth_large,
-/area/shuttle/stationtrauma_space/droid_relay)
+/area/shuttle/overmap_ship/droid_relay)
 "Dr" = (
 /obj/machinery/atmospherics/pipe/smart/simple/scrubbers/hidden/layer2{
 	dir = 2
 	},
 /turf/open/floor/iron/dark,
-/area/shuttle/stationtrauma_space/droid_relay)
+/area/shuttle/overmap_ship/droid_relay)
 "Fg" = (
 /obj/machinery/light/directional/west{
 	brightness = 5;
@@ -213,13 +213,13 @@
 	dir = 4
 	},
 /turf/open/floor/iron/dark/textured,
-/area/shuttle/stationtrauma_space/droid_relay)
+/area/shuttle/overmap_ship/droid_relay)
 "Fu" = (
 /obj/machinery/power/shuttle_engine/propulsion{
 	dir = 2
 	},
 /turf/open/floor/plating/airless,
-/area/shuttle/stationtrauma_space/droid_relay/exterior)
+/area/shuttle/overmap_ship/droid_relay/exterior)
 "Fw" = (
 /obj/machinery/door/airlock/external{
 	dir = 2;
@@ -231,13 +231,13 @@
 	dir = 2
 	},
 /turf/open/floor/iron/dark,
-/area/shuttle/stationtrauma_space/droid_relay)
+/area/shuttle/overmap_ship/droid_relay)
 "Ho" = (
 /obj/machinery/atmospherics/components/tank/air/layer4{
 	dir = 1
 	},
 /turf/open/floor/iron/dark,
-/area/shuttle/stationtrauma_space/droid_relay)
+/area/shuttle/overmap_ship/droid_relay)
 "JW" = (
 /turf/open/space/basic,
 /area/space)
@@ -248,14 +248,14 @@
 	starting_pressure_percent = 0
 	},
 /turf/open/floor/iron/dark,
-/area/shuttle/stationtrauma_space/droid_relay)
+/area/shuttle/overmap_ship/droid_relay)
 "Kw" = (
 /obj/machinery/relay_transport/bluespace,
 /obj/effect/turf_decal/trimline/blue/line{
 	dir = 8
 	},
 /turf/open/floor/iron/dark/textured,
-/area/shuttle/stationtrauma_space/droid_relay)
+/area/shuttle/overmap_ship/droid_relay)
 "LN" = (
 /obj/machinery/atmospherics/pipe/smart/simple/supply/hidden/layer4{
 	dir = 2
@@ -267,14 +267,14 @@
 	name = "Технический отсек"
 	},
 /turf/open/floor/iron/dark/textured,
-/area/shuttle/stationtrauma_space/droid_relay)
+/area/shuttle/overmap_ship/droid_relay)
 "Nz" = (
 /obj/effect/turf_decal/stripes/full{
 	dir = 2
 	},
 /obj/structure/extinguisher_cabinet/directional/east,
 /turf/open/floor/iron,
-/area/shuttle/stationtrauma_space/droid_relay)
+/area/shuttle/overmap_ship/droid_relay)
 "OM" = (
 /obj/structure/cable,
 /obj/machinery/power/apc/auto_name/directional/east{
@@ -285,13 +285,13 @@
 	bulb_colour = "#c4d8fb"
 	},
 /turf/open/floor/iron/dark/smooth_large,
-/area/shuttle/stationtrauma_space/droid_relay/bridge)
+/area/shuttle/overmap_ship/droid_relay/bridge)
 "OU" = (
 /obj/structure/cable,
 /turf/closed/wall/mineral/titanium/nodiagonal{
 	color = "#a5b2c2"
 	},
-/area/shuttle/stationtrauma_space/droid_relay)
+/area/shuttle/overmap_ship/droid_relay)
 "Px" = (
 /obj/effect/turf_decal/stripes/white/line{
 	dir = 1
@@ -300,7 +300,7 @@
 	dir = 8
 	},
 /turf/open/floor/iron/dark/smooth_large,
-/area/shuttle/stationtrauma_space/droid_relay)
+/area/shuttle/overmap_ship/droid_relay)
 "PC" = (
 /obj/effect/turf_decal/stripes/white/line{
 	dir = 1
@@ -309,7 +309,7 @@
 	dir = 4
 	},
 /turf/open/floor/iron/dark/smooth_large,
-/area/shuttle/stationtrauma_space/droid_relay)
+/area/shuttle/overmap_ship/droid_relay)
 "PH" = (
 /obj/structure/closet{
 	anchored = 1;
@@ -329,19 +329,19 @@
 /obj/item/tank/internals/emergency_oxygen,
 /obj/item/tank/internals/emergency_oxygen,
 /turf/open/floor/iron/dark/smooth_large,
-/area/shuttle/stationtrauma_space/droid_relay/bridge)
+/area/shuttle/overmap_ship/droid_relay/bridge)
 "Qr" = (
 /obj/machinery/atmospherics/pipe/smart/simple/supply/hidden/layer4{
 	dir = 2
 	},
 /obj/structure/cable,
 /turf/open/floor/iron/dark,
-/area/shuttle/stationtrauma_space/droid_relay)
+/area/shuttle/overmap_ship/droid_relay)
 "Sq" = (
 /obj/machinery/airalarm/directional/west,
 /obj/machinery/telecomms/allinone/ship,
 /turf/open/floor/iron/dark/smooth_large,
-/area/shuttle/stationtrauma_space/droid_relay/bridge)
+/area/shuttle/overmap_ship/droid_relay/bridge)
 "Ss" = (
 /obj/structure/cable,
 /obj/machinery/power/port_gen/pacman/ship{
@@ -355,7 +355,7 @@
 	bulb_colour = "#ffeecc"
 	},
 /turf/open/floor/iron/dark/textured,
-/area/shuttle/stationtrauma_space/droid_relay)
+/area/shuttle/overmap_ship/droid_relay)
 "Tt" = (
 /obj/effect/decal/nt_logo{
 	color = "#8eafda";
@@ -363,13 +363,13 @@
 	pixel_x = 16
 	},
 /turf/open/floor/iron/dark/smooth_large,
-/area/shuttle/stationtrauma_space/droid_relay)
+/area/shuttle/overmap_ship/droid_relay)
 "TQ" = (
 /obj/effect/turf_decal/trimline/blue/line{
 	dir = 4
 	},
 /turf/open/floor/iron/dark/textured,
-/area/shuttle/stationtrauma_space/droid_relay)
+/area/shuttle/overmap_ship/droid_relay)
 "Ub" = (
 /obj/machinery/relay_resource_storage{
 	iron_sheets = 12
@@ -378,11 +378,11 @@
 	dir = 4
 	},
 /turf/open/floor/iron/dark/textured,
-/area/shuttle/stationtrauma_space/droid_relay)
+/area/shuttle/overmap_ship/droid_relay)
 "Vj" = (
 /obj/structure/relay_material_conduit,
 /turf/open/floor/iron/dark/smooth_large,
-/area/shuttle/stationtrauma_space/droid_relay)
+/area/shuttle/overmap_ship/droid_relay)
 "WZ" = (
 /obj/effect/turf_decal/trimline/blue/line{
 	dir = 8
@@ -392,7 +392,7 @@
 	bulb_colour = "#ccd9ed"
 	},
 /turf/open/floor/iron/dark/textured,
-/area/shuttle/stationtrauma_space/droid_relay)
+/area/shuttle/overmap_ship/droid_relay)
 "Xi" = (
 /obj/machinery/atmospherics/components/unary/vent_scrubber/on/layer2{
 	dir = 2
@@ -402,21 +402,21 @@
 	dir = 1
 	},
 /turf/open/floor/iron/dark/smooth_large,
-/area/shuttle/stationtrauma_space/droid_relay/bridge)
+/area/shuttle/overmap_ship/droid_relay/bridge)
 "Xr" = (
-/obj/machinery/computer/stationtrauma_space_navigation/relay_board{
+/obj/machinery/computer/overmap_navigation/relay_board{
 	dir = 2;
 	use_power = 1
 	},
 /turf/open/floor/iron/dark/smooth_large,
-/area/shuttle/stationtrauma_space/droid_relay/bridge)
+/area/shuttle/overmap_ship/droid_relay/bridge)
 "XQ" = (
 /obj/structure/cable,
 /obj/effect/turf_decal/trimline/yellow/line{
 	dir = 8
 	},
 /turf/open/floor/iron/dark/textured,
-/area/shuttle/stationtrauma_space/droid_relay)
+/area/shuttle/overmap_ship/droid_relay)
 "YV" = (
 /obj/machinery/atmospherics/pipe/smart/simple/supply/hidden/layer4{
 	dir = 2
@@ -428,13 +428,13 @@
 	pixel_x = 16
 	},
 /turf/open/floor/iron/dark/smooth_large,
-/area/shuttle/stationtrauma_space/droid_relay)
+/area/shuttle/overmap_ship/droid_relay)
 "aa" = (
 /obj/structure/relay_material_conduit/junction{
 	dir = 4
 	},
 /turf/open/floor/iron/dark/smooth_large,
-/area/shuttle/stationtrauma_space/droid_relay)
+/area/shuttle/overmap_ship/droid_relay)
 "ab" = (
 /obj/structure/relay_material_conduit/junction{
 	dir = 4
@@ -443,7 +443,7 @@
 	dir = 8
 	},
 /turf/open/floor/iron/dark/smooth_large,
-/area/shuttle/stationtrauma_space/droid_relay/bridge)
+/area/shuttle/overmap_ship/droid_relay/bridge)
 "ac" = (
 /obj/structure/relay_material_conduit{
 	dir = 2
@@ -454,7 +454,7 @@
 	name = "Рубка"
 	},
 /turf/open/floor/iron/dark/smooth_large,
-/area/shuttle/stationtrauma_space/droid_relay)
+/area/shuttle/overmap_ship/droid_relay)
 "ad" = (
 /obj/structure/relay_material_conduit{
 	dir = 2
@@ -465,7 +465,7 @@
 	pixel_x = 16
 	},
 /turf/open/floor/iron/dark/smooth_large,
-/area/shuttle/stationtrauma_space/droid_relay)
+/area/shuttle/overmap_ship/droid_relay)
 "ae" = (
 /obj/structure/relay_material_conduit{
 	dir = 2
@@ -476,19 +476,19 @@
 	pixel_x = 16
 	},
 /turf/open/floor/iron/dark/smooth_large,
-/area/shuttle/stationtrauma_space/droid_relay)
+/area/shuttle/overmap_ship/droid_relay)
 "af" = (
 /obj/structure/relay_material_conduit{
 	dir = 2
 	},
 /turf/open/floor/iron/dark,
-/area/shuttle/stationtrauma_space/droid_relay)
+/area/shuttle/overmap_ship/droid_relay)
 "ag" = (
 /obj/structure/relay_material_conduit/junction{
 	dir = 4
 	},
 /turf/open/floor/iron/dark,
-/area/shuttle/stationtrauma_space/droid_relay)
+/area/shuttle/overmap_ship/droid_relay)
 "ah" = (
 /obj/structure/relay_material_conduit/corner{
 	dir = 9
@@ -500,7 +500,7 @@
 	dir = 4
 	},
 /turf/open/floor/iron/dark/smooth_large,
-/area/shuttle/stationtrauma_space/droid_relay)
+/area/shuttle/overmap_ship/droid_relay)
 "ai" = (
 /obj/structure/relay_material_conduit/corner{
 	dir = 9
@@ -513,7 +513,7 @@
 	dir = 1
 	},
 /turf/open/floor/iron/dark/smooth_large,
-/area/shuttle/stationtrauma_space/droid_relay/bridge)
+/area/shuttle/overmap_ship/droid_relay/bridge)
 "aj" = (
 /obj/structure/relay_material_conduit{
 	dir = 4
@@ -523,7 +523,7 @@
 	},
 /obj/structure/cable,
 /turf/open/floor/iron/dark,
-/area/shuttle/stationtrauma_space/droid_relay)
+/area/shuttle/overmap_ship/droid_relay)
 "ak" = (
 /obj/structure/relay_material_conduit/corner{
 	dir = 6
@@ -532,7 +532,7 @@
 	dir = 2
 	},
 /turf/open/floor/iron/dark,
-/area/shuttle/stationtrauma_space/droid_relay)
+/area/shuttle/overmap_ship/droid_relay)
 "al" = (
 /obj/structure/relay_material_conduit/junction{
 	dir = 1
@@ -541,7 +541,7 @@
 	dir = 2
 	},
 /turf/open/floor/iron/dark,
-/area/shuttle/stationtrauma_space/droid_relay)
+/area/shuttle/overmap_ship/droid_relay)
 
 (1,1,1) = {"
 JW

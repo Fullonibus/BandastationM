@@ -197,7 +197,7 @@
 	return GLOB.nukeop_base_start[((team_number - 1) % GLOB.nukeop_base_start.len) + 1]
 
 /datum/antagonist/nukeop/proc/spawn_infiltrator()
-	var/list/overmap_config = SSmapping.current_map?.space_overmap
+	var/list/overmap_config = SSmapping.current_map?.overmap
 	if(infiltrator_id == "infiltrator_basic" && overmap_config?["nukeops"])
 		if(nuke_team?.load_overmap_ship())
 			return

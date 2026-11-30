@@ -1249,7 +1249,7 @@
 	dir = 8
 	},
 /obj/structure/cable,
-/obj/effect/abstract/stationtrauma_radiation,
+/obj/effect/abstract/expedition_radiation,
 /turf/open/floor/concrete,
 /area/ruin/space/has_grav/expedition_content/exp_celadon_bombed_starport/ruin/jungle/airbase/engineering)
 "ahB" = (
@@ -2037,7 +2037,7 @@
 	dir = 4
 	},
 /obj/structure/cable,
-/obj/effect/abstract/stationtrauma_radiation,
+/obj/effect/abstract/expedition_radiation,
 /turf/open/floor/concrete,
 /area/ruin/space/has_grav/expedition_content/exp_celadon_bombed_starport/ruin/jungle/airbase/engineering)
 "alS" = (
@@ -3864,7 +3864,7 @@
 /area/ruin/space/has_grav/expedition_content/exp_celadon_bombed_starport/exterior)
 "awZ" = (
 /obj/effect/decal/cleanable/molten_object,
-/obj/effect/abstract/stationtrauma_radiation,
+/obj/effect/abstract/expedition_radiation,
 /obj/structure/spacevine,
 /turf/open/water/jungle,
 /area/ruin/space/has_grav/expedition_content/exp_celadon_bombed_starport/exterior)
@@ -6879,7 +6879,7 @@
 /area/ruin/space/has_grav/expedition_content/exp_celadon_bombed_starport/exterior)
 "aPn" = (
 /obj/structure/cable,
-/obj/effect/abstract/stationtrauma_radiation,
+/obj/effect/abstract/expedition_radiation,
 /obj/effect/decal/cleanable/greenglow/filled,
 /turf/open/floor/concrete,
 /area/ruin/space/has_grav/expedition_content/exp_celadon_bombed_starport/exterior)
@@ -7552,7 +7552,7 @@
 /turf/open/floor/iron/dark/textured,
 /area/ruin/space/has_grav/expedition_content/exp_celadon_bombed_starport/ruin/jungle/airbase/hangar)
 "aSV" = (
-/obj/effect/abstract/stationtrauma_radiation,
+/obj/effect/abstract/expedition_radiation,
 /turf/open/water/jungle,
 /area/ruin/space/has_grav/expedition_content/exp_celadon_bombed_starport/exterior)
 "aSW" = (
@@ -7704,7 +7704,7 @@
 "aTX" = (
 /obj/effect/decal/cleanable/greenglow/filled,
 /obj/effect/decal/cleanable/molten_object/large,
-/obj/effect/abstract/stationtrauma_radiation,
+/obj/effect/abstract/expedition_radiation,
 /obj/effect/decal/cleanable/dirt,
 /turf/open/floor/concrete,
 /area/ruin/space/has_grav/expedition_content/exp_celadon_bombed_starport/exterior)

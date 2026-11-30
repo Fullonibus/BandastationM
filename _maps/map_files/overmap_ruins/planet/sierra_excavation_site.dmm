@@ -28,14 +28,14 @@
 /turf/template_noop,
 /area/expedition_planet/barren)
 "w" = (
-/obj/structure/stationtrauma_research_source/mineral/expedition_shell,
+/obj/structure/expedition_research_source/mineral/expedition_shell,
 /turf/template_noop,
 /area/expedition_planet/barren)
 "x" = (
 /turf/closed/mineral,
 /area/expedition_planet/barren)
 "z" = (
-/obj/structure/closet/crate/stationtrauma_icarus_tools{
+/obj/structure/closet/crate/expedition_icarus_tools{
 	dir = 4
 	},
 /turf/template_noop,
@@ -62,8 +62,8 @@
 /area/expedition_planet/barren)
 "T" = (
 /obj/structure/closet/crate,
-/obj/structure/stationtrauma_research_source/mineral/expedition_shell,
-/obj/structure/stationtrauma_research_source/mineral/expedition_fossil,
+/obj/structure/expedition_research_source/mineral/expedition_shell,
+/obj/structure/expedition_research_source/mineral/expedition_fossil,
 /obj/effect/spawner/random/exotic/technology,
 /obj/effect/spawner/random/exotic/technology,
 /turf/template_noop,

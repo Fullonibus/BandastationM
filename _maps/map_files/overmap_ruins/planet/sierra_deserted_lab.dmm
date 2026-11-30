@@ -72,7 +72,7 @@
 /turf/template_noop,
 /area/expedition_planet/barren)
 "qk" = (
-/obj/effect/anomaly/grav/stationtrauma_icarus,
+/obj/effect/anomaly/grav/expedition_icarus,
 /obj/effect/decal/cleanable/cobweb,
 /turf/open/floor/iron/textured,
 /area/expedition_planet/barren)

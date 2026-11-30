@@ -12,7 +12,7 @@
 	TEST_ASSERT_NULL(untouched.apply_modifiers(4, list(/datum/expedition_planet_modifier/nest/xeno_hive)), "An ice world must reject a jungle/dead-world hive.")
 	TEST_ASSERT_NULL(untouched.apply_modifiers(4, list(/obj/item)), "Unknown modifier types must be rejected.")
 	TEST_ASSERT_NULL(untouched.apply_modifiers(4, list(/datum/expedition_planet_modifier/caves, /datum/expedition_planet_modifier/caves)), "Duplicate traits must not multiply their effects.")
-	var/datum/stationtrauma_overmap_site/space/planet/planet = create_stationtrauma_planet(selected_modifiers = list(), modifier_level = 3)
+	var/datum/overmap/site/space/planet/planet = create_expedition_planet(selected_modifiers = list(), modifier_level = 3)
 	TEST_ASSERT_NOTNULL(planet, "An explicit empty selection must still chart a planet.")
 	allocated += planet
 	allocated += planet.generator
@@ -26,7 +26,7 @@
 /// Replacements retain sector identity and idle ship selections, but cannot rewrite a used destination.
 /datum/unit_test/overmap_docking/planet_debug_replace
 	/// Private sector lends its geography to the fixture's real navigation controller.
-	var/datum/stationtrauma_overmap_sector/space/sector
+	var/datum/overmap/sector/space/sector
 	/// Ruin reservations are global, so their pre-test counts must be restored.
 	var/list/ruin_loads = list()
 
@@ -38,12 +38,12 @@
 	if(sector && navigation?.sector == sector)
 		sector.unregister(navigation)
 	for(var/site_id in sector?.sites)
-		var/datum/stationtrauma_overmap_site/space/planet/planet = sector.sites[site_id]
+		var/datum/overmap/site/space/planet/planet = sector.sites[site_id]
 		// Extra landing pads share the planet's surface and berths.
 		if(!istype(planet))
 			continue
 		QDEL_NULL(planet.generator)
-		for(var/datum/stationtrauma_overmap_site/space/pad as anything in planet.pads)
+		for(var/datum/overmap/site/space/pad as anything in planet.pads)
 			if(pad.berth && pad.berth != planet.berth)
 				qdel(pad.berth, force = TRUE)
 		if(planet.berth && planet.berth != bay)
@@ -61,22 +61,22 @@
 	for(var/key in SSmapping.ruins_templates)
 		var/datum/map_template/ruin/template = SSmapping.ruins_templates[key]
 		ruin_loads[template] = template.loaded
-	var/datum/stationtrauma_overmap_site/space/planet/previous = create_stationtrauma_planet(456, "debug_test", "Original planet", selected_modifiers = list())
+	var/datum/overmap/site/space/planet/previous = create_expedition_planet(456, "debug_test", "Original planet", selected_modifiers = list())
 	sector.sites[previous.id] = previous
-	previous.pos_x = 777
-	previous.pos_y = -888
+	previous.sector_x = 777
+	previous.sector_y = -888
 	TEST_ASSERT(navigation.select_site(previous.id), "The existing idle selection must use the ordinary navigation entry point.")
 	TEST_ASSERT_NULL(sector.debug_replace_planet(previous, /obj/item, 123, 2), "Unknown profiles must be rejected.")
-	TEST_ASSERT_NULL(sector.debug_replace_planet(previous, /datum/stationtrauma_overmap_site/space/planet, 123, 2, 32), "An unsupported surface size must be rejected.")
+	TEST_ASSERT_NULL(sector.debug_replace_planet(previous, /datum/overmap/site/space/planet, 123, 2, 32), "An unsupported surface size must be rejected.")
 	TEST_ASSERT_EQUAL(sector.sites[previous.id], previous, "Invalid requests must retain the original planet.")
 	var/datum/map_generator/expedition_barren/old_generator = previous.generator
 	var/old_maxz = world.maxz
-	var/datum/stationtrauma_overmap_site/space/planet/planet = sector.debug_replace_planet(previous, /datum/stationtrauma_overmap_site/space/planet/frozen, 123, 2, 128, list(/datum/expedition_planet_modifier/caves, /datum/expedition_planet_modifier/bright_day))
+	var/datum/overmap/site/space/planet/planet = sector.debug_replace_planet(previous, /datum/overmap/site/space/planet/frozen, 123, 2, 128, list(/datum/expedition_planet_modifier/caves, /datum/expedition_planet_modifier/bright_day))
 	TEST_ASSERT_NOTNULL(planet, "The debug effect must return the replacement.")
 	TEST_ASSERT(QDELETED(previous) && QDELETED(old_generator), "Replacement must release the old chart and its pending generator.")
 	TEST_ASSERT_EQUAL(world.maxz, old_maxz, "Preflight replacement must not build or leak physical levels.")
 	TEST_ASSERT_EQUAL(planet.id, "debug_test", "Destination identity must survive replacement.")
-	TEST_ASSERT(planet.name == "Original planet" && planet.pos_x == 777 && planet.pos_y == -888, "Names and orbital positions must remain unchanged.")
+	TEST_ASSERT(planet.name == "Original planet" && planet.sector_x == 777 && planet.sector_y == -888, "Names and orbital positions must remain unchanged.")
 	TEST_ASSERT_EQUAL(navigation.sites[planet.id], planet, "Registered ships must see the replacement through their shared geography.")
 	TEST_ASSERT_EQUAL(navigation.prepared_site, planet, "An idle selected destination must point to the replacement rather than a deleted chart.")
 	var/list/overview = sector.debug_planet_overview()
@@ -96,7 +96,7 @@
 	planet.berth = null
 	var/datum/overmap/planet_survey/crew_survey = ship.overmap_ship.get_planet_survey(planet, begin = TRUE)
 	TEST_ASSERT(crew_survey.launch(0, 0, 0.5, FALSE), "The first probe must request the unbuilt surface")
-	var/datum/stationtrauma_overmap_site/space/approach_pad = planet.landing_pad(2)
+	var/datum/overmap/site/space/approach_pad = planet.landing_pad(2)
 	approach_pad.load_map()
 	TEST_ASSERT(planet.landing_ready() && approach_pad.landing_ready(), "The probe and the waiting pad must share a usable physical map")
 	TEST_ASSERT_EQUAL(world.maxz, old_maxz + 2, "The concurrent requests must allocate only one surface and one cave level")
@@ -145,10 +145,10 @@
 			ladders++
 	TEST_ASSERT_EQUAL(holes, 0, "Every tile of the cave square must be laid, the chunk seams included.")
 	TEST_ASSERT(ladders, "The cave level must have a ladder back to the surface.")
-	TEST_ASSERT_EQUAL(length(planet.pads), 2, "The planet must chart its two extra landing pads (ST_PLANET_EXTRA_PADS)")
-	var/datum/stationtrauma_overmap_site/space/extra_pad = planet.pads[1]
+	TEST_ASSERT_EQUAL(length(planet.pads), 2, "The planet must chart its two extra landing pads (OVERMAP_PLANET_EXTRA_PADS)")
+	var/datum/overmap/site/space/extra_pad = planet.pads[1]
 	TEST_ASSERT(extra_pad.berth && extra_pad.berth != planet.berth && extra_pad.berth.z == planet.berth.z, "The camp must clear a second landing pad beside the first")
-	var/obj/docking_port/stationary/stationtrauma_space_station/standard/planet_pad/second_slot = extra_pad.berth
+	var/obj/docking_port/stationary/overmap_berth/standard/planet_pad/second_slot = extra_pad.berth
 	TEST_ASSERT(second_slot.prepare_berth(ship), "A hull must fit on the bare ground of the second pad")
 	second_slot.clear_berth()
 	var/flora = 0
@@ -235,7 +235,7 @@
 /datum/unit_test/overmap_planet_chunks
 
 /datum/unit_test/overmap_planet_chunks/Run()
-	var/datum/stationtrauma_overmap_site/space/planet/dead/planet = create_stationtrauma_planet(1, "chunk_test", "Chunk test", /datum/stationtrauma_overmap_site/space/planet/dead, selected_modifiers = list())
+	var/datum/overmap/site/space/planet/dead/planet = create_expedition_planet(1, "chunk_test", "Chunk test", /datum/overmap/site/space/planet/dead, selected_modifiers = list())
 	allocated += planet
 	allocated += planet.generator
 	planet.generator.width = 120
@@ -381,13 +381,13 @@
 /datum/unit_test/overmap_docking/orbital_parallax
 
 /datum/unit_test/overmap_docking/orbital_parallax/Run()
-	var/datum/stationtrauma_overmap_site/space/planet/planet = allocate(/datum/stationtrauma_overmap_site/space/planet)
+	var/datum/overmap/site/space/planet/planet = allocate(/datum/overmap/site/space/planet)
 	planet.id = "unit_test_planet"
-	planet.pos_x = navigation.motion.pos_x + 500
-	planet.pos_y = navigation.motion.pos_y
+	planet.sector_x = navigation.motion.sector_x + 500
+	planet.sector_y = navigation.motion.sector_y
 	navigation.sites[planet.id] = planet
 	TEST_ASSERT_NULL(navigation.parallax_planet(), "A distant world must not appear behind the ship")
-	planet.pos_x = navigation.motion.pos_x + 100
+	planet.sector_x = navigation.motion.sector_x + 100
 	TEST_ASSERT_EQUAL(navigation.parallax_planet(), planet.parallax_layer, "A nearby charted world must appear without loading its surface")
 	planet.discovered = FALSE
 	TEST_ASSERT_NULL(navigation.parallax_planet(), "The background must not disclose an undiscovered world")
@@ -400,10 +400,10 @@
 	TEST_ASSERT_EQUAL(hull_area.space_parallax_planet, planet.parallax_layer, "The ship must publish its nearby world to the viewers' area")
 	TEST_ASSERT_EQUAL(hull_area.parallax_movedir, ship.preferred_direction, "The ordinary space layers must keep scrolling beside a fixed planet")
 	TEST_ASSERT_EQUAL(navigation.parallax_background(), /atom/movable/screen/parallax_layer/layer_3, "An orbital world must not replace the native star field")
-	var/datum/stationtrauma_overmap_site/space/planet/frozen/ice = allocate(/datum/stationtrauma_overmap_site/space/planet/frozen)
+	var/datum/overmap/site/space/planet/frozen/ice = allocate(/datum/overmap/site/space/planet/frozen)
 	ice.id = "unit_test_ice"
-	ice.pos_x = navigation.motion.pos_x + 90
-	ice.pos_y = navigation.motion.pos_y
+	ice.sector_x = navigation.motion.sector_x + 90
+	ice.sector_y = navigation.motion.sector_y
 	navigation.sites[ice.id] = ice
 	navigation.update_parallax()
 	TEST_ASSERT_EQUAL(hull_area.space_parallax_planet, ice.parallax_layer, "A different nearest biome must update even when motion and star field stay the same")
@@ -414,7 +414,7 @@
 	navigation.jump_phase = NONE
 	navigation.update_parallax()
 	TEST_ASSERT_EQUAL(hull_area.space_parallax_planet, planet.parallax_layer, "Cancelling or finishing a jump near the world must restore its image")
-	planet.pos_x = navigation.motion.pos_x + 500
+	planet.sector_x = navigation.motion.sector_x + 500
 	navigation.approach_site = planet
 	navigation.approach_started = world.time
 	TEST_ASSERT_EQUAL(navigation.parallax_planet(), planet.parallax_layer, "The current descent keeps its world throughout the approach")
@@ -428,13 +428,13 @@
 	navigation.docked = planet
 	TEST_ASSERT_NULL(navigation.parallax_planet(), "A landed hull must not see its entire world in the sky")
 	planet.berth = null
-	planet.pos_x = navigation.motion.pos_x + 100
+	planet.sector_x = navigation.motion.sector_x + 100
 	navigation.docked = site
 	TEST_ASSERT_NULL(navigation.parallax_planet(), "A physical station berth must retain its own background")
 	navigation.docked = null
 	navigation.update_parallax()
 	TEST_ASSERT_EQUAL(hull_area.space_parallax_planet, planet.parallax_layer, "Leaving the physical berth restores a nearby world")
-	planet.pos_x = navigation.motion.pos_x + 500
+	planet.sector_x = navigation.motion.sector_x + 500
 	navigation.update_parallax()
 	TEST_ASSERT_NULL(hull_area.space_parallax_planet, "Leaving orbital range must clear the cached world")
 	TEST_ASSERT_NULL(exterior.space_parallax_planet, "The empty flight level must clear the same orbital profile")

@@ -13,10 +13,10 @@
 /turf/open/floor/plating,
 /area/ruin/space/has_grav/expedition_content/exp_celadon_waste_unhonorable/ruin/wasteplanet/wasteplanet_radiation/main)
 "aA" = (
-/obj/structure/stationtrauma_nuclear_waste/stack{
+/obj/structure/expedition_nuclear_waste/stack{
 	pixel_y = -12
 	},
-/obj/structure/stationtrauma_nuclear_waste{
+/obj/structure/expedition_nuclear_waste{
 	pixel_y = 6
 	},
 /turf/open/floor/plating/rust,
@@ -47,7 +47,7 @@
 /turf/open/floor/plating/rust,
 /area/ruin/space/has_grav/expedition_content/exp_celadon_waste_unhonorable/ruin/wasteplanet/wasteplanet_radiation/containment)
 "cB" = (
-/obj/effect/abstract/stationtrauma_radiation/intense,
+/obj/effect/abstract/expedition_radiation/intense,
 /turf/open/floor/plating,
 /area/ruin/space/has_grav/expedition_content/exp_celadon_waste_unhonorable/ruin/wasteplanet/wasteplanet_radiation/containment)
 "cS" = (
@@ -115,7 +115,7 @@
 /turf/open/floor/plating/rust,
 /area/ruin/space/has_grav/expedition_content/exp_celadon_waste_unhonorable/ruin/wasteplanet/wasteplanet_radiation)
 "hT" = (
-/obj/structure/stationtrauma_nuclear_waste{
+/obj/structure/expedition_nuclear_waste{
 	pixel_x = 8
 	},
 /obj/effect/decal/cleanable/dirt,
@@ -236,7 +236,7 @@
 /area/ruin/space/has_grav/expedition_content/exp_celadon_waste_unhonorable/ruin/wasteplanet/wasteplanet_radiation/containment)
 "pd" = (
 /obj/structure/cable,
-/obj/effect/abstract/stationtrauma_radiation,
+/obj/effect/abstract/expedition_radiation,
 /obj/effect/turf_decal/stripes/asteroid/line{
 	dir = 1
 	},
@@ -340,7 +340,7 @@
 /turf/open/floor/plating,
 /area/ruin/space/has_grav/expedition_content/exp_celadon_waste_unhonorable/ruin/wasteplanet/wasteplanet_radiation/main)
 "vc" = (
-/obj/structure/stationtrauma_nuclear_waste{
+/obj/structure/expedition_nuclear_waste{
 	pixel_x = 7
 	},
 /turf/open/floor/plating,
@@ -462,11 +462,11 @@
 /turf/open/floor/plating/rust,
 /area/ruin/space/has_grav/expedition_content/exp_celadon_waste_unhonorable/ruin/wasteplanet/wasteplanet_radiation/main)
 "Ca" = (
-/obj/structure/stationtrauma_nuclear_waste{
+/obj/structure/expedition_nuclear_waste{
 	pixel_x = -6;
 	pixel_y = 9
 	},
-/obj/structure/stationtrauma_nuclear_waste{
+/obj/structure/expedition_nuclear_waste{
 	pixel_x = 3;
 	pixel_y = 4
 	},
@@ -508,7 +508,7 @@
 /turf/open/misc/asteroid/airless,
 /area/ruin/space/has_grav/expedition_content/exp_celadon_waste_unhonorable/ruin/wasteplanet/wasteplanet_radiation)
 "Gv" = (
-/obj/structure/stationtrauma_nuclear_waste/stack,
+/obj/structure/expedition_nuclear_waste/stack,
 /turf/open/floor/plating/rust,
 /area/ruin/space/has_grav/expedition_content/exp_celadon_waste_unhonorable/ruin/wasteplanet/wasteplanet_radiation/containment)
 "GB" = (
@@ -563,14 +563,14 @@
 /turf/open/misc/asteroid/airless,
 /area/ruin/space/has_grav/expedition_content/exp_celadon_waste_unhonorable/ruin/wasteplanet/wasteplanet_radiation)
 "Kt" = (
-/obj/structure/stationtrauma_nuclear_waste{
+/obj/structure/expedition_nuclear_waste{
 	pixel_x = -1;
 	pixel_y = 7
 	},
-/obj/structure/stationtrauma_nuclear_waste{
+/obj/structure/expedition_nuclear_waste{
 	pixel_x = 8
 	},
-/obj/structure/stationtrauma_nuclear_waste{
+/obj/structure/expedition_nuclear_waste{
 	pixel_x = 8;
 	pixel_y = 19
 	},
@@ -597,7 +597,7 @@
 	dir = 8
 	},
 /obj/effect/decal/cleanable/dirt,
-/obj/effect/abstract/stationtrauma_radiation/intense,
+/obj/effect/abstract/expedition_radiation/intense,
 /turf/open/floor/plating,
 /area/ruin/space/has_grav/expedition_content/exp_celadon_waste_unhonorable/ruin/wasteplanet/wasteplanet_radiation/containment)
 "Py" = (
@@ -626,7 +626,7 @@
 /turf/open/floor/iron/dark,
 /area/ruin/space/has_grav/expedition_content/exp_celadon_waste_unhonorable/ruin/wasteplanet/wasteplanet_radiation/main)
 "QD" = (
-/obj/structure/stationtrauma_nuclear_waste/leaking,
+/obj/structure/expedition_nuclear_waste/leaking,
 /obj/effect/decal/cleanable/greenglow/filled,
 /obj/effect/dummy/lighting_obj,
 /turf/open/floor/plating/rust,
@@ -710,7 +710,7 @@
 /turf/open/floor/plating/rust,
 /area/ruin/space/has_grav/expedition_content/exp_celadon_waste_unhonorable/ruin/wasteplanet/wasteplanet_radiation/containment)
 "Vh" = (
-/obj/effect/abstract/stationtrauma_radiation/intense,
+/obj/effect/abstract/expedition_radiation/intense,
 /turf/open/floor/plating/rust,
 /area/ruin/space/has_grav/expedition_content/exp_celadon_waste_unhonorable/ruin/wasteplanet/wasteplanet_radiation/containment)
 "Vx" = (

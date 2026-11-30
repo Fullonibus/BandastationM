@@ -2,11 +2,11 @@
 /datum/unit_test/overmap_docking/ship_pair
 	abstract_type = /datum/unit_test/overmap_docking/ship_pair
 	/// Peer hull on the existing unit-test level.
-	var/obj/docking_port/mobile/stationtrauma_space/unit_test_docking/host_ship
+	var/obj/docking_port/mobile/overmap_ship/unit_test_docking/host_ship
 	/// Navigation of the peer hull; fast processing stays disabled in this fixture.
-	var/datum/stationtrauma_overmap/space/host_navigation
+	var/datum/overmap/navigation/space/host_navigation
 	/// Shared real sector registry used by the voluntary docking checks.
-	var/datum/stationtrauma_overmap_sector/space/ship_sector
+	var/datum/overmap/sector/space/ship_sector
 	/// Borrowed turf -> original type, baseturfs, area, flags and space destinations.
 	var/list/borrowed_turfs = list()
 
@@ -40,8 +40,8 @@
 	TEST_ASSERT_NOTEQUAL(ship.z, host_z, "The two hulls must start on separate physical levels")
 	var/host_x = run_loc_floor_bottom_left.x + 12
 	var/host_y = run_loc_floor_bottom_left.y + 12
-	var/area/space/stationtrauma_space_home/host_exterior = new /area/space/stationtrauma_space_home/unit_test_docking
-	var/area/shuttle/stationtrauma_space/host_area = new /area/shuttle/stationtrauma_space/unit_test_docking
+	var/area/space/overmap_flight/host_exterior = new /area/space/overmap_flight/unit_test_docking
+	var/area/shuttle/overmap_ship/host_area = new /area/shuttle/overmap_ship/unit_test_docking
 	allocated += host_exterior
 	allocated += host_area
 	// This patch lies outside the unit-test room, on its already allocated level.
@@ -57,12 +57,12 @@
 	for(var/turf/tile as anything in block(locate(host_x, host_y, host_z), locate(host_x + 1, host_y + 2, host_z)))
 		tile = tile.ChangeTurf(/turf/open/floor/plating)
 		tile.change_area(get_area(tile), host_area)
-	host_ship = allocate(/obj/docking_port/mobile/stationtrauma_space/unit_test_docking, locate(host_x, host_y, host_z), list(host_area))
+	host_ship = allocate(/obj/docking_port/mobile/overmap_ship/unit_test_docking, locate(host_x, host_y, host_z), list(host_area))
 	host_ship.register()
 	for(var/turf/tile as anything in host_ship.return_turfs())
 		host_ship.underlying_areas_by_turf[tile] = host_exterior
 	var/datum/overmap/ship/entity = allocate(/datum/overmap/ship, host_ship)
-	entity.navigation = allocate(/datum/stationtrauma_overmap/space, host_ship)
+	entity.navigation = allocate(/datum/overmap/navigation/space, host_ship)
 	host_navigation = entity.navigation
 	host_navigation.exterior = host_exterior
 	host_navigation.preparing = FALSE
@@ -70,9 +70,9 @@
 	allocate(/obj/machinery/door/airlock, locate(ship.x + 1, ship.y + 1, ship.z))
 	allocate(/obj/machinery/door/airlock, locate(host_x, host_y + 1, host_z))
 	navigation.sites.Cut()
-	navigation.selected_destination = null
+	navigation.selected_site_id = null
 	navigation.prepared_site = null
-	ship_sector = allocate(/datum/stationtrauma_overmap_sector/space)
+	ship_sector = allocate(/datum/overmap/sector/space)
 	TEST_ASSERT(ship_sector.register(ship.shuttle_id, navigation), "The guest must join the real sector registry")
 	TEST_ASSERT(ship_sector.register(host_ship.shuttle_id, host_navigation), "The host must join the same sector registry")
 	TEST_ASSERT(navigation.set_engines_running(TRUE), "The guest's real engine must start before docking")
@@ -81,7 +81,7 @@
 /// Two real pilots compete for one berth. Deleting it during preflight must preserve the other pilot's grant.
 /datum/unit_test/overmap_docking/berth_contention
 	parent_type = /datum/unit_test/overmap_docking/ship_pair
-	var/obj/docking_port/stationary/stationtrauma_space_station/other_port
+	var/obj/docking_port/stationary/overmap_berth/other_port
 
 /datum/unit_test/overmap_docking/berth_contention/Destroy()
 	if(other_port)
@@ -94,19 +94,19 @@
 	ship_sector.sites[site.id] = site
 	TEST_ASSERT(ship_sector.register_docking_berth(site, target_id, "Test installation"), "Publish the first physical berth")
 	var/datum/overmap/docking_service/service = site.docking_target.docking_service
-	other_port = allocate(/obj/docking_port/stationary/stationtrauma_space_station, locate(bay.x - 5, bay.y + 1, bay.z))
+	other_port = allocate(/obj/docking_port/stationary/overmap_berth, locate(bay.x - 5, bay.y + 1, bay.z))
 	other_port.width = bay.width
 	other_port.height = bay.height
 	other_port.setDir(bay.dir)
-	var/datum/stationtrauma_overmap_site/space/other_site = allocate(/datum/stationtrauma_overmap_site/space)
+	var/datum/overmap/site/space/other_site = allocate(/datum/overmap/site/space)
 	other_site.id = "second_berth"
 	other_site.physical_docking = TRUE
 	other_site.berth = other_port
-	other_site.pos_x = site.pos_x
-	other_site.pos_y = site.pos_y
+	other_site.sector_x = site.sector_x
+	other_site.sector_y = site.sector_y
 	ship_sector.sites[other_site.id] = other_site
 	TEST_ASSERT(ship_sector.register_docking_berth(other_site, target_id, "Test installation"), "Publish the second berth for the same dispatcher")
-	for(var/datum/stationtrauma_overmap/space/pilot as anything in list(navigation, host_navigation))
+	for(var/datum/overmap/navigation/space/pilot as anything in list(navigation, host_navigation))
 		TEST_ASSERT(pilot.select_site(target_id) && pilot.request_station_docking(target_id), "Both pilots must be able to request the installation")
 	var/datum/overmap/docking_request/first = navigation.get_station_docking_request()
 	var/datum/overmap/docking_request/second = host_navigation.get_station_docking_request()
@@ -137,11 +137,11 @@
 
 /datum/unit_test/overmap_docking/lost_ship_peer/Run()
 	RegisterSignal(ship, COMSIG_ATOM_AFTER_SHUTTLE_MOVE, PROC_REF(remove_peer))
-	var/datum/stationtrauma_ship_docking/link = allocate(/datum/stationtrauma_ship_docking, navigation, host_navigation)
+	var/datum/overmap/ship_docking/link = allocate(/datum/overmap/ship_docking, navigation, host_navigation)
 	TEST_ASSERT(!link.connect(), "An arrival cannot finish after losing the other hull")
 	TEST_ASSERT(QDELETED(host_navigation) && QDELETED(link), "The peer and its interrupted connection must have been released")
 	if(block_home)
-		var/datum/stationtrauma_overmap_site/space/mooring = navigation.docked
+		var/datum/overmap/site/space/mooring = navigation.docked
 		TEST_ASSERT(!QDELETED(home_blocker) && get_turf(home_blocker) == get_turf(navigation.flight_berth), "A blocked fallback must leave the obstruction untouched")
 		TEST_ASSERT(mooring && mooring.berth_reservation?.ship == navigation, "A hull still alongside must retain an occupied mooring")
 		qdel(home_blocker)
@@ -170,15 +170,15 @@
 	return ..()
 
 /datum/unit_test/overmap_docking/committed_ship_docking/Run()
-	var/starting_x = host_navigation.motion.pos_x
-	host_navigation.motion.pos_x = navigation.motion.pos_x + 150
+	var/starting_x = host_navigation.motion.sector_x
+	host_navigation.motion.sector_x = navigation.motion.sector_x + 150
 	TEST_ASSERT(navigation.can_join_ship(host_navigation), "A stationary peer on the helm ring must be in docking range")
-	host_navigation.motion.pos_x++
+	host_navigation.motion.sector_x++
 	TEST_ASSERT(!navigation.can_join_ship(host_navigation), "A peer past the helm ring must be out of range")
-	host_navigation.motion.pos_x = starting_x
+	host_navigation.motion.sector_x = starting_x
 	var/host_z = host_ship.z
 	RegisterSignal(ship, COMSIG_ATOM_AFTER_SHUTTLE_MOVE, PROC_REF(stop_after_native_move))
-	var/datum/stationtrauma_ship_docking/link = allocate(/datum/stationtrauma_ship_docking, navigation, host_navigation)
+	var/datum/overmap/ship_docking/link = allocate(/datum/overmap/ship_docking, navigation, host_navigation)
 	var/result = link.connect()
 	TEST_ASSERT(interrupted, "The shutdown must occur during actual native movement")
 	TEST_ASSERT(!ship.engines_running, "The newer engine shutdown must remain effective")
@@ -228,9 +228,9 @@
 	var/departed = FALSE
 
 /datum/unit_test/overmap_docking/ship_release_flight/Run()
-	var/datum/stationtrauma_ship_docking/link = allocate(/datum/stationtrauma_ship_docking, navigation, host_navigation)
+	var/datum/overmap/ship_docking/link = allocate(/datum/overmap/ship_docking, navigation, host_navigation)
 	TEST_ASSERT(link.connect() && link.flush, "The fixture must form a real hatch-to-hatch pair")
-	var/obj/machinery/computer/stationtrauma_space_navigation/console = allocate(/obj/machinery/computer/stationtrauma_space_navigation, get_turf(ship))
+	var/obj/machinery/computer/overmap_navigation/console = allocate(/obj/machinery/computer/overmap_navigation, get_turf(ship))
 	console.vessel = ship
 	var/started = world.time
 	INVOKE_ASYNC(src, PROC_REF(cast_off))
@@ -243,10 +243,10 @@
 	UNTIL(ship.get_docked() == navigation.flight_berth || finished || world.time >= deadline)
 	var/in_flight = !finished && navigation.preparing && navigation.approach_departing && ship.get_docked() == navigation.flight_berth
 	var/list/data = console.ui_data(null)
-	var/flight_x = navigation.motion.pos_x
-	var/flight_y = navigation.motion.pos_y
+	var/flight_x = navigation.motion.sector_x
+	var/flight_y = navigation.motion.sector_y
 	sleep(2 SECONDS)
-	var/opening_distance = navigation.motion.pos_x != flight_x || navigation.motion.pos_y != flight_y
+	var/opening_distance = navigation.motion.sector_x != flight_x || navigation.motion.sector_y != flight_y
 	var/moving_parallax = hull_area.parallax_movedir == ship.preferred_direction
 	deadline = started + 30 SECONDS
 	UNTIL(finished || world.time >= deadline)
@@ -273,7 +273,7 @@
 	navigation.observer.record_ship_observation(host_ship.shuttle_id, host_navigation, "signal")
 	var/list/contact = navigation.observer.ship_observations[host_ship.shuttle_id]
 	TEST_ASSERT_NOTNULL(contact, "A real sensor observation must supply the crew-local recipient number")
-	var/obj/machinery/computer/stationtrauma_space_navigation/console = allocate(/obj/machinery/computer/stationtrauma_space_navigation, get_turf(ship))
+	var/obj/machinery/computer/overmap_navigation/console = allocate(/obj/machinery/computer/overmap_navigation, get_turf(ship))
 	console.vessel = ship
 	TEST_ASSERT(console.navigation_command("ship_dock", contact["id"]), "The sender's first real docking request must be accepted")
 	var/token = host_navigation.docking_request_sequence
@@ -302,11 +302,11 @@
 	var/deadline = navigation.boarding_attempt.end_time + 10 SECONDS
 	UNTIL((!navigation.boarding_attempt && !navigation.preparing) || world.time >= deadline)
 	TEST_ASSERT_EQUAL(ship.z, host_ship.z, "The whole guest hull must reach the host level")
-	var/datum/stationtrauma_ship_docking/boarding/link = navigation.ship_docking
+	var/datum/overmap/ship_docking/boarding/link = navigation.ship_docking
 	TEST_ASSERT(istype(link) && link.flush && length(link.collar?.floors) == 1, "One physical collar must bridge the hatches")
 	var/turf/passage = link.collar.floors[1]
-	var/obj/machinery/computer/stationtrauma_space_navigation/initiator = allocate(/obj/machinery/computer/stationtrauma_space_navigation, get_turf(ship))
-	var/obj/machinery/computer/stationtrauma_space_navigation/peer = allocate(/obj/machinery/computer/stationtrauma_space_navigation, get_turf(host_ship))
+	var/obj/machinery/computer/overmap_navigation/initiator = allocate(/obj/machinery/computer/overmap_navigation, get_turf(ship))
+	var/obj/machinery/computer/overmap_navigation/peer = allocate(/obj/machinery/computer/overmap_navigation, get_turf(host_ship))
 	initiator.vessel = ship
 	peer.vessel = host_ship
 	TEST_ASSERT(!peer.navigation_command("release_boarding"), "A powerless hull cannot release a hostile collar")

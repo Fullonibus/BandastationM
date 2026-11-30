@@ -685,7 +685,7 @@ ADMIN_VERB(load_lazy_template, R_ADMIN, "Load/Jump Lazy Template", "Loads a lazy
 	if(ship_choices[choice])
 		var/caller_name = key_name(user)
 		var/caller_admin = key_name_admin(user)
-		var/obj/docking_port/mobile/stationtrauma_space/ship
+		var/obj/docking_port/mobile/overmap_ship/ship
 		try
 			ship = SSovermap.load_ship_template(ship_choices[choice])
 		catch(var/exception/failure)

@@ -9,7 +9,7 @@
 /obj/effect/decal/cleanable/blood/old,
 /obj/machinery/atmospherics/components/unary/vent_scrubber/on/layer4,
 /turf/open/floor/mineral/titanium/yellow,
-/area/shuttle/stationtrauma_space/kilo/cargo)
+/area/shuttle/overmap_ship/kilo/cargo)
 "an" = (
 /obj/effect/decal/cleanable/dirt,
 /obj/machinery/light_switch/directional/north,
@@ -27,7 +27,7 @@
 	},
 /obj/effect/turf_decal/stripes/corner,
 /turf/open/floor/plating,
-/area/shuttle/stationtrauma_space/kilo/cargo)
+/area/shuttle/overmap_ship/kilo/cargo)
 "at" = (
 /obj/machinery/atmospherics/components/unary/vent_pump/on/layer2,
 /obj/effect/turf_decal/siding/wood{
@@ -38,7 +38,7 @@
 	},
 /obj/effect/mapping_helpers/broken_floor,
 /turf/open/floor/wood,
-/area/shuttle/stationtrauma_space/kilo/crew/canteen/kitchen)
+/area/shuttle/overmap_ship/kilo/crew/canteen/kitchen)
 "aX" = (
 /obj/effect/decal/cleanable/dirt,
 /obj/effect/decal/cleanable/greenglow,
@@ -52,7 +52,7 @@
 	dir = 4
 	},
 /turf/open/floor/iron/white,
-/area/shuttle/stationtrauma_space/kilo/crew/canteen/kitchen)
+/area/shuttle/overmap_ship/kilo/crew/canteen/kitchen)
 "bi" = (
 /obj/effect/turf_decal/stripes/line,
 /obj/effect/decal/cleanable/blood/old,
@@ -64,7 +64,7 @@
 	dir = 8
 	},
 /turf/open/floor/mineral/titanium/yellow,
-/area/shuttle/stationtrauma_space/kilo/cargo)
+/area/shuttle/overmap_ship/kilo/cargo)
 "bF" = (
 /obj/effect/turf_decal/delivery,
 /obj/machinery/door/airlock/command{
@@ -76,7 +76,7 @@
 /obj/machinery/door/firedoor/border_only,
 /obj/structure/cable,
 /turf/open/floor/mineral/plastitanium,
-/area/shuttle/stationtrauma_space/kilo/bridge)
+/area/shuttle/overmap_ship/kilo/bridge)
 "bZ" = (
 /obj/effect/decal/cleanable/dirt,
 /obj/structure/table,
@@ -98,7 +98,7 @@
 /obj/machinery/firealarm/directional/east,
 /obj/machinery/light_switch/directional/north,
 /turf/open/floor/plating,
-/area/shuttle/stationtrauma_space/kilo/engineering/engine)
+/area/shuttle/overmap_ship/kilo/engineering/engine)
 "cn" = (
 /obj/structure/table,
 /obj/effect/decal/cleanable/dirt,
@@ -113,10 +113,10 @@
 /obj/machinery/light/directional/south,
 /obj/machinery/firealarm/directional/west,
 /turf/open/floor/iron/white,
-/area/shuttle/stationtrauma_space/kilo/crew/canteen/kitchen)
+/area/shuttle/overmap_ship/kilo/crew/canteen/kitchen)
 "co" = (
 /turf/closed/wall/mineral/titanium/nodiagonal,
-/area/shuttle/stationtrauma_space/kilo/cargo)
+/area/shuttle/overmap_ship/kilo/cargo)
 "cw" = (
 /obj/structure/frame/computer{
 	anchored = 1;
@@ -126,9 +126,9 @@
 /obj/effect/turf_decal/box,
 /obj/item/stack/cable_coil,
 /turf/open/floor/mineral/plastitanium,
-/area/shuttle/stationtrauma_space/kilo/bridge)
+/area/shuttle/overmap_ship/kilo/bridge)
 "cN" = (
-/obj/machinery/computer/stationtrauma_transponder/kilo{
+/obj/machinery/computer/overmap_transponder/kilo{
 	dir = 8
 	},
 /obj/effect/decal/cleanable/dirt,
@@ -143,7 +143,7 @@
 	dir = 1
 	},
 /turf/open/floor/mineral/titanium/blue,
-/area/shuttle/stationtrauma_space/kilo/bridge)
+/area/shuttle/overmap_ship/kilo/bridge)
 "cP" = (
 /obj/structure/closet/secure_closet/personal,
 /obj/effect/turf_decal/trimline/neutral/filled/line{
@@ -168,7 +168,7 @@
 	},
 /obj/machinery/airalarm/directional/south,
 /turf/open/floor/mineral/plastitanium,
-/area/shuttle/stationtrauma_space/kilo/crew)
+/area/shuttle/overmap_ship/kilo/crew)
 "dt" = (
 /obj/machinery/atmospherics/pipe/smart/simple/orange/visible{
 	dir = 9
@@ -177,7 +177,7 @@
 	dir = 10
 	},
 /turf/open/floor/plating,
-/area/shuttle/stationtrauma_space/kilo/engineering/engine)
+/area/shuttle/overmap_ship/kilo/engineering/engine)
 "dE" = (
 /obj/effect/decal/cleanable/dirt,
 /obj/structure/reagent_dispensers/watertank,
@@ -197,7 +197,7 @@
 	},
 /obj/machinery/power/apc/auto_name/directional/south,
 /turf/open/floor/plating,
-/area/shuttle/stationtrauma_space/kilo/engineering/engine)
+/area/shuttle/overmap_ship/kilo/engineering/engine)
 "dK" = (
 /obj/effect/decal/cleanable/greenglow,
 /obj/structure/cable,
@@ -212,7 +212,7 @@
 	dir = 4
 	},
 /turf/open/floor/iron/white,
-/area/shuttle/stationtrauma_space/kilo/crew/canteen/kitchen)
+/area/shuttle/overmap_ship/kilo/crew/canteen/kitchen)
 "ea" = (
 /obj/effect/spawner/structure/window/reinforced/shuttle,
 /obj/machinery/door/poddoor{
@@ -223,7 +223,7 @@
 	dir = 1
 	},
 /turf/open/floor/plating,
-/area/shuttle/stationtrauma_space/kilo/crew/canteen/kitchen)
+/area/shuttle/overmap_ship/kilo/crew/canteen/kitchen)
 "eP" = (
 /obj/structure/chair/comfy/beige{
 	color = "#c45c57"
@@ -235,7 +235,7 @@
 	},
 /obj/machinery/light/small/directional/east,
 /turf/open/floor/carpet,
-/area/shuttle/stationtrauma_space/kilo/crew)
+/area/shuttle/overmap_ship/kilo/crew)
 "fk" = (
 /obj/effect/turf_decal/stripes/line,
 /obj/structure/cable,
@@ -246,7 +246,7 @@
 	dir = 9
 	},
 /turf/open/floor/mineral/titanium/blue,
-/area/shuttle/stationtrauma_space/kilo/bridge)
+/area/shuttle/overmap_ship/kilo/bridge)
 "fH" = (
 /obj/effect/decal/cleanable/dirt,
 /obj/effect/turf_decal/delivery,
@@ -255,7 +255,7 @@
 	dir = 6
 	},
 /turf/open/floor/plating,
-/area/shuttle/stationtrauma_space/kilo/engineering/engine)
+/area/shuttle/overmap_ship/kilo/engineering/engine)
 "fP" = (
 /obj/effect/turf_decal/delivery,
 /obj/effect/mapping_helpers/airlock/locked,
@@ -267,15 +267,15 @@
 	name = "Mining Airlock";
 	dir = 8
 	},
-/obj/docking_port/mobile/stationtrauma_space{
+/obj/docking_port/mobile/overmap_ship{
 	name = "Kilo";
 	shuttle_id = "stationtrauma_kilo";
 	ship_class = "medium";
-	area_type = /area/shuttle/stationtrauma_space/kilo;
+	area_type = /area/shuttle/overmap_ship/kilo;
 	preferred_direction = 4
 	},
 /turf/open/floor/mineral/plastitanium,
-/area/shuttle/stationtrauma_space/kilo/cargo)
+/area/shuttle/overmap_ship/kilo/cargo)
 "gp" = (
 /obj/effect/decal/cleanable/dirt,
 /obj/machinery/power/smes/engineering,
@@ -286,7 +286,7 @@
 	},
 /obj/effect/decal/cleanable/cobweb,
 /turf/open/floor/plating,
-/area/shuttle/stationtrauma_space/kilo/engineering/engine)
+/area/shuttle/overmap_ship/kilo/engineering/engine)
 "gs" = (
 /obj/effect/turf_decal/box,
 /obj/structure/ore_box,
@@ -303,14 +303,14 @@
 	name = "Scrubbers to Outside"
 	},
 /turf/open/floor/plating,
-/area/shuttle/stationtrauma_space/kilo/cargo)
+/area/shuttle/overmap_ship/kilo/cargo)
 "gG" = (
 /obj/effect/decal/cleanable/blood/old,
 /obj/structure/table_frame,
 /obj/item/stack/sheet/iron,
 /obj/effect/decal/cleanable/cobweb,
 /turf/open/floor/mineral/plastitanium,
-/area/shuttle/stationtrauma_space/kilo/bridge)
+/area/shuttle/overmap_ship/kilo/bridge)
 "hN" = (
 /obj/effect/turf_decal/stripes/line,
 /obj/effect/decal/cleanable/greenglow,
@@ -324,14 +324,14 @@
 /obj/machinery/newscaster/directional/north,
 /obj/machinery/light/small/broken/directional/east,
 /turf/open/floor/carpet/blue,
-/area/shuttle/stationtrauma_space/kilo/crew)
+/area/shuttle/overmap_ship/kilo/crew)
 "hP" = (
 /obj/machinery/autolathe,
 /obj/machinery/status_display{
 	pixel_y = 32
 	},
 /turf/open/floor/mineral/plastitanium,
-/area/shuttle/stationtrauma_space/kilo/cargo)
+/area/shuttle/overmap_ship/kilo/cargo)
 "ic" = (
 /obj/effect/decal/cleanable/greenglow,
 /obj/machinery/power/terminal{
@@ -345,7 +345,7 @@
 	dir = 8
 	},
 /turf/open/floor/plating,
-/area/shuttle/stationtrauma_space/kilo/engineering/engine)
+/area/shuttle/overmap_ship/kilo/engineering/engine)
 "iu" = (
 /obj/effect/decal/cleanable/dirt,
 /obj/structure/cable,
@@ -353,7 +353,7 @@
 	dir = 1
 	},
 /turf/open/floor/mineral/titanium/yellow,
-/area/shuttle/stationtrauma_space/kilo/cargo)
+/area/shuttle/overmap_ship/kilo/cargo)
 "iB" = (
 /obj/effect/decal/cleanable/dirt,
 /obj/machinery/conveyor{
@@ -364,7 +364,7 @@
 /obj/structure/window/reinforced/spawner/directional/east,
 /obj/structure/plasticflaps,
 /turf/open/floor/plating,
-/area/shuttle/stationtrauma_space/kilo/cargo)
+/area/shuttle/overmap_ship/kilo/cargo)
 "jq" = (
 /obj/effect/decal/cleanable/greenglow,
 /obj/effect/decal/cleanable/dirt,
@@ -380,7 +380,7 @@
 	},
 /obj/structure/cable,
 /turf/open/floor/plating,
-/area/shuttle/stationtrauma_space/kilo/engineering/engine)
+/area/shuttle/overmap_ship/kilo/engineering/engine)
 "kf" = (
 /obj/item/stack/rods,
 /obj/machinery/holopad/ship,
@@ -388,7 +388,7 @@
 	dir = 9
 	},
 /turf/open/floor/mineral/titanium/blue,
-/area/shuttle/stationtrauma_space/kilo/bridge)
+/area/shuttle/overmap_ship/kilo/bridge)
 "kx" = (
 /obj/structure/cable,
 /obj/effect/decal/cleanable/blood/old,
@@ -399,7 +399,7 @@
 	dir = 1
 	},
 /turf/open/floor/plating,
-/area/shuttle/stationtrauma_space/kilo/engineering/engine)
+/area/shuttle/overmap_ship/kilo/engineering/engine)
 "kY" = (
 /obj/effect/turf_decal/box,
 /obj/structure/rack,
@@ -410,10 +410,10 @@
 	},
 /obj/machinery/light/directional/east,
 /turf/open/floor/plating,
-/area/shuttle/stationtrauma_space/kilo/cargo)
+/area/shuttle/overmap_ship/kilo/cargo)
 "ln" = (
 /turf/closed/wall/mineral/titanium/nodiagonal,
-/area/shuttle/stationtrauma_space/kilo/crew/canteen/kitchen)
+/area/shuttle/overmap_ship/kilo/crew/canteen/kitchen)
 "lo" = (
 /obj/effect/decal/cleanable/greenglow,
 /obj/machinery/atmospherics/components/unary/vent_pump/on/layer2{
@@ -423,7 +423,7 @@
 	dir = 9
 	},
 /turf/open/floor/plating,
-/area/shuttle/stationtrauma_space/kilo/cargo)
+/area/shuttle/overmap_ship/kilo/cargo)
 "lz" = (
 /obj/machinery/conveyor{
 	id = "exp_celadon_kilo_NTMSLoad2";
@@ -441,10 +441,10 @@
 	dir = 8
 	},
 /turf/open/floor/plating,
-/area/shuttle/stationtrauma_space/kilo/cargo)
+/area/shuttle/overmap_ship/kilo/cargo)
 "md" = (
 /turf/closed/wall/mineral/plastitanium,
-/area/shuttle/stationtrauma_space/kilo/engineering/engine)
+/area/shuttle/overmap_ship/kilo/engineering/engine)
 "mx" = (
 /obj/effect/turf_decal/box/corners,
 /obj/effect/turf_decal/box/corners{
@@ -461,7 +461,7 @@
 	dir = 6
 	},
 /turf/open/floor/plating,
-/area/shuttle/stationtrauma_space/kilo/cargo)
+/area/shuttle/overmap_ship/kilo/cargo)
 "mM" = (
 /obj/effect/decal/cleanable/dirt,
 /obj/structure/closet/crate,
@@ -483,7 +483,7 @@
 /obj/machinery/light/directional/west,
 /obj/structure/extinguisher_cabinet/directional/south,
 /turf/open/floor/plating,
-/area/shuttle/stationtrauma_space/kilo/cargo)
+/area/shuttle/overmap_ship/kilo/cargo)
 "mR" = (
 /obj/effect/turf_decal/delivery,
 /obj/machinery/door/airlock/shuttle{
@@ -503,7 +503,7 @@
 	dir = 4
 	},
 /turf/open/floor/mineral/plastitanium,
-/area/shuttle/stationtrauma_space/kilo/crew)
+/area/shuttle/overmap_ship/kilo/crew)
 "mT" = (
 /obj/effect/decal/cleanable/blood/old,
 /obj/structure/cable,
@@ -515,7 +515,7 @@
 	dir = 8
 	},
 /turf/open/floor/plating,
-/area/shuttle/stationtrauma_space/kilo/cargo)
+/area/shuttle/overmap_ship/kilo/cargo)
 "ni" = (
 /obj/effect/decal/cleanable/blood/old,
 /obj/effect/decal/cleanable/dirt,
@@ -526,7 +526,7 @@
 	dir = 6
 	},
 /turf/open/floor/plating,
-/area/shuttle/stationtrauma_space/kilo/engineering/engine)
+/area/shuttle/overmap_ship/kilo/engineering/engine)
 "nB" = (
 /obj/effect/decal/cleanable/blood/old,
 /obj/effect/decal/cleanable/dirt,
@@ -536,7 +536,7 @@
 	},
 /obj/machinery/light/directional/east,
 /turf/open/floor/mineral/titanium/yellow,
-/area/shuttle/stationtrauma_space/kilo/cargo)
+/area/shuttle/overmap_ship/kilo/cargo)
 "nF" = (
 /obj/machinery/washing_machine,
 /obj/effect/turf_decal/trimline/neutral/filled/line{
@@ -550,7 +550,7 @@
 	},
 /obj/machinery/light/small/directional/west,
 /turf/open/floor/mineral/plastitanium,
-/area/shuttle/stationtrauma_space/kilo/crew)
+/area/shuttle/overmap_ship/kilo/crew)
 "od" = (
 /obj/effect/decal/cleanable/blood/old,
 /obj/effect/decal/cleanable/dirt,
@@ -565,7 +565,7 @@
 	dir = 8
 	},
 /turf/open/floor/plating,
-/area/shuttle/stationtrauma_space/kilo/engineering/engine)
+/area/shuttle/overmap_ship/kilo/engineering/engine)
 "og" = (
 /obj/effect/spawner/structure/window/reinforced/shuttle,
 /obj/machinery/door/poddoor{
@@ -576,7 +576,7 @@
 	dir = 1
 	},
 /turf/open/floor/plating,
-/area/shuttle/stationtrauma_space/kilo/bridge)
+/area/shuttle/overmap_ship/kilo/bridge)
 "oR" = (
 /obj/effect/decal/cleanable/dirt,
 /obj/machinery/atmospherics/pipe/smart/manifold/orange/visible{
@@ -589,7 +589,7 @@
 /obj/machinery/meter,
 /obj/machinery/light/directional/east,
 /turf/open/floor/plating,
-/area/shuttle/stationtrauma_space/kilo/engineering/engine)
+/area/shuttle/overmap_ship/kilo/engineering/engine)
 "pb" = (
 /obj/effect/turf_decal/stripes/line{
 	dir = 1
@@ -614,7 +614,7 @@
 	},
 /obj/machinery/newscaster/directional/north,
 /turf/open/floor/plating,
-/area/shuttle/stationtrauma_space/kilo/cargo)
+/area/shuttle/overmap_ship/kilo/cargo)
 "ps" = (
 /obj/effect/decal/cleanable/blood/old,
 /obj/structure/cable,
@@ -628,7 +628,7 @@
 	dir = 4
 	},
 /turf/open/floor/plating,
-/area/shuttle/stationtrauma_space/kilo/engineering/engine)
+/area/shuttle/overmap_ship/kilo/engineering/engine)
 "pu" = (
 /obj/effect/decal/cleanable/blood/oil,
 /obj/effect/decal/cleanable/dirt,
@@ -636,7 +636,7 @@
 	dir = 8
 	},
 /turf/open/floor/plating,
-/area/shuttle/stationtrauma_space/kilo/cargo)
+/area/shuttle/overmap_ship/kilo/cargo)
 "px" = (
 /obj/structure/table,
 /obj/effect/turf_decal/trimline/neutral/filled/line{
@@ -657,7 +657,7 @@
 	},
 /obj/machinery/airalarm/directional/south,
 /turf/open/floor/mineral/plastitanium,
-/area/shuttle/stationtrauma_space/kilo/crew/canteen/kitchen)
+/area/shuttle/overmap_ship/kilo/crew/canteen/kitchen)
 "pA" = (
 /obj/structure/ore_box,
 /obj/effect/turf_decal/box/corners{
@@ -666,7 +666,7 @@
 /obj/effect/decal/cleanable/dirt,
 /obj/structure/cable,
 /turf/open/floor/plating,
-/area/shuttle/stationtrauma_space/kilo/cargo)
+/area/shuttle/overmap_ship/kilo/cargo)
 "pH" = (
 /obj/effect/turf_decal/box,
 /obj/structure/closet/emcloset/anchored,
@@ -683,7 +683,7 @@
 /obj/effect/decal/cleanable/dirt,
 /obj/machinery/light/small/directional/north,
 /turf/open/floor/mineral/plastitanium,
-/area/shuttle/stationtrauma_space/kilo/cargo)
+/area/shuttle/overmap_ship/kilo/cargo)
 "pV" = (
 /obj/effect/decal/cleanable/blood/old,
 /obj/structure/cable,
@@ -695,7 +695,7 @@
 /obj/machinery/power/apc/auto_name/directional/east,
 /obj/machinery/light_switch/directional/west,
 /turf/open/floor/mineral/titanium/yellow,
-/area/shuttle/stationtrauma_space/kilo/cargo)
+/area/shuttle/overmap_ship/kilo/cargo)
 "qq" = (
 /obj/effect/decal/cleanable/dirt,
 /obj/structure/closet/crate,
@@ -710,10 +710,10 @@
 /obj/structure/cable,
 /obj/item/gun/energy/recharge/kinetic_accelerator,
 /turf/open/floor/plating,
-/area/shuttle/stationtrauma_space/kilo/cargo)
+/area/shuttle/overmap_ship/kilo/cargo)
 "qK" = (
 /turf/closed/wall/mineral/titanium,
-/area/shuttle/stationtrauma_space/kilo/crew/canteen/kitchen)
+/area/shuttle/overmap_ship/kilo/crew/canteen/kitchen)
 "qP" = (
 /obj/machinery/conveyor{
 	dir = 1;
@@ -722,16 +722,16 @@
 	},
 /obj/structure/window/reinforced/spawner/directional/east,
 /turf/open/floor/plating,
-/area/shuttle/stationtrauma_space/kilo/cargo)
+/area/shuttle/overmap_ship/kilo/cargo)
 "qR" = (
 /obj/effect/turf_decal/box,
 /obj/effect/decal/cleanable/dirt,
-/obj/machinery/computer/stationtrauma_space_navigation{
+/obj/machinery/computer/overmap_navigation{
 	dir = 8
 	},
 /obj/machinery/light/directional/east,
 /turf/open/floor/mineral/plastitanium,
-/area/shuttle/stationtrauma_space/kilo/bridge)
+/area/shuttle/overmap_ship/kilo/bridge)
 "rH" = (
 /obj/machinery/power/shuttle_engine/propulsion{
 	dir = 8
@@ -741,7 +741,7 @@
 	dir = 8
 	},
 /turf/open/floor/plating,
-/area/shuttle/stationtrauma_space/kilo/engineering/engine)
+/area/shuttle/overmap_ship/kilo/engineering/engine)
 "si" = (
 /obj/effect/decal/cleanable/blood/old,
 /obj/structure/cable,
@@ -757,7 +757,7 @@
 	dir = 8
 	},
 /turf/open/floor/iron/white,
-/area/shuttle/stationtrauma_space/kilo/crew/canteen/kitchen)
+/area/shuttle/overmap_ship/kilo/crew/canteen/kitchen)
 "sp" = (
 /obj/effect/spawner/structure/window/reinforced/shuttle,
 /obj/machinery/door/poddoor{
@@ -768,7 +768,7 @@
 	dir = 1
 	},
 /turf/open/floor/plating,
-/area/shuttle/stationtrauma_space/kilo/engineering/engine)
+/area/shuttle/overmap_ship/kilo/engineering/engine)
 "sG" = (
 /obj/structure/chair/comfy/shuttle{
 	dir = 4
@@ -779,7 +779,7 @@
 	dir = 4
 	},
 /turf/open/floor/mineral/titanium/blue,
-/area/shuttle/stationtrauma_space/kilo/bridge)
+/area/shuttle/overmap_ship/kilo/bridge)
 "sZ" = (
 /obj/effect/spawner/structure/window/reinforced/shuttle,
 /obj/machinery/door/poddoor{
@@ -788,7 +788,7 @@
 	},
 /obj/machinery/door/firedoor/border_only,
 /turf/open/floor/plating,
-/area/shuttle/stationtrauma_space/kilo/cargo)
+/area/shuttle/overmap_ship/kilo/cargo)
 "tg" = (
 /obj/machinery/conveyor{
 	id = "exp_celadon_kilo_NTMSLoad2";
@@ -796,7 +796,7 @@
 	},
 /obj/structure/window/reinforced/spawner/directional/west,
 /turf/open/floor/plating,
-/area/shuttle/stationtrauma_space/kilo/cargo)
+/area/shuttle/overmap_ship/kilo/cargo)
 "tB" = (
 /obj/structure/chair/comfy/shuttle,
 /obj/effect/decal/cleanable/blood/old,
@@ -807,7 +807,7 @@
 	dir = 6
 	},
 /turf/open/floor/mineral/titanium/blue,
-/area/shuttle/stationtrauma_space/kilo/bridge)
+/area/shuttle/overmap_ship/kilo/bridge)
 "uc" = (
 /obj/effect/turf_decal/stripes/line,
 /obj/effect/decal/cleanable/dirt,
@@ -818,7 +818,7 @@
 	},
 /obj/machinery/atmospherics/pipe/smart/manifold/scrubbers/hidden/layer4,
 /turf/open/floor/mineral/titanium/yellow,
-/area/shuttle/stationtrauma_space/kilo/cargo)
+/area/shuttle/overmap_ship/kilo/cargo)
 "ue" = (
 /obj/effect/decal/cleanable/blood/old,
 /obj/effect/decal/cleanable/dirt,
@@ -834,7 +834,7 @@
 	dir = 4
 	},
 /turf/open/floor/iron/white,
-/area/shuttle/stationtrauma_space/kilo/crew/canteen/kitchen)
+/area/shuttle/overmap_ship/kilo/crew/canteen/kitchen)
 "uN" = (
 /obj/structure/table,
 /obj/effect/decal/cleanable/dirt,
@@ -843,7 +843,7 @@
 	},
 /obj/item/stack/spacecash/c200,
 /turf/open/floor/mineral/plastitanium,
-/area/shuttle/stationtrauma_space/kilo/bridge)
+/area/shuttle/overmap_ship/kilo/bridge)
 "uR" = (
 /obj/effect/decal/cleanable/dirt,
 /obj/structure/rack,
@@ -855,7 +855,7 @@
 /obj/item/radio,
 /obj/effect/turf_decal/delivery,
 /turf/open/floor/mineral/plastitanium,
-/area/shuttle/stationtrauma_space/kilo/cargo)
+/area/shuttle/overmap_ship/kilo/cargo)
 "uV" = (
 /obj/effect/decal/cleanable/greenglow,
 /obj/structure/cable,
@@ -865,7 +865,7 @@
 	dir = 1
 	},
 /turf/open/floor/mineral/plastitanium,
-/area/shuttle/stationtrauma_space/kilo/cargo)
+/area/shuttle/overmap_ship/kilo/cargo)
 "vz" = (
 /obj/effect/turf_decal/stripes/line{
 	dir = 1
@@ -876,7 +876,7 @@
 	name = "NTMS-037 Bay Blast Door"
 	},
 /turf/open/floor/mineral/plastitanium,
-/area/shuttle/stationtrauma_space/kilo/cargo)
+/area/shuttle/overmap_ship/kilo/cargo)
 "vC" = (
 /obj/effect/decal/cleanable/blood/old,
 /obj/machinery/atmospherics/pipe/smart/manifold/supply/hidden/layer2{
@@ -886,7 +886,7 @@
 	dir = 4
 	},
 /turf/open/floor/iron/showroomfloor,
-/area/shuttle/stationtrauma_space/kilo/crew)
+/area/shuttle/overmap_ship/kilo/crew)
 "vR" = (
 /obj/effect/decal/cleanable/greenglow,
 /obj/effect/decal/cleanable/dirt,
@@ -896,7 +896,7 @@
 /obj/structure/cable,
 /obj/machinery/atmospherics/pipe/smart/simple/supply/hidden/layer2,
 /turf/open/floor/plating,
-/area/shuttle/stationtrauma_space/kilo/engineering/engine)
+/area/shuttle/overmap_ship/kilo/engineering/engine)
 "vW" = (
 /obj/structure/table,
 /obj/effect/decal/cleanable/dirt,
@@ -915,7 +915,7 @@
 	},
 /obj/machinery/firealarm/directional/north,
 /turf/open/floor/mineral/plastitanium,
-/area/shuttle/stationtrauma_space/kilo/bridge)
+/area/shuttle/overmap_ship/kilo/bridge)
 "wc" = (
 /obj/effect/decal/cleanable/greenglow,
 /obj/effect/decal/cleanable/dirt,
@@ -928,7 +928,7 @@
 	dir = 4
 	},
 /turf/open/floor/plating,
-/area/shuttle/stationtrauma_space/kilo/engineering/engine)
+/area/shuttle/overmap_ship/kilo/engineering/engine)
 "wn" = (
 /obj/effect/decal/cleanable/dirt,
 /obj/effect/decal/cleanable/blood/old,
@@ -939,7 +939,7 @@
 	},
 /obj/machinery/airalarm/directional/south,
 /turf/open/floor/plating,
-/area/shuttle/stationtrauma_space/kilo/engineering/engine)
+/area/shuttle/overmap_ship/kilo/engineering/engine)
 "wQ" = (
 /obj/effect/turf_decal/box,
 /obj/structure/rack,
@@ -949,7 +949,7 @@
 /obj/structure/sign/poster/contraband/random/directional/north,
 /obj/machinery/firealarm/directional/south,
 /turf/open/floor/plating,
-/area/shuttle/stationtrauma_space/kilo/cargo)
+/area/shuttle/overmap_ship/kilo/cargo)
 "xd" = (
 /obj/effect/decal/cleanable/blood/old,
 /obj/machinery/turretid{
@@ -969,7 +969,7 @@
 	dir = 1
 	},
 /turf/open/floor/mineral/titanium/blue,
-/area/shuttle/stationtrauma_space/kilo/bridge)
+/area/shuttle/overmap_ship/kilo/bridge)
 "xi" = (
 /obj/structure/table,
 /obj/machinery/button/door/directional/north{
@@ -985,7 +985,7 @@
 	pixel_y = 4
 	},
 /turf/open/floor/mineral/plastitanium,
-/area/shuttle/stationtrauma_space/kilo/bridge)
+/area/shuttle/overmap_ship/kilo/bridge)
 "xu" = (
 /obj/effect/turf_decal/delivery,
 /obj/machinery/door/airlock/command{
@@ -1006,7 +1006,7 @@
 	dir = 4
 	},
 /turf/open/floor/mineral/plastitanium,
-/area/shuttle/stationtrauma_space/kilo/crew/canteen/kitchen)
+/area/shuttle/overmap_ship/kilo/crew/canteen/kitchen)
 "xF" = (
 /obj/effect/decal/cleanable/dirt,
 /obj/effect/decal/cleanable/greenglow,
@@ -1021,7 +1021,7 @@
 	dir = 4
 	},
 /turf/open/floor/plating,
-/area/shuttle/stationtrauma_space/kilo/cargo)
+/area/shuttle/overmap_ship/kilo/cargo)
 "xJ" = (
 /obj/effect/decal/cleanable/blood/old,
 /obj/structure/cable,
@@ -1036,7 +1036,7 @@
 	dir = 4
 	},
 /turf/open/floor/iron/white,
-/area/shuttle/stationtrauma_space/kilo/crew/canteen/kitchen)
+/area/shuttle/overmap_ship/kilo/crew/canteen/kitchen)
 "xN" = (
 /obj/machinery/atmospherics/pipe/smart/simple/orange/visible{
 	dir = 4
@@ -1047,7 +1047,7 @@
 	dir = 9
 	},
 /turf/open/floor/plating,
-/area/shuttle/stationtrauma_space/kilo/engineering/engine)
+/area/shuttle/overmap_ship/kilo/engineering/engine)
 "xQ" = (
 /obj/machinery/power/smes{
 	dir = 4
@@ -1064,7 +1064,7 @@
 	dir = 8
 	},
 /turf/open/floor/plating,
-/area/shuttle/stationtrauma_space/kilo/engineering/engine)
+/area/shuttle/overmap_ship/kilo/engineering/engine)
 "ya" = (
 /obj/effect/decal/cleanable/dirt,
 /obj/machinery/atmospherics/components/unary/vent_pump/on/layer2,
@@ -1073,10 +1073,10 @@
 	dir = 1
 	},
 /turf/open/floor/mineral/titanium/blue,
-/area/shuttle/stationtrauma_space/kilo/bridge)
+/area/shuttle/overmap_ship/kilo/bridge)
 "yi" = (
 /turf/closed/wall/mineral/titanium/nodiagonal,
-/area/shuttle/stationtrauma_space/kilo/crew)
+/area/shuttle/overmap_ship/kilo/crew)
 "yo" = (
 /obj/effect/decal/cleanable/dirt,
 /obj/effect/turf_decal/tile/red,
@@ -1095,7 +1095,7 @@
 	pixel_y = -32
 	},
 /turf/open/floor/iron/white,
-/area/shuttle/stationtrauma_space/kilo/crew/canteen/kitchen)
+/area/shuttle/overmap_ship/kilo/crew/canteen/kitchen)
 "yw" = (
 /obj/structure/table,
 /obj/machinery/recharger,
@@ -1103,7 +1103,7 @@
 /obj/machinery/light/small/directional/west,
 /obj/item/gun/energy/e_gun/mini,
 /turf/open/floor/mineral/plastitanium,
-/area/shuttle/stationtrauma_space/kilo/bridge)
+/area/shuttle/overmap_ship/kilo/bridge)
 "yC" = (
 /obj/effect/decal/cleanable/blood/old,
 /obj/structure/cable,
@@ -1115,7 +1115,7 @@
 	},
 /obj/effect/turf_decal/stripes/corner,
 /turf/open/floor/mineral/titanium/blue,
-/area/shuttle/stationtrauma_space/kilo/bridge)
+/area/shuttle/overmap_ship/kilo/bridge)
 "zB" = (
 /obj/structure/closet/secure_closet/personal,
 /obj/effect/turf_decal/trimline/neutral/filled/line{
@@ -1142,7 +1142,7 @@
 	},
 /obj/machinery/light/small/directional/east,
 /turf/open/floor/mineral/plastitanium,
-/area/shuttle/stationtrauma_space/kilo/crew)
+/area/shuttle/overmap_ship/kilo/crew)
 "zQ" = (
 /obj/effect/spawner/structure/window/reinforced/shuttle,
 /obj/machinery/door/poddoor{
@@ -1154,11 +1154,11 @@
 	dir = 8
 	},
 /turf/open/floor/plating,
-/area/shuttle/stationtrauma_space/kilo/bridge)
+/area/shuttle/overmap_ship/kilo/bridge)
 "Aa" = (
 /obj/structure/sign/poster/official/random/directional/north,
 /turf/closed/wall/mineral/titanium/nodiagonal,
-/area/shuttle/stationtrauma_space/kilo/engineering/engine)
+/area/shuttle/overmap_ship/kilo/engineering/engine)
 "Aw" = (
 /obj/effect/turf_decal/stripes/line{
 	dir = 1
@@ -1167,7 +1167,7 @@
 /obj/effect/decal/cleanable/greenglow,
 /obj/structure/extinguisher_cabinet/directional/west,
 /turf/open/floor/mineral/titanium/yellow,
-/area/shuttle/stationtrauma_space/kilo/cargo)
+/area/shuttle/overmap_ship/kilo/cargo)
 "Az" = (
 /obj/effect/turf_decal/stripes/line{
 	dir = 1
@@ -1181,7 +1181,7 @@
 	dir = 4
 	},
 /turf/open/floor/plating,
-/area/shuttle/stationtrauma_space/kilo/cargo)
+/area/shuttle/overmap_ship/kilo/cargo)
 "Bb" = (
 /obj/machinery/door/poddoor{
 	id = "exp_celadon_kilo_kilocargo";
@@ -1200,7 +1200,7 @@
 	dir = 4
 	},
 /turf/open/floor/plating,
-/area/shuttle/stationtrauma_space/kilo/cargo)
+/area/shuttle/overmap_ship/kilo/cargo)
 "By" = (
 /obj/effect/decal/cleanable/dirt,
 /obj/machinery/power/terminal{
@@ -1221,14 +1221,14 @@
 	},
 /obj/machinery/meter/layer2,
 /turf/open/floor/plating,
-/area/shuttle/stationtrauma_space/kilo/engineering/engine)
+/area/shuttle/overmap_ship/kilo/engineering/engine)
 "CC" = (
 /obj/effect/decal/cleanable/blood/old,
 /obj/machinery/atmospherics/pipe/smart/simple/supply/hidden/layer2{
 	dir = 4
 	},
 /turf/open/floor/plating,
-/area/shuttle/stationtrauma_space/kilo/cargo)
+/area/shuttle/overmap_ship/kilo/cargo)
 "CI" = (
 /obj/effect/spawner/structure/window/reinforced/shuttle,
 /obj/machinery/door/poddoor{
@@ -1236,14 +1236,14 @@
 	name = "Garage DoorCockpit Emergency Blast Door"
 	},
 /turf/open/floor/plating,
-/area/shuttle/stationtrauma_space/kilo/bridge)
+/area/shuttle/overmap_ship/kilo/bridge)
 "CM" = (
 /obj/effect/decal/cleanable/dirt,
 /obj/effect/turf_decal/delivery,
 /obj/effect/decal/cleanable/dirt,
 /obj/machinery/suit_storage_unit/mining/eva,
 /turf/open/floor/mineral/plastitanium,
-/area/shuttle/stationtrauma_space/kilo/cargo)
+/area/shuttle/overmap_ship/kilo/cargo)
 "CW" = (
 /obj/effect/turf_decal/stripes/line,
 /obj/effect/decal/cleanable/blood/old,
@@ -1251,7 +1251,7 @@
 /obj/machinery/atmospherics/pipe/smart/simple/supply/hidden/layer2,
 /obj/machinery/atmospherics/pipe/smart/simple/scrubbers/hidden/layer4,
 /turf/open/floor/plating,
-/area/shuttle/stationtrauma_space/kilo/cargo)
+/area/shuttle/overmap_ship/kilo/cargo)
 "En" = (
 /obj/machinery/power/shuttle_engine/propulsion{
 	dir = 8
@@ -1262,11 +1262,11 @@
 	},
 /obj/structure/window/reinforced/spawner/directional/east,
 /turf/open/floor/plating,
-/area/shuttle/stationtrauma_space/kilo/engineering/engine)
+/area/shuttle/overmap_ship/kilo/engineering/engine)
 "Eq" = (
 /obj/machinery/vending/boozeomat,
 /turf/closed/wall/mineral/titanium/nodiagonal,
-/area/shuttle/stationtrauma_space/kilo/crew/canteen/kitchen)
+/area/shuttle/overmap_ship/kilo/crew/canteen/kitchen)
 "Es" = (
 /obj/effect/decal/cleanable/dirt,
 /obj/structure/table,
@@ -1279,7 +1279,7 @@
 	},
 /obj/machinery/light/directional/north,
 /turf/open/floor/plating,
-/area/shuttle/stationtrauma_space/kilo/engineering/engine)
+/area/shuttle/overmap_ship/kilo/engineering/engine)
 "EL" = (
 /obj/effect/decal/cleanable/dirt,
 /obj/structure/table,
@@ -1303,7 +1303,7 @@
 	amount = 50
 	},
 /turf/open/floor/mineral/plastitanium,
-/area/shuttle/stationtrauma_space/kilo/cargo)
+/area/shuttle/overmap_ship/kilo/cargo)
 "Fq" = (
 /obj/machinery/atmospherics/components/unary/vent_pump/on/layer2{
 	dir = 4
@@ -1312,7 +1312,7 @@
 	dir = 5
 	},
 /turf/open/floor/wood,
-/area/shuttle/stationtrauma_space/kilo/crew)
+/area/shuttle/overmap_ship/kilo/crew)
 "Gg" = (
 /obj/effect/decal/cleanable/dirt,
 /obj/structure/cable,
@@ -1325,7 +1325,7 @@
 	pixel_y = 23
 	},
 /turf/open/floor/mineral/titanium/blue,
-/area/shuttle/stationtrauma_space/kilo/bridge)
+/area/shuttle/overmap_ship/kilo/bridge)
 "GK" = (
 /obj/effect/decal/cleanable/dirt,
 /obj/effect/decal/cleanable/greenglow,
@@ -1336,7 +1336,7 @@
 	dir = 5
 	},
 /turf/open/floor/plating,
-/area/shuttle/stationtrauma_space/kilo/cargo)
+/area/shuttle/overmap_ship/kilo/cargo)
 "Ha" = (
 /obj/structure/table,
 /obj/item/wrench,
@@ -1344,17 +1344,17 @@
 /obj/effect/decal/cleanable/cobweb,
 /obj/machinery/light/directional/west,
 /turf/open/floor/mineral/plastitanium,
-/area/shuttle/stationtrauma_space/kilo/cargo)
+/area/shuttle/overmap_ship/kilo/cargo)
 "Hv" = (
 /turf/closed/wall/mineral/titanium,
-/area/shuttle/stationtrauma_space/kilo/bridge)
+/area/shuttle/overmap_ship/kilo/bridge)
 "HJ" = (
 /obj/effect/turf_decal/stripes/line{
 	dir = 1
 	},
 /obj/machinery/atmospherics/components/unary/vent_pump/on/layer2,
 /turf/open/floor/mineral/titanium/yellow,
-/area/shuttle/stationtrauma_space/kilo/cargo)
+/area/shuttle/overmap_ship/kilo/cargo)
 "HY" = (
 /obj/effect/turf_decal/delivery,
 /obj/effect/mapping_helpers/airlock/locked,
@@ -1366,12 +1366,12 @@
 	dir = 4
 	},
 /turf/open/floor/mineral/plastitanium,
-/area/shuttle/stationtrauma_space/kilo/cargo)
+/area/shuttle/overmap_ship/kilo/cargo)
 "Il" = (
 /obj/machinery/atmospherics/components/unary/outlet_injector/on/layer4,
 /obj/structure/lattice/catwalk,
 /turf/open/floor/plating/airless,
-/area/shuttle/stationtrauma_space/kilo/external)
+/area/shuttle/overmap_ship/kilo/external)
 "Io" = (
 /obj/structure/frame/computer{
 	anchored = 1;
@@ -1382,7 +1382,7 @@
 /obj/item/shard,
 /obj/machinery/newscaster/directional/south,
 /turf/open/floor/mineral/plastitanium,
-/area/shuttle/stationtrauma_space/kilo/bridge)
+/area/shuttle/overmap_ship/kilo/bridge)
 "IV" = (
 /obj/effect/decal/cleanable/dirt,
 /obj/structure/sign/poster/contraband/random/directional/north,
@@ -1394,15 +1394,15 @@
 /obj/machinery/light/small/directional/east,
 /obj/effect/mapping_helpers/broken_floor,
 /turf/open/floor/wood,
-/area/shuttle/stationtrauma_space/kilo/crew/canteen/kitchen)
+/area/shuttle/overmap_ship/kilo/crew/canteen/kitchen)
 "Jf" = (
 /obj/effect/turf_decal/box,
-/obj/machinery/computer/stationtrauma_bluespace{
+/obj/machinery/computer/overmap_bluespace{
 	dir = 8
 	},
 /obj/machinery/airalarm/directional/east,
 /turf/open/floor/mineral/plastitanium,
-/area/shuttle/stationtrauma_space/kilo/bridge)
+/area/shuttle/overmap_ship/kilo/bridge)
 "Ji" = (
 /obj/effect/decal/cleanable/dirt,
 /obj/effect/decal/cleanable/blood/old,
@@ -1412,7 +1412,7 @@
 	dir = 1
 	},
 /turf/open/floor/plating,
-/area/shuttle/stationtrauma_space/kilo/engineering/engine)
+/area/shuttle/overmap_ship/kilo/engineering/engine)
 "Jn" = (
 /obj/effect/decal/cleanable/dirt,
 /obj/machinery/power/terminal{
@@ -1424,7 +1424,7 @@
 	},
 /obj/machinery/atmospherics/pipe/smart/simple/scrubbers/hidden/layer4,
 /turf/open/floor/plating,
-/area/shuttle/stationtrauma_space/kilo/engineering/engine)
+/area/shuttle/overmap_ship/kilo/engineering/engine)
 "Ka" = (
 /obj/effect/spawner/structure/window/reinforced/shuttle,
 /obj/machinery/door/poddoor{
@@ -1439,7 +1439,7 @@
 	dir = 8
 	},
 /turf/open/floor/plating,
-/area/shuttle/stationtrauma_space/kilo/bridge)
+/area/shuttle/overmap_ship/kilo/bridge)
 "Kd" = (
 /obj/effect/decal/cleanable/blood/old,
 /obj/structure/cable,
@@ -1455,7 +1455,7 @@
 	pixel_y = 21
 	},
 /turf/open/floor/iron/showroomfloor,
-/area/shuttle/stationtrauma_space/kilo/crew)
+/area/shuttle/overmap_ship/kilo/crew)
 "KL" = (
 /obj/machinery/power/smes{
 	dir = 4
@@ -1472,7 +1472,7 @@
 	dir = 8
 	},
 /turf/open/floor/plating,
-/area/shuttle/stationtrauma_space/kilo/engineering/engine)
+/area/shuttle/overmap_ship/kilo/engineering/engine)
 "Lc" = (
 /obj/effect/decal/cleanable/dirt,
 /obj/effect/decal/cleanable/blood/oil,
@@ -1482,7 +1482,7 @@
 	dir = 4
 	},
 /turf/open/floor/plating,
-/area/shuttle/stationtrauma_space/kilo/engineering/engine)
+/area/shuttle/overmap_ship/kilo/engineering/engine)
 "Le" = (
 /obj/effect/turf_decal/stripes/line,
 /obj/machinery/cryopod,
@@ -1490,7 +1490,7 @@
 /obj/machinery/light/small/directional/north,
 /obj/machinery/computer/cryopod/directional/west,
 /turf/open/floor/wood,
-/area/shuttle/stationtrauma_space/kilo/crew)
+/area/shuttle/overmap_ship/kilo/crew)
 "Lg" = (
 /obj/effect/turf_decal/stripes/corner{
 	dir = 4
@@ -1504,7 +1504,7 @@
 	dir = 1
 	},
 /turf/open/floor/mineral/titanium/blue,
-/area/shuttle/stationtrauma_space/kilo/bridge)
+/area/shuttle/overmap_ship/kilo/bridge)
 "Lj" = (
 /obj/effect/turf_decal/box,
 /obj/structure/closet/emcloset/anchored,
@@ -1513,7 +1513,7 @@
 /obj/machinery/light/small/directional/south,
 /obj/structure/sign/warning/xeno_mining/directional/east,
 /turf/open/floor/mineral/plastitanium,
-/area/shuttle/stationtrauma_space/kilo/cargo)
+/area/shuttle/overmap_ship/kilo/cargo)
 "Lr" = (
 /obj/structure/closet/secure_closet/personal,
 /obj/item/gun/energy/laser/retro,
@@ -1528,7 +1528,7 @@
 /obj/item/stack/spacecash/c1000,
 /obj/item/clothing/suit/armor/vest/capcarapace,
 /turf/open/floor/carpet,
-/area/shuttle/stationtrauma_space/kilo/crew)
+/area/shuttle/overmap_ship/kilo/crew)
 "Ls" = (
 /obj/effect/spawner/structure/window/reinforced/shuttle,
 /obj/machinery/door/poddoor{
@@ -1538,13 +1538,13 @@
 /obj/machinery/door/firedoor/border_only,
 /obj/machinery/atmospherics/pipe/smart/simple/scrubbers/hidden/layer4,
 /turf/open/floor/plating,
-/area/shuttle/stationtrauma_space/kilo/cargo)
+/area/shuttle/overmap_ship/kilo/cargo)
 "Lu" = (
 /obj/structure/bed,
 /obj/item/bedsheet/captain,
 /obj/machinery/firealarm/directional/west,
 /turf/open/floor/wood,
-/area/shuttle/stationtrauma_space/kilo/crew)
+/area/shuttle/overmap_ship/kilo/crew)
 "LD" = (
 /obj/effect/decal/cleanable/dirt,
 /obj/machinery/atmospherics/components/unary/portables_connector/visible{
@@ -1553,7 +1553,7 @@
 /obj/effect/turf_decal/stripes/corner,
 /obj/structure/sign/warning/fire/directional/east,
 /turf/open/floor/plating,
-/area/shuttle/stationtrauma_space/kilo/engineering/engine)
+/area/shuttle/overmap_ship/kilo/engineering/engine)
 "LR" = (
 /obj/effect/turf_decal/stripes/line{
 	dir = 1
@@ -1567,7 +1567,7 @@
 	},
 /obj/effect/turf_decal/caution/stand_clear,
 /turf/open/floor/plating,
-/area/shuttle/stationtrauma_space/kilo/cargo)
+/area/shuttle/overmap_ship/kilo/cargo)
 "Mo" = (
 /obj/machinery/door/window/right/directional/east,
 /obj/effect/turf_decal/stripes/line{
@@ -1579,7 +1579,7 @@
 	dir = 4
 	},
 /turf/open/floor/plating,
-/area/shuttle/stationtrauma_space/kilo/engineering/engine)
+/area/shuttle/overmap_ship/kilo/engineering/engine)
 "MG" = (
 /obj/effect/turf_decal/stripes/line{
 	dir = 1
@@ -1600,7 +1600,7 @@
 	id = "exp_celadon_kilo_kiloshield"
 	},
 /turf/open/floor/plating,
-/area/shuttle/stationtrauma_space/kilo/cargo)
+/area/shuttle/overmap_ship/kilo/cargo)
 "MK" = (
 /obj/structure/closet/crate/bin,
 /obj/effect/decal/cleanable/dirt,
@@ -1616,7 +1616,7 @@
 	},
 /obj/machinery/newscaster/directional/west,
 /turf/open/floor/iron/white,
-/area/shuttle/stationtrauma_space/kilo/crew/canteen/kitchen)
+/area/shuttle/overmap_ship/kilo/crew/canteen/kitchen)
 "MW" = (
 /obj/effect/turf_decal/delivery,
 /obj/machinery/door/airlock/shuttle{
@@ -1627,7 +1627,7 @@
 	},
 /obj/machinery/door/firedoor/border_only,
 /turf/open/floor/mineral/plastitanium,
-/area/shuttle/stationtrauma_space/kilo/crew)
+/area/shuttle/overmap_ship/kilo/crew)
 "NA" = (
 /obj/effect/spawner/structure/window/reinforced/shuttle,
 /obj/machinery/door/poddoor{
@@ -1638,7 +1638,7 @@
 	dir = 1
 	},
 /turf/open/floor/plating,
-/area/shuttle/stationtrauma_space/kilo/crew)
+/area/shuttle/overmap_ship/kilo/crew)
 "Od" = (
 /obj/structure/closet/secure_closet/freezer{
 	locked = 0;
@@ -1651,13 +1651,13 @@
 	},
 /obj/item/storage/cans/sixbeer,
 /turf/open/floor/mineral/plastitanium,
-/area/shuttle/stationtrauma_space/kilo/crew/canteen/kitchen)
+/area/shuttle/overmap_ship/kilo/crew/canteen/kitchen)
 "Ok" = (
 /obj/structure/chair/comfy/shuttle,
 /obj/effect/turf_decal/stripes/line,
 /obj/structure/cable,
 /turf/open/floor/mineral/titanium/blue,
-/area/shuttle/stationtrauma_space/kilo/bridge)
+/area/shuttle/overmap_ship/kilo/bridge)
 "OV" = (
 /obj/effect/turf_decal/delivery,
 /obj/machinery/door/airlock/shuttle{
@@ -1680,7 +1680,7 @@
 	dir = 8
 	},
 /turf/open/floor/mineral/plastitanium,
-/area/shuttle/stationtrauma_space/kilo/cargo)
+/area/shuttle/overmap_ship/kilo/cargo)
 "PL" = (
 /obj/machinery/power/smes{
 	dir = 4
@@ -1697,7 +1697,7 @@
 	dir = 4
 	},
 /turf/open/floor/plating,
-/area/shuttle/stationtrauma_space/kilo/engineering/engine)
+/area/shuttle/overmap_ship/kilo/engineering/engine)
 "PW" = (
 /obj/effect/turf_decal/stripes/line,
 /obj/effect/decal/cleanable/dirt,
@@ -1707,7 +1707,7 @@
 	dir = 8
 	},
 /turf/open/floor/mineral/titanium/yellow,
-/area/shuttle/stationtrauma_space/kilo/cargo)
+/area/shuttle/overmap_ship/kilo/cargo)
 "PZ" = (
 /obj/effect/decal/cleanable/dirt,
 /obj/machinery/atmospherics/components/tank/air,
@@ -1718,7 +1718,7 @@
 /obj/effect/decal/cleanable/greenglow,
 /obj/structure/cable,
 /turf/open/floor/plating,
-/area/shuttle/stationtrauma_space/kilo/engineering/engine)
+/area/shuttle/overmap_ship/kilo/engineering/engine)
 "Qk" = (
 /obj/effect/turf_decal/delivery,
 /obj/machinery/door/airlock/external{
@@ -1732,7 +1732,7 @@
 	dir = 6
 	},
 /turf/open/floor/mineral/plastitanium,
-/area/shuttle/stationtrauma_space/kilo/cargo)
+/area/shuttle/overmap_ship/kilo/cargo)
 "Rg" = (
 /obj/effect/turf_decal/delivery,
 /obj/machinery/door/airlock/shuttle{
@@ -1743,14 +1743,14 @@
 	},
 /obj/machinery/door/firedoor/border_only,
 /turf/open/floor/mineral/plastitanium,
-/area/shuttle/stationtrauma_space/kilo/crew)
+/area/shuttle/overmap_ship/kilo/crew)
 "RM" = (
 /obj/effect/decal/cleanable/dirt,
 /obj/effect/turf_decal/delivery,
 /obj/machinery/suit_storage_unit/mining/eva,
 /obj/machinery/airalarm/directional/south,
 /turf/open/floor/mineral/plastitanium,
-/area/shuttle/stationtrauma_space/kilo/cargo)
+/area/shuttle/overmap_ship/kilo/cargo)
 "Sf" = (
 /obj/structure/table,
 /obj/effect/turf_decal/trimline/neutral/filled/line{
@@ -1762,7 +1762,7 @@
 /obj/structure/cable,
 /obj/machinery/power/apc/auto_name/directional/east,
 /turf/open/floor/mineral/plastitanium,
-/area/shuttle/stationtrauma_space/kilo/crew/canteen/kitchen)
+/area/shuttle/overmap_ship/kilo/crew/canteen/kitchen)
 "SW" = (
 /obj/machinery/power/smes{
 	dir = 4
@@ -1779,7 +1779,7 @@
 	dir = 4
 	},
 /turf/open/floor/plating,
-/area/shuttle/stationtrauma_space/kilo/engineering/engine)
+/area/shuttle/overmap_ship/kilo/engineering/engine)
 "SY" = (
 /obj/effect/decal/cleanable/dirt,
 /obj/structure/cable,
@@ -1790,7 +1790,7 @@
 	dir = 4
 	},
 /turf/open/floor/plating,
-/area/shuttle/stationtrauma_space/kilo/cargo)
+/area/shuttle/overmap_ship/kilo/cargo)
 "TF" = (
 /obj/effect/decal/cleanable/dirt,
 /obj/effect/turf_decal/box,
@@ -1802,11 +1802,11 @@
 	},
 /obj/machinery/portable_atmospherics/canister/air,
 /turf/open/floor/plating,
-/area/shuttle/stationtrauma_space/kilo/engineering/engine)
+/area/shuttle/overmap_ship/kilo/engineering/engine)
 "TM" = (
 /obj/structure/falsewall/titanium,
 /turf/open/floor/plating,
-/area/shuttle/stationtrauma_space/kilo/crew)
+/area/shuttle/overmap_ship/kilo/crew)
 "Uq" = (
 /obj/effect/decal/cleanable/dirt,
 /obj/effect/turf_decal/stripes/corner{
@@ -1823,7 +1823,7 @@
 	},
 /obj/effect/mapping_helpers/broken_floor,
 /turf/open/floor/wood,
-/area/shuttle/stationtrauma_space/kilo/crew/canteen/kitchen)
+/area/shuttle/overmap_ship/kilo/crew/canteen/kitchen)
 "Uw" = (
 /obj/structure/table/wood,
 /obj/item/storage/fancy/cigarettes/cigars/havana{
@@ -1836,7 +1836,7 @@
 	},
 /obj/machinery/airalarm/directional/east,
 /turf/open/floor/carpet,
-/area/shuttle/stationtrauma_space/kilo/crew)
+/area/shuttle/overmap_ship/kilo/crew)
 "UK" = (
 /obj/structure/table/wood,
 /obj/effect/decal/cleanable/dirt,
@@ -1847,7 +1847,7 @@
 	},
 /obj/effect/mapping_helpers/broken_floor,
 /turf/open/floor/wood,
-/area/shuttle/stationtrauma_space/kilo/crew/canteen/kitchen)
+/area/shuttle/overmap_ship/kilo/crew/canteen/kitchen)
 "UO" = (
 /obj/effect/turf_decal/delivery,
 /obj/machinery/door/airlock/shuttle{
@@ -1861,10 +1861,10 @@
 /obj/machinery/atmospherics/pipe/smart/simple/supply/hidden/layer2,
 /obj/machinery/atmospherics/pipe/smart/simple/scrubbers/hidden/layer4,
 /turf/open/floor/mineral/plastitanium,
-/area/shuttle/stationtrauma_space/kilo/crew/canteen/kitchen)
+/area/shuttle/overmap_ship/kilo/crew/canteen/kitchen)
 "Va" = (
 /turf/closed/wall/mineral/titanium/nodiagonal,
-/area/shuttle/stationtrauma_space/kilo/bridge)
+/area/shuttle/overmap_ship/kilo/bridge)
 "Vc" = (
 /obj/structure/chair/comfy/shuttle{
 	dir = 4
@@ -1873,7 +1873,7 @@
 	dir = 6
 	},
 /turf/open/floor/mineral/titanium/blue,
-/area/shuttle/stationtrauma_space/kilo/bridge)
+/area/shuttle/overmap_ship/kilo/bridge)
 "Vu" = (
 /obj/effect/decal/cleanable/blood/old,
 /obj/effect/decal/cleanable/dirt,
@@ -1886,7 +1886,7 @@
 	dir = 8
 	},
 /turf/open/floor/plating,
-/area/shuttle/stationtrauma_space/kilo/engineering/engine)
+/area/shuttle/overmap_ship/kilo/engineering/engine)
 "Vz" = (
 /obj/effect/turf_decal/stripes/line,
 /obj/effect/decal/cleanable/dirt,
@@ -1898,14 +1898,14 @@
 	dir = 4
 	},
 /turf/open/floor/plating,
-/area/shuttle/stationtrauma_space/kilo/cargo)
+/area/shuttle/overmap_ship/kilo/cargo)
 "VC" = (
 /obj/structure/tank_dispenser/oxygen,
 /obj/effect/turf_decal/delivery,
 /obj/effect/decal/cleanable/dirt,
 /obj/machinery/airalarm/directional/west,
 /turf/open/floor/mineral/plastitanium,
-/area/shuttle/stationtrauma_space/kilo/cargo)
+/area/shuttle/overmap_ship/kilo/cargo)
 "VH" = (
 /obj/effect/turf_decal/stripes/line{
 	dir = 1
@@ -1921,7 +1921,7 @@
 	},
 /obj/machinery/airalarm/directional/north,
 /turf/open/floor/plating,
-/area/shuttle/stationtrauma_space/kilo/engineering/engine)
+/area/shuttle/overmap_ship/kilo/engineering/engine)
 "VQ" = (
 /obj/effect/decal/cleanable/dirt,
 /obj/effect/turf_decal/delivery,
@@ -1934,7 +1934,7 @@
 /obj/structure/cable,
 /obj/machinery/light/directional/south,
 /turf/open/floor/plating,
-/area/shuttle/stationtrauma_space/kilo/engineering/engine)
+/area/shuttle/overmap_ship/kilo/engineering/engine)
 "We" = (
 /obj/effect/decal/cleanable/dirt,
 /obj/machinery/atmospherics/pipe/smart/simple/orange/visible,
@@ -1949,11 +1949,11 @@
 	dir = 6
 	},
 /turf/open/floor/plating,
-/area/shuttle/stationtrauma_space/kilo/engineering/engine)
+/area/shuttle/overmap_ship/kilo/engineering/engine)
 "WS" = (
 /obj/structure/sign/warning/vacuum/external,
 /turf/closed/wall/mineral/titanium/nodiagonal,
-/area/shuttle/stationtrauma_space/kilo/cargo)
+/area/shuttle/overmap_ship/kilo/cargo)
 "Xf" = (
 /obj/machinery/atmospherics/pipe/smart/simple/supply/hidden/layer2{
 	dir = 4
@@ -1966,10 +1966,10 @@
 	},
 /obj/structure/cable,
 /turf/open/floor/mineral/titanium/yellow,
-/area/shuttle/stationtrauma_space/kilo/cargo)
+/area/shuttle/overmap_ship/kilo/cargo)
 "Xo" = (
 /turf/closed/wall/mineral/plastitanium/nodiagonal,
-/area/shuttle/stationtrauma_space/kilo/engineering/engine)
+/area/shuttle/overmap_ship/kilo/engineering/engine)
 "XH" = (
 /obj/effect/turf_decal/delivery,
 /obj/machinery/door/airlock/shuttle{
@@ -1989,7 +1989,7 @@
 	dir = 4
 	},
 /turf/open/floor/mineral/plastitanium,
-/area/shuttle/stationtrauma_space/kilo/crew)
+/area/shuttle/overmap_ship/kilo/crew)
 "XI" = (
 /obj/effect/turf_decal/stripes/line{
 	dir = 1
@@ -2001,7 +2001,7 @@
 	dir = 4
 	},
 /turf/open/floor/plating,
-/area/shuttle/stationtrauma_space/kilo/cargo)
+/area/shuttle/overmap_ship/kilo/cargo)
 "XV" = (
 /obj/effect/decal/cleanable/greenglow,
 /obj/structure/cable,
@@ -2012,10 +2012,10 @@
 	dir = 4
 	},
 /turf/open/floor/iron/showroomfloor,
-/area/shuttle/stationtrauma_space/kilo/crew)
+/area/shuttle/overmap_ship/kilo/crew)
 "YD" = (
 /turf/closed/wall/mineral/titanium/nodiagonal,
-/area/shuttle/stationtrauma_space/kilo/engineering/engine)
+/area/shuttle/overmap_ship/kilo/engineering/engine)
 "Zu" = (
 /obj/effect/turf_decal/delivery,
 /obj/machinery/door/airlock/external{
@@ -2026,12 +2026,12 @@
 /obj/machinery/atmospherics/pipe/smart/manifold/scrubbers/hidden/layer4,
 /obj/machinery/atmospherics/pipe/smart/manifold/supply/hidden/layer2,
 /turf/open/floor/mineral/plastitanium,
-/area/shuttle/stationtrauma_space/kilo/cargo)
+/area/shuttle/overmap_ship/kilo/cargo)
 "ZI" = (
 /obj/structure/cable,
 /obj/machinery/atmospherics/components/unary/vent_scrubber/on/layer4,
 /turf/open/floor/mineral/plastitanium,
-/area/shuttle/stationtrauma_space/kilo/cargo)
+/area/shuttle/overmap_ship/kilo/cargo)
 "ZJ" = (
 /obj/effect/turf_decal/delivery,
 /obj/machinery/door/airlock/shuttle{
@@ -2051,7 +2051,7 @@
 	dir = 4
 	},
 /turf/open/floor/mineral/plastitanium,
-/area/shuttle/stationtrauma_space/kilo/engineering/engine)
+/area/shuttle/overmap_ship/kilo/engineering/engine)
 "ZK" = (
 /obj/effect/spawner/structure/window/reinforced/shuttle,
 /obj/machinery/door/poddoor{
@@ -2060,7 +2060,7 @@
 	},
 /obj/machinery/door/firedoor/border_only,
 /turf/open/floor/plating,
-/area/shuttle/stationtrauma_space/kilo/engineering/engine)
+/area/shuttle/overmap_ship/kilo/engineering/engine)
 "ZM" = (
 /obj/structure/reagent_dispensers/fueltank,
 /obj/item/weldingtool/largetank,
@@ -2073,7 +2073,7 @@
 	},
 /obj/structure/extinguisher_cabinet/directional/north,
 /turf/open/floor/plating,
-/area/shuttle/stationtrauma_space/kilo/engineering/engine)
+/area/shuttle/overmap_ship/kilo/engineering/engine)
 "ZW" = (
 /obj/effect/decal/cleanable/blood/old,
 /obj/effect/decal/cleanable/dirt,
@@ -2085,7 +2085,7 @@
 	dir = 8
 	},
 /turf/open/floor/plating,
-/area/shuttle/stationtrauma_space/kilo/cargo)
+/area/shuttle/overmap_ship/kilo/cargo)
 "ZZ" = (
 /obj/effect/decal/cleanable/dirt,
 /obj/machinery/conveyor{
@@ -2095,7 +2095,7 @@
 /obj/structure/window/reinforced/spawner/directional/west,
 /obj/structure/plasticflaps,
 /turf/open/floor/plating,
-/area/shuttle/stationtrauma_space/kilo/cargo)
+/area/shuttle/overmap_ship/kilo/cargo)
 
 (1,1,1) = {"
 aa

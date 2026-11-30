@@ -40,3 +40,41 @@
 	return ..()
 
 #undef VALID_TEST_MAP
+
+/// Both generations of deployed map profiles must reach the same native map_config property.
+/datum/unit_test/overmap_map_config
+	var/config_path
+
+/datum/unit_test/overmap_map_config/Run()
+	var/datum/map_config/loaded_map = allocate(/datum/map_config)
+	var/profile_path = "[MAP_DIRECTORY_MAPS]/space_overmap.json"
+	TEST_ASSERT(loaded_map.LoadConfig(profile_path), "The shipped Cyberiad Overmap profile must load.")
+	var/list/expected = loaded_map.overmap
+	TEST_ASSERT_EQUAL(expected?["station_id"], "cyberiad", "The shipped profile must configure the home station.")
+	var/list/config = json_decode(file2text(profile_path))
+	var/legacy_key = "space_overmap"
+	TEST_ASSERT(("overmap" in config) && !(legacy_key in config), "Shipped map profiles must use the canonical key.")
+
+	config_path = "data/overmap_map_config_[REF(src)].json"
+	config -= "overmap"
+	config[legacy_key] = expected
+	TEST_ASSERT(reload(loaded_map, config) && deep_compare_list(loaded_map.overmap, expected), "A deployed legacy profile must keep its fleet, slots and station.")
+
+	config["overmap"] = list("station_id" = "canonical")
+	TEST_ASSERT(reload(loaded_map, config) && loaded_map.overmap?["station_id"] == "canonical", "An explicit canonical profile must win over the legacy profile.")
+	config["overmap"] = null
+	TEST_ASSERT(reload(loaded_map, config) && isnull(loaded_map.overmap), "A null canonical profile must disable the legacy profile.")
+	config["overmap"] = "invalid"
+	TEST_ASSERT(reload(loaded_map, config) && isnull(loaded_map.overmap), "An invalid canonical profile must not enable an obsolete deployment.")
+
+	TEST_ASSERT(loaded_map.LoadConfig("[MAP_DIRECTORY_MAPS]/space_overmap_trurl.json") && length(loaded_map.overmap?["ships"]) > length(expected["ships"]), "The Trurl scenario must retain its additional fleet entry.")
+	TEST_ASSERT(loaded_map.LoadConfig("[MAP_DIRECTORY_MAPS]/cyberiad.json") && isnull(loaded_map.overmap), "Loading an ordinary station must clear the previous Overmap profile.")
+
+/datum/unit_test/overmap_map_config/proc/reload(datum/map_config/loaded_map, list/config)
+	rustg_file_write(json_encode(config), config_path)
+	return loaded_map.LoadConfig(config_path)
+
+/datum/unit_test/overmap_map_config/Destroy()
+	if(config_path)
+		fdel(config_path)
+	return ..()

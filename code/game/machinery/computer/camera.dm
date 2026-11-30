@@ -101,7 +101,7 @@
 
 	if(action == "switch_camera")
 		var/obj/machinery/camera/selected_camera = locate(params["camera"]) in SScameras.cameras
-		if(selected_camera && !stationtrauma_comms_in_range(src, selected_camera))
+		if(selected_camera && !overmap_comms_in_range(src, selected_camera))
 			return FALSE
 		active_camera?.on_stop_watching(src)
 		active_camera = selected_camera
@@ -111,7 +111,7 @@
 			return TRUE
 
 		active_camera.on_start_watching(src)
-		if(SSmapping.current_map?.space_overmap)
+		if(SSmapping.current_map?.overmap)
 			begin_processing()
 		update_active_camera_screen()
 
@@ -131,13 +131,13 @@
 /obj/machinery/computer/security/process()
 	if(!active_camera)
 		return PROCESS_KILL
-	if(!stationtrauma_comms_in_range(src, active_camera))
+	if(!overmap_comms_in_range(src, active_camera))
 		on_camera_disabled(active_camera)
 		return PROCESS_KILL
 
 /obj/machinery/computer/security/proc/update_active_camera_screen()
 	// Show static if can't use the camera
-	if(!active_camera?.can_use() || !stationtrauma_comms_in_range(src, active_camera))
+	if(!active_camera?.can_use() || !overmap_comms_in_range(src, active_camera))
 		cam_screen.show_camera_static()
 		return
 

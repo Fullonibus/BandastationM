@@ -55,17 +55,17 @@
 	return ..()
 
 /// Whether `site` can be this order's destination.
-/datum/expedition_contract/proc/can_target(datum/stationtrauma_overmap_site/space/site)
-	return istype(site, /datum/stationtrauma_overmap_site/space/planet)
+/datum/expedition_contract/proc/can_target(datum/overmap/site/space/site)
+	return istype(site, /datum/overmap/site/space/planet)
 
 /// Fill in the order for `site`. Returns FALSE if it cannot be built there.
-/datum/expedition_contract/proc/setup(datum/expedition_customer/new_customer, datum/stationtrauma_overmap_site/space/site)
+/datum/expedition_contract/proc/setup(datum/expedition_customer/new_customer, datum/overmap/site/space/site)
 	customer = new_customer
 	target_id = site.id
 	target_name = site.name
-	target_x = site.pos_x
-	target_y = site.pos_y
-	var/datum/stationtrauma_overmap_site/space/planet/planet = site
+	target_x = site.sector_x
+	target_y = site.sector_y
+	var/datum/overmap/site/space/planet/planet = site
 	if(istype(planet))
 		var/static/list/band_mults = list(1, 1.25, 1.5)
 		danger_mult = band_mults[XENOARCH_BAND_INDEX(xenoarch_band_for_level(planet.modifier_level))]
@@ -78,7 +78,7 @@
 	return length(steps) > 0
 
 /// Add the steps for `site`, in order.
-/datum/expedition_contract/proc/build_steps(datum/stationtrauma_overmap_site/space/site)
+/datum/expedition_contract/proc/build_steps(datum/overmap/site/space/site)
 	return
 
 /// Research points this order pays, after the danger multiplier; only Nanotrasen orders pay them.
@@ -289,7 +289,7 @@
 	var/turf/tile = get_turf(thing)
 	if(!tile)
 		return null
-	for(var/obj/effect/landmark/stationtrauma_research_site/site in GLOB.landmarks_list)
+	for(var/obj/effect/landmark/expedition_research_site/site in GLOB.landmarks_list)
 		if(site.z == tile.z)
 			return site.site_id
 	return null

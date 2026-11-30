@@ -973,7 +973,7 @@
 	SSid_access.apply_trim_to_card(card, /datum/id_trim/job/cargo_technician)
 	TEST_ASSERT(operator.put_in_inactive_hand(card), "Could not present the station cargo ID.")
 	var/datum/tgui/ui = create_session(operator, terminal)
-	var/datum/stationtrauma_overmap_sector/space/sector = allocate(/datum/stationtrauma_overmap_sector/space)
+	var/datum/overmap/sector/space/sector = allocate(/datum/overmap/sector/space)
 	sector.trade_outpost_names = list("[supplier.z]" = supplier.name)
 	TEST_ASSERT(sector.refresh_trade_report(), "Could not collect the sector report.")
 
@@ -1078,9 +1078,9 @@
 	TEST_ASSERT_EQUAL(supplier.stock[pack_id], original_stock, "A denied patrol order consumed local stock.")
 	TEST_ASSERT_NULL(locate(/obj/structure/closet/crate) in get_turf(output_pad), "A denied patrol order issued a crate.")
 	var/list/ammunition = list(
-		/datum/supply_pack/security/armory/ship_ammunition/light = /obj/item/stack/stationtrauma_autocannon_shell,
-		/datum/supply_pack/security/armory/ship_ammunition/heavy = /obj/item/stack/stationtrauma_autocannon_shell/heavy,
-		/datum/supply_pack/security/armory/ship_ammunition/plasma = /obj/item/stack/stationtrauma_autocannon_shell/plasma,
+		/datum/supply_pack/security/armory/ship_ammunition/light = /obj/item/stack/overmap_autocannon_shell,
+		/datum/supply_pack/security/armory/ship_ammunition/heavy = /obj/item/stack/overmap_autocannon_shell/heavy,
+		/datum/supply_pack/security/armory/ship_ammunition/plasma = /obj/item/stack/overmap_autocannon_shell/plasma,
 	)
 	for(var/pack_type, shell_type in ammunition)
 		TEST_ASSERT_NULL(SSshuttle.supply_packs[pack_type], "Local ammunition should not appear in station cargo.")
@@ -1096,7 +1096,7 @@
 		TEST_ASSERT_EQUAL(supplier.stock[pack_type], supplier.default_stock - 1, "The purchase must consume one local crate.")
 		var/obj/structure/closet/crate/secure/weapon/delivery = locate() in get_turf(output_pad)
 		TEST_ASSERT(delivery?.allowed(commander), "Patrol credentials must open the delivered ammunition crate.")
-		var/obj/item/stack/stationtrauma_autocannon_shell/shells = locate(shell_type) in delivery
+		var/obj/item/stack/overmap_autocannon_shell/shells = locate(shell_type) in delivery
 		TEST_ASSERT_EQUAL(shells?.merge_type, shell_type, "The delivered ammunition must fit the corresponding gun.")
 		TEST_ASSERT_EQUAL(shells.amount, shells.max_amount, "Each delivery must contain a full cassette.")
 		qdel(delivery)
@@ -1155,7 +1155,7 @@
 	cargo_account.account_balance = balance
 	var/ammo_id = /datum/supply_pack/security/armory/ship_ammunition/light
 	var/list/ammo_order = list("id" = "[ammo_id]", "payment" = "cash")
-	var/datum/stationtrauma_overmap_sector/space/sector = allocate(/datum/stationtrauma_overmap_sector/space)
+	var/datum/overmap/sector/space/sector = allocate(/datum/overmap/sector/space)
 	sector.trade_outpost_names = list("[core.z]" = core.name)
 	TEST_ASSERT(sector.refresh_trade_report(), "Could not collect the sector stock report.")
 	core.nt_reputation = 34
@@ -1175,7 +1175,7 @@
 
 	var/list/purchases = list(
 		/datum/supply_pack/security/armory/laser = /obj/item/gun/energy/laser,
-		/datum/supply_pack/security/armory/ship_ammunition/light = /obj/item/stack/stationtrauma_autocannon_shell/full,
+		/datum/supply_pack/security/armory/ship_ammunition/light = /obj/item/stack/overmap_autocannon_shell/full,
 	)
 	for(var/pack_type, item_type in purchases)
 		var/list/offer = find_entry(terminal, pack_type, user = buyer)

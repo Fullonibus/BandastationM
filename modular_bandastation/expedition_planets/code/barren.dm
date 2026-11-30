@@ -13,7 +13,7 @@
 	open_turf_type = /turf/open/misc/asteroid/basalt/airless
 
 /** Finite research source: кристаллический нарост экзопланеты, with authored survey and laboratory observations. */
-/obj/structure/stationtrauma_research_source/mineral/expedition_barren
+/obj/structure/expedition_research_source/mineral/expedition_barren
 	name = "кристаллический нарост экзопланеты"
 	desc = "Минеральные включения на безвоздушной поверхности. Их можно обследовать и отобрать пробы."
 	field_notes = "В трещинах породы видны неоднородные кристаллические включения с острыми гранями. Следов растительности нет."

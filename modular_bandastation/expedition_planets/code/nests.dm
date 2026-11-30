@@ -98,7 +98,7 @@
 			for(var/mob/living/basic/member in tile)
 				member.add_expedition_help()
 			for(var/obj/structure/spawner/den in tile)
-				den.AddElement(/datum/element/stationtrauma_help_spawner)
+				den.AddElement(/datum/element/expedition_help_spawner)
 		place_clutch(locate(origin.x + round(template.width / 2), origin.y + round(template.height / 2), origin.z))
 		return TRUE
 	grow_hive(origin)
@@ -172,8 +172,8 @@
 				spot = tile
 				break
 	if(isopenturf(spot))
-		var/obj/structure/spawner/hive = new /obj/structure/spawner/stationtrauma_xeno_hive(spot)
-		hive.AddElement(/datum/element/stationtrauma_help_spawner)
+		var/obj/structure/spawner/hive = new /obj/structure/spawner/expedition_xeno_hive(spot)
+		hive.AddElement(/datum/element/expedition_help_spawner)
 
 /** Plan the rolled boss on open ground at least 40 turfs from the camp, with room around it; returns whether it found a place. */
 /datum/map_generator/expedition_barren/proc/place_megafauna()
@@ -204,7 +204,7 @@
 
 /** A den holds its kind from the start: a garrison around the spawner and the remains of their prey. */
 /datum/map_generator/expedition_barren/proc/raise_lair(obj/structure/spawner/den)
-	den.AddElement(/datum/element/stationtrauma_help_spawner)
+	den.AddElement(/datum/element/expedition_help_spawner)
 	var/list/ground = standing_ground(get_turf(den), 3)
 	var/list/kinds = den.mob_types
 	for(var/index in 1 to rand(1, min(3, den.max_mobs)))

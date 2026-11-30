@@ -2616,7 +2616,7 @@
 /turf/open/floor/wood,
 /area/ruin/space/has_grav/expedition_content/exp_celadon_el_town/ruin/beach/bunker/office)
 "GI" = (
-/obj/structure/stationtrauma_nuclear_waste,
+/obj/structure/expedition_nuclear_waste,
 /turf/open/floor/concrete/slab_1,
 /area/ruin/space/has_grav/expedition_content/exp_celadon_el_town/ruin/beach/bunker/office)
 "GJ" = (
@@ -3564,7 +3564,7 @@
 /turf/open/floor/concrete/slab_3,
 /area/ruin/space/has_grav/expedition_content/exp_celadon_el_town/exterior)
 "SG" = (
-/obj/structure/stationtrauma_nuclear_waste,
+/obj/structure/expedition_nuclear_waste,
 /turf/open/floor/iron/dark,
 /area/ruin/space/has_grav/expedition_content/exp_celadon_el_town/ruin/beach/bunker/office)
 "SK" = (
@@ -3664,7 +3664,7 @@
 /area/ruin/space/has_grav/expedition_content/exp_celadon_el_town/exterior)
 "Ui" = (
 /obj/effect/decal/cleanable/dirt,
-/obj/structure/stationtrauma_nuclear_waste,
+/obj/structure/expedition_nuclear_waste,
 /turf/open/misc/asteroid/airless,
 /area/ruin/space/has_grav/expedition_content/exp_celadon_el_town/ruin/beach/bunker/office)
 "Uk" = (

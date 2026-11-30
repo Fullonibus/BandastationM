@@ -50,7 +50,7 @@
 		}
 	},
 	"height_autosetup": true,
-	"space_overmap": {
+	"overmap": {
 		"station_id": "cyberiad",
 		"nukeops": true,
 		"nukeops_slots": 10,

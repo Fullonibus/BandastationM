@@ -1,5 +1,5 @@
 /** Swap the fixture in place so restoring the real home sector also preserves chart order. */
-/datum/controller/subsystem/overmap/proc/replace_test_sector(sector_id, datum/stationtrauma_overmap_sector/space/replacement)
+/datum/controller/subsystem/overmap/proc/replace_test_sector(sector_id, datum/overmap/sector/space/replacement)
 	. = get_sector(sector_id)
 	if(replacement)
 		sectors_by_id[sector_id] = replacement
@@ -9,22 +9,22 @@
 /// A built frame registers through the matching core and makes its first ordinary departure.
 /datum/unit_test/overmap_ship_core
 	/// The core and declared ship class expected for this frame.
-	var/core_type = /obj/machinery/computer/stationtrauma_ship_core
+	var/core_type = /obj/machinery/computer/overmap_ship_core
 	/// Vessel class assigned by the registered core.
 	var/expected_class = "small"
 	/// Extents of the native test frame.
 	var/frame_width = 4
 	var/frame_height = 4
 	/// Player-built hull created by the core.
-	var/obj/docking_port/mobile/stationtrauma_space/player/ship
+	var/obj/docking_port/mobile/overmap_ship/player/ship
 	/// The synthetic construction area must stop counting as a station after the test.
 	var/datum/space_level/station_level
 	/// The native frame owns turf registrations that must be removed before deletion.
 	var/datum/shuttle_frame/frame
 	/// Original sector, restored when the test finishes.
-	var/datum/stationtrauma_overmap_sector/space/home/original_sector
+	var/datum/overmap/sector/space/home/original_sector
 	/// Isolated home sector for the commissioning attempt.
-	var/datum/stationtrauma_overmap_sector/space/home/sector
+	var/datum/overmap/sector/space/home/sector
 	/// Native ID counters persist after a test port is deleted.
 	var/list/stationary_ids
 	/// Native ID counters persist after a test ship is deleted.
@@ -39,7 +39,7 @@
 /datum/unit_test/overmap_ship_core/Run()
 	stationary_ids = SSshuttle.assoc_stationary.Copy()
 	mobile_ids = SSshuttle.assoc_mobile.Copy()
-	sector = allocate(/datum/stationtrauma_overmap_sector/space/home)
+	sector = allocate(/datum/overmap/sector/space/home)
 	sector.ready = TRUE
 	original_sector = SSovermap.replace_test_sector(sector.id, sector)
 	station_level = SSmapping.add_new_zlevel("Ship core test station", list(ZTRAIT_STATION = TRUE))
@@ -50,21 +50,21 @@
 		frame_turfs += tile.ChangeTurf(/turf/open/floor/plating, /turf/open/space)
 	frame = allocate(/datum/shuttle_frame, frame_turfs)
 	var/turf/origin = locate(4, 4, station_z)
-	var/obj/machinery/computer/stationtrauma_ship_core/core = allocate(core_type, origin)
+	var/obj/machinery/computer/overmap_ship_core/core = allocate(core_type, origin)
 	var/mob/living/carbon/human/consistent/builder = allocate(/mob/living/carbon/human/consistent, locate(5, 4, station_z))
-	var/obj/machinery/door/airlock/stationtrauma_docking/ship/hatch = allocate(/obj/machinery/door/airlock/stationtrauma_docking/ship, locate(hatch_x, 5, station_z))
+	var/obj/machinery/door/airlock/overmap_docking/ship/hatch = allocate(/obj/machinery/door/airlock/overmap_docking/ship, locate(hatch_x, 5, station_z))
 	hatch.setDir(WEST)
 	TEST_ASSERT_NULL(core.commission(builder), "An inward hatch must prevent registering a new hull")
 	TEST_ASSERT_NULL(SSshuttle.get_containing_shuttle(core), "A rejected frame must remain unregistered")
 	hatch.setDir(EAST)
-	var/obj/machinery/computer/stationtrauma_space_navigation/helm = allocate(/obj/machinery/computer/stationtrauma_space_navigation, locate(4, 5, station_z))
+	var/obj/machinery/computer/overmap_navigation/helm = allocate(/obj/machinery/computer/overmap_navigation, locate(4, 5, station_z))
 	var/obj/machinery/power/shuttle_engine/engine = allocate(/obj/machinery/power/shuttle_engine, locate(4, 6, station_z))
 	engine.anchored = TRUE
 	engine.on_construction(builder)
 	engine.engine_state = initial(engine.engine_state)
 	var/turf/vacuum = locate(hatch_x + 1, 5, station_z)
 	var/area/station_vacuum = get_area(vacuum)
-	var/obj/docking_port/mobile/stationtrauma_space/player/converted_hull
+	var/obj/docking_port/mobile/overmap_ship/player/converted_hull
 	var/obj/docking_port/stationary/construction_berth
 	if(type == /datum/unit_test/overmap_ship_core)
 		builder_to_move = builder
@@ -77,7 +77,7 @@
 		TEST_ASSERT_NOTNULL(ship, "A converted native hull must survive rejected registration for a retry.")
 		converted_hull = ship
 		construction_berth = ship.get_docked()
-		TEST_ASSERT(istype(construction_berth, /obj/docking_port/stationary/stationtrauma_space_construction), "The rejected hull must retain its native construction berth.")
+		TEST_ASSERT(istype(construction_berth, /obj/docking_port/stationary/overmap_construction), "The rejected hull must retain its native construction berth.")
 		TEST_ASSERT_NULL(sector.get_ship(ship.shuttle_id), "An abandoned frame must not be published to the sector.")
 		TEST_ASSERT_NULL(ship.overmap_ship, "Rejected registration must release the candidate entity.")
 		TEST_ASSERT_EQUAL(helm.vessel, ship, "The installed helm remains wired to the unpublished native hull.")
@@ -98,7 +98,7 @@
 	var/datum/overmap/ship/entity = sector.get_ship(ship.shuttle_id)
 	TEST_ASSERT_NOTNULL(entity, "Commissioning must publish the ship under its native instance ID.")
 	TEST_ASSERT_EQUAL(entity, ship.overmap_ship, "The native port and sector must expose the same ship.")
-	var/datum/stationtrauma_overmap/space/navigation = ship.get_navigation()
+	var/datum/overmap/navigation/space/navigation = ship.get_navigation()
 	TEST_ASSERT_NOTNULL(navigation?.docked, "The new hull must start at its private construction berth")
 	var/datum/overmap/berth_reservation/claim = navigation.docked.berth_reservation
 	TEST_ASSERT(claim && claim.site == navigation.docked && claim.holder == navigation && claim.phase == "occupied", "The already built hull must own its initial physical berth.")
@@ -107,11 +107,11 @@
 	TEST_ASSERT(navigation.depart(instant = TRUE), "The new hull must be able to take off through normal navigation")
 	TEST_ASSERT(QDELETED(claim), "The first native departure must release the construction claim.")
 	TEST_ASSERT_EQUAL(get_turf(ship), get_turf(navigation.flight_berth), "The first departure must move the hull to its flight level")
-	TEST_ASSERT_NULL(locate(/obj/docking_port/stationary/stationtrauma_space_construction) in origin, "Departure must release the temporary construction berth")
+	TEST_ASSERT_NULL(locate(/obj/docking_port/stationary/overmap_construction) in origin, "Departure must release the temporary construction berth")
 
 /// A complete 475-tile M hull can register even above the ordinary shuttle construction cap.
 /datum/unit_test/overmap_ship_core/medium
-	core_type = /obj/machinery/computer/stationtrauma_ship_core/medium
+	core_type = /obj/machinery/computer/overmap_ship_core/medium
 	expected_class = "medium"
 	frame_width = 19
 	frame_height = 25
@@ -145,9 +145,9 @@
 
 /datum/unit_test/overmap_docking/console_rebinding/Run()
 	var/list/consoles = list(
-		allocate(/obj/machinery/computer/stationtrauma_space_navigation, get_turf(ship)),
-		allocate(/obj/machinery/computer/stationtrauma_weapon_console, get_turf(ship)),
-		allocate(/obj/machinery/computer/stationtrauma_drop_pod_console, get_turf(ship)),
+		allocate(/obj/machinery/computer/overmap_navigation, get_turf(ship)),
+		allocate(/obj/machinery/computer/overmap_weapon_console, get_turf(ship)),
+		allocate(/obj/machinery/computer/overmap_drop_pod_console, get_turf(ship)),
 	)
 	for(var/obj/machinery/computer/overmap_ship_console/console as anything in consoles)
 		console.on_construction(null)

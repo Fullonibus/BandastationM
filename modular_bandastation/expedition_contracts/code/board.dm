@@ -41,12 +41,12 @@ GLOBAL_LIST_EMPTY(expedition_journal_programs)
 /// Destinations of the charted far sectors: the home sector is a short hop, not an expedition.
 /datum/expedition_contract_board/proc/destinations()
 	. = list()
-	for(var/datum/stationtrauma_overmap_sector/space/sector as anything in SSovermap.get_sectors())
-		if(!sector.ready || istype(sector, /datum/stationtrauma_overmap_sector/space/home))
+	for(var/datum/overmap/sector/space/sector as anything in SSovermap.get_sectors())
+		if(!sector.ready || istype(sector, /datum/overmap/sector/space/home))
 			continue
-		for(var/datum/stationtrauma_overmap_site/space/site as anything in sector.get_sites())
+		for(var/datum/overmap/site/space/site as anything in sector.get_sites())
 			// a jump point is a waypoint, never anyone's destination
-			if(!istype(site, /datum/stationtrauma_overmap_site/space/jump_point))
+			if(!istype(site, /datum/overmap/site/space/jump_point))
 				. += site
 
 /// Offers one new order to the corps. Returns it, or null if no customer has work anywhere.
@@ -57,7 +57,7 @@ GLOBAL_LIST_EMPTY(expedition_journal_programs)
 		if(!contract.parent_id && (contract.state == EXPEDITION_CONTRACT_OFFERED || contract.state == EXPEDITION_CONTRACT_ACTIVE))
 			taken_targets[contract.target_id] = TRUE
 	var/list/free_sites = list()
-	for(var/datum/stationtrauma_overmap_site/space/site as anything in destinations())
+	for(var/datum/overmap/site/space/site as anything in destinations())
 		if(!taken_targets[site.id] && !site.failed)
 			free_sites += site
 	var/list/choices = list()
@@ -69,14 +69,14 @@ GLOBAL_LIST_EMPTY(expedition_journal_programs)
 		var/datum/expedition_contract/contract = new contract_type
 		var/list/suitable = list()
 		var/list/unvisited = list()
-		for(var/datum/stationtrauma_overmap_site/space/site as anything in free_sites)
+		for(var/datum/overmap/site/space/site as anything in free_sites)
 			if(!contract.can_target(site))
 				continue
 			suitable += site
 			if(!site.visited)
 				unvisited += site
 		// New ground first: an order should take the corps somewhere it has not been.
-		var/datum/stationtrauma_overmap_site/space/target = length(unvisited) ? pick(unvisited) : (length(suitable) ? pick(suitable) : null)
+		var/datum/overmap/site/space/target = length(unvisited) ? pick(unvisited) : (length(suitable) ? pick(suitable) : null)
 		if(!target || !contract.setup(choice[1], target))
 			qdel(contract)
 			continue
@@ -90,17 +90,17 @@ GLOBAL_LIST_EMPTY(expedition_journal_programs)
 	return null
 
 /// Attaches a side task in `site`'s ruins to `main`, for the same customer.
-/datum/expedition_contract_board/proc/offer_side(datum/expedition_contract/main, datum/stationtrauma_overmap_site/space/site)
-	var/datum/stationtrauma_overmap_site/space/planet/planet = site
+/datum/expedition_contract_board/proc/offer_side(datum/expedition_contract/main, datum/overmap/site/space/site)
+	var/datum/overmap/site/space/planet/planet = site
 	if(!istype(planet) || main.side_order)
 		return
-	var/datum/stationtrauma_overmap_sector/space/sector = SSovermap.sector_for_site(planet)
+	var/datum/overmap/sector/space/sector = SSovermap.sector_for_site(planet)
 	if(!sector)
 		return
 	var/datum/expedition_contract/side/side_task = new
 	side_task.sector_id = sector.id
 	side_task.planet_id = planet.id
-	var/datum/stationtrauma_overmap_site/space/target = side_task.salvage_target()
+	var/datum/overmap/site/space/target = side_task.salvage_target()
 	if(!target || !side_task.setup(main.customer, target))
 		qdel(side_task)
 		return

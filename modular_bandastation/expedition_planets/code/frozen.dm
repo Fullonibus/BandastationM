@@ -2,7 +2,7 @@
 // https://github.com/SierraBay/SierraBay12/blob/8623b35f6943130998002e94cf001a9c6ccb3f4c/code/modules/overmap/exoplanets/planet_types/snow.dm
 // Biomes adapted from Celadon's snow planet generator (see planet_generator.dm); donor ice rock, plasma lakes, ore veins, burrows and mines are omitted.
 /** Cold oxygen-bearing surface profile with snow, frozen lakes and ice core samples. */
-/datum/stationtrauma_overmap_site/space/planet/frozen
+/datum/overmap/site/space/planet/frozen
 	name = "Снежная экзопланета"
 	orbit_look = "Белый шар вечной мерзлоты: снег и лёд от полюса до полюса."
 	generator_type = /datum/map_generator/expedition_barren/frozen
@@ -19,7 +19,7 @@
 	endless_storm_type = /datum/weather/snow_storm/forever_storm
 	sky_color = "#c0e0ff"
 	floor_type = /turf/open/misc/asteroid/snow
-	source_type = /obj/structure/stationtrauma_research_source/mineral/expedition_frozen
+	source_type = /obj/structure/expedition_research_source/mineral/expedition_frozen
 	biome_zoom = 55
 	// Forested ice moon ground with rock ridges; native 65 smooths almost every rock away on this small map.
 	surface_open_percent = 55
@@ -171,7 +171,7 @@
 	)
 
 /** Finite research source: слоистое ледяное отложение, with authored survey and laboratory observations. */
-/obj/structure/stationtrauma_research_source/mineral/expedition_frozen
+/obj/structure/expedition_research_source/mineral/expedition_frozen
 	name = "слоистое ледяное отложение"
 	desc = "Голубоватый лёд с тёмными прослойками и запечатанными пузырьками газа. Можно обследовать и отобрать керн."
 	icon_state = "diamond"
@@ -184,7 +184,7 @@
 	planetary_atmos = TRUE
 
 /** Open snow plain with rock scatter and plasma lakes, as the native ice moon surface. */
-/datum/stationtrauma_overmap_site/space/planet/frozen/plain
+/datum/overmap/site/space/planet/frozen/plain
 	name = "Плазменная экзопланета"
 	generator_type = /datum/map_generator/expedition_barren/frozen/plain
 	biome = "Снежные равнины, каменистые россыпи и плазменные озёра"

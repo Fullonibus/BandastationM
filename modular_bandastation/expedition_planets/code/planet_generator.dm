@@ -93,7 +93,7 @@
 	/// Default walkable ground type for this environment profile.
 	var/turf/open/floor_type = /turf/open/misc/asteroid/airless
 	/// Research source type placed on accessible surface terrain.
-	var/source_type = /obj/structure/stationtrauma_research_source/mineral/expedition_barren
+	var/source_type = /obj/structure/expedition_research_source/mineral/expedition_barren
 	/// Optional tint applied to generated mineral terrain.
 	var/rock_color
 	/// Small surface feature maps with pick weights; placeholders adapt to this profile's ground and rock.
@@ -127,7 +127,7 @@
 	/// Turfs covered by placed features; flora and fauna never start on them.
 	var/list/feature_turfs
 	/// Work slice shared by every generation step of this surface.
-	var/datum/stationtrauma_work_budget/budget
+	var/datum/overmap/work_budget/budget
 
 /datum/map_generator/expedition_barren/New(chosen_seed)
 	. = ..()
@@ -389,7 +389,7 @@
  * Plans a cave beneath the planned entrances whose south-west turf is [bottom], to be built a chunk at a time as the
  * surface is; returns its area. Every cave has at least one ladder back.
  */
-/datum/map_generator/expedition_barren/proc/plan_underground(turf/surface_bottom, turf/bottom, datum/stationtrauma_overmap_site/space/planet/planet)
+/datum/map_generator/expedition_barren/proc/plan_underground(turf/surface_bottom, turf/bottom, datum/overmap/site/space/planet/planet)
 	var/area/expedition_planet/barren/caves_area = new
 	caves_area.name = "[planet.name]: пещеры"
 	cave_level = TRUE
@@ -509,7 +509,7 @@
 				if(!ispath(terrain_at(x, y), /turf/open/misc) || !plan_free(x, y))
 					continue
 				var/nest_type = islist(modifier.nest_type) ? pick(modifier.nest_type) : modifier.nest_type
-				if(istype(src, /datum/map_generator/expedition_barren/dead) && ispath(nest_type, /obj/structure/spawner/stationtrauma_zombie_pit))
+				if(istype(src, /datum/map_generator/expedition_barren/dead) && ispath(nest_type, /obj/structure/spawner/expedition_zombie_pit))
 					var/datum/map_generator/expedition_barren/dead/dead_profile = src
 					if(!dead_profile.in_zombie_region(x, y))
 						continue
@@ -528,7 +528,7 @@
 		raise_lair(nest)
 
 /// Xenomorph egg cluster hatching hunters, drones and sentinels until it is torn down.
-/obj/structure/spawner/stationtrauma_xeno_hive
+/obj/structure/spawner/expedition_xeno_hive
 	name = "кладка ксеноморфов"
 	desc = "Пульсирующая кладка яиц, вросшая в смолу. Изнутри что-то скребётся."
 	icon = 'icons/mob/nonhuman-player/alien.dmi'
@@ -543,19 +543,19 @@
 	spawner_gps_id = "Xenomorph Hive"
 
 /// Stable bluespace anomaly anchored to its planet; signalling it frees the core.
-/obj/effect/anomaly/bluespace/stationtrauma
+/obj/effect/anomaly/bluespace/expedition
 
-/obj/effect/anomaly/bluespace/stationtrauma/Initialize(mapload, new_lifespan)
+/obj/effect/anomaly/bluespace/expedition/Initialize(mapload, new_lifespan)
 	. = ..()
 	stabilize(anchor = TRUE)
 
 /// Bone pit of a lost expedition, slower than the native pit so a landing party can reach it.
-/obj/structure/spawner/skeleton/stationtrauma
+/obj/structure/spawner/skeleton/expedition
 	max_mobs = 5
 	spawn_time = 40 SECONDS
 
 /// Plague pit raising rotting dead until it is filled in.
-/obj/structure/spawner/stationtrauma_zombie_pit
+/obj/structure/spawner/expedition_zombie_pit
 	name = "чумная яма"
 	desc = "Яма, полная тел. Некоторые из них ещё шевелятся."
 	icon = 'icons/mob/simple/lavaland/nest.dmi'

@@ -23,8 +23,8 @@
 /turf/open/floor/plating/abductor,
 /area/ruin/space/has_grav/expedition_content/exp_celadon_waste_abductor_ship/ruin/wasteplanet)
 "eq" = (
-/obj/effect/abstract/stationtrauma_radiation,
-/obj/structure/stationtrauma_nuclear_waste/leaking,
+/obj/effect/abstract/expedition_radiation,
+/obj/structure/expedition_nuclear_waste/leaking,
 /turf/open/misc/asteroid/airless,
 /area/ruin/space/has_grav/expedition_content/exp_celadon_waste_abductor_ship/exterior)
 "ev" = (

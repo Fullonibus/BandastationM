@@ -4,11 +4,11 @@
 	/// Standard nozzle size under test.
 	var/obj/machinery/power/shuttle_engine/nozzle_type = /obj/machinery/power/shuttle_engine/propulsion/standard
 	/// Core size and working fluid can vary while the nozzle and hull stay fixed.
-	var/obj/machinery/atmospherics/components/binary/stationtrauma_fusion_core/reactor_type = /obj/machinery/atmospherics/components/binary/stationtrauma_fusion_core
+	var/obj/machinery/atmospherics/components/binary/overmap_fusion_core/reactor_type = /obj/machinery/atmospherics/components/binary/overmap_fusion_core
 	/// Actual nozzle, registered through the native construction hook.
 	var/obj/machinery/power/shuttle_engine/nozzle
 	/// Actual core producing helium for the fusion converter cases.
-	var/obj/machinery/atmospherics/components/binary/stationtrauma_fusion_core/reactor
+	var/obj/machinery/atmospherics/components/binary/overmap_fusion_core/reactor
 	/// Current replaceable converter.
 	var/obj/machinery/atmospherics/components/unary/ship_engine_heater/feed
 	/// Native inlet and outlet pipes shared across converter replacements.
@@ -283,10 +283,10 @@
 	var/datum/gas_mixture/fuel_port_air = tank.airs[tank.nodes.Find(inlet)]
 	var/datum/gas_mixture/auxiliary_port_air = tank.airs[tank.nodes.Find(auxiliary)]
 
-	var/obj/docking_port/stationary/stationtrauma_space_flight/origin = navigation.flight_berth
+	var/obj/docking_port/stationary/overmap_flight/origin = navigation.flight_berth
 	var/turf/berth_tile = locate(37, 37, bay.z)
 	prepare_vacuum(locate(berth_tile.x - hull_width, berth_tile.y - hull_length, berth_tile.z), berth_tile, navigation.exterior)
-	var/obj/docking_port/stationary/stationtrauma_space_flight/rotated_berth = allocate(/obj/docking_port/stationary/stationtrauma_space_flight, berth_tile)
+	var/obj/docking_port/stationary/overmap_flight/rotated_berth = allocate(/obj/docking_port/stationary/overmap_flight, berth_tile)
 	rotated_berth.width = origin.width
 	rotated_berth.height = origin.height
 	rotated_berth.dwidth = origin.dwidth

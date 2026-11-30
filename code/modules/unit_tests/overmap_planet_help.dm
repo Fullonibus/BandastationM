@@ -93,7 +93,7 @@
 	for(var/mob/living/basic/excluded as anything in list(stranger, distant, busy, disabled, dead))
 		TEST_ASSERT_NULL(excluded.ai_controller.blackboard[TEST_PLANET_HELP_LOCATION], "The call must not recruit [excluded]")
 	TEST_ASSERT_EQUAL(busy.ai_controller.blackboard[BB_CURRENT_TARGET], other_enemy, "An existing fight must retain its own target")
-	helper.RemoveElement(/datum/element/stationtrauma_call_for_help)
+	helper.RemoveElement(/datum/element/expedition_call_for_help)
 	TEST_ASSERT_NULL(helper.ai_controller.blackboard[TEST_PLANET_HELP_LOCATION], "Detaching before the first AI tick must also clear the pending report")
 	TEST_ASSERT_EQUAL(length(helper.ai_controller.behavior_nodes), 1, "Detaching must remove only the additional node")
 	TEST_ASSERT_EQUAL(helper.ai_controller.behavior_nodes[1], original_tree, "The exact original behaviour tree must survive attachment and removal")
@@ -145,9 +145,9 @@
 /datum/unit_test/overmap_planet_help/offspring/Run()
 	victim.ai_controller.force_ai_off()
 	helper.ai_controller.force_ai_off()
-	var/obj/structure/spawner/stationtrauma_xeno_hive/den = allocate(/obj/structure/spawner/stationtrauma_xeno_hive, locate(70, 60, arena.z_value))
-	den.AddElement(/datum/element/stationtrauma_help_spawner)
-	den.AddElement(/datum/element/stationtrauma_help_spawner)
+	var/obj/structure/spawner/expedition_xeno_hive/den = allocate(/obj/structure/spawner/expedition_xeno_hive, locate(70, 60, arena.z_value))
+	den.AddElement(/datum/element/expedition_help_spawner)
+	den.AddElement(/datum/element/expedition_help_spawner)
 	var/datum/component/spawner/spawning = den.GetComponent(/datum/component/spawner)
 	// Dynamically created native nests wait a full spawn interval before their first offspring.
 	var/deadline = world.time + den.spawn_time + 5 SECONDS
@@ -157,6 +157,6 @@
 		var/mob/living/creature = member.resolve()
 		var/datum/bt_node/ai_behavior/move_to_target/expedition_help/investigation = locate() in creature.ai_controller.behavior_nodes
 		TEST_ASSERT(investigation, "Future nest offspring must be able to answer local calls")
-	den.RemoveElement(/datum/element/stationtrauma_help_spawner)
+	den.RemoveElement(/datum/element/expedition_help_spawner)
 
 #undef TEST_PLANET_HELP_LOCATION

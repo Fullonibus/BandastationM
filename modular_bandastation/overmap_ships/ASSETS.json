@@ -4,7 +4,7 @@
 	"assets": [
 		{
 			"path": "_maps/map_files/overmap_ships/pocketrocket.dmm",
-			"sha256": "04828b424d113da91791528f135173072088c52c8fcca067cc7763056fb5b688",
+			"sha256": "da31dced460239314ebbbd56d00abbbb5cc7abd0062a8ead0e4c3a3bf56c34ba",
 			"license": "CC-BY-SA-3.0",
 			"authors": ["Voidcrew-LRP, Shiptest, Whitesands and TG contributors"],
 			"source": {
@@ -20,7 +20,7 @@
 		},
 		{
 			"path": "_maps/map_files/overmap_ships/raven.dmm",
-			"sha256": "83bb2ee45cd43f399bae020f0449e4b75466854543c8198c48e5890198ce8748",
+			"sha256": "e49482b212fd6616ff02184b6fcfb08aa7f133e458b58286b986d7f6c026582e",
 			"license": "CC-BY-SA-3.0",
 			"authors": [
 				"TG, BandaStation and Primera contributors",
@@ -39,7 +39,7 @@
 		},
 		{
 			"path": "_maps/map_files/overmap_ships/venture.dmm",
-			"sha256": "193ba657c08085a36eddd1c8f9e210f63da63ecef77e92fd5d1f1a357e6f8f04",
+			"sha256": "ce18695ce9314dcd8a82afe647e67dd5d289617ea08267eb1b7a483df4805b74",
 			"license": "CC-BY-SA-3.0",
 			"authors": ["CeladonSS13/Shiptest, Shiptest, Whitesands and TG contributors"],
 			"source": {
@@ -55,7 +55,7 @@
 		},
 		{
 			"path": "_maps/map_files/overmap_ships/bubble.dmm",
-			"sha256": "3a9d352fc80406808ad9c25d90ec765138768c04a22c81d76b4513ab1e5d5e7b",
+			"sha256": "bea35dc72e1c1c52047e5e3964a7ed9a4f62a4970bc7ab756ea1eff0961f108b",
 			"license": "CC-BY-SA-3.0",
 			"authors": ["CeladonSS13/Shiptest, Shiptest, Whitesands and TG contributors"],
 			"source": {
@@ -71,7 +71,7 @@
 		},
 		{
 			"path": "_maps/map_files/overmap_ships/glimpse.dmm",
-			"sha256": "ba2032b2c95dacc9fdc9131837222d32e6d1369b4f4454388d1af1497f9cd3c5",
+			"sha256": "bb9db6f571ddc80ca3b96cd7a008e5a5986b0579334d1e2481e748b14a4e0499",
 			"license": "CC-BY-SA-3.0",
 			"authors": ["CeladonSS13/Shiptest, Shiptest, Whitesands and TG contributors"],
 			"source": {
@@ -87,7 +87,7 @@
 		},
 		{
 			"path": "_maps/map_files/overmap_ships/kilo.dmm",
-			"sha256": "1405273d21dc23d3a83e57e75c637c253c72ccd5a6198032fcc27c5c2f306d26",
+			"sha256": "fe8e4d583d01730ff46aa4e5952b5bc0c1833c3c0647513e4327d238f8d8a32d",
 			"license": "CC-BY-SA-3.0",
 			"authors": ["CeladonSS13/Shiptest, Shiptest, Whitesands and TG contributors"],
 			"source": {

@@ -5078,7 +5078,7 @@
 /turf/open/floor/plating,
 /area/ruin/space/has_grav/expedition_content/exp_celadon_waste_facility/ruin/wasteplanet/facility/northwing)
 "OG" = (
-/obj/structure/stationtrauma_nuclear_waste,
+/obj/structure/expedition_nuclear_waste,
 /turf/template_noop,
 /area/ruin/space/has_grav/expedition_content/exp_celadon_waste_facility/exterior)
 "OJ" = (
@@ -5639,7 +5639,7 @@
 /turf/open/floor/mineral/plastitanium/pod/light,
 /area/ruin/space/has_grav/expedition_content/exp_celadon_waste_facility/ruin/wasteplanet/facility)
 "Tg" = (
-/obj/structure/stationtrauma_nuclear_waste/stack,
+/obj/structure/expedition_nuclear_waste/stack,
 /turf/template_noop,
 /area/ruin/space/has_grav/expedition_content/exp_celadon_waste_facility/exterior)
 "Th" = (
@@ -6003,7 +6003,7 @@
 /turf/open/floor/plating,
 /area/ruin/space/has_grav/expedition_content/exp_celadon_waste_facility/exterior)
 "VI" = (
-/obj/structure/stationtrauma_nuclear_waste/stack,
+/obj/structure/expedition_nuclear_waste/stack,
 /turf/open/floor/plating,
 /area/ruin/space/has_grav/expedition_content/exp_celadon_waste_facility/exterior)
 "VJ" = (

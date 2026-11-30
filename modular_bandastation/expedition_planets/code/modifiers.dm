@@ -187,7 +187,7 @@
 	name = "Очаг заражения"
 	profiles = list(/datum/map_generator/expedition_barren/dead)
 	probability = 15
-	nest_type = /obj/structure/spawner/stationtrauma_zombie_pit
+	nest_type = /obj/structure/spawner/expedition_zombie_pit
 
 /// Wolf packs den in cave mouths that hold a little ore.
 /datum/expedition_planet_modifier/nest/wolf_dens
@@ -251,7 +251,7 @@
 	category = PLANET_MODIFIER_REWARD
 	cost = 1
 	probability = 20
-	nest_type = /obj/effect/anomaly/bluespace/stationtrauma
+	nest_type = /obj/effect/anomaly/bluespace/expedition
 	nest_count = list(1, 1)
 
 /// Danger: a patch of light explosive mines left by an old war.
@@ -302,7 +302,7 @@
 	name = "Костяная яма"
 	probability = 30
 	barren_only = TRUE
-	nest_type = /obj/structure/spawner/skeleton/stationtrauma
+	nest_type = /obj/structure/spawner/skeleton/expedition
 
 /// Free: the open surface is lit strongly in the profile sky colour.
 /datum/expedition_planet_modifier/bright_day

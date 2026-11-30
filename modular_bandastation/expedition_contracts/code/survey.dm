@@ -3,10 +3,10 @@
 	name = "Полевое обследование"
 	research_reward = 150
 
-/datum/expedition_contract/survey/build_steps(datum/stationtrauma_overmap_site/space/planet/site)
+/datum/expedition_contract/survey/build_steps(datum/overmap/site/space/planet/site)
 	// Each planet profile grows one kind of specimen source; the order names it as the crew will see it.
 	var/datum/map_generator/expedition_barren/generator_type = site.generator_type
-	var/obj/structure/stationtrauma_research_source/source_type = initial(generator_type.source_type)
+	var/obj/structure/expedition_research_source/source_type = initial(generator_type.source_type)
 	var/source_name = initial(source_type.name)
 	steps += new /datum/expedition_contract_step/survey_sources(2, source_name, target_name)
 	steps += new /datum/expedition_contract_step/analyze_samples(2, target_name)
@@ -19,7 +19,7 @@
 	required = amount
 	text = "обследовать стратиграфическим сканером [amount] образца «[source_name]» на [place]"
 
-/datum/expedition_contract_step/survey_sources/counts(datum/stationtrauma_research_record/record, atom/location)
+/datum/expedition_contract_step/survey_sources/counts(datum/expedition_research_record/record, atom/location)
 	return record.site_id == contract.target_id
 
 /// Laboratory analysis of samples taken on the destination.
@@ -30,5 +30,5 @@
 	required = amount
 	text = "проанализировать в лаборатории станции [amount] пробы с [place]"
 
-/datum/expedition_contract_step/analyze_samples/counts(datum/stationtrauma_research_record/record, atom/location)
+/datum/expedition_contract_step/analyze_samples/counts(datum/expedition_research_record/record, atom/location)
 	return record.site_id == contract.target_id

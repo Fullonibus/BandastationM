@@ -538,7 +538,7 @@
 			stack_trace("invalid target [target]")
 			continue
 
-		if(!stationtrauma_comms_in_range(computer, target_messenger.computer))
+		if(!overmap_comms_in_range(computer, target_messenger.computer))
 			if(should_alert)
 				to_chat(sender, span_notice("ERROR: Recipient is out of messaging range."))
 			continue
@@ -604,7 +604,7 @@
 	if(rigged)
 		var/list/datum/computer_file/program/messenger/local_targets = list()
 		for(var/datum/computer_file/program/messenger/messenger as anything in targets)
-			if(!stationtrauma_comms_in_range(computer, messenger.computer))
+			if(!overmap_comms_in_range(computer, messenger.computer))
 				continue
 			local_targets += messenger
 			stringified_targets += get_messenger_name(messenger)

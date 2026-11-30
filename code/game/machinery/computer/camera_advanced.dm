@@ -73,7 +73,7 @@
 	return ..()
 
 /obj/machinery/computer/camera_advanced/process()
-	if(!can_use(current_user) || (issilicon(current_user) && !HAS_SILICON_ACCESS(current_user)) || !stationtrauma_comms_in_range(src, eyeobj))
+	if(!can_use(current_user) || (issilicon(current_user) && !HAS_SILICON_ACCESS(current_user)) || !overmap_comms_in_range(src, eyeobj))
 		unset_machine()
 		return PROCESS_KILL
 
@@ -164,7 +164,7 @@
 		to_chat(user, span_warning("The console is already in use!"))
 		return
 
-	if(eyeobj && stationtrauma_comms_in_range(src, eyeobj))
+	if(eyeobj && overmap_comms_in_range(src, eyeobj))
 		give_eye_control(user)
 		eyeobj.setLoc(eyeobj.loc)
 		return
@@ -188,14 +188,14 @@
 			camera_location = myturf
 		else
 			for(var/obj/machinery/camera/C as anything in SScameras.cameras)
-				if(!C.can_use() || (consider_zlock && !(C.z in z_lock)) || !stationtrauma_comms_in_range(src, C))
+				if(!C.can_use() || (consider_zlock && !(C.z in z_lock)) || !overmap_comms_in_range(src, C))
 					continue
 				var/list/network_overlap = networks & C.network
 				if(length(network_overlap))
 					camera_location = get_turf(C)
 					break
 
-	if(camera_location && stationtrauma_comms_in_range(src, camera_location))
+	if(camera_location && overmap_comms_in_range(src, camera_location))
 		give_eye_control(user)
 		eyeobj.setLoc(camera_location, TRUE)
 	else
@@ -240,7 +240,7 @@
 	playsound(src, SFX_TERMINAL_TYPE, 25, FALSE)
 
 	var/obj/machinery/camera/chosen_camera = cameras_by_tag[camera]
-	if(QDELETED(chosen_camera) || !stationtrauma_comms_in_range(origin, chosen_camera))
+	if(QDELETED(chosen_camera) || !overmap_comms_in_range(origin, chosen_camera))
 		playsound(origin, 'sound/machines/terminal/terminal_prompt_deny.ogg', 25, FALSE)
 		return
 

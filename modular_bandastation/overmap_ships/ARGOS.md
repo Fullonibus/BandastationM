@@ -2,7 +2,7 @@
 
 Отдельная overmap-версия на основе `_maps/shuttles/ss220/argos_basic.dmm`. Обычный служебный Argos сохраняется. Пользователь выбрал корпус 12×22 с новым кормовым техническим отсеком и сохранением существующих помещений.
 
-Общий [чек-лист корабля](../space_overmap/MAPPING_CHECKLIST.md) основан на текущих кодовых контрактах. Новая карта — [`_maps/map_files/overmap_ships/argos.dmm`](../../_maps/map_files/overmap_ships/argos.dmm), определения — [`code/argos.dm`](code/argos.dm).
+Общий [чек-лист корабля](../overmap/MAPPING_CHECKLIST.md) основан на текущих кодовых контрактах. Новая карта — [`_maps/map_files/overmap_ships/argos.dmm`](../../_maps/map_files/overmap_ships/argos.dmm), определения — [`code/argos.dm`](code/argos.dm).
 
 ## Исходный аудит
 
@@ -53,7 +53,7 @@
 
 ## Загрузка
 
-Запустить существующий профиль **Cyberiad Overmap**, затем **Events → Load/Jump Lazy Template → Overmap — argos**. Меню использует текущий loader: повторный выбор возвращает уже загруженный живой экземпляр. Стартовый fleet и `starting_dock` не заданы; новую карту не нужно включать в старый shuttle template. Профили Trurl, CentCom и обычный Argos этой модернизацией не меняются.
+Запустить существующий профиль **Cyberiad Overmap**, затем **Events → Load/Jump Lazy Template → Overmap — argos**. Меню использует текущий loader: повторный выбор возвращает уже загруженный живой экземпляр. Стартовый fleet и `initial_docking_site_id` не заданы; новую карту не нужно включать в старый shuttle template. Профили Trurl, CentCom и обычный Argos этой модернизацией не меняются.
 
 ## Проверка
 

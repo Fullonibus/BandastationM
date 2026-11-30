@@ -49,7 +49,6 @@
 #include "ert/_ert.dme"
 #include "examine_panel/_examine_panel.dme"
 #include "overmap/_overmap.dme"
-#include "space_overmap/_space_overmap.dme"
 #include "space_combat/_space_combat.dme"
 #include "expedition_science/_expedition_science.dme"
 #include "explorers/_explorers.dme"

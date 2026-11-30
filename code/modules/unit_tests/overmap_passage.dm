@@ -27,7 +27,7 @@
 	for(var/turf/tile as anything in list(origin, destination))
 		original_turfs[tile] = list(tile.type, tile.baseturfs)
 		tile.ChangeTurf(/turf/open/space)
-	var/datum/component/stationtrauma_map_passage/passage = origin.AddComponent(/datum/component/stationtrauma_map_passage, destination, EAST)
+	var/datum/component/overmap_map_passage/passage = origin.AddComponent(/datum/component/overmap_map_passage, destination, EAST)
 	allocated += passage
 	if(other_cover)
 		allocate(/obj/structure/closet, destination)
@@ -97,7 +97,7 @@
 	navigation.connection.direction = EAST
 	TEST_ASSERT(!navigation.connection.connect(first_port, arrival_check = CALLBACK(src, PROC_REF(replace_endpoint)), link_borders = FALSE, ship_clearance = 20, site_clearance = 2), "The retired attempt cannot publish gates")
 	TEST_ASSERT(replacement_open && navigation.connection.active, "Cleanup of an older attempt must preserve the replacement opening")
-	var/datum/component/stationtrauma_map_passage/gate = navigation.connection.passages[1]
+	var/datum/component/overmap_map_passage/gate = navigation.connection.passages[1]
 	var/obj/item/crowbar/cargo = allocate(/obj/item/crowbar, gate.parent)
 	TEST_ASSERT(gate.cross(cargo) && cargo.loc == gate.landing, "A real item must traverse the replacement seam")
 	qdel(replacement_port, force = TRUE)

@@ -1,13 +1,13 @@
-GLOBAL_VAR_INIT(stationtrauma_research_serial, 0)
+GLOBAL_VAR_INIT(expedition_research_serial, 0)
 
 /** A stable authored location ID, independent of room names and the allocated z-level. */
-/obj/effect/landmark/stationtrauma_research_site
+/obj/effect/landmark/expedition_research_site
 	name = "район экспедиционного исследования"
 	/// Set once per mapped location; place the same ID on each of its decks.
 	var/site_id
 
 /** Immutable observations shared by the field source and its physical specimens. */
-/datum/stationtrauma_research_record
+/datum/expedition_research_record
 	parent_type = /datum/expedition_record
 	/// Authored location identity, or null when no site marker was mapped.
 	var/site_id
@@ -24,16 +24,16 @@ GLOBAL_VAR_INIT(stationtrauma_research_serial, 0)
 	/// A completed field survey is required before taking a documented specimen.
 	var/surveyed = FALSE
 
-/datum/stationtrauma_research_record/New(obj/structure/stationtrauma_research_source/source)
-	GLOB.stationtrauma_research_serial++
-	id = "F-[GLOB.stationtrauma_research_serial]"
+/datum/expedition_research_record/New(obj/structure/expedition_research_source/source)
+	GLOB.expedition_research_serial++
+	id = "F-[GLOB.expedition_research_serial]"
 	source_name = source.name
 	field_notes = source.field_notes
 	laboratory_notes = source.laboratory_notes
 	var/turf/tile = get_turf(source)
 	coordinates = tile ? "[tile.x], [tile.y], [tile.z]" : "не установлены"
 	site_name = "неразмеченный район"
-	for(var/obj/effect/landmark/stationtrauma_research_site/site in GLOB.landmarks_list)
+	for(var/obj/effect/landmark/expedition_research_site/site in GLOB.landmarks_list)
 		if(!tile || site.z != tile.z || !istext(site.site_id) || !length(site.site_id))
 			continue
 		site_id = site.site_id
@@ -42,7 +42,7 @@ GLOBAL_VAR_INIT(stationtrauma_research_serial, 0)
 	origin = "[source_name]; [site_name] ([site_id || "ID не назначен"]), [coordinates]"
 
 /** Build safe display text; possession of a record alone does not reveal laboratory results. */
-/datum/stationtrauma_research_record/proc/specimen_text(laboratory = FALSE)
+/datum/expedition_research_record/proc/specimen_text(laboratory = FALSE)
 	var/list/lines = list(
 		"<b>Находка [html_encode(id)]</b>: [html_encode(source_name)]",
 		"Район: [html_encode(site_name)] ([html_encode(site_id || "ID не назначен")])",
@@ -54,7 +54,7 @@ GLOBAL_VAR_INIT(stationtrauma_research_serial, 0)
 	return lines.Join("<br>")
 
 /** Surveyable source with a finite specimen supply. */
-/obj/structure/stationtrauma_research_source
+/obj/structure/expedition_research_source
 	name = "колония местной растительности"
 	desc = "Неизученный образец местной флоры. Сначала обследуйте его полевым сканером, затем используйте пустой контейнер для проб."
 	icon = 'icons/obj/fluff/flora/jungleflora.dmi'
@@ -67,20 +67,20 @@ GLOBAL_VAR_INIT(stationtrauma_research_serial, 0)
 	/// Authored laboratory observations.
 	var/laboratory_notes = "Обнаружены клетки с плотной оболочкой и внутриклеточными пигментными включениями. Нужны дальнейшие испытания для определения их свойств."
 	/// Lazily allocated once; sampled observations survive removal of their source.
-	var/datum/stationtrauma_research_record/record
+	var/datum/expedition_research_record/record
 
-/obj/structure/stationtrauma_research_source/examine(mob/user)
+/obj/structure/expedition_research_source/examine(mob/user)
 	. = ..()
 	. += span_notice("Доступно проб: [remaining_samples]. [record?.surveyed ? "Полевое обследование выполнено." : "Полевое обследование не выполнено."]")
 
 /** Repeated surveys and samples refer to the same discovery and authored properties. */
-/obj/structure/stationtrauma_research_source/proc/research_record()
+/obj/structure/expedition_research_source/proc/research_record()
 	if(!record)
 		record = new(src)
 	return record
 
 /** Surveyable mineral source using the native ore appearance. */
-/obj/structure/stationtrauma_research_source/mineral
+/obj/structure/expedition_research_source/mineral
 	name = "необычный минеральный нарост"
 	desc = "Кристаллические отложения в породе. Стратиграфический сканер и контейнер позволят доставить пробу в лабораторию."
 	icon = 'icons/obj/ore.dmi'
@@ -89,7 +89,7 @@ GLOBAL_VAR_INIT(stationtrauma_research_serial, 0)
 	laboratory_notes = "Образец неоднороден: кристаллические включения окружены мелкозернистой матрицей. Химические свойства требуют отдельных испытаний."
 
 /** Surveyable organic specimen source with authored field and laboratory observations. */
-/obj/structure/stationtrauma_research_source/tissue
+/obj/structure/expedition_research_source/tissue
 	name = "останки неизвестного организма"
 	desc = "Фрагмент местного организма. После полевого обследования можно отобрать ткань для лаборатории."
 	icon = 'icons/obj/food/meat.dmi'

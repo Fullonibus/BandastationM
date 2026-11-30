@@ -12,7 +12,7 @@
 "aK" = (
 /obj/machinery/portable_atmospherics/canister/air,
 /turf/open/floor/plating/airless,
-/area/ruin/space/has_grav/stationtrauma_scav_mining/entrance)
+/area/ruin/space/has_grav/expedition_scav_mining/entrance)
 "aQ" = (
 /turf/closed/mineral/random,
 /area/ruin/space/has_grav)
@@ -24,17 +24,17 @@
 /obj/effect/mob_spawn/corpse/human/miner/explorer,
 /obj/effect/decal/cleanable/blood,
 /turf/open/floor/plating,
-/area/ruin/space/has_grav/stationtrauma_scav_mining/dorm)
+/area/ruin/space/has_grav/expedition_scav_mining/dorm)
 "cs" = (
 /obj/structure/cable,
 /obj/machinery/atmospherics/pipe/smart/simple/general/hidden{
 	initialize_directions = 3
 	},
 /turf/open/floor/plating/airless,
-/area/ruin/space/has_grav/stationtrauma_scav_mining/entrance)
+/area/ruin/space/has_grav/expedition_scav_mining/entrance)
 "cQ" = (
 /turf/closed/wall,
-/area/ruin/space/has_grav/stationtrauma_scav_mining/entrance)
+/area/ruin/space/has_grav/expedition_scav_mining/entrance)
 "dk" = (
 /obj/item/stack/medical/bruise_pack,
 /turf/open/misc/asteroid/airless,
@@ -46,7 +46,7 @@
 	initialize_directions = 14
 	},
 /turf/open/floor/plating,
-/area/ruin/space/has_grav/stationtrauma_scav_mining/core)
+/area/ruin/space/has_grav/expedition_scav_mining/core)
 "dq" = (
 /obj/item/stack/ore/silver{
 	amount = 5;
@@ -67,7 +67,7 @@
 	initialize_directions = 3
 	},
 /turf/open/floor/plating,
-/area/ruin/space/has_grav/stationtrauma_scav_mining/core)
+/area/ruin/space/has_grav/expedition_scav_mining/core)
 "el" = (
 /obj/effect/decal/cleanable/dirt/dust,
 /obj/structure/cable,
@@ -75,7 +75,7 @@
 	dir = 4
 	},
 /turf/open/floor/plating/airless,
-/area/ruin/space/has_grav/stationtrauma_scav_mining/entrance)
+/area/ruin/space/has_grav/expedition_scav_mining/entrance)
 "fb" = (
 /obj/item/stack/ore/titanium,
 /turf/open/misc/asteroid/airless,
@@ -87,15 +87,15 @@
 	initialize_directions = 14
 	},
 /turf/open/floor/plating/airless,
-/area/ruin/space/has_grav/stationtrauma_scav_mining/entrance)
+/area/ruin/space/has_grav/expedition_scav_mining/entrance)
 "gE" = (
 /obj/item/reagent_containers/cup/glass/waterbottle/large/empty,
 /turf/open/floor/plating,
-/area/ruin/space/has_grav/stationtrauma_scav_mining/dorm)
+/area/ruin/space/has_grav/expedition_scav_mining/dorm)
 "gI" = (
 /obj/structure/barricade/wooden,
 /turf/open/floor/plating,
-/area/ruin/space/has_grav/stationtrauma_scav_mining/dorm)
+/area/ruin/space/has_grav/expedition_scav_mining/dorm)
 "gS" = (
 /obj/structure/cable,
 /obj/machinery/atmospherics/pipe/smart/simple/general/hidden{
@@ -103,15 +103,15 @@
 	initialize_directions = 5
 	},
 /turf/open/floor/plating,
-/area/ruin/space/has_grav/stationtrauma_scav_mining/core)
+/area/ruin/space/has_grav/expedition_scav_mining/core)
 "ht" = (
 /obj/effect/decal/cleanable/dirt/dust,
 /turf/open/floor/plating/airless,
-/area/ruin/space/has_grav/stationtrauma_scav_mining/entrance)
+/area/ruin/space/has_grav/expedition_scav_mining/entrance)
 "hL" = (
 /obj/machinery/portable_atmospherics/canister/air,
 /turf/open/floor/plating,
-/area/ruin/space/has_grav/stationtrauma_scav_mining/dorm)
+/area/ruin/space/has_grav/expedition_scav_mining/dorm)
 "im" = (
 /obj/item/stack/ore/gold{
 	amount = 2;
@@ -130,23 +130,23 @@
 	id_tag = "st_vc_mining_outer"
 	},
 /turf/open/floor/plating/airless,
-/area/ruin/space/has_grav/stationtrauma_scav_mining/entrance)
+/area/ruin/space/has_grav/expedition_scav_mining/entrance)
 "iD" = (
 /turf/closed/wall/rust,
-/area/ruin/space/has_grav/stationtrauma_scav_mining/entrance)
+/area/ruin/space/has_grav/expedition_scav_mining/entrance)
 "jc" = (
 /obj/machinery/airalarm/directional/south{
 	pixel_y = -24
 	},
 /turf/open/floor/plating/airless,
-/area/ruin/space/has_grav/stationtrauma_scav_mining/entrance)
+/area/ruin/space/has_grav/expedition_scav_mining/entrance)
 "jd" = (
 /turf/open/misc/asteroid/airless,
 /area/ruin/space/has_grav)
 "jt" = (
 /obj/machinery/portable_atmospherics/scrubber,
 /turf/open/floor/plating,
-/area/ruin/space/has_grav/stationtrauma_scav_mining/dorm)
+/area/ruin/space/has_grav/expedition_scav_mining/dorm)
 "jP" = (
 /obj/effect/decal/cleanable/dirt/dust,
 /obj/machinery/atmospherics/pipe/smart/simple/general/hidden{
@@ -154,10 +154,10 @@
 	initialize_directions = 10
 	},
 /turf/open/floor/plating/airless,
-/area/ruin/space/has_grav/stationtrauma_scav_mining/entrance)
+/area/ruin/space/has_grav/expedition_scav_mining/entrance)
 "kV" = (
 /turf/open/floor/plating/airless,
-/area/ruin/space/has_grav/stationtrauma_scav_mining/entrance)
+/area/ruin/space/has_grav/expedition_scav_mining/entrance)
 "lB" = (
 /obj/item/stack/ore/plasma{
 	amount = 5;
@@ -169,14 +169,14 @@
 "lU" = (
 /obj/item/stack/sheet/mineral/wood,
 /turf/open/floor/plating/airless,
-/area/ruin/space/has_grav/stationtrauma_scav_mining/entrance)
+/area/ruin/space/has_grav/expedition_scav_mining/entrance)
 "lV" = (
 /obj/machinery/atmospherics/components/binary/dp_vent_pump{
 	dir = 4;
 	id_tag = "st_vc_mining_vent"
 	},
 /turf/open/floor/plating/airless,
-/area/ruin/space/has_grav/stationtrauma_scav_mining/entrance)
+/area/ruin/space/has_grav/expedition_scav_mining/entrance)
 "mi" = (
 /obj/effect/decal/cleanable/dirt/dust,
 /turf/open/misc/asteroid/airless,
@@ -193,7 +193,7 @@
 /obj/machinery/power/apc/auto_name/directional/west,
 /obj/structure/cable,
 /turf/open/floor/plating,
-/area/ruin/space/has_grav/stationtrauma_scav_mining/dorm)
+/area/ruin/space/has_grav/expedition_scav_mining/dorm)
 "ng" = (
 /obj/item/stack/ore/plasma{
 	amount = 10;
@@ -206,13 +206,13 @@
 /obj/item/stack/sheet/glass/fifty,
 /obj/machinery/atmospherics/components/unary/vent_pump,
 /turf/open/floor/plating,
-/area/ruin/space/has_grav/stationtrauma_scav_mining/core)
+/area/ruin/space/has_grav/expedition_scav_mining/core)
 "oh" = (
 /obj/item/tank/internals/oxygen,
 /obj/item/tank/internals/oxygen,
 /obj/item/tank/jetpack/improvised,
 /turf/open/floor/plating,
-/area/ruin/space/has_grav/stationtrauma_scav_mining/core)
+/area/ruin/space/has_grav/expedition_scav_mining/core)
 "pg" = (
 /obj/item/stack/ore/silver{
 	amount = 5;
@@ -226,11 +226,11 @@
 	pixel_x = -24
 	},
 /turf/open/floor/plating,
-/area/ruin/space/has_grav/stationtrauma_scav_mining/dorm)
+/area/ruin/space/has_grav/expedition_scav_mining/dorm)
 "pU" = (
 /obj/item/stack/sheet/mineral/wood,
 /turf/open/floor/plating,
-/area/ruin/space/has_grav/stationtrauma_scav_mining/dorm)
+/area/ruin/space/has_grav/expedition_scav_mining/dorm)
 "qk" = (
 /obj/structure/girder/displaced,
 /turf/open/misc/asteroid/airless,
@@ -250,11 +250,11 @@
 	initialize_directions = 13
 	},
 /turf/open/floor/plating,
-/area/ruin/space/has_grav/stationtrauma_scav_mining/core)
+/area/ruin/space/has_grav/expedition_scav_mining/core)
 "ra" = (
 /obj/item/trash/can/food/beans,
 /turf/open/floor/plating,
-/area/ruin/space/has_grav/stationtrauma_scav_mining/dorm)
+/area/ruin/space/has_grav/expedition_scav_mining/dorm)
 "rf" = (
 /obj/item/stack/ore/titanium{
 	amount = 10;
@@ -267,28 +267,28 @@
 "rr" = (
 /obj/effect/decal/cleanable/vomit,
 /turf/open/floor/plating,
-/area/ruin/space/has_grav/stationtrauma_scav_mining/dorm)
+/area/ruin/space/has_grav/expedition_scav_mining/dorm)
 "rv" = (
 /obj/machinery/light/small/broken{
 	dir = 8
 	},
 /turf/open/floor/plating,
-/area/ruin/space/has_grav/stationtrauma_scav_mining/dorm)
+/area/ruin/space/has_grav/expedition_scav_mining/dorm)
 "sg" = (
 /obj/structure/cable,
 /turf/open/floor/plating,
-/area/ruin/space/has_grav/stationtrauma_scav_mining/dorm)
+/area/ruin/space/has_grav/expedition_scav_mining/dorm)
 "sT" = (
 /obj/machinery/atmospherics/pipe/smart/simple/general/hidden{
 	dir = 4;
 	initialize_directions = 12
 	},
 /turf/open/floor/plating,
-/area/ruin/space/has_grav/stationtrauma_scav_mining/core)
+/area/ruin/space/has_grav/expedition_scav_mining/core)
 "uk" = (
 /obj/structure/girder/displaced,
 /turf/open/floor/plating,
-/area/ruin/space/has_grav/stationtrauma_scav_mining/dorm)
+/area/ruin/space/has_grav/expedition_scav_mining/dorm)
 "ux" = (
 /obj/item/mining_scanner,
 /turf/open/misc/asteroid/airless,
@@ -296,14 +296,14 @@
 "uC" = (
 /obj/item/stack/sheet/iron,
 /turf/open/floor/plating,
-/area/ruin/space/has_grav/stationtrauma_scav_mining/dorm)
+/area/ruin/space/has_grav/expedition_scav_mining/dorm)
 "vt" = (
 /obj/machinery/atmospherics/pipe/smart/simple/general/hidden{
 	dir = 6;
 	initialize_directions = 6
 	},
 /turf/open/floor/plating,
-/area/ruin/space/has_grav/stationtrauma_scav_mining/core)
+/area/ruin/space/has_grav/expedition_scav_mining/core)
 "vW" = (
 /obj/item/flashlight/lantern,
 /turf/open/misc/asteroid/airless,
@@ -315,17 +315,17 @@
 	initialize_directions = 12
 	},
 /turf/open/floor/plating,
-/area/ruin/space/has_grav/stationtrauma_scav_mining/dorm)
+/area/ruin/space/has_grav/expedition_scav_mining/dorm)
 "wW" = (
 /obj/machinery/light/small/broken{
 	dir = 1
 	},
 /turf/open/floor/plating/airless,
-/area/ruin/space/has_grav/stationtrauma_scav_mining/entrance)
+/area/ruin/space/has_grav/expedition_scav_mining/entrance)
 "xf" = (
 /obj/structure/closet/crate,
 /turf/open/floor/plating/airless,
-/area/ruin/space/has_grav/stationtrauma_scav_mining/entrance)
+/area/ruin/space/has_grav/expedition_scav_mining/entrance)
 "xD" = (
 /obj/effect/decal/cleanable/dirt/dust,
 /obj/machinery/atmospherics/pipe/smart/simple/general/hidden{
@@ -333,10 +333,10 @@
 	initialize_directions = 5
 	},
 /turf/open/floor/plating/airless,
-/area/ruin/space/has_grav/stationtrauma_scav_mining/entrance)
+/area/ruin/space/has_grav/expedition_scav_mining/entrance)
 "yn" = (
 /turf/open/floor/plating,
-/area/ruin/space/has_grav/stationtrauma_scav_mining/core)
+/area/ruin/space/has_grav/expedition_scav_mining/core)
 "yP" = (
 /obj/effect/mob_spawn/corpse/human/miner/explorer,
 /obj/effect/decal/cleanable/blood,
@@ -348,7 +348,7 @@
 	initialize_directions = 3
 	},
 /turf/open/floor/plating/airless,
-/area/ruin/space/has_grav/stationtrauma_scav_mining/entrance)
+/area/ruin/space/has_grav/expedition_scav_mining/entrance)
 "An" = (
 /obj/machinery/atmospherics/pipe/smart/simple/general/hidden{
 	dir = 9;
@@ -356,7 +356,7 @@
 	},
 /obj/item/stack/sheet/mineral/wood,
 /turf/open/floor/plating,
-/area/ruin/space/has_grav/stationtrauma_scav_mining/core)
+/area/ruin/space/has_grav/expedition_scav_mining/core)
 "Au" = (
 /obj/item/stack/ore/diamond{
 	pixel_x = 5;
@@ -367,27 +367,27 @@
 "AC" = (
 /obj/machinery/portable_atmospherics/canister/oxygen,
 /turf/open/floor/plating,
-/area/ruin/space/has_grav/stationtrauma_scav_mining/core)
+/area/ruin/space/has_grav/expedition_scav_mining/core)
 "AE" = (
 /obj/machinery/atmospherics/components/trinary/mixer{
 	dir = 4
 	},
 /turf/open/floor/plating,
-/area/ruin/space/has_grav/stationtrauma_scav_mining/core)
+/area/ruin/space/has_grav/expedition_scav_mining/core)
 "AH" = (
 /obj/effect/decal/cleanable/ash,
 /turf/open/floor/plating/airless,
-/area/ruin/space/has_grav/stationtrauma_scav_mining/entrance)
+/area/ruin/space/has_grav/expedition_scav_mining/entrance)
 "AQ" = (
 /obj/effect/decal/cleanable/dirt/dust,
 /obj/structure/cable,
 /turf/open/floor/plating,
-/area/ruin/space/has_grav/stationtrauma_scav_mining/core)
+/area/ruin/space/has_grav/expedition_scav_mining/core)
 "Bd" = (
 /obj/effect/decal/cleanable/dirt/dust,
 /obj/effect/decal/cleanable/ash,
 /turf/open/floor/plating/airless,
-/area/ruin/space/has_grav/stationtrauma_scav_mining/entrance)
+/area/ruin/space/has_grav/expedition_scav_mining/entrance)
 "Br" = (
 /mob/living/basic/carp,
 /turf/open/space/basic,
@@ -401,13 +401,13 @@
 	initialize_directions = 11
 	},
 /turf/open/floor/plating,
-/area/ruin/space/has_grav/stationtrauma_scav_mining/core)
+/area/ruin/space/has_grav/expedition_scav_mining/core)
 "Cd" = (
 /obj/machinery/power/apc/auto_name/directional/east,
 /obj/structure/cable,
 /obj/item/stack/sheet/iron,
 /turf/open/floor/plating/airless,
-/area/ruin/space/has_grav/stationtrauma_scav_mining/entrance)
+/area/ruin/space/has_grav/expedition_scav_mining/entrance)
 "Cm" = (
 /obj/effect/decal/remains/human,
 /obj/item/pickaxe/drill,
@@ -426,14 +426,14 @@
 	initialize_directions = 9
 	},
 /turf/open/floor/plating,
-/area/ruin/space/has_grav/stationtrauma_scav_mining/core)
+/area/ruin/space/has_grav/expedition_scav_mining/core)
 "Da" = (
 /obj/machinery/atmospherics/pipe/smart/simple/general/hidden{
 	dir = 4;
 	initialize_directions = 12
 	},
 /turf/open/floor/plating,
-/area/ruin/space/has_grav/stationtrauma_scav_mining/dorm)
+/area/ruin/space/has_grav/expedition_scav_mining/dorm)
 "Dr" = (
 /obj/effect/decal/cleanable/blood/oil,
 /obj/machinery/door/airlock/hatch,
@@ -442,7 +442,7 @@
 	initialize_directions = 12
 	},
 /turf/open/floor/plating/airless,
-/area/ruin/space/has_grav/stationtrauma_scav_mining/core)
+/area/ruin/space/has_grav/expedition_scav_mining/core)
 "DE" = (
 /obj/machinery/portable_atmospherics/canister/oxygen,
 /obj/machinery/atmospherics/components/unary/portables_connector{
@@ -452,7 +452,7 @@
 	dir = 8
 	},
 /turf/open/floor/plating,
-/area/ruin/space/has_grav/stationtrauma_scav_mining/core)
+/area/ruin/space/has_grav/expedition_scav_mining/core)
 "DO" = (
 /obj/machinery/door/airlock/hatch{
 	id_tag = "st_vc_mining_inner"
@@ -462,14 +462,14 @@
 	initialize_directions = 12
 	},
 /turf/open/floor/plating/airless,
-/area/ruin/space/has_grav/stationtrauma_scav_mining/entrance)
+/area/ruin/space/has_grav/expedition_scav_mining/entrance)
 "DQ" = (
 /obj/structure/cable,
 /obj/machinery/atmospherics/pipe/smart/simple/general/hidden{
 	initialize_directions = 3
 	},
 /turf/open/floor/plating,
-/area/ruin/space/has_grav/stationtrauma_scav_mining/core)
+/area/ruin/space/has_grav/expedition_scav_mining/core)
 "Eq" = (
 /obj/item/stack/ore/iron{
 	amount = 5;
@@ -481,20 +481,20 @@
 "Fb" = (
 /obj/structure/bed,
 /turf/open/floor/plating,
-/area/ruin/space/has_grav/stationtrauma_scav_mining/dorm)
+/area/ruin/space/has_grav/expedition_scav_mining/dorm)
 "Fn" = (
 /turf/closed/mineral/random/labormineral,
 /area/ruin/space/has_grav)
 "Fs" = (
 /obj/effect/decal/cleanable/ash,
 /turf/open/floor/plating,
-/area/ruin/space/has_grav/stationtrauma_scav_mining/dorm)
+/area/ruin/space/has_grav/expedition_scav_mining/dorm)
 "FN" = (
 /obj/machinery/atmospherics/pipe/smart/simple/general/hidden{
 	initialize_directions = 3
 	},
 /turf/open/floor/plating/airless,
-/area/ruin/space/has_grav/stationtrauma_scav_mining/entrance)
+/area/ruin/space/has_grav/expedition_scav_mining/entrance)
 "FZ" = (
 /obj/structure/cable,
 /obj/machinery/atmospherics/pipe/smart/simple/general/hidden{
@@ -502,17 +502,17 @@
 	initialize_directions = 10
 	},
 /turf/open/floor/plating,
-/area/ruin/space/has_grav/stationtrauma_scav_mining/core)
+/area/ruin/space/has_grav/expedition_scav_mining/core)
 "Gm" = (
 /obj/machinery/power/port_gen/pacman,
 /obj/structure/cable,
 /turf/open/floor/plating,
-/area/ruin/space/has_grav/stationtrauma_scav_mining/core)
+/area/ruin/space/has_grav/expedition_scav_mining/core)
 "GI" = (
 /obj/structure/closet/crate,
 /obj/machinery/light/small/broken,
 /turf/open/floor/plating/airless,
-/area/ruin/space/has_grav/stationtrauma_scav_mining/entrance)
+/area/ruin/space/has_grav/expedition_scav_mining/entrance)
 "Hq" = (
 /obj/item/stack/ore/uranium{
 	pixel_x = -10
@@ -534,18 +534,18 @@
 /area/ruin/space/has_grav)
 "Ip" = (
 /turf/closed/wall,
-/area/ruin/space/has_grav/stationtrauma_scav_mining/core)
+/area/ruin/space/has_grav/expedition_scav_mining/core)
 "IA" = (
 /turf/closed/mineral/random/high_chance,
 /area/ruin/space/has_grav)
 "Jr" = (
 /obj/structure/closet/crate,
 /turf/open/floor/plating,
-/area/ruin/space/has_grav/stationtrauma_scav_mining/dorm)
+/area/ruin/space/has_grav/expedition_scav_mining/dorm)
 "JD" = (
 /obj/item/trash/energybar,
 /turf/open/floor/plating,
-/area/ruin/space/has_grav/stationtrauma_scav_mining/dorm)
+/area/ruin/space/has_grav/expedition_scav_mining/dorm)
 "Kf" = (
 /obj/effect/decal/cleanable/dirt/dust,
 /obj/machinery/portable_atmospherics/pump,
@@ -562,25 +562,25 @@
 	initialize_directions = 3
 	},
 /turf/open/floor/plating/airless,
-/area/ruin/space/has_grav/stationtrauma_scav_mining/core)
+/area/ruin/space/has_grav/expedition_scav_mining/core)
 "Lr" = (
 /obj/machinery/power/apc/auto_name/directional/east,
 /obj/structure/cable,
 /turf/open/floor/plating,
-/area/ruin/space/has_grav/stationtrauma_scav_mining/core)
+/area/ruin/space/has_grav/expedition_scav_mining/core)
 "LI" = (
 /obj/machinery/airalarm/directional/north{
 	pixel_y = 24
 	},
 /turf/open/floor/plating,
-/area/ruin/space/has_grav/stationtrauma_scav_mining/core)
+/area/ruin/space/has_grav/expedition_scav_mining/core)
 "LM" = (
 /obj/machinery/atmospherics/pipe/smart/simple/general/hidden{
 	dir = 9;
 	initialize_directions = 9
 	},
 /turf/open/floor/plating/airless,
-/area/ruin/space/has_grav/stationtrauma_scav_mining/entrance)
+/area/ruin/space/has_grav/expedition_scav_mining/entrance)
 "Mw" = (
 /obj/item/paper{
 	name = "Mining base airlock maintenance";
@@ -605,7 +605,7 @@
 	},
 /obj/machinery/light/small/broken,
 /turf/open/floor/plating/airless,
-/area/ruin/space/has_grav/stationtrauma_scav_mining/entrance)
+/area/ruin/space/has_grav/expedition_scav_mining/entrance)
 "MX" = (
 /obj/machinery/light/small/broken{
 	dir = 4
@@ -622,10 +622,10 @@
 	initialize_directions = 12
 	},
 /turf/open/floor/plating/airless,
-/area/ruin/space/has_grav/stationtrauma_scav_mining/entrance)
+/area/ruin/space/has_grav/expedition_scav_mining/entrance)
 "OT" = (
 /turf/open/floor/plating,
-/area/ruin/space/has_grav/stationtrauma_scav_mining/dorm)
+/area/ruin/space/has_grav/expedition_scav_mining/dorm)
 "Pk" = (
 /obj/effect/decal/cleanable/dirt/dust,
 /obj/machinery/atmospherics/pipe/smart/simple/general/hidden{
@@ -633,17 +633,17 @@
 	initialize_directions = 12
 	},
 /turf/open/floor/plating/airless,
-/area/ruin/space/has_grav/stationtrauma_scav_mining/entrance)
+/area/ruin/space/has_grav/expedition_scav_mining/entrance)
 "Pv" = (
 /obj/machinery/atmospherics/components/unary/vent_pump{
 	dir = 8
 	},
 /turf/open/floor/plating,
-/area/ruin/space/has_grav/stationtrauma_scav_mining/dorm)
+/area/ruin/space/has_grav/expedition_scav_mining/dorm)
 "Qt" = (
 /obj/machinery/suit_storage_unit/open,
 /turf/open/floor/plating,
-/area/ruin/space/has_grav/stationtrauma_scav_mining/core)
+/area/ruin/space/has_grav/expedition_scav_mining/core)
 "RD" = (
 /obj/structure/cable,
 /obj/machinery/atmospherics/pipe/smart/simple/general/hidden{
@@ -653,12 +653,12 @@
 /obj/item/stack/sheet/iron,
 /obj/item/stack/sheet/mineral/wood,
 /turf/open/floor/plating/airless,
-/area/ruin/space/has_grav/stationtrauma_scav_mining/entrance)
+/area/ruin/space/has_grav/expedition_scav_mining/entrance)
 "RR" = (
 /obj/item/trash/boritos,
 /obj/effect/decal/cleanable/vomit,
 /turf/open/floor/plating,
-/area/ruin/space/has_grav/stationtrauma_scav_mining/dorm)
+/area/ruin/space/has_grav/expedition_scav_mining/dorm)
 "RZ" = (
 /obj/item/stack/medical/ointment,
 /obj/item/pipe{
@@ -672,7 +672,7 @@
 	dir = 8
 	},
 /turf/open/floor/plating,
-/area/ruin/space/has_grav/stationtrauma_scav_mining/dorm)
+/area/ruin/space/has_grav/expedition_scav_mining/dorm)
 "SK" = (
 /obj/item/pickaxe/drill,
 /turf/open/misc/asteroid/airless,
@@ -681,7 +681,7 @@
 /obj/effect/decal/cleanable/dirt/dust,
 /obj/structure/cable,
 /turf/open/floor/plating/airless,
-/area/ruin/space/has_grav/stationtrauma_scav_mining/entrance)
+/area/ruin/space/has_grav/expedition_scav_mining/entrance)
 "Ud" = (
 /obj/item/grenade,
 /turf/open/misc/asteroid/airless,
@@ -694,14 +694,14 @@
 	initialize_directions = 12
 	},
 /turf/open/floor/plating,
-/area/ruin/space/has_grav/stationtrauma_scav_mining/dorm)
+/area/ruin/space/has_grav/expedition_scav_mining/dorm)
 "Um" = (
 /obj/machinery/portable_atmospherics/canister/nitrogen,
 /obj/machinery/atmospherics/components/unary/portables_connector{
 	dir = 4
 	},
 /turf/open/floor/plating,
-/area/ruin/space/has_grav/stationtrauma_scav_mining/core)
+/area/ruin/space/has_grav/expedition_scav_mining/core)
 "UY" = (
 /obj/machinery/atmospherics/components/unary/passive_vent{
 	dir = 8
@@ -719,11 +719,11 @@
 "WT" = (
 /mob/living/basic/mining/basilisk,
 /turf/open/floor/plating/airless,
-/area/ruin/space/has_grav/stationtrauma_scav_mining/entrance)
+/area/ruin/space/has_grav/expedition_scav_mining/entrance)
 "Xf" = (
 /obj/item/trash/pistachios,
 /turf/open/floor/plating,
-/area/ruin/space/has_grav/stationtrauma_scav_mining/dorm)
+/area/ruin/space/has_grav/expedition_scav_mining/dorm)
 "Xt" = (
 /obj/item/stack/ore/bluespace_crystal{
 	pixel_x = -5;
@@ -738,14 +738,14 @@
 	initialize_directions = 3
 	},
 /turf/open/floor/plating/airless,
-/area/ruin/space/has_grav/stationtrauma_scav_mining/entrance)
+/area/ruin/space/has_grav/expedition_scav_mining/entrance)
 "Ym" = (
 /obj/structure/cable,
 /turf/open/floor/plating/airless,
-/area/ruin/space/has_grav/stationtrauma_scav_mining/entrance)
+/area/ruin/space/has_grav/expedition_scav_mining/entrance)
 "Yw" = (
 /turf/closed/wall/rust,
-/area/ruin/space/has_grav/stationtrauma_scav_mining/core)
+/area/ruin/space/has_grav/expedition_scav_mining/core)
 "Yz" = (
 /obj/item/stack/ore/iron{
 	amount = 15;
@@ -770,7 +770,7 @@
 	initialize_directions = 6
 	},
 /turf/open/floor/plating/airless,
-/area/ruin/space/has_grav/stationtrauma_scav_mining/core)
+/area/ruin/space/has_grav/expedition_scav_mining/core)
 "ZG" = (
 /obj/item/stack/sheet/iron,
 /turf/open/misc/asteroid/airless,

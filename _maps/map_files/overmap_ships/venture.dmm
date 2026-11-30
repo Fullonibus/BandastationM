@@ -18,7 +18,7 @@
 	},
 /obj/effect/spawner/random/maintenance/two,
 /turf/open/floor/iron/textured_large,
-/area/shuttle/stationtrauma_space/venture/cargo/starboard)
+/area/shuttle/overmap_ship/venture/cargo/starboard)
 "am" = (
 /obj/effect/turf_decal/trimline/yellow/warning{
 	dir = 1
@@ -51,7 +51,7 @@
 /obj/item/reagent_containers/blood/o_minus,
 /obj/item/reagent_containers/blood/o_minus,
 /turf/open/floor/engine/hull/reinforced/air,
-/area/shuttle/stationtrauma_space/venture/cargo/port)
+/area/shuttle/overmap_ship/venture/cargo/port)
 "aO" = (
 /obj/effect/turf_decal/stripes/line,
 /obj/effect/turf_decal/siding/thinplating/dark,
@@ -68,7 +68,7 @@
 /obj/machinery/light/directional/north,
 /obj/machinery/light_switch/directional/east,
 /turf/open/floor/iron/white,
-/area/shuttle/stationtrauma_space/venture/bridge)
+/area/shuttle/overmap_ship/venture/bridge)
 "bB" = (
 /obj/machinery/autolathe/hacked,
 /obj/structure/closet/emcloset{
@@ -88,7 +88,7 @@
 	dir = 1
 	},
 /turf/open/floor/circuit/telecomms,
-/area/shuttle/stationtrauma_space/venture/cargo/starboard)
+/area/shuttle/overmap_ship/venture/cargo/starboard)
 "bR" = (
 /obj/structure/cable,
 /obj/machinery/atmospherics/pipe/smart/simple/supply/hidden/layer4{
@@ -107,7 +107,7 @@
 /obj/structure/railing,
 /obj/effect/decal/cleanable/dirt,
 /turf/open/floor/iron/dark,
-/area/shuttle/stationtrauma_space/venture/cargo/starboard)
+/area/shuttle/overmap_ship/venture/cargo/starboard)
 "bU" = (
 /obj/structure/cable,
 /obj/machinery/atmospherics/components/unary/vent_scrubber/on/layer2{
@@ -118,7 +118,7 @@
 	},
 /obj/effect/decal/cleanable/dirt,
 /turf/open/floor/iron/dark/textured,
-/area/shuttle/stationtrauma_space/venture/engineering)
+/area/shuttle/overmap_ship/venture/engineering)
 "cn" = (
 /obj/machinery/airalarm/directional/north,
 /obj/effect/turf_decal/siding/thinplating/corner{
@@ -127,7 +127,7 @@
 /obj/effect/turf_decal/siding/yellow,
 /obj/machinery/space_heater,
 /turf/open/floor/iron/textured_large,
-/area/shuttle/stationtrauma_space/venture/cargo/port)
+/area/shuttle/overmap_ship/venture/cargo/port)
 "cr" = (
 /obj/structure/cable,
 /obj/effect/turf_decal/siding/dark,
@@ -137,7 +137,7 @@
 /obj/machinery/light/directional/south,
 /obj/effect/decal/cleanable/dirt,
 /turf/open/floor/iron/dark,
-/area/shuttle/stationtrauma_space/venture/cargo/port)
+/area/shuttle/overmap_ship/venture/cargo/port)
 "cB" = (
 /obj/effect/turf_decal/siding/thinplating/corner{
 	dir = 1
@@ -150,7 +150,7 @@
 	pixel_y = 23
 	},
 /turf/open/floor/iron/textured_large,
-/area/shuttle/stationtrauma_space/venture/cargo/port)
+/area/shuttle/overmap_ship/venture/cargo/port)
 "dk" = (
 /obj/effect/turf_decal/siding/yellow/corner,
 /obj/effect/turf_decal/trimline/yellow/corner{
@@ -161,7 +161,7 @@
 	id = "exp_celadon_venture_venture_belt"
 	},
 /turf/open/floor/engine/hull/reinforced/air,
-/area/shuttle/stationtrauma_space/venture/cargo/port)
+/area/shuttle/overmap_ship/venture/cargo/port)
 "dD" = (
 /obj/machinery/atmospherics/pipe/smart/simple/supply/hidden/layer4{
 	dir = 4
@@ -176,7 +176,7 @@
 	},
 /obj/effect/decal/cleanable/dirt,
 /turf/open/floor/iron/dark,
-/area/shuttle/stationtrauma_space/venture/cargo/port)
+/area/shuttle/overmap_ship/venture/cargo/port)
 "ea" = (
 /obj/effect/turf_decal/siding/thinplating/corner{
 	dir = 4
@@ -188,7 +188,7 @@
 /obj/structure/ore_box,
 /obj/machinery/light/directional/north,
 /turf/open/floor/iron/textured_large,
-/area/shuttle/stationtrauma_space/venture/cargo/port)
+/area/shuttle/overmap_ship/venture/cargo/port)
 "eg" = (
 /obj/machinery/door/firedoor/border_only{
 	dir = 4
@@ -205,7 +205,7 @@
 	anchored = 1
 	},
 /turf/open/floor/engine/hull/reinforced/air,
-/area/shuttle/stationtrauma_space/venture/bridge)
+/area/shuttle/overmap_ship/venture/bridge)
 "eX" = (
 /obj/structure/cable,
 /obj/effect/turf_decal/siding/dark,
@@ -216,7 +216,7 @@
 	dir = 1
 	},
 /turf/open/floor/iron/dark,
-/area/shuttle/stationtrauma_space/venture/cargo/port)
+/area/shuttle/overmap_ship/venture/cargo/port)
 "fY" = (
 /obj/machinery/atmospherics/pipe/smart/simple/supply/hidden/layer4,
 /obj/machinery/atmospherics/pipe/smart/simple/scrubbers/hidden/layer2,
@@ -234,7 +234,7 @@
 	dir = 4
 	},
 /turf/open/floor/iron/dark,
-/area/shuttle/stationtrauma_space/venture/cargo/starboard)
+/area/shuttle/overmap_ship/venture/cargo/starboard)
 "ge" = (
 /obj/structure/cable,
 /obj/machinery/door/firedoor/border_only{
@@ -259,7 +259,7 @@
 	},
 /obj/effect/decal/cleanable/blood/oil,
 /turf/open/floor/iron/dark,
-/area/shuttle/stationtrauma_space/venture/engineering)
+/area/shuttle/overmap_ship/venture/engineering)
 "gC" = (
 /obj/item/stamp/head/qm,
 /obj/item/storage/backpack/satchel/explorer{
@@ -336,7 +336,7 @@
 /obj/item/modular_computer/pda/crew/heads/quartermaster,
 /obj/item/storage/box/shipping,
 /turf/open/floor/iron/white,
-/area/shuttle/stationtrauma_space/venture/bridge)
+/area/shuttle/overmap_ship/venture/bridge)
 "hf" = (
 /obj/effect/turf_decal/trimline/neutral/filled/line{
 	dir = 4
@@ -434,7 +434,7 @@
 	pixel_y = 8
 	},
 /turf/open/floor/iron/textured_large,
-/area/shuttle/stationtrauma_space/venture/crew/dorm)
+/area/shuttle/overmap_ship/venture/crew/dorm)
 "hU" = (
 /obj/effect/turf_decal/siding/yellow{
 	dir = 1
@@ -442,10 +442,10 @@
 /obj/effect/turf_decal/siding/thinplating/dark,
 /obj/effect/decal/cleanable/dirt,
 /turf/open/floor/iron/textured_large,
-/area/shuttle/stationtrauma_space/venture/cargo/starboard)
+/area/shuttle/overmap_ship/venture/cargo/starboard)
 "hV" = (
 /turf/closed/wall/mineral/titanium,
-/area/shuttle/stationtrauma_space/venture/bridge)
+/area/shuttle/overmap_ship/venture/bridge)
 "iE" = (
 /obj/structure/lattice/catwalk,
 /obj/structure/cable,
@@ -454,7 +454,7 @@
 	},
 /obj/machinery/light/directional/west,
 /turf/open/floor/engine/hull/reinforced/air,
-/area/shuttle/stationtrauma_space/venture/engineering)
+/area/shuttle/overmap_ship/venture/engineering)
 "jm" = (
 /obj/effect/turf_decal/trimline/yellow/line{
 	dir = 1
@@ -475,16 +475,16 @@
 	amount = 20
 	},
 /turf/open/floor/engine/hull/reinforced/air,
-/area/shuttle/stationtrauma_space/venture/cargo/port)
+/area/shuttle/overmap_ship/venture/cargo/port)
 "jq" = (
 /obj/effect/turf_decal/trimline/yellow/warning{
 	dir = 1
 	},
 /turf/open/floor/iron/textured_large,
-/area/shuttle/stationtrauma_space/venture/cargo/starboard)
+/area/shuttle/overmap_ship/venture/cargo/starboard)
 "jV" = (
 /turf/closed/wall/mineral/titanium/nodiagonal,
-/area/shuttle/stationtrauma_space/venture/cargo/port)
+/area/shuttle/overmap_ship/venture/cargo/port)
 "kd" = (
 /obj/effect/turf_decal/siding/thinplating{
 	dir = 1
@@ -493,7 +493,7 @@
 /obj/effect/decal/cleanable/dirt,
 /obj/effect/decal/cleanable/shreds,
 /turf/open/floor/iron/textured_large,
-/area/shuttle/stationtrauma_space/venture/cargo/port)
+/area/shuttle/overmap_ship/venture/cargo/port)
 "kR" = (
 /obj/structure/cable,
 /obj/machinery/power/smes/full{
@@ -512,11 +512,11 @@
 	id = "exp_celadon_venture_venture_eng"
 	},
 /turf/open/floor/engine/hull/reinforced/air,
-/area/shuttle/stationtrauma_space/venture/engineering)
+/area/shuttle/overmap_ship/venture/engineering)
 "le" = (
 /obj/effect/turf_decal/tile/yellow/half,
 /turf/closed/wall/mineral/titanium/nodiagonal,
-/area/shuttle/stationtrauma_space/venture/cargo/port)
+/area/shuttle/overmap_ship/venture/cargo/port)
 "lt" = (
 /obj/machinery/atmospherics/pipe/smart/simple/supply/hidden/layer4,
 /obj/machinery/atmospherics/pipe/smart/simple/scrubbers/hidden/layer2,
@@ -531,7 +531,7 @@
 	},
 /obj/structure/rack,
 /turf/open/floor/iron/dark,
-/area/shuttle/stationtrauma_space/venture/cargo/starboard)
+/area/shuttle/overmap_ship/venture/cargo/starboard)
 "ly" = (
 /obj/effect/turf_decal/siding/yellow,
 /obj/structure/extinguisher_cabinet/directional/north,
@@ -539,10 +539,10 @@
 /obj/effect/decal/cleanable/wrapping,
 /obj/machinery/shieldgen,
 /turf/open/floor/iron/textured_large,
-/area/shuttle/stationtrauma_space/venture/cargo/port)
+/area/shuttle/overmap_ship/venture/cargo/port)
 "me" = (
 /turf/closed/wall/mineral/titanium/nodiagonal,
-/area/shuttle/stationtrauma_space/venture/cargo/starboard)
+/area/shuttle/overmap_ship/venture/cargo/starboard)
 "nq" = (
 /obj/machinery/door/firedoor/border_only{
 	dir = 4
@@ -561,12 +561,12 @@
 	id = "exp_celadon_venture_venture_front"
 	},
 /turf/open/floor/engine/hull/reinforced/air,
-/area/shuttle/stationtrauma_space/venture/bridge)
+/area/shuttle/overmap_ship/venture/bridge)
 "ou" = (
 /obj/structure/cable,
 /obj/effect/decal/cleanable/dirt,
 /turf/open/floor/iron/textured_large,
-/area/shuttle/stationtrauma_space/venture/cargo/port)
+/area/shuttle/overmap_ship/venture/cargo/port)
 "oO" = (
 /obj/structure/cable,
 /obj/effect/turf_decal/trimline/yellow/warning{
@@ -579,7 +579,7 @@
 	dir = 8
 	},
 /turf/open/floor/iron/textured_large,
-/area/shuttle/stationtrauma_space/venture/cargo/port)
+/area/shuttle/overmap_ship/venture/cargo/port)
 "oS" = (
 /obj/effect/turf_decal/siding/yellow{
 	dir = 1
@@ -592,7 +592,7 @@
 /obj/machinery/portable_atmospherics/canister/oxygen,
 /obj/effect/turf_decal/siding/thinplating/dark/corner,
 /turf/open/floor/iron/textured_large,
-/area/shuttle/stationtrauma_space/venture/cargo/starboard)
+/area/shuttle/overmap_ship/venture/cargo/starboard)
 "oT" = (
 /obj/effect/turf_decal/siding/thinplating_new/dark{
 	dir = 1
@@ -600,7 +600,7 @@
 /obj/effect/turf_decal/tile/yellow/half,
 /obj/machinery/mineral/ore_redemption,
 /turf/open/floor/iron/dark/textured,
-/area/shuttle/stationtrauma_space/venture/cargo/port)
+/area/shuttle/overmap_ship/venture/cargo/port)
 "pR" = (
 /obj/effect/turf_decal/tile/dark_blue/anticorner,
 /obj/effect/turf_decal/stripes/corner{
@@ -610,7 +610,7 @@
 	dir = 1
 	},
 /obj/structure/window/reinforced/plasma/spawner/directional/south,
-/obj/machinery/computer/stationtrauma_space_navigation{
+/obj/machinery/computer/overmap_navigation{
 	dir = 8
 	},
 /obj/machinery/atmospherics/components/unary/vent_pump/on/layer4{
@@ -631,7 +631,7 @@
 	name = "Cargo Bay Shutters"
 	},
 /turf/open/floor/iron/white,
-/area/shuttle/stationtrauma_space/venture/bridge)
+/area/shuttle/overmap_ship/venture/bridge)
 "qq" = (
 /obj/machinery/airalarm/directional/east,
 /obj/structure/cable,
@@ -648,11 +648,11 @@
 	},
 /obj/effect/decal/cleanable/dirt,
 /turf/open/floor/iron/dark/textured,
-/area/shuttle/stationtrauma_space/venture/engineering)
+/area/shuttle/overmap_ship/venture/engineering)
 "qF" = (
 /obj/structure/sign/nanotrasen,
 /turf/closed/wall/mineral/titanium,
-/area/shuttle/stationtrauma_space/venture/crew/dorm)
+/area/shuttle/overmap_ship/venture/crew/dorm)
 "rm" = (
 /obj/machinery/power/apc/auto_name/directional/east,
 /obj/structure/cable,
@@ -670,7 +670,7 @@
 /obj/machinery/light_switch/directional/west,
 /obj/effect/decal/cleanable/molten_object,
 /turf/open/floor/iron/dark/textured,
-/area/shuttle/stationtrauma_space/venture/engineering)
+/area/shuttle/overmap_ship/venture/engineering)
 "sk" = (
 /obj/effect/turf_decal/trimline/yellow/warning,
 /obj/machinery/light/directional/north,
@@ -700,7 +700,7 @@
 	id = "exp_celadon_venture_venture_belt"
 	},
 /turf/open/floor/engine/hull/reinforced/air,
-/area/shuttle/stationtrauma_space/venture/cargo/port)
+/area/shuttle/overmap_ship/venture/cargo/port)
 "tF" = (
 /obj/structure/cable,
 /obj/effect/turf_decal/stripes/corner,
@@ -711,7 +711,7 @@
 	dir = 8
 	},
 /turf/open/floor/iron/dark,
-/area/shuttle/stationtrauma_space/venture/cargo/port)
+/area/shuttle/overmap_ship/venture/cargo/port)
 "tL" = (
 /obj/machinery/atmospherics/pipe/smart/simple/supply/hidden/layer4{
 	dir = 4
@@ -730,7 +730,7 @@
 /obj/effect/decal/cleanable/dirt,
 /obj/machinery/newscaster/directional/north,
 /turf/open/floor/iron/dark,
-/area/shuttle/stationtrauma_space/venture/cargo/starboard)
+/area/shuttle/overmap_ship/venture/cargo/starboard)
 "uG" = (
 /obj/structure/cable,
 /obj/machinery/power/shuttle_engine/propulsion{
@@ -741,7 +741,7 @@
 	dir = 4
 	},
 /turf/open/floor/engine/hull/reinforced,
-/area/shuttle/stationtrauma_space/venture/engineering)
+/area/shuttle/overmap_ship/venture/engineering)
 "vl" = (
 /obj/machinery/newscaster/directional/north,
 /obj/item/radio/intercom/directional/north,
@@ -752,7 +752,7 @@
 /obj/structure/window/reinforced/tinted/frosted/spawner/directional/west,
 /obj/item/soap/nanotrasen,
 /turf/open/floor/carpet/black,
-/area/shuttle/stationtrauma_space/venture/crew/dorm)
+/area/shuttle/overmap_ship/venture/crew/dorm)
 "vm" = (
 /turf/template_noop,
 /area/template_noop)
@@ -768,14 +768,14 @@
 /obj/structure/lattice/catwalk,
 /obj/effect/decal/cleanable/dirt,
 /turf/open/floor/engine/hull/reinforced/air,
-/area/shuttle/stationtrauma_space/venture/engineering)
+/area/shuttle/overmap_ship/venture/engineering)
 "vW" = (
 /obj/structure/lattice/catwalk,
 /obj/machinery/atmospherics/components/tank/air,
 /obj/machinery/light/directional/north,
 /obj/effect/decal/cleanable/dirt,
 /turf/open/floor/engine/hull/reinforced/air,
-/area/shuttle/stationtrauma_space/venture/engineering)
+/area/shuttle/overmap_ship/venture/engineering)
 "ww" = (
 /obj/structure/cable,
 /obj/effect/turf_decal/siding/dark,
@@ -784,7 +784,7 @@
 	},
 /obj/effect/decal/cleanable/dirt,
 /turf/open/floor/iron/dark,
-/area/shuttle/stationtrauma_space/venture/cargo/port)
+/area/shuttle/overmap_ship/venture/cargo/port)
 "wX" = (
 /obj/structure/closet/crate{
 	name = "spare rations crate"
@@ -821,14 +821,14 @@
 	dir = 6
 	},
 /turf/open/floor/iron/textured_large,
-/area/shuttle/stationtrauma_space/venture/cargo/port)
+/area/shuttle/overmap_ship/venture/cargo/port)
 "wY" = (
 /obj/structure/cable,
 /obj/structure/lattice/catwalk,
 /obj/machinery/power/smes/engineering,
 /obj/machinery/light/directional/south,
 /turf/open/floor/engine/hull/reinforced/air,
-/area/shuttle/stationtrauma_space/venture/engineering)
+/area/shuttle/overmap_ship/venture/engineering)
 "xf" = (
 /obj/item/stack/sheet/mineral/uranium{
 	amount = 10
@@ -841,7 +841,7 @@
 	amount = 5
 	},
 /turf/open/floor/engine/hull/reinforced/air,
-/area/shuttle/stationtrauma_space/venture/cargo/port)
+/area/shuttle/overmap_ship/venture/cargo/port)
 "yb" = (
 /obj/effect/turf_decal/siding/yellow/corner,
 /obj/effect/turf_decal/trimline/yellow/corner{
@@ -867,7 +867,7 @@
 	},
 /obj/effect/decal/cleanable/dirt,
 /turf/open/floor/iron/textured_large,
-/area/shuttle/stationtrauma_space/venture/cargo/starboard)
+/area/shuttle/overmap_ship/venture/cargo/starboard)
 "zf" = (
 /obj/structure/cable,
 /obj/machinery/power/terminal{
@@ -882,7 +882,7 @@
 	},
 /obj/effect/decal/cleanable/dirt,
 /turf/open/floor/engine/hull/reinforced/air,
-/area/shuttle/stationtrauma_space/venture/engineering)
+/area/shuttle/overmap_ship/venture/engineering)
 "zL" = (
 /obj/effect/turf_decal/stripes/line,
 /obj/effect/turf_decal/siding/thinplating/dark,
@@ -898,7 +898,7 @@
 	dir = 4
 	},
 /turf/open/floor/iron/white,
-/area/shuttle/stationtrauma_space/venture/bridge)
+/area/shuttle/overmap_ship/venture/bridge)
 "AT" = (
 /obj/structure/cable,
 /obj/machinery/power/shuttle_engine/propulsion{
@@ -906,7 +906,7 @@
 	},
 /obj/structure/window/reinforced/plasma/spawner/directional/south,
 /turf/open/floor/engine/hull/reinforced,
-/area/shuttle/stationtrauma_space/venture/engineering)
+/area/shuttle/overmap_ship/venture/engineering)
 "Be" = (
 /obj/effect/turf_decal/siding/yellow{
 	dir = 1
@@ -915,10 +915,10 @@
 /obj/structure/extinguisher_cabinet/directional/south,
 /obj/effect/decal/cleanable/dirt,
 /turf/open/floor/iron/textured_large,
-/area/shuttle/stationtrauma_space/venture/cargo/starboard)
+/area/shuttle/overmap_ship/venture/cargo/starboard)
 "BT" = (
 /turf/closed/wall/mineral/titanium,
-/area/shuttle/stationtrauma_space/venture/crew/dorm)
+/area/shuttle/overmap_ship/venture/crew/dorm)
 "Ca" = (
 /obj/structure/cable,
 /obj/machinery/atmospherics/components/unary/vent_pump/on/layer4{
@@ -929,7 +929,7 @@
 	},
 /obj/machinery/cell_charger,
 /turf/open/floor/iron/dark/textured,
-/area/shuttle/stationtrauma_space/venture/engineering)
+/area/shuttle/overmap_ship/venture/engineering)
 "CJ" = (
 /obj/effect/turf_decal/trimline/yellow/line{
 	dir = 1
@@ -937,7 +937,7 @@
 /obj/structure/cable,
 /obj/effect/decal/cleanable/dirt,
 /turf/open/floor/iron/textured_large,
-/area/shuttle/stationtrauma_space/venture/cargo/starboard)
+/area/shuttle/overmap_ship/venture/cargo/starboard)
 "Eb" = (
 /obj/effect/turf_decal/stripes/line{
 	dir = 1
@@ -953,7 +953,7 @@
 /obj/structure/extinguisher_cabinet/directional/south,
 /obj/machinery/firealarm/directional/south,
 /turf/open/floor/iron/white,
-/area/shuttle/stationtrauma_space/venture/bridge)
+/area/shuttle/overmap_ship/venture/bridge)
 "Ep" = (
 /obj/machinery/airalarm/directional/south,
 /obj/effect/turf_decal/siding/thinplating/corner,
@@ -961,7 +961,7 @@
 	dir = 1
 	},
 /turf/open/floor/iron/textured_large,
-/area/shuttle/stationtrauma_space/venture/cargo/starboard)
+/area/shuttle/overmap_ship/venture/cargo/starboard)
 "Et" = (
 /obj/machinery/atmospherics/pipe/smart/simple/scrubbers/hidden/layer2{
 	dir = 4
@@ -976,7 +976,7 @@
 	dir = 5
 	},
 /turf/open/floor/iron/dark,
-/area/shuttle/stationtrauma_space/venture/cargo/port)
+/area/shuttle/overmap_ship/venture/cargo/port)
 "EB" = (
 /obj/machinery/door/window/left/directional/west,
 /obj/structure/mirror{
@@ -987,7 +987,7 @@
 /obj/structure/sink/directional/west,
 /obj/effect/decal/cleanable/chem_pile,
 /turf/open/floor/iron/freezer,
-/area/shuttle/stationtrauma_space/venture/crew/dorm)
+/area/shuttle/overmap_ship/venture/crew/dorm)
 "EE" = (
 /obj/structure/cable,
 /obj/effect/turf_decal/trimline/yellow/line{
@@ -1000,7 +1000,7 @@
 	dir = 8
 	},
 /turf/open/floor/iron/textured_large,
-/area/shuttle/stationtrauma_space/venture/cargo/starboard)
+/area/shuttle/overmap_ship/venture/cargo/starboard)
 "Fl" = (
 /obj/structure/cable,
 /obj/structure/lattice/catwalk,
@@ -1010,7 +1010,7 @@
 	name = "Engine Shutters"
 	},
 /turf/open/floor/engine/hull/reinforced/air,
-/area/shuttle/stationtrauma_space/venture/engineering)
+/area/shuttle/overmap_ship/venture/engineering)
 "FN" = (
 /obj/effect/turf_decal/tile/dark_blue/anticorner{
 	dir = 8
@@ -1022,7 +1022,7 @@
 	dir = 8
 	},
 /obj/structure/window/reinforced/plasma/spawner/directional/south,
-/obj/machinery/computer/stationtrauma_bluespace{
+/obj/machinery/computer/overmap_bluespace{
 	dir = 8
 	},
 /obj/machinery/door/firedoor/border_only{
@@ -1032,11 +1032,11 @@
 	dir = 8
 	},
 /turf/open/floor/iron/white,
-/area/shuttle/stationtrauma_space/venture/bridge)
+/area/shuttle/overmap_ship/venture/bridge)
 "FP" = (
 /obj/structure/sign/nanotrasen,
 /turf/closed/wall/mineral/titanium,
-/area/shuttle/stationtrauma_space/venture/engineering)
+/area/shuttle/overmap_ship/venture/engineering)
 "Gy" = (
 /obj/effect/turf_decal/siding/thinplating{
 	dir = 4
@@ -1053,7 +1053,7 @@
 	dir = 8
 	},
 /turf/open/floor/iron/textured_large,
-/area/shuttle/stationtrauma_space/venture/crew/dorm)
+/area/shuttle/overmap_ship/venture/crew/dorm)
 "HB" = (
 /obj/effect/turf_decal/siding/thinplating_new/dark{
 	dir = 1
@@ -1107,7 +1107,7 @@
 /obj/item/storage/belt/mining,
 /obj/item/storage/belt/mining,
 /turf/open/floor/iron/dark/textured,
-/area/shuttle/stationtrauma_space/venture/cargo/port)
+/area/shuttle/overmap_ship/venture/cargo/port)
 "Jr" = (
 /obj/machinery/atmospherics/pipe/smart/simple/supply/hidden/layer4,
 /obj/structure/cable,
@@ -1126,7 +1126,7 @@
 	dir = 1
 	},
 /turf/open/floor/iron/white,
-/area/shuttle/stationtrauma_space/venture/bridge)
+/area/shuttle/overmap_ship/venture/bridge)
 "Js" = (
 /obj/structure/cable,
 /obj/machinery/power/terminal{
@@ -1139,7 +1139,7 @@
 /obj/machinery/portable_atmospherics/pump,
 /obj/effect/decal/cleanable/dirt,
 /turf/open/floor/engine/hull/reinforced/air,
-/area/shuttle/stationtrauma_space/venture/engineering)
+/area/shuttle/overmap_ship/venture/engineering)
 "JP" = (
 /obj/structure/cable,
 /obj/machinery/power/smes/full{
@@ -1155,7 +1155,7 @@
 	id = "exp_celadon_venture_venture_eng"
 	},
 /turf/open/floor/engine/hull/reinforced/air,
-/area/shuttle/stationtrauma_space/venture/engineering)
+/area/shuttle/overmap_ship/venture/engineering)
 "JR" = (
 /obj/machinery/atmospherics/pipe/smart/simple/scrubbers/hidden/layer2{
 	dir = 4
@@ -1169,7 +1169,7 @@
 	dir = 1
 	},
 /turf/open/floor/iron/dark,
-/area/shuttle/stationtrauma_space/venture/cargo/port)
+/area/shuttle/overmap_ship/venture/cargo/port)
 "Lv" = (
 /obj/structure/cable,
 /obj/machinery/power/smes/full{
@@ -1185,22 +1185,22 @@
 	id = "exp_celadon_venture_venture_eng"
 	},
 /turf/open/floor/engine/hull/reinforced/air,
-/area/shuttle/stationtrauma_space/venture/engineering)
+/area/shuttle/overmap_ship/venture/engineering)
 "LC" = (
 /obj/structure/cable,
 /obj/machinery/power/shuttle_engine/propulsion{
 	dir = 8
 	},
 /obj/structure/window/reinforced/plasma/spawner/directional/south,
-/obj/docking_port/mobile/stationtrauma_space{
+/obj/docking_port/mobile/overmap_ship{
 	name = "Venture";
 	shuttle_id = "stationtrauma_venture";
 	ship_class = "small";
-	area_type = /area/shuttle/stationtrauma_space/venture;
+	area_type = /area/shuttle/overmap_ship/venture;
 	preferred_direction = 4
 	},
 /turf/open/floor/engine/hull/reinforced,
-/area/shuttle/stationtrauma_space/venture/engineering)
+/area/shuttle/overmap_ship/venture/engineering)
 "LO" = (
 /obj/structure/cable,
 /obj/machinery/power/terminal{
@@ -1213,7 +1213,7 @@
 /obj/effect/decal/cleanable/dirt,
 /obj/effect/decal/cleanable/dirt,
 /turf/open/floor/engine/hull/reinforced/air,
-/area/shuttle/stationtrauma_space/venture/engineering)
+/area/shuttle/overmap_ship/venture/engineering)
 "Mj" = (
 /obj/structure/cable,
 /obj/machinery/power/terminal{
@@ -1229,11 +1229,11 @@
 	pixel_y = 5
 	},
 /turf/open/floor/engine/hull/reinforced/air,
-/area/shuttle/stationtrauma_space/venture/engineering)
+/area/shuttle/overmap_ship/venture/engineering)
 "My" = (
 /obj/structure/sign/nanotrasen,
 /turf/closed/wall/mineral/titanium,
-/area/shuttle/stationtrauma_space/venture/cargo/port)
+/area/shuttle/overmap_ship/venture/cargo/port)
 "MF" = (
 /obj/structure/cable,
 /obj/machinery/atmospherics/pipe/smart/manifold/supply/hidden/layer4,
@@ -1243,7 +1243,7 @@
 	dir = 1
 	},
 /turf/open/floor/iron/dark,
-/area/shuttle/stationtrauma_space/venture/cargo/starboard)
+/area/shuttle/overmap_ship/venture/cargo/starboard)
 "ML" = (
 /obj/structure/cable,
 /obj/structure/lattice/catwalk,
@@ -1252,10 +1252,10 @@
 	dir = 10
 	},
 /turf/open/floor/engine/hull/reinforced/air,
-/area/shuttle/stationtrauma_space/venture/engineering)
+/area/shuttle/overmap_ship/venture/engineering)
 "Na" = (
 /turf/closed/wall/mineral/titanium,
-/area/shuttle/stationtrauma_space/venture/engineering)
+/area/shuttle/overmap_ship/venture/engineering)
 "No" = (
 /obj/effect/turf_decal/siding/thinplating_new/dark,
 /obj/effect/turf_decal/tile/yellow/half{
@@ -1270,12 +1270,12 @@
 	pixel_y = 20
 	},
 /turf/open/floor/iron/dark/textured,
-/area/shuttle/stationtrauma_space/venture/cargo/starboard)
+/area/shuttle/overmap_ship/venture/cargo/starboard)
 "Nr" = (
 /obj/effect/turf_decal/trimline/yellow/line,
 /obj/effect/decal/cleanable/dirt,
 /turf/open/floor/iron/textured_large,
-/area/shuttle/stationtrauma_space/venture/cargo/port)
+/area/shuttle/overmap_ship/venture/cargo/port)
 "NS" = (
 /obj/structure/closet/crate/secure{
 	name = "special mining supplies crate";
@@ -1302,7 +1302,7 @@
 	id = "exp_celadon_venture_venture_belt"
 	},
 /turf/open/floor/engine/hull/reinforced/air,
-/area/shuttle/stationtrauma_space/venture/cargo/port)
+/area/shuttle/overmap_ship/venture/cargo/port)
 "NY" = (
 /obj/machinery/atmospherics/components/unary/vent_scrubber/on/layer2{
 	dir = 8
@@ -1337,7 +1337,7 @@
 	},
 /obj/effect/decal/cleanable/blood/oil/slippery,
 /turf/open/floor/engine/hull/reinforced/air,
-/area/shuttle/stationtrauma_space/venture/cargo/port)
+/area/shuttle/overmap_ship/venture/cargo/port)
 "Ol" = (
 /obj/machinery/atmospherics/pipe/smart/simple/scrubbers/hidden/layer2{
 	dir = 4
@@ -1353,7 +1353,7 @@
 	dir = 6
 	},
 /turf/open/floor/iron/dark,
-/area/shuttle/stationtrauma_space/venture/cargo/starboard)
+/area/shuttle/overmap_ship/venture/cargo/starboard)
 "Ou" = (
 /obj/effect/turf_decal/siding/yellow{
 	dir = 1
@@ -1365,13 +1365,13 @@
 	dir = 8
 	},
 /turf/open/floor/iron/textured_large,
-/area/shuttle/stationtrauma_space/venture/cargo/starboard)
+/area/shuttle/overmap_ship/venture/cargo/starboard)
 "Ov" = (
 /obj/effect/turf_decal/trimline/yellow/warning,
 /obj/structure/cable,
 /obj/effect/decal/cleanable/wrapping,
 /turf/open/floor/iron/textured_large,
-/area/shuttle/stationtrauma_space/venture/cargo/port)
+/area/shuttle/overmap_ship/venture/cargo/port)
 "PN" = (
 /obj/machinery/atmospherics/pipe/smart/simple/supply/hidden/layer4,
 /obj/machinery/atmospherics/pipe/smart/simple/scrubbers/hidden/layer2,
@@ -1395,7 +1395,7 @@
 /obj/effect/decal/cleanable/dirt,
 /obj/effect/decal/cleanable/vomit/old,
 /turf/open/floor/iron/dark,
-/area/shuttle/stationtrauma_space/venture/cargo/port)
+/area/shuttle/overmap_ship/venture/cargo/port)
 "PP" = (
 /obj/effect/turf_decal/siding/thinplating/corner{
 	dir = 8
@@ -1410,7 +1410,7 @@
 	dir = 4
 	},
 /turf/open/floor/iron/textured_large,
-/area/shuttle/stationtrauma_space/venture/cargo/starboard)
+/area/shuttle/overmap_ship/venture/cargo/starboard)
 "PV" = (
 /obj/effect/turf_decal/stripes/line{
 	dir = 1
@@ -1428,10 +1428,10 @@
 	dir = 4
 	},
 /turf/open/floor/iron/white,
-/area/shuttle/stationtrauma_space/venture/bridge)
+/area/shuttle/overmap_ship/venture/bridge)
 "PW" = (
 /turf/closed/wall/mineral/titanium/nodiagonal,
-/area/shuttle/stationtrauma_space/venture/crew/dorm)
+/area/shuttle/overmap_ship/venture/crew/dorm)
 "Qq" = (
 /obj/structure/cable,
 /obj/machinery/atmospherics/pipe/smart/simple/supply/hidden/layer4,
@@ -1468,7 +1468,7 @@
 	},
 /obj/item/melee/baton/telescopic,
 /turf/open/floor/iron/dark/textured,
-/area/shuttle/stationtrauma_space/venture/engineering)
+/area/shuttle/overmap_ship/venture/engineering)
 "Qz" = (
 /obj/machinery/atmospherics/pipe/smart/simple/scrubbers/hidden/layer2{
 	dir = 4
@@ -1482,13 +1482,13 @@
 	},
 /obj/effect/turf_decal/siding/dark,
 /turf/open/floor/iron/dark,
-/area/shuttle/stationtrauma_space/venture/cargo/starboard)
+/area/shuttle/overmap_ship/venture/cargo/starboard)
 "Rc" = (
 /turf/closed/wall/mineral/titanium,
-/area/shuttle/stationtrauma_space/venture/cargo/port)
+/area/shuttle/overmap_ship/venture/cargo/port)
 "Rg" = (
 /turf/closed/wall/mineral/titanium/nodiagonal,
-/area/shuttle/stationtrauma_space/venture/engineering)
+/area/shuttle/overmap_ship/venture/engineering)
 "Rm" = (
 /obj/effect/turf_decal/siding/thinplating{
 	dir = 1
@@ -1537,7 +1537,7 @@
 	id = "exp_celadon_venture_venture_belt"
 	},
 /turf/open/floor/engine/hull/reinforced/air,
-/area/shuttle/stationtrauma_space/venture/cargo/port)
+/area/shuttle/overmap_ship/venture/cargo/port)
 "RP" = (
 /obj/structure/cable,
 /obj/effect/turf_decal/trimline/yellow/corner{
@@ -1558,7 +1558,7 @@
 	},
 /obj/machinery/suit_storage_unit,
 /turf/open/floor/iron/textured_large,
-/area/shuttle/stationtrauma_space/venture/cargo/starboard)
+/area/shuttle/overmap_ship/venture/cargo/starboard)
 "RW" = (
 /obj/machinery/atmospherics/pipe/smart/simple/scrubbers/hidden/layer2{
 	dir = 4
@@ -1574,11 +1574,11 @@
 	color = "#8A9397";
 	dir = 8
 	},
-/area/shuttle/stationtrauma_space/venture/cargo/port)
+/area/shuttle/overmap_ship/venture/cargo/port)
 "Sk" = (
 /obj/effect/decal/cleanable/dirt,
 /turf/open/floor/iron/textured_large,
-/area/shuttle/stationtrauma_space/venture/cargo/starboard)
+/area/shuttle/overmap_ship/venture/cargo/starboard)
 "SD" = (
 /obj/machinery/atmospherics/pipe/smart/manifold/supply/hidden/layer4,
 /obj/machinery/atmospherics/pipe/smart/manifold/scrubbers/hidden/layer2,
@@ -1588,7 +1588,7 @@
 	},
 /obj/effect/turf_decal/siding/dark,
 /turf/open/floor/iron/dark,
-/area/shuttle/stationtrauma_space/venture/cargo/starboard)
+/area/shuttle/overmap_ship/venture/cargo/starboard)
 "SZ" = (
 /obj/effect/turf_decal/trimline/neutral/filled/line{
 	dir = 4
@@ -1605,7 +1605,7 @@
 	},
 /obj/effect/decal/cleanable/dirt,
 /turf/open/floor/iron/textured_large,
-/area/shuttle/stationtrauma_space/venture/crew/dorm)
+/area/shuttle/overmap_ship/venture/crew/dorm)
 "Tc" = (
 /obj/machinery/atmospherics/components/unary/vent_scrubber/on/layer2{
 	dir = 8
@@ -1619,10 +1619,10 @@
 	},
 /obj/effect/decal/cleanable/dirt,
 /turf/open/floor/iron/textured_large,
-/area/shuttle/stationtrauma_space/venture/cargo/starboard)
+/area/shuttle/overmap_ship/venture/cargo/starboard)
 "Tj" = (
 /turf/open/floor/iron/textured_large,
-/area/shuttle/stationtrauma_space/venture/cargo/port)
+/area/shuttle/overmap_ship/venture/cargo/port)
 "Tm" = (
 /obj/effect/turf_decal/stripes/line{
 	dir = 1
@@ -1638,10 +1638,10 @@
 /obj/structure/cable,
 /obj/machinery/atmospherics/pipe/smart/simple/scrubbers/hidden/layer2,
 /turf/open/floor/iron/white,
-/area/shuttle/stationtrauma_space/venture/bridge)
+/area/shuttle/overmap_ship/venture/bridge)
 "TR" = (
 /turf/closed/wall/mineral/titanium/nodiagonal,
-/area/shuttle/stationtrauma_space/venture/bridge)
+/area/shuttle/overmap_ship/venture/bridge)
 "TW" = (
 /obj/effect/turf_decal/trimline/neutral/filled/line{
 	dir = 6
@@ -1657,7 +1657,7 @@
 /obj/machinery/firealarm/directional/west,
 /obj/machinery/airalarm/directional/east,
 /turf/open/floor/iron/textured_large,
-/area/shuttle/stationtrauma_space/venture/crew/dorm)
+/area/shuttle/overmap_ship/venture/crew/dorm)
 "Uc" = (
 /obj/structure/cable,
 /obj/machinery/atmospherics/pipe/smart/simple/supply/hidden/layer4,
@@ -1672,7 +1672,7 @@
 /obj/machinery/firealarm/directional/east,
 /obj/effect/decal/cleanable/dirt,
 /turf/open/floor/iron/dark/textured,
-/area/shuttle/stationtrauma_space/venture/engineering)
+/area/shuttle/overmap_ship/venture/engineering)
 "UA" = (
 /obj/machinery/atmospherics/pipe/smart/simple/supply/hidden/layer4{
 	dir = 4
@@ -1687,7 +1687,7 @@
 	},
 /obj/machinery/light/directional/north,
 /turf/open/floor/iron/dark,
-/area/shuttle/stationtrauma_space/venture/cargo/starboard)
+/area/shuttle/overmap_ship/venture/cargo/starboard)
 "UY" = (
 /obj/machinery/atmospherics/pipe/smart/simple/supply/hidden/layer4,
 /obj/machinery/atmospherics/pipe/smart/simple/scrubbers/hidden/layer2,
@@ -1707,15 +1707,15 @@
 	pixel_y = 16
 	},
 /turf/open/floor/iron/dark,
-/area/shuttle/stationtrauma_space/venture/cargo/port)
+/area/shuttle/overmap_ship/venture/cargo/port)
 "VD" = (
-/obj/machinery/computer/stationtrauma_transponder/venture{
+/obj/machinery/computer/overmap_transponder/venture{
 	dir = 8
 	},
 /obj/structure/cable,
 /obj/effect/decal/cleanable/dirt,
 /turf/open/floor/iron/textured_large,
-/area/shuttle/stationtrauma_space/venture/cargo/starboard)
+/area/shuttle/overmap_ship/venture/cargo/starboard)
 "VI" = (
 /obj/structure/cable,
 /obj/effect/turf_decal/trimline/yellow/corner{
@@ -1732,7 +1732,7 @@
 /obj/item/tank/internals/oxygen/yellow,
 /obj/structure/railing,
 /turf/open/floor/iron/textured_large,
-/area/shuttle/stationtrauma_space/venture/cargo/port)
+/area/shuttle/overmap_ship/venture/cargo/port)
 "WR" = (
 /obj/structure/cable,
 /obj/machinery/atmospherics/pipe/smart/simple/supply/hidden/layer4{
@@ -1763,7 +1763,7 @@
 	name = "Engineering"
 	},
 /turf/open/floor/iron/dark,
-/area/shuttle/stationtrauma_space/venture/engineering)
+/area/shuttle/overmap_ship/venture/engineering)
 "WV" = (
 /obj/machinery/atmospherics/pipe/smart/simple/scrubbers/hidden/layer2{
 	dir = 4
@@ -1778,7 +1778,7 @@
 /obj/effect/turf_decal/siding/dark,
 /obj/effect/decal/cleanable/dirt,
 /turf/open/floor/iron/dark,
-/area/shuttle/stationtrauma_space/venture/cargo/starboard)
+/area/shuttle/overmap_ship/venture/cargo/starboard)
 "Xi" = (
 /obj/effect/turf_decal/siding/thinplating,
 /obj/effect/turf_decal/siding/yellow{
@@ -1786,7 +1786,7 @@
 	},
 /obj/effect/decal/cleanable/dirt,
 /turf/open/floor/iron/textured_large,
-/area/shuttle/stationtrauma_space/venture/cargo/starboard)
+/area/shuttle/overmap_ship/venture/cargo/starboard)
 "XA" = (
 /obj/machinery/atmospherics/pipe/smart/simple/supply/hidden/layer4{
 	dir = 4
@@ -1801,7 +1801,7 @@
 /obj/effect/turf_decal/siding/dark,
 /obj/effect/decal/cleanable/dirt,
 /turf/open/floor/iron/dark,
-/area/shuttle/stationtrauma_space/venture/cargo/starboard)
+/area/shuttle/overmap_ship/venture/cargo/starboard)
 "XY" = (
 /obj/effect/turf_decal/siding/thinplating/corner{
 	dir = 1
@@ -1848,7 +1848,7 @@
 	id = "exp_celadon_venture_venture_belt"
 	},
 /turf/open/floor/engine/hull/reinforced/air,
-/area/shuttle/stationtrauma_space/venture/cargo/port)
+/area/shuttle/overmap_ship/venture/cargo/port)
 "Zd" = (
 /obj/machinery/atmospherics/pipe/smart/simple/supply/hidden/layer4{
 	dir = 6
@@ -1862,7 +1862,7 @@
 	dir = 1
 	},
 /turf/open/floor/iron/dark,
-/area/shuttle/stationtrauma_space/venture/cargo/port)
+/area/shuttle/overmap_ship/venture/cargo/port)
 "Zt" = (
 /obj/structure/closet/crate/internals,
 /obj/item/tank/internals/emergency_oxygen/engi,
@@ -1881,10 +1881,10 @@
 /obj/item/tank/jetpack,
 /obj/item/tank/jetpack,
 /turf/open/floor/iron/textured_large,
-/area/shuttle/stationtrauma_space/venture/cargo/port)
+/area/shuttle/overmap_ship/venture/cargo/port)
 "ZB" = (
 /turf/closed/wall/mineral/titanium,
-/area/shuttle/stationtrauma_space/venture/cargo/starboard)
+/area/shuttle/overmap_ship/venture/cargo/starboard)
 
 (1,1,1) = {"
 vm

@@ -160,8 +160,8 @@
 
 /// The admin scenario uses the native loader and links the actual mapped hardware.
 /datum/unit_test/droid_relay_shuttle
-	var/datum/map_template/stationtrauma_space/ship/droid_relay/template
-	var/datum/stationtrauma_overmap_sector/space/sector
+	var/datum/map_template/overmap/ship/droid_relay/template
+	var/datum/overmap/sector/space/sector
 	var/list/original_ids
 
 /datum/unit_test/droid_relay_shuttle/Run()
@@ -188,7 +188,7 @@
 
 /datum/unit_test/droid_relay_shuttle/proc/check_shuttle()
 	template = new
-	var/obj/docking_port/mobile/stationtrauma_space/droid_relay/ship = template.load_ship()
+	var/obj/docking_port/mobile/overmap_ship/droid_relay/ship = template.load_ship()
 	TEST_ASSERT(istype(ship), "The relay shuttle must load through the orbital ship template.")
 	ship.register()
 	ship.linkup()

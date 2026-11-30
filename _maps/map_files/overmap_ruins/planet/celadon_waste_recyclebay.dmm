@@ -3610,7 +3610,7 @@
 /turf/closed/wall,
 /area/ruin/space/has_grav/expedition_content/exp_celadon_waste_recyclebay/ruin/wasteplanet/secure_claw/control)
 "BY" = (
-/obj/effect/abstract/stationtrauma_radiation,
+/obj/effect/abstract/expedition_radiation,
 /turf/template_noop,
 /area/ruin/space/has_grav/expedition_content/exp_celadon_waste_recyclebay/exterior)
 "Cc" = (
@@ -4118,7 +4118,7 @@
 /turf/template_noop,
 /area/ruin/space/has_grav/expedition_content/exp_celadon_waste_recyclebay/exterior)
 "Gz" = (
-/obj/effect/abstract/stationtrauma_radiation,
+/obj/effect/abstract/expedition_radiation,
 /turf/open/misc/asteroid/airless,
 /area/ruin/space/has_grav/expedition_content/exp_celadon_waste_recyclebay/exterior)
 "GA" = (
@@ -4701,7 +4701,7 @@
 /turf/open/floor/iron/dark/textured,
 /area/ruin/space/has_grav/expedition_content/exp_celadon_waste_recyclebay/ruin/wasteplanet/secure_claw/control)
 "Ku" = (
-/obj/structure/stationtrauma_nuclear_waste/leaking,
+/obj/structure/expedition_nuclear_waste/leaking,
 /turf/template_noop,
 /area/ruin/space/has_grav/expedition_content/exp_celadon_waste_recyclebay/exterior)
 "Ky" = (
@@ -5388,7 +5388,7 @@
 /turf/open/floor/iron/dark/smooth_large,
 /area/ruin/space/has_grav/expedition_content/exp_celadon_waste_recyclebay/ruin/wasteplanet/secure_claw/control)
 "Qg" = (
-/obj/structure/stationtrauma_nuclear_waste/leaking,
+/obj/structure/expedition_nuclear_waste/leaking,
 /turf/open/floor/plating/rust,
 /area/ruin/space/has_grav/expedition_content/exp_celadon_waste_recyclebay/exterior)
 "Qm" = (
@@ -6082,7 +6082,7 @@
 /turf/open/floor/iron/freezer,
 /area/ruin/space/has_grav/expedition_content/exp_celadon_waste_recyclebay/ruin/wasteplanet/tradepost/barracks)
 "Vh" = (
-/obj/structure/stationtrauma_nuclear_waste/stack,
+/obj/structure/expedition_nuclear_waste/stack,
 /turf/open/floor/plating/rust,
 /area/ruin/space/has_grav/expedition_content/exp_celadon_waste_recyclebay/exterior)
 "Vi" = (
@@ -6098,7 +6098,7 @@
 /turf/open/floor/plating/rust,
 /area/ruin/space/has_grav/expedition_content/exp_celadon_waste_recyclebay/exterior)
 "Vr" = (
-/obj/structure/stationtrauma_nuclear_waste/stack,
+/obj/structure/expedition_nuclear_waste/stack,
 /turf/template_noop,
 /area/ruin/space/has_grav/expedition_content/exp_celadon_waste_recyclebay/exterior)
 "Vu" = (

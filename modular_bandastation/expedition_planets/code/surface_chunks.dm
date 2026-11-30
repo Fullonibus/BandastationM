@@ -49,7 +49,7 @@
 	return expedition_surfaces_by_z["[z_level]"]
 
 /datum/expedition_surface
-	var/datum/stationtrauma_overmap_site/space/planet/planet
+	var/datum/overmap/site/space/planet/planet
 	var/datum/map_generator/expedition_barren/generator
 	/// The planet's surface area
 	var/area/surface
@@ -76,7 +76,7 @@
 	/// The generator's state for this level, set while a chunk of it is built: see enter_level()
 	var/list/level_state
 	/// Work slice shared with the generator
-	var/datum/stationtrauma_work_budget/budget
+	var/datum/overmap/work_budget/budget
 	/// Whether the background build is running
 	var/building = FALSE
 	/// Chunks in the order the rest of the planet is built in: outwards from the first landing pad
@@ -84,7 +84,7 @@
 	/// Biome of each unbuilt cell, worked out when a picture first needs it
 	var/list/planned_biomes
 
-/datum/expedition_surface/New(datum/stationtrauma_overmap_site/space/planet/planet, area/surface, turf/bottom, datum/space_level/caves, list/ruins, datum/map_generator/expedition_barren/generator = planet.generator)
+/datum/expedition_surface/New(datum/overmap/site/space/planet/planet, area/surface, turf/bottom, datum/space_level/caves, list/ruins, datum/map_generator/expedition_barren/generator = planet.generator)
 	src.planet = planet
 	src.generator = generator
 	budget = generator.budget
@@ -353,7 +353,7 @@
 		cave_chunks.finish(cave_chunks.chunk_at(point[1], point[2]))
 	SSmapping.reg_in_areas_in_z(list(caves_area))
 	// Specimens resolve their site per level, so the caves carry the surface's site marker too.
-	var/obj/effect/landmark/stationtrauma_research_site/cave_marker = new(cave_bottom)
+	var/obj/effect/landmark/expedition_research_site/cave_marker = new(cave_bottom)
 	cave_marker.site_id = planet.id
 	cave_marker.name = planet.name
 

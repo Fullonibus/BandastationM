@@ -3,7 +3,7 @@
 // Biomes adapted from Celadon's sand planet generator (see planet_generator.dm); donor ice caps, acid and lava pools,
 // sulfur pools, ore veins, hermits, burrows and maintenance loot are omitted or replaced with local desert ground.
 /** Hot oxygen-free surface profile with saline mineral research sources. */
-/datum/stationtrauma_overmap_site/space/planet/arid
+/datum/overmap/site/space/planet/arid
 	name = "Пустынная экзопланета"
 	orbit_look = "Рыжий шар пустынь и выветренных скал под редкими облаками."
 	generator_type = /datum/map_generator/expedition_barren/arid
@@ -21,7 +21,7 @@
 	endless_storm_type = /datum/weather/sand_storm/expedition_endless
 	sky_color = "#ffd9a0"
 	floor_type = /turf/open/misc/asteroid/expedition_arid
-	source_type = /obj/structure/stationtrauma_research_source/mineral/expedition_arid
+	source_type = /obj/structure/expedition_research_source/mineral/expedition_arid
 	rock_color = "#c6aa73"
 	biome_zoom = 70
 	mountain_height = 0.8
@@ -206,7 +206,7 @@
 	fauna_density = 0.15
 
 /** Finite research source: полосчатое соляное отложение, with authored survey and laboratory observations. */
-/obj/structure/stationtrauma_research_source/mineral/expedition_arid
+/obj/structure/expedition_research_source/mineral/expedition_arid
 	name = "полосчатое соляное отложение"
 	desc = "Светлая корка покрывает слоистую породу. Под ней различимы тёмные минеральные прожилки. Можно отобрать пробу."
 	icon_state = "silver"

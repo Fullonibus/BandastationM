@@ -374,7 +374,7 @@
 	if(infiltration_ship)
 		var/list/ship_info = list(
 			ref = REF(infiltration_ship),
-			name = istype(infiltration_ship, /obj/docking_port/mobile/stationtrauma_space/nukeops) ? infiltration_ship.name : "Infiltrator",
+			name = istype(infiltration_ship, /obj/docking_port/mobile/overmap_ship/nukeops) ? infiltration_ship.name : "Infiltrator",
 		)
 		objects += list(ship_info)
 

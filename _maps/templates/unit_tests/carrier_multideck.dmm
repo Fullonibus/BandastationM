@@ -3,59 +3,59 @@
 /turf/open/space/basic,
 /area/space)
 "b" = (
-/obj/docking_port/mobile/stationtrauma_space/unit_test_docking{
+/obj/docking_port/mobile/overmap_ship/unit_test_docking{
 	shuttle_id = "unit_test_multideck_carrier";
 	name = "Multideck carrier fixture";
 	ship_class = "medium";
 	dir = 1
 	},
 /turf/open/floor/plating/airless,
-/area/shuttle/stationtrauma_space/unit_test_carrier_multideck/lower)
+/area/shuttle/overmap_ship/unit_test_carrier_multideck/lower)
 "c" = (
 /obj/machinery/power/shuttle_engine,
 /turf/open/floor/plating/airless,
-/area/shuttle/stationtrauma_space/unit_test_carrier_multideck/lower)
+/area/shuttle/overmap_ship/unit_test_carrier_multideck/lower)
 "d" = (
-/obj/machinery/stationtrauma_bluespace_drive{
+/obj/machinery/overmap_bluespace_drive{
 	charges = 1
 	},
 /turf/open/floor/plating/airless,
-/area/shuttle/stationtrauma_space/unit_test_carrier_multideck/lower)
+/area/shuttle/overmap_ship/unit_test_carrier_multideck/lower)
 "e" = (
 /turf/open/floor/plating/airless,
-/area/shuttle/stationtrauma_space/unit_test_carrier_multideck/lower)
+/area/shuttle/overmap_ship/unit_test_carrier_multideck/lower)
 "g" = (
 /turf/open/space/basic,
-/area/shuttle/stationtrauma_space/unit_test_carrier_multideck/upper)
+/area/shuttle/overmap_ship/unit_test_carrier_multideck/upper)
 "h" = (
-/obj/machinery/door/airlock/stationtrauma_docking/wall{
+/obj/machinery/door/airlock/overmap_docking/wall{
 	dir = 8
 	},
 /turf/open/floor/plating/airless,
-/area/shuttle/stationtrauma_space/unit_test_carrier_multideck/upper)
+/area/shuttle/overmap_ship/unit_test_carrier_multideck/upper)
 "i" = (
 /turf/open/floor/plating/airless,
-/area/shuttle/stationtrauma_space/unit_test_carrier_multideck/upper)
+/area/shuttle/overmap_ship/unit_test_carrier_multideck/upper)
 "j" = (
-/obj/machinery/computer/stationtrauma_space_navigation,
+/obj/machinery/computer/overmap_navigation,
 /turf/open/floor/plating/airless,
-/area/shuttle/stationtrauma_space/unit_test_carrier_multideck/upper)
+/area/shuttle/overmap_ship/unit_test_carrier_multideck/upper)
 "k" = (
-/obj/machinery/computer/stationtrauma_station_traffic,
+/obj/machinery/computer/overmap_station_traffic,
 /turf/open/floor/plating/airless,
-/area/shuttle/stationtrauma_space/unit_test_carrier_multideck/upper)
+/area/shuttle/overmap_ship/unit_test_carrier_multideck/upper)
 "l" = (
 /obj/machinery/power/shuttle_engine,
 /turf/open/floor/plating/airless,
-/area/shuttle/stationtrauma_space/unit_test_carrier_multideck/upper)
+/area/shuttle/overmap_ship/unit_test_carrier_multideck/upper)
 "m" = (
-/obj/machinery/computer/stationtrauma_dock_controller{
+/obj/machinery/computer/overmap_dock_controller{
 	dir = 1;
 	dock_name = "Upper deck S berth";
 	site_id = "unit_test_multideck_upper_s"
 	},
 /turf/open/floor/plating/airless,
-/area/shuttle/stationtrauma_space/unit_test_carrier_multideck/upper)
+/area/shuttle/overmap_ship/unit_test_carrier_multideck/upper)
 
 (1,1,1) = {"
 a

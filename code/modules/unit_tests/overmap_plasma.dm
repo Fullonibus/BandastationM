@@ -2,8 +2,8 @@
 /datum/unit_test/overmap_standard_dock/nozzles/plasma_supply
 	abstract_type = /datum/unit_test/overmap_standard_dock/nozzles/plasma_supply
 	/// Propulsion installation replacing the fixture's fusion core.
-	var/block_type = /obj/machinery/atmospherics/components/binary/stationtrauma_fusion_core/plasma/turbine
-	var/obj/machinery/atmospherics/components/binary/stationtrauma_fusion_core/plasma/block
+	var/block_type = /obj/machinery/atmospherics/components/binary/overmap_fusion_core/plasma/turbine
+	var/obj/machinery/atmospherics/components/binary/overmap_fusion_core/plasma/block
 	/// Physical battery cells supply the actual cable grid.
 	var/obj/machinery/power/smes/battery
 	var/obj/structure/cable/supply
@@ -90,7 +90,7 @@
 
 /// Stored electrical energy must pay for a different machine on the same physical cable and gas fixture.
 /datum/unit_test/overmap_standard_dock/nozzles/plasma_supply/electrical
-	block_type = /obj/machinery/atmospherics/components/binary/stationtrauma_fusion_core/plasma
+	block_type = /obj/machinery/atmospherics/components/binary/overmap_fusion_core/plasma
 
 /datum/unit_test/overmap_standard_dock/nozzles/plasma_supply/electrical/Run()
 	var/datum/powernet/grid = supply.powernet
@@ -181,7 +181,7 @@
 		part.melee_attack_chain(builder, frame, list())
 	builder.put_in_hands(screwdriver)
 	screwdriver.melee_attack_chain(builder, frame, list())
-	block = locate(/obj/machinery/atmospherics/components/binary/stationtrauma_fusion_core/plasma) in mount
+	block = locate(/obj/machinery/atmospherics/components/binary/overmap_fusion_core/plasma) in mount
 	TEST_ASSERT(block, "The native frame must rebuild the turbine subtype")
 	reactor = block
 	installation += block
@@ -217,7 +217,7 @@
 /// A physical quarter-turn must preserve a restricted fuel pipe and directional electrical isolation.
 /datum/unit_test/overmap_standard_dock/nozzles/plasma_supply/rotation
 	/// Native ports refuse ordinary qdel, so teardown must explicitly release this fixture's berth.
-	var/obj/docking_port/stationary/stationtrauma_space_surface/pad
+	var/obj/docking_port/stationary/overmap_surface/pad
 
 /datum/unit_test/overmap_standard_dock/nozzles/plasma_supply/rotation/Destroy()
 	if(pad)
@@ -237,7 +237,7 @@
 		pipe.atmos_init()
 	replace_feed()
 	TEST_ASSERT(block.parents[1] != block.parents[2], "The restricted inlet must separate adjacent cold and hot networks")
-	pad = allocate(/obj/docking_port/stationary/stationtrauma_space_surface, locate(40, 40, ship.z))
+	pad = allocate(/obj/docking_port/stationary/overmap_surface, locate(40, 40, ship.z))
 	pad.width = ship.width
 	pad.height = ship.height
 	pad.dwidth = ship.dwidth
@@ -246,7 +246,7 @@
 	var/list/bounds = pad.return_coords()
 	prepare_vacuum(locate(min(bounds[1], bounds[3]) - 1, min(bounds[2], bounds[4]) - 1, pad.z), locate(max(bounds[1], bounds[3]) + 1, max(bounds[2], bounds[4]) + 1, pad.z), navigation.exterior)
 	site.berth = pad
-	navigation.selected_destination = site.id
+	navigation.selected_site_id = site.id
 	TEST_ASSERT(navigation.relocate(pad), "The installation must rotate through actual native hull movement")
 	TEST_ASSERT(block.parents[1] != block.parents[2], "Hull rotation must not turn a restricted pipe into an unrestricted bypass")
 	var/deadline = world.time + 5 SECONDS

@@ -11,7 +11,7 @@
 /turf/open/floor/iron/dark,
 /area/expedition_planet/barren)
 "aI" = (
-/obj/machinery/stationtrauma_sample_analyzer,
+/obj/machinery/expedition_sample_analyzer,
 /turf/open/floor/iron/dark,
 /area/expedition_planet/barren)
 "aN" = (

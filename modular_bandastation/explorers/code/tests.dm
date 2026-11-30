@@ -6,16 +6,16 @@
 	/// Operator with normal action validation.
 	var/mob/living/carbon/human/user
 	/// Specimen source whose record the journal discloses.
-	var/obj/structure/stationtrauma_research_source/source
+	var/obj/structure/expedition_research_source/source
 	/// Shared discovery record of the source.
-	var/datum/stationtrauma_research_record/record
+	var/datum/expedition_research_record/record
 
 /datum/unit_test/explorers_journal/New()
 	..()
 	saved_journal = GLOB.expedition_journal
 	GLOB.expedition_journal = new
 	user = allocate(/mob/living/carbon/human/consistent, run_loc_floor_bottom_left)
-	source = allocate(/obj/structure/stationtrauma_research_source, get_step(user, EAST))
+	source = allocate(/obj/structure/expedition_research_source, get_step(user, EAST))
 	record = source.research_record()
 
 /datum/unit_test/explorers_journal/Destroy()
@@ -39,12 +39,12 @@
 	survey()
 	TEST_ASSERT_EQUAL(GLOB.expedition_records[record.id], record, "A completed survey must publish the record")
 	TEST_ASSERT(findtext(record.observations[1], record.field_notes), "The survey must record the field observations")
-	var/obj/item/stationtrauma_sample/sample = allocate(/obj/item/stationtrauma_sample)
+	var/obj/item/expedition_sample/sample = allocate(/obj/item/expedition_sample)
 	user.put_in_active_hand(sample)
 	sample.collect(source, user)
 	TEST_ASSERT(findtext(record.observations[2], sample.sample_id), "Sampling must record the specimen ID")
 	TEST_ASSERT(!findtext(record.report_text(), record.laboratory_notes), "Laboratory results must not appear before analysis")
-	var/obj/machinery/stationtrauma_sample_analyzer/analyzer = allocate(/obj/machinery/stationtrauma_sample_analyzer, get_step(user, NORTH))
+	var/obj/machinery/expedition_sample_analyzer/analyzer = allocate(/obj/machinery/expedition_sample_analyzer, get_step(user, NORTH))
 	analyzer.set_machine_stat(NONE)
 	analyzer.analyze(sample, user)
 	TEST_ASSERT(sample.analyzed, "The powered analysis must complete")
@@ -103,8 +103,8 @@
 	)
 	var/obj/structure/closet/secure_closet/laboratory = allocate(/obj/structure/closet/secure_closet)
 	laboratory.req_access = list(ACCESS_RESEARCH)
-	var/obj/machinery/computer/stationtrauma_dispatch/dispatch = allocate(/obj/machinery/computer/stationtrauma_dispatch)
-	var/list/jobs_to_check = SSmapping.current_map.space_overmap ? typesof(/datum/job/explorer) : list(/datum/job/explorer)
+	var/obj/machinery/computer/overmap_dispatch/dispatch = allocate(/obj/machinery/computer/overmap_dispatch)
+	var/list/jobs_to_check = SSmapping.current_map.overmap ? typesof(/datum/job/explorer) : list(/datum/job/explorer)
 	for(var/job_path in jobs_to_check)
 		var/datum/job/job = SSjob.get_job_type(job_path)
 		TEST_ASSERT_NOTNULL(job, "[job_path] was not registered as a station job.")
@@ -128,7 +128,7 @@
 		var/obj/item/modular_computer/pda/pda = crew.get_item_by_slot(initial(outfit.pda_slot))
 		TEST_ASSERT(istype(pda), "[job.title] lost its PDA when equipping its tool belt.")
 		TEST_ASSERT_NOTNULL(pda.find_file_by_name("field_notes"), "[job.title]'s PDA lost its field notes template.")
-		TEST_ASSERT(locate(/obj/item/stationtrauma_distress_beacon) in crew.get_all_contents(), "[job.title] lost its distress beacon.")
+		TEST_ASSERT(locate(/obj/item/overmap_distress_beacon) in crew.get_all_contents(), "[job.title] lost its distress beacon.")
 		TEST_ASSERT(!(locate(/obj/item/gun) in crew.get_all_contents()), "[job.title] spawned with a weapon instead of collecting it from storage.")
 
 	TEST_ASSERT_EQUAL(SSjob.get_job(JOB_EXPLORER_RU), SSjob.get_job_type(/datum/job/explorer), "Specialist roles overwrote the explorer's Russian job alias.")
@@ -143,7 +143,7 @@
 /datum/unit_test/explorers_spawns
 
 /datum/unit_test/explorers_spawns/Run()
-	if(!SSmapping.current_map.space_overmap)
+	if(!SSmapping.current_map.overmap)
 		return
 	var/obj/effect/landmark/start/explorer/shared = allocate(/obj/effect/landmark/start/explorer)
 	var/obj/effect/landmark/start/explorer/pilot/dedicated = allocate(/obj/effect/landmark/start/explorer/pilot)
@@ -161,16 +161,16 @@
 /datum/unit_test/explorers_availability
 
 /datum/unit_test/explorers_availability/Run()
-	var/is_overmap = !!SSmapping.current_map.space_overmap
+	var/is_overmap = !!SSmapping.current_map.overmap
 	for(var/job_path in subtypesof(/datum/job/explorer))
 		TEST_ASSERT_EQUAL(!isnull(SSjob.get_job_type(job_path)), is_overmap, "[job_path] availability does not match the overmap profile.")
 	var/datum/job/explorer/leader/leader_job = allocate(/datum/job/explorer/leader)
 	var/datum/job/explorer/explorer_job = allocate(/datum/job/explorer)
-	var/list/original_overmap = SSmapping.current_map.space_overmap
-	SSmapping.current_map.space_overmap = null
+	var/list/original_overmap = SSmapping.current_map.overmap
+	SSmapping.current_map.overmap = null
 	var/leader_available_without_overmap = leader_job.map_check()
 	var/explorer_available_without_overmap = explorer_job.map_check()
-	SSmapping.current_map.space_overmap = original_overmap
+	SSmapping.current_map.overmap = original_overmap
 	TEST_ASSERT(!leader_available_without_overmap, "A specialist can be enabled without an overmap.")
 	TEST_ASSERT(explorer_available_without_overmap, "The legacy explorer was disabled on ordinary maps.")
 

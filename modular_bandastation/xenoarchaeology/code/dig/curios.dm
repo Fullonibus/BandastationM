@@ -17,14 +17,14 @@
 
 /// Climate favourites: planet type -> site kinds that turn up more often there.
 GLOBAL_LIST_INIT(xenoarch_site_kind_climates, list(
-	/datum/stationtrauma_overmap_site/space/planet = list(XENOARCH_SITE_TECHNICAL, XENOARCH_SITE_WAR),
-	/datum/stationtrauma_overmap_site/space/planet/frozen = list(XENOARCH_SITE_ANIMAL, XENOARCH_SITE_HOUSE),
-	/datum/stationtrauma_overmap_site/space/planet/frozen/plain = list(XENOARCH_SITE_HOUSE, XENOARCH_SITE_GARDEN),
-	/datum/stationtrauma_overmap_site/space/planet/arid = list(XENOARCH_SITE_TECHNICAL, XENOARCH_SITE_TEMPLE),
-	/datum/stationtrauma_overmap_site/space/planet/lush = list(XENOARCH_SITE_GARDEN, XENOARCH_SITE_ANIMAL),
-	/datum/stationtrauma_overmap_site/space/planet/forest = list(XENOARCH_SITE_GARDEN, XENOARCH_SITE_ANIMAL),
-	/datum/stationtrauma_overmap_site/space/planet/lava = list(XENOARCH_SITE_TEMPLE, XENOARCH_SITE_WAR),
-	/datum/stationtrauma_overmap_site/space/planet/dead = list(XENOARCH_SITE_HOUSE, XENOARCH_SITE_TECHNICAL),
+	/datum/overmap/site/space/planet = list(XENOARCH_SITE_TECHNICAL, XENOARCH_SITE_WAR),
+	/datum/overmap/site/space/planet/frozen = list(XENOARCH_SITE_ANIMAL, XENOARCH_SITE_HOUSE),
+	/datum/overmap/site/space/planet/frozen/plain = list(XENOARCH_SITE_HOUSE, XENOARCH_SITE_GARDEN),
+	/datum/overmap/site/space/planet/arid = list(XENOARCH_SITE_TECHNICAL, XENOARCH_SITE_TEMPLE),
+	/datum/overmap/site/space/planet/lush = list(XENOARCH_SITE_GARDEN, XENOARCH_SITE_ANIMAL),
+	/datum/overmap/site/space/planet/forest = list(XENOARCH_SITE_GARDEN, XENOARCH_SITE_ANIMAL),
+	/datum/overmap/site/space/planet/lava = list(XENOARCH_SITE_TEMPLE, XENOARCH_SITE_WAR),
+	/datum/overmap/site/space/planet/dead = list(XENOARCH_SITE_HOUSE, XENOARCH_SITE_TECHNICAL),
 ))
 
 /// Picks a site kind, favouring the ones the planet's climate suits.

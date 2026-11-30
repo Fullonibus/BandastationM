@@ -10,11 +10,11 @@
 /turf/template_noop,
 /area/expedition_planet/barren)
 "z" = (
-/obj/effect/anomaly/grav/stationtrauma_icarus,
+/obj/effect/anomaly/grav/expedition_icarus,
 /turf/template_noop,
 /area/expedition_planet/barren)
 "T" = (
-/obj/structure/stationtrauma_research_source/expedition_monolith,
+/obj/structure/expedition_research_source/expedition_monolith,
 /turf/open/misc/dirt/jungle/dark,
 /area/expedition_planet/barren)
 

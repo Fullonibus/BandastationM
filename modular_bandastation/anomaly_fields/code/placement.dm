@@ -68,7 +68,7 @@ GLOBAL_LIST_INIT(anomaly_field_weights, list(
 ))
 
 /// Plans the planet's field clusters on `surface`, each grown once its ground is laid. Returns how many were planned.
-/datum/map_generator/expedition_barren/proc/place_anomaly_fields(area/surface, datum/stationtrauma_overmap_site/space/planet/planet)
+/datum/map_generator/expedition_barren/proc/place_anomaly_fields(area/surface, datum/overmap/site/space/planet/planet)
 	if(!anomaly_fields || !planet)
 		return 0
 	var/band = XENOARCH_BAND_INDEX(xenoarch_band_for_level(planet.modifier_level))

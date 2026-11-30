@@ -5,12 +5,12 @@
 /// The physical survey is shared by every refresh within this window, including console input bursts.
 #define COMPARTMENT_SAMPLE_TICKS 5
 
-/obj/docking_port/mobile/stationtrauma_space
+/obj/docking_port/mobile/overmap_ship
 	/// Mapped hull contour, normalised to a north-facing port.
 	var/list/radar_outline
 
 /** Project all owned decks onto the north-facing radar silhouette. */
-/obj/docking_port/mobile/stationtrauma_space/proc/radar_hull_outline()
+/obj/docking_port/mobile/overmap_ship/proc/radar_hull_outline()
 	if(radar_outline)
 		return radar_outline
 	var/list/bands = list()
@@ -41,7 +41,7 @@
 		radar_outline += list(band)
 	return radar_outline
 
-/area/shuttle/stationtrauma_space
+/area/shuttle/overmap_ship
 	/// Exterior equipment and trim still belong to the ship, but are not sealed compartments.
 	var/monitored_compartment = TRUE
 	/// Mapped airless (external airlock chambers): never reported as depressurised.
@@ -49,7 +49,7 @@
 	/// Burner compartments where flame is the working state: never reported as on fire.
 	var/fire_by_design = FALSE
 
-/obj/docking_port/mobile/stationtrauma_space
+/obj/docking_port/mobile/overmap_ship
 	/// Last physical damage survey, shared read-only by all helm displays on this hull.
 	var/list/last_compartment_report
 	/// Game tick of the last survey.
@@ -60,7 +60,7 @@
  * Returns `rooms` and the hull silhouette as `rows`, north first: a space for tiles outside the hull, `#` for walls,
  * `!` for breaches, otherwise the [COMPARTMENT_CELL_CODES] character of the compartment's index in `rooms`.
  */
-/obj/docking_port/mobile/stationtrauma_space/proc/compartment_report()
+/obj/docking_port/mobile/overmap_ship/proc/compartment_report()
 	if(last_compartment_report && world.time - compartment_sample_time < COMPARTMENT_SAMPLE_TICKS)
 		return last_compartment_report
 	var/list/rooms = list()
@@ -77,7 +77,7 @@
 		var/area/room = tile.loc
 		if(!shuttle_areas[room])
 			continue
-		var/area/shuttle/stationtrauma_space/ship_room = room
+		var/area/shuttle/overmap_ship/ship_room = room
 		if(istype(ship_room) && !ship_room.monitored_compartment)
 			continue
 		var/list/entry = rooms[room]

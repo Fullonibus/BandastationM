@@ -39,7 +39,7 @@
 		return FALSE
 	if (job.faction != FACTION_STATION)
 		var/datum/job/away_mission/away_job = job
-		if (!istype(away_job) || !SSmapping.current_map?.space_overmap || !away_job.get_away_mission())
+		if (!istype(away_job) || !SSmapping.current_map?.overmap || !away_job.get_away_mission())
 			return FALSE
 	if (profile_slot == -1)
 		LAZYREMOVE(preferences.job_assigned_profiles, job_title)

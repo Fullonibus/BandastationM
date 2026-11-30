@@ -9,7 +9,7 @@
 	dir = 2
 	},
 /turf/open/floor/catwalk_floor/iron,
-/area/shuttle/stationtrauma_space/nt_patrol/eva)
+/area/shuttle/overmap_ship/nt_patrol/eva)
 "ac" = (
 /obj/structure/cable,
 /obj/machinery/power/apc/auto_name/directional/north{
@@ -17,7 +17,7 @@
 	req_access = list()
 	},
 /turf/open/floor/iron/dark,
-/area/shuttle/stationtrauma_space/nt_patrol/passage)
+/area/shuttle/overmap_ship/nt_patrol/passage)
 "ad" = (
 /obj/effect/turf_decal/stripes/red/line{
 	dir = 1
@@ -28,7 +28,7 @@
 	pixel_y = 6
 	},
 /turf/open/floor/iron/dark/smooth_large,
-/area/shuttle/stationtrauma_space/nt_patrol/armory)
+/area/shuttle/overmap_ship/nt_patrol/armory)
 "ae" = (
 /obj/machinery/light/directional/west,
 /obj/machinery/power/terminal{
@@ -37,19 +37,19 @@
 	},
 /obj/structure/cable/layer1,
 /turf/open/floor/plating,
-/area/shuttle/stationtrauma_space/nt_patrol/engineering)
+/area/shuttle/overmap_ship/nt_patrol/engineering)
 "af" = (
 /obj/machinery/power/smes/engineering,
 /obj/structure/cable,
 /turf/open/floor/plating,
-/area/shuttle/stationtrauma_space/nt_patrol/engineering)
+/area/shuttle/overmap_ship/nt_patrol/engineering)
 "ag" = (
 /obj/item/binoculars,
 /obj/structure/table/reinforced,
 /obj/machinery/power/apc/auto_name/directional/south,
 /obj/structure/cable,
 /turf/open/floor/iron/dark/smooth_large,
-/area/shuttle/stationtrauma_space/nt_patrol/bridge)
+/area/shuttle/overmap_ship/nt_patrol/bridge)
 "ah" = (
 /obj/machinery/power/terminal{
 	dir = 4;
@@ -57,36 +57,36 @@
 	},
 /obj/structure/cable/layer1,
 /turf/open/floor/plating,
-/area/shuttle/stationtrauma_space/nt_patrol/engineering)
+/area/shuttle/overmap_ship/nt_patrol/engineering)
 "ai" = (
 /turf/open/floor/iron/dark/smooth_large,
-/area/shuttle/stationtrauma_space/nt_patrol/bridge)
+/area/shuttle/overmap_ship/nt_patrol/bridge)
 "aj" = (
 /obj/machinery/sleeper/syndie/fullupgrade/nt,
 /turf/open/floor/iron/white/smooth_large,
-/area/shuttle/stationtrauma_space/nt_patrol/medbay)
+/area/shuttle/overmap_ship/nt_patrol/medbay)
 "ak" = (
 /obj/structure/cable,
 /obj/effect/turf_decal/tile/dark_red/full,
 /obj/machinery/telecomms/allinone/ship,
 /turf/open/floor/iron/dark/smooth_large,
-/area/shuttle/stationtrauma_space/nt_patrol/bridge)
+/area/shuttle/overmap_ship/nt_patrol/bridge)
 "al" = (
 /obj/structure/cable,
 /obj/effect/turf_decal/tile/dark_red/full,
-/obj/machinery/computer/stationtrauma_drop_pod_console,
+/obj/machinery/computer/overmap_drop_pod_console,
 /turf/open/floor/iron/dark/smooth_large,
-/area/shuttle/stationtrauma_space/nt_patrol/bridge)
+/area/shuttle/overmap_ship/nt_patrol/bridge)
 "am" = (
 /obj/structure/window/reinforced/plasma/spawner/directional/north,
 /obj/machinery/atmospherics/components/unary/ship_engine_heater,
 /turf/open/floor/engine/airless,
-/area/shuttle/stationtrauma_space/nt_patrol/exterior)
+/area/shuttle/overmap_ship/nt_patrol/exterior)
 "an" = (
 /obj/structure/sign/nanotrasen/directional/north,
 /obj/effect/turf_decal/tile/dark_blue/full,
 /turf/open/floor/iron/dark/smooth_large,
-/area/shuttle/stationtrauma_space/nt_patrol/bridge)
+/area/shuttle/overmap_ship/nt_patrol/bridge)
 "ao" = (
 /obj/effect/turf_decal/stripes/red/line{
 	dir = 1
@@ -94,7 +94,7 @@
 /obj/structure/rack/gunrack,
 /obj/effect/spawner/armory_spawn/red_armory,
 /turf/open/floor/iron/dark/smooth_large,
-/area/shuttle/stationtrauma_space/nt_patrol/armory)
+/area/shuttle/overmap_ship/nt_patrol/armory)
 "ap" = (
 /obj/structure/closet/wall/security/directional/east{
 	dir = 1;
@@ -103,42 +103,42 @@
 	},
 /obj/effect/turf_decal/tile/red/opposingcorners,
 /turf/open/floor/iron/dark/small,
-/area/shuttle/stationtrauma_space/nt_patrol/armory)
+/area/shuttle/overmap_ship/nt_patrol/armory)
 "aq" = (
 /obj/effect/spawner/structure/window/reinforced/plasma/plastitanium,
 /turf/open/floor/plating,
-/area/shuttle/stationtrauma_space/nt_patrol/medbay)
+/area/shuttle/overmap_ship/nt_patrol/medbay)
 "ar" = (
 /obj/effect/turf_decal/tile/dark_blue/full,
 /turf/open/floor/iron/dark/smooth_large,
-/area/shuttle/stationtrauma_space/nt_patrol/bridge)
+/area/shuttle/overmap_ship/nt_patrol/bridge)
 "as" = (
 /obj/structure/chair/comfy/shuttle{
 	dir = 1
 	},
 /turf/open/floor/iron/dark/smooth_large,
-/area/shuttle/stationtrauma_space/nt_patrol/bridge)
+/area/shuttle/overmap_ship/nt_patrol/bridge)
 "at" = (
 /obj/machinery/atmospherics/pipe/smart/manifold4w/supply/hidden/layer4,
 /obj/structure/cable/layer1,
 /turf/open/floor/plating,
-/area/shuttle/stationtrauma_space/nt_patrol/engineering)
+/area/shuttle/overmap_ship/nt_patrol/engineering)
 "au" = (
 /obj/machinery/light/cold/directional/east,
 /obj/structure/closet/wall/nanotrasen/directional/east,
 /obj/effect/landmark/away_mission/nt_patrol_officer,
 /obj/effect/turf_decal/tile/dark_red/full,
 /turf/open/floor/iron/dark/smooth_large,
-/area/shuttle/stationtrauma_space/nt_patrol/bridge)
+/area/shuttle/overmap_ship/nt_patrol/bridge)
 "av" = (
 /obj/effect/spawner/structure/window/reinforced/plasma/plastitanium,
 /turf/open/floor/plating,
-/area/shuttle/stationtrauma_space/nt_patrol/bridge)
+/area/shuttle/overmap_ship/nt_patrol/bridge)
 "aw" = (
 /obj/machinery/atmospherics/pipe/smart/manifold4w/supply/hidden/layer4,
 /obj/structure/cable,
 /turf/open/floor/plating,
-/area/shuttle/stationtrauma_space/nt_patrol/engineering)
+/area/shuttle/overmap_ship/nt_patrol/engineering)
 "ax" = (
 /obj/machinery/atmospherics/pipe/smart/manifold4w/scrubbers/hidden/layer2,
 /obj/structure/closet/secure_closet{
@@ -156,42 +156,42 @@
 	dir = 1
 	},
 /turf/open/floor/iron/dark/smooth_large,
-/area/shuttle/stationtrauma_space/nt_patrol/armory)
+/area/shuttle/overmap_ship/nt_patrol/armory)
 "ay" = (
 /obj/effect/landmark/away_mission/nt_patrol_commander,
 /obj/structure/cable,
 /obj/effect/turf_decal/tile/neutral/fourcorners,
 /obj/machinery/holopad/ship,
 /turf/open/floor/iron/dark/smooth_large,
-/area/shuttle/stationtrauma_space/nt_patrol/bridge)
+/area/shuttle/overmap_ship/nt_patrol/bridge)
 "az" = (
 /obj/effect/turf_decal/tile/dark_blue/full,
-/obj/machinery/computer/stationtrauma_space_navigation,
+/obj/machinery/computer/overmap_navigation,
 /turf/open/floor/iron/dark/smooth_large,
-/area/shuttle/stationtrauma_space/nt_patrol/bridge)
+/area/shuttle/overmap_ship/nt_patrol/bridge)
 "aA" = (
 /obj/effect/turf_decal/tile/dark_blue/full,
-/obj/machinery/computer/stationtrauma_bluespace,
+/obj/machinery/computer/overmap_bluespace,
 /turf/open/floor/iron/dark/smooth_large,
-/area/shuttle/stationtrauma_space/nt_patrol/bridge)
+/area/shuttle/overmap_ship/nt_patrol/bridge)
 "aB" = (
 /obj/structure/cable/layer1,
 /obj/machinery/atmospherics/components/unary/vent_pump/on/layer4{
 	dir = 2
 	},
 /turf/open/floor/plating,
-/area/shuttle/stationtrauma_space/nt_patrol/engineering)
+/area/shuttle/overmap_ship/nt_patrol/engineering)
 "aC" = (
 /obj/structure/cable,
 /turf/open/floor/plating,
-/area/shuttle/stationtrauma_space/nt_patrol/engineering)
+/area/shuttle/overmap_ship/nt_patrol/engineering)
 "aD" = (
 /obj/effect/turf_decal/tile/brown/full,
-/obj/machinery/computer/stationtrauma_engine_console{
+/obj/machinery/computer/overmap_engine_console{
 	dir = 2
 	},
 /turf/open/floor/iron/dark/smooth_large,
-/area/shuttle/stationtrauma_space/nt_patrol/bridge)
+/area/shuttle/overmap_ship/nt_patrol/bridge)
 "aE" = (
 /obj/structure/table/reinforced,
 /obj/machinery/fax{
@@ -203,71 +203,71 @@
 	dir = 4
 	},
 /turf/open/floor/iron/dark/smooth_large,
-/area/shuttle/stationtrauma_space/nt_patrol/bridge)
+/area/shuttle/overmap_ship/nt_patrol/bridge)
 "aF" = (
 /obj/structure/window/reinforced/plasma/spawner/directional/north,
-/obj/machinery/stationtrauma_autocannon_loader/compact,
+/obj/machinery/overmap_autocannon_loader/compact,
 /obj/effect/turf_decal/stripes/box,
 /turf/open/floor/engine/airless,
-/area/shuttle/stationtrauma_space/nt_patrol/bridge)
+/area/shuttle/overmap_ship/nt_patrol/bridge)
 "aG" = (
-/obj/machinery/stationtrauma_autocannon/heavy/plasma{
+/obj/machinery/overmap_autocannon/heavy/plasma{
 	dir = 1
 	},
 /obj/structure/window/reinforced/plasma/spawner/directional/south,
 /turf/open/floor/engine/airless,
-/area/shuttle/stationtrauma_space/nt_patrol/exterior)
+/area/shuttle/overmap_ship/nt_patrol/exterior)
 "aH" = (
 /obj/machinery/atmospherics/pipe/smart/manifold4w/supply/hidden/layer4,
 /obj/structure/cable,
 /obj/structure/cable/layer1,
 /turf/open/floor/plating,
-/area/shuttle/stationtrauma_space/nt_patrol/engineering)
+/area/shuttle/overmap_ship/nt_patrol/engineering)
 "aI" = (
-/obj/machinery/stationtrauma_autocannon/heavy{
+/obj/machinery/overmap_autocannon/heavy{
 	dir = 1
 	},
 /obj/structure/window/reinforced/plasma/spawner/directional/south,
 /turf/open/floor/engine/airless,
-/area/shuttle/stationtrauma_space/nt_patrol/exterior)
+/area/shuttle/overmap_ship/nt_patrol/exterior)
 "aJ" = (
 /obj/effect/spawner/structure/window/reinforced/plasma/plastitanium,
 /turf/open/floor/plating,
-/area/shuttle/stationtrauma_space/nt_patrol/mess)
+/area/shuttle/overmap_ship/nt_patrol/mess)
 "aK" = (
 /obj/effect/spawner/structure/window/reinforced/plasma,
 /turf/open/floor/plating,
-/area/shuttle/stationtrauma_space/nt_patrol/engineering)
+/area/shuttle/overmap_ship/nt_patrol/engineering)
 "aL" = (
 /obj/effect/spawner/structure/window/reinforced/plasma/plastitanium,
 /turf/open/floor/plating,
-/area/shuttle/stationtrauma_space/nt_patrol/barracks)
+/area/shuttle/overmap_ship/nt_patrol/barracks)
 "aM" = (
 /obj/structure/cable,
 /obj/structure/table/reinforced,
 /obj/item/paper_bin,
 /obj/item/pen,
 /turf/open/floor/iron/dark/smooth_large,
-/area/shuttle/stationtrauma_space/nt_patrol/bridge)
+/area/shuttle/overmap_ship/nt_patrol/bridge)
 "aN" = (
 /obj/effect/spawner/structure/window/reinforced/plasma/plastitanium,
 /turf/open/floor/plating,
-/area/shuttle/stationtrauma_space/nt_patrol/armory)
+/area/shuttle/overmap_ship/nt_patrol/armory)
 "aO" = (
 /obj/machinery/light/cold/directional/west,
 /turf/open/floor/iron/dark/smooth_large,
-/area/shuttle/stationtrauma_space/nt_patrol/bridge)
+/area/shuttle/overmap_ship/nt_patrol/bridge)
 "aP" = (
-/obj/machinery/computer/stationtrauma_weapon_console,
+/obj/machinery/computer/overmap_weapon_console,
 /obj/structure/cable,
 /obj/effect/turf_decal/tile/dark_red/full,
 /turf/open/floor/iron/dark/smooth_large,
-/area/shuttle/stationtrauma_space/nt_patrol/bridge)
+/area/shuttle/overmap_ship/nt_patrol/bridge)
 "aQ" = (
 /obj/machinery/atmospherics/components/unary/ship_engine_heater,
 /obj/structure/window/reinforced/plasma/spawner/directional/north,
 /turf/open/floor/engine/airless,
-/area/shuttle/stationtrauma_space/nt_patrol/exterior)
+/area/shuttle/overmap_ship/nt_patrol/exterior)
 "aR" = (
 /obj/structure/cable,
 /obj/machinery/atmospherics/pipe/smart/manifold4w/supply/hidden/layer4,
@@ -283,7 +283,7 @@
 	dir = 2
 	},
 /turf/open/floor/iron/dark,
-/area/shuttle/stationtrauma_space/nt_patrol/engineering)
+/area/shuttle/overmap_ship/nt_patrol/engineering)
 "aS" = (
 /obj/structure/cable,
 /obj/machinery/atmospherics/pipe/smart/manifold4w/supply/hidden/layer4,
@@ -291,7 +291,7 @@
 /obj/machinery/atmospherics/pipe/smart/manifold4w/scrubbers/hidden/layer2,
 /obj/machinery/atmospherics/pipe/smart/manifold4w/purple/visible,
 /turf/open/floor/plating,
-/area/shuttle/stationtrauma_space/nt_patrol/engineering)
+/area/shuttle/overmap_ship/nt_patrol/engineering)
 "aT" = (
 /obj/effect/turf_decal/stripes/red/line{
 	dir = 1
@@ -307,10 +307,10 @@
 	pixel_y = 6
 	},
 /turf/open/floor/iron/dark/smooth_large,
-/area/shuttle/stationtrauma_space/nt_patrol/armory)
+/area/shuttle/overmap_ship/nt_patrol/armory)
 "aU" = (
 /turf/closed/wall/mineral/plastitanium/nodiagonal,
-/area/shuttle/stationtrauma_space/nt_patrol/exterior)
+/area/shuttle/overmap_ship/nt_patrol/exterior)
 "aV" = (
 /obj/effect/turf_decal/tile/red/opposingcorners,
 /obj/machinery/atmospherics/components/unary/vent_scrubber/on/layer2{
@@ -319,10 +319,10 @@
 /obj/machinery/atmospherics/pipe/smart/manifold4w/supply/hidden/layer4,
 /obj/structure/cable,
 /turf/open/floor/iron/dark/small,
-/area/shuttle/stationtrauma_space/nt_patrol/armory)
+/area/shuttle/overmap_ship/nt_patrol/armory)
 "aX" = (
 /turf/closed/wall/mineral/plastitanium,
-/area/shuttle/stationtrauma_space/nt_patrol/exterior)
+/area/shuttle/overmap_ship/nt_patrol/exterior)
 "aY" = (
 /obj/machinery/power/apc/auto_name/directional/north{
 	start_charge = 100;
@@ -334,14 +334,14 @@
 	},
 /obj/structure/cable,
 /turf/open/floor/iron/dark/small,
-/area/shuttle/stationtrauma_space/nt_patrol/armory)
+/area/shuttle/overmap_ship/nt_patrol/armory)
 "aZ" = (
 /obj/structure/cable,
 /obj/machinery/computer/monitor{
 	dir = 2
 	},
 /turf/open/floor/plating,
-/area/shuttle/stationtrauma_space/nt_patrol/engineering)
+/area/shuttle/overmap_ship/nt_patrol/engineering)
 "ba" = (
 /obj/machinery/atmospherics/pipe/heat_exchanging/simple{
 	dir = 6;
@@ -360,36 +360,36 @@
 	pixel_y = 39
 	},
 /turf/open/floor/engine,
-/area/shuttle/stationtrauma_space/nt_patrol/engineering)
+/area/shuttle/overmap_ship/nt_patrol/engineering)
 "bb" = (
 /obj/structure/window/reinforced/plasma/spawner/directional/south,
 /obj/machinery/atmospherics/pipe/smart/manifold4w/orange/visible,
 /turf/open/floor/plating,
-/area/shuttle/stationtrauma_space/nt_patrol/engineering)
+/area/shuttle/overmap_ship/nt_patrol/engineering)
 "bc" = (
 /obj/structure/closet/wall/emergency/directional/north,
 /turf/open/floor/iron/dark,
-/area/shuttle/stationtrauma_space/nt_patrol/passage)
+/area/shuttle/overmap_ship/nt_patrol/passage)
 "bd" = (
 /obj/structure/cable,
 /obj/machinery/atmospherics/pipe/smart/manifold4w/supply/hidden/layer4,
 /obj/machinery/atmospherics/pipe/smart/manifold4w/scrubbers/hidden/layer2,
 /turf/open/floor/plating,
-/area/shuttle/stationtrauma_space/nt_patrol/engineering)
+/area/shuttle/overmap_ship/nt_patrol/engineering)
 "be" = (
 /obj/machinery/airalarm/directional/north{
 	req_access = list()
 	},
-/obj/machinery/computer/stationtrauma_fusion_monitor{
+/obj/machinery/computer/overmap_fusion_monitor{
 	dir = 2
 	},
 /turf/open/floor/plating,
-/area/shuttle/stationtrauma_space/nt_patrol/engineering)
+/area/shuttle/overmap_ship/nt_patrol/engineering)
 "bf" = (
 /obj/structure/cable,
 /obj/machinery/light/directional/north,
 /turf/open/floor/iron/dark,
-/area/shuttle/stationtrauma_space/nt_patrol/passage)
+/area/shuttle/overmap_ship/nt_patrol/passage)
 "bg" = (
 /obj/machinery/atmospherics/components/unary/portables_connector/layer2{
 	dir = 2;
@@ -400,7 +400,7 @@
 /obj/machinery/portable_atmospherics/canister/plasma,
 /obj/effect/turf_decal/stripes/box,
 /turf/open/floor/plating,
-/area/shuttle/stationtrauma_space/nt_patrol/engineering)
+/area/shuttle/overmap_ship/nt_patrol/engineering)
 "bh" = (
 /obj/structure/cable,
 /obj/machinery/atmospherics/pipe/smart/manifold4w/supply/hidden/layer4,
@@ -409,7 +409,7 @@
 	dir = 4
 	},
 /turf/open/floor/iron/dark,
-/area/shuttle/stationtrauma_space/nt_patrol/passage)
+/area/shuttle/overmap_ship/nt_patrol/passage)
 "bi" = (
 /obj/machinery/atmospherics/components/unary/portables_connector/layer2{
 	dir = 2;
@@ -419,22 +419,22 @@
 /obj/machinery/portable_atmospherics/canister/nitrogen,
 /obj/effect/turf_decal/stripes/box,
 /turf/open/floor/plating,
-/area/shuttle/stationtrauma_space/nt_patrol/engineering)
+/area/shuttle/overmap_ship/nt_patrol/engineering)
 "bj" = (
 /obj/effect/turf_decal/bot,
 /obj/machinery/portable_atmospherics/canister/plasma,
 /turf/open/floor/plating,
-/area/shuttle/stationtrauma_space/nt_patrol/engineering)
+/area/shuttle/overmap_ship/nt_patrol/engineering)
 "bk" = (
 /obj/structure/closet/wall/emergency/directional/south,
 /obj/structure/closet/wall/emergency/directional/north,
 /turf/open/floor/iron/dark,
-/area/shuttle/stationtrauma_space/nt_patrol/passage)
+/area/shuttle/overmap_ship/nt_patrol/passage)
 "bl" = (
 /obj/machinery/atmospherics/pipe/smart/manifold4w/orange/visible,
 /obj/structure/window/reinforced/plasma/spawner/directional/south,
 /turf/open/floor/plating,
-/area/shuttle/stationtrauma_space/nt_patrol/eva)
+/area/shuttle/overmap_ship/nt_patrol/eva)
 "bm" = (
 /obj/machinery/atmospherics/pipe/heat_exchanging/simple/layer2{
 	pipe_color = "#00FFFF";
@@ -448,11 +448,11 @@
 	dir = 1
 	},
 /turf/open/floor/engine,
-/area/shuttle/stationtrauma_space/nt_patrol/engineering)
+/area/shuttle/overmap_ship/nt_patrol/engineering)
 "bn" = (
 /obj/machinery/light/cold/directional/east,
 /turf/open/floor/iron/dark,
-/area/shuttle/stationtrauma_space/nt_patrol/passage)
+/area/shuttle/overmap_ship/nt_patrol/passage)
 "bo" = (
 /obj/machinery/atmospherics/pipe/smart/manifold4w/orange/visible,
 /obj/machinery/atmospherics/pipe/heat_exchanging/simple{
@@ -465,7 +465,7 @@
 	dir = 10
 	},
 /turf/open/floor/engine,
-/area/shuttle/stationtrauma_space/nt_patrol/engineering)
+/area/shuttle/overmap_ship/nt_patrol/engineering)
 "bp" = (
 /obj/machinery/atmospherics/pipe/smart/manifold4w/orange/visible,
 /obj/effect/spawner/structure/window/reinforced/plasma,
@@ -473,7 +473,7 @@
 	id = "raven_core_shutters"
 	},
 /turf/open/floor/plating,
-/area/shuttle/stationtrauma_space/nt_patrol/engineering)
+/area/shuttle/overmap_ship/nt_patrol/engineering)
 "bq" = (
 /obj/machinery/atmospherics/pipe/smart/manifold4w/orange/visible,
 /obj/machinery/atmospherics/pipe/heat_exchanging/simple/layer2{
@@ -485,7 +485,7 @@
 	dir = 2
 	},
 /turf/open/floor/engine,
-/area/shuttle/stationtrauma_space/nt_patrol/engineering)
+/area/shuttle/overmap_ship/nt_patrol/engineering)
 "br" = (
 /obj/machinery/atmospherics/pipe/heat_exchanging/simple/layer2{
 	pipe_color = "#00FFFF";
@@ -499,7 +499,7 @@
 	dir = 1
 	},
 /turf/open/floor/engine,
-/area/shuttle/stationtrauma_space/nt_patrol/engineering)
+/area/shuttle/overmap_ship/nt_patrol/engineering)
 "bs" = (
 /obj/machinery/atmospherics/pipe/smart/manifold4w/orange/visible,
 /obj/machinery/atmospherics/pipe/heat_exchanging/simple{
@@ -512,7 +512,7 @@
 	dir = 6
 	},
 /turf/open/floor/engine,
-/area/shuttle/stationtrauma_space/nt_patrol/engineering)
+/area/shuttle/overmap_ship/nt_patrol/engineering)
 "bt" = (
 /obj/machinery/atmospherics/pipe/heat_exchanging/manifold/layer2{
 	dir = 1;
@@ -524,7 +524,7 @@
 	},
 /obj/machinery/atmospherics/pipe/smart/manifold4w/supply/hidden/layer4,
 /turf/open/floor/engine,
-/area/shuttle/stationtrauma_space/nt_patrol/engineering)
+/area/shuttle/overmap_ship/nt_patrol/engineering)
 "bu" = (
 /obj/effect/turf_decal/stripes/line{
 	dir = 1
@@ -537,7 +537,7 @@
 /obj/structure/cable,
 /obj/machinery/atmospherics/pipe/smart/manifold4w/scrubbers/hidden/layer2,
 /turf/open/floor/engine,
-/area/shuttle/stationtrauma_space/nt_patrol/engineering)
+/area/shuttle/overmap_ship/nt_patrol/engineering)
 "bv" = (
 /obj/effect/turf_decal/stripes/line{
 	dir = 1
@@ -553,7 +553,7 @@
 /obj/machinery/atmospherics/pipe/smart/manifold4w/supply/hidden/layer4,
 /obj/machinery/atmospherics/pipe/smart/manifold4w/scrubbers/hidden/layer2,
 /turf/open/floor/engine,
-/area/shuttle/stationtrauma_space/nt_patrol/engineering)
+/area/shuttle/overmap_ship/nt_patrol/engineering)
 "bw" = (
 /obj/effect/turf_decal/stripes/line{
 	dir = 1
@@ -565,14 +565,14 @@
 	},
 /obj/machinery/atmospherics/pipe/smart/manifold4w/supply/hidden/layer4,
 /turf/open/floor/engine,
-/area/shuttle/stationtrauma_space/nt_patrol/engineering)
+/area/shuttle/overmap_ship/nt_patrol/engineering)
 "bx" = (
 /obj/machinery/light/cold/no_nightlight/directional/east,
 /obj/effect/spawner/surgery_tray/full/deployed,
 /obj/structure/table,
 /obj/structure/closet/wall/medical/doctor/directional/north,
 /turf/open/floor/iron/white/smooth_large,
-/area/shuttle/stationtrauma_space/nt_patrol/medbay)
+/area/shuttle/overmap_ship/nt_patrol/medbay)
 "by" = (
 /obj/structure/cable,
 /obj/machinery/atmospherics/pipe/smart/manifold4w/supply/hidden/layer4,
@@ -581,53 +581,53 @@
 	dir = 1
 	},
 /turf/open/floor/iron/dark,
-/area/shuttle/stationtrauma_space/nt_patrol/passage)
+/area/shuttle/overmap_ship/nt_patrol/passage)
 "bz" = (
 /obj/structure/cable,
 /obj/machinery/atmospherics/pipe/smart/manifold4w/supply/hidden/layer4,
 /obj/structure/cable/layer1,
 /obj/machinery/power/apc/auto_name/directional/south,
 /turf/open/floor/plating,
-/area/shuttle/stationtrauma_space/nt_patrol/engineering)
+/area/shuttle/overmap_ship/nt_patrol/engineering)
 "bA" = (
-/obj/machinery/stationtrauma_ship_shield,
+/obj/machinery/overmap_ship_shield,
 /obj/effect/turf_decal/stripes/box,
 /obj/structure/cable,
 /turf/open/floor/plating,
-/area/shuttle/stationtrauma_space/nt_patrol/engineering)
+/area/shuttle/overmap_ship/nt_patrol/engineering)
 "bB" = (
 /obj/machinery/atmospherics/pipe/smart/manifold4w/orange/visible,
 /obj/structure/window/reinforced/plasma/spawner/directional/south,
 /turf/open/floor/plating,
-/area/shuttle/stationtrauma_space/nt_patrol/engineering)
+/area/shuttle/overmap_ship/nt_patrol/engineering)
 "bC" = (
 /obj/machinery/atmospherics/pipe/smart/simple/cyan/visible/layer2,
 /obj/machinery/atmospherics/components/unary/vent_scrubber/on/layer2{
 	dir = 1
 	},
 /turf/open/floor/plating,
-/area/shuttle/stationtrauma_space/nt_patrol/engineering)
+/area/shuttle/overmap_ship/nt_patrol/engineering)
 "bD" = (
 /obj/machinery/atmospherics/components/tank/air/layer4{
 	dir = 8
 	},
 /turf/open/floor/plating,
-/area/shuttle/stationtrauma_space/nt_patrol/engineering)
+/area/shuttle/overmap_ship/nt_patrol/engineering)
 "bE" = (
 /obj/structure/closet/wall/fire/directional/north,
 /turf/open/floor/plating,
-/area/shuttle/stationtrauma_space/nt_patrol/engineering)
+/area/shuttle/overmap_ship/nt_patrol/engineering)
 "bF" = (
 /obj/machinery/atmospherics/components/unary/vent_pump/on/layer4{
 	dir = 8
 	},
 /turf/open/floor/iron/dark/smooth_large,
-/area/shuttle/stationtrauma_space/nt_patrol/bridge)
+/area/shuttle/overmap_ship/nt_patrol/bridge)
 "bG" = (
 /obj/structure/window/reinforced/plasma/spawner/directional/south,
 /obj/machinery/atmospherics/pipe/smart/manifold4w/orange/visible,
 /turf/open/floor/plating,
-/area/shuttle/stationtrauma_space/nt_patrol/eva)
+/area/shuttle/overmap_ship/nt_patrol/eva)
 "bH" = (
 /obj/machinery/door/airlock/highsecurity{
 	dir = 4;
@@ -639,31 +639,31 @@
 /obj/machinery/atmospherics/pipe/smart/manifold4w/supply/hidden/layer4,
 /obj/machinery/atmospherics/pipe/smart/manifold4w/scrubbers/hidden/layer2,
 /turf/open/floor/iron/dark,
-/area/shuttle/stationtrauma_space/nt_patrol/medbay)
+/area/shuttle/overmap_ship/nt_patrol/medbay)
 "bI" = (
 /obj/effect/turf_decal/stripes/full,
 /turf/open/floor/engine,
-/area/shuttle/stationtrauma_space/nt_patrol/engineering)
+/area/shuttle/overmap_ship/nt_patrol/engineering)
 "bJ" = (
 /obj/structure/cable/layer1,
-/obj/machinery/atmospherics/components/binary/stationtrauma_fusion_core/plasma,
+/obj/machinery/atmospherics/components/binary/overmap_fusion_core/plasma,
 /obj/effect/turf_decal/stripes/full,
 /turf/open/floor/engine,
-/area/shuttle/stationtrauma_space/nt_patrol/engineering)
+/area/shuttle/overmap_ship/nt_patrol/engineering)
 "bK" = (
-/obj/item/stack/stationtrauma_autocannon_shell/heavy{
+/obj/item/stack/overmap_autocannon_shell/heavy{
 	amount = 8
 	},
 /obj/machinery/light/directional/east,
 /turf/open/floor/iron/dark/smooth_large,
-/area/shuttle/stationtrauma_space/nt_patrol/bridge)
+/area/shuttle/overmap_ship/nt_patrol/bridge)
 "bL" = (
 /obj/structure/window/reinforced/plasma/spawner/directional/north,
-/obj/machinery/stationtrauma_autocannon_loader/plasma,
+/obj/machinery/overmap_autocannon_loader/plasma,
 /obj/effect/turf_decal/stripes/box,
 /obj/machinery/light/directional/south,
 /turf/open/floor/engine/airless,
-/area/shuttle/stationtrauma_space/nt_patrol/bridge)
+/area/shuttle/overmap_ship/nt_patrol/bridge)
 "bM" = (
 /obj/machinery/door/airlock/highsecurity{
 	dir = 4;
@@ -674,36 +674,36 @@
 /obj/machinery/atmospherics/pipe/smart/manifold4w/scrubbers/hidden/layer2,
 /obj/structure/cable,
 /turf/open/floor/iron/dark,
-/area/shuttle/stationtrauma_space/nt_patrol/armory)
+/area/shuttle/overmap_ship/nt_patrol/armory)
 "bN" = (
-/obj/machinery/stationtrauma_bluespace_drive{
+/obj/machinery/overmap_bluespace_drive{
 	charges = 2
 	},
 /turf/open/floor/plating,
-/area/shuttle/stationtrauma_space/nt_patrol/engineering)
+/area/shuttle/overmap_ship/nt_patrol/engineering)
 "bO" = (
 /obj/machinery/atmospherics/components/unary/thermomachine/freezer/on{
 	dir = 1;
 	piping_layer = 2
 	},
 /turf/open/floor/plating,
-/area/shuttle/stationtrauma_space/nt_patrol/engineering)
+/area/shuttle/overmap_ship/nt_patrol/engineering)
 "bP" = (
 /obj/machinery/atmospherics/components/unary/vent_scrubber/on/layer2{
 	dir = 1
 	},
 /turf/open/floor/iron/dark,
-/area/shuttle/stationtrauma_space/nt_patrol/mess)
+/area/shuttle/overmap_ship/nt_patrol/mess)
 "bQ" = (
 /obj/effect/turf_decal/tile/brown/full,
 /turf/open/floor/iron/dark/smooth_large,
-/area/shuttle/stationtrauma_space/nt_patrol/bridge)
+/area/shuttle/overmap_ship/nt_patrol/bridge)
 "bR" = (
 /obj/machinery/atmospherics/components/unary/vent_pump/on/layer4{
 	dir = 1
 	},
 /turf/open/floor/iron/dark,
-/area/shuttle/stationtrauma_space/nt_patrol/mess)
+/area/shuttle/overmap_ship/nt_patrol/mess)
 "bS" = (
 /obj/structure/chair/comfy/shuttle{
 	dir = 8
@@ -713,21 +713,21 @@
 	},
 /obj/machinery/atmospherics/pipe/smart/manifold4w/scrubbers/hidden/layer2,
 /turf/open/floor/iron/dark/small,
-/area/shuttle/stationtrauma_space/nt_patrol/mess)
+/area/shuttle/overmap_ship/nt_patrol/mess)
 "bT" = (
 /obj/machinery/light/directional/east,
-/obj/machinery/stationtrauma_combat_power,
+/obj/machinery/overmap_combat_power,
 /obj/effect/turf_decal/stripes/box,
 /obj/structure/cable,
 /turf/open/floor/plating,
-/area/shuttle/stationtrauma_space/nt_patrol/engineering)
+/area/shuttle/overmap_ship/nt_patrol/engineering)
 "bU" = (
 /obj/structure/cable,
 /obj/machinery/power/apc/auto_name/directional/north,
 /obj/machinery/atmospherics/pipe/smart/manifold4w/supply/hidden/layer4,
 /obj/machinery/atmospherics/pipe/smart/manifold4w/scrubbers/hidden/layer2,
 /turf/open/floor/iron/dark/small,
-/area/shuttle/stationtrauma_space/nt_patrol/mess)
+/area/shuttle/overmap_ship/nt_patrol/mess)
 "bV" = (
 /obj/machinery/door/airlock/highsecurity{
 	dir = 4;
@@ -739,36 +739,36 @@
 /obj/machinery/atmospherics/pipe/smart/manifold4w/supply/hidden/layer4,
 /obj/machinery/atmospherics/pipe/smart/manifold4w/scrubbers/hidden/layer2,
 /turf/open/floor/iron/dark/smooth_large,
-/area/shuttle/stationtrauma_space/nt_patrol/mess)
+/area/shuttle/overmap_ship/nt_patrol/mess)
 "bW" = (
 /obj/machinery/atmospherics/pipe/smart/manifold4w/scrubbers/hidden/layer2,
 /obj/machinery/atmospherics/pipe/smart/manifold4w/supply/hidden/layer4,
 /obj/structure/cable,
 /turf/open/floor/iron/dark,
-/area/shuttle/stationtrauma_space/nt_patrol/passage)
+/area/shuttle/overmap_ship/nt_patrol/passage)
 "bX" = (
 /obj/machinery/light/directional/west,
 /obj/structure/cable,
 /obj/machinery/atmospherics/pipe/smart/manifold4w/supply/hidden/layer4,
 /obj/machinery/atmospherics/pipe/smart/manifold4w/scrubbers/hidden/layer2,
 /turf/open/floor/iron/dark,
-/area/shuttle/stationtrauma_space/nt_patrol/passage)
+/area/shuttle/overmap_ship/nt_patrol/passage)
 "bY" = (
 /obj/machinery/atmospherics/pipe/smart/manifold4w/scrubbers/hidden/layer2,
 /turf/open/floor/plating,
-/area/shuttle/stationtrauma_space/nt_patrol/engineering)
+/area/shuttle/overmap_ship/nt_patrol/engineering)
 "bZ" = (
 /obj/machinery/atmospherics/components/unary/vent_pump/on/layer4{
 	dir = 1
 	},
 /obj/structure/sign/departments/bar/directional/west,
 /turf/open/floor/iron/dark,
-/area/shuttle/stationtrauma_space/nt_patrol/passage)
+/area/shuttle/overmap_ship/nt_patrol/passage)
 "ca" = (
 /obj/machinery/atmospherics/pipe/smart/manifold4w/supply/hidden/layer4,
 /obj/structure/cable,
 /turf/open/floor/iron/dark,
-/area/shuttle/stationtrauma_space/nt_patrol/passage)
+/area/shuttle/overmap_ship/nt_patrol/passage)
 "cb" = (
 /obj/machinery/atmospherics/pipe/smart/manifold4w/scrubbers/hidden/layer2,
 /obj/effect/landmark/away_mission/nt_patrol_officer,
@@ -776,16 +776,16 @@
 	dir = 2
 	},
 /turf/open/floor/iron/dark/small,
-/area/shuttle/stationtrauma_space/nt_patrol/barracks)
+/area/shuttle/overmap_ship/nt_patrol/barracks)
 "cc" = (
 /obj/structure/cable,
 /obj/machinery/atmospherics/pipe/smart/manifold4w/supply/hidden/layer4,
 /obj/machinery/atmospherics/pipe/smart/manifold4w/scrubbers/hidden/layer2,
 /turf/open/floor/iron/white/smooth_large,
-/area/shuttle/stationtrauma_space/nt_patrol/medbay)
+/area/shuttle/overmap_ship/nt_patrol/medbay)
 "cd" = (
 /turf/open/floor/plating,
-/area/shuttle/stationtrauma_space/nt_patrol/engineering)
+/area/shuttle/overmap_ship/nt_patrol/engineering)
 "ce" = (
 /obj/structure/sign/nanotrasen/directional/north,
 /obj/effect/turf_decal/tile/blue/half/contrasted{
@@ -793,7 +793,7 @@
 	},
 /obj/structure/sign/departments/medbay/directional/west,
 /turf/open/floor/iron/dark,
-/area/shuttle/stationtrauma_space/nt_patrol/passage)
+/area/shuttle/overmap_ship/nt_patrol/passage)
 "cf" = (
 /obj/effect/turf_decal/stripes/line{
 	dir = 4
@@ -802,7 +802,7 @@
 	dir = 2
 	},
 /turf/open/floor/iron/dark,
-/area/shuttle/stationtrauma_space/nt_patrol/passage)
+/area/shuttle/overmap_ship/nt_patrol/passage)
 "cg" = (
 /obj/effect/spawner/structure/window/reinforced/plasma,
 /obj/machinery/atmospherics/pipe/heat_exchanging/junction{
@@ -815,14 +815,14 @@
 	id = "raven_core_shutters"
 	},
 /turf/open/floor/plating,
-/area/shuttle/stationtrauma_space/nt_patrol/engineering)
+/area/shuttle/overmap_ship/nt_patrol/engineering)
 "ch" = (
 /obj/effect/spawner/structure/window/reinforced/plasma,
 /obj/machinery/door/poddoor/shutters/radiation/preopen{
 	id = "raven_core_shutters"
 	},
 /turf/open/floor/plating,
-/area/shuttle/stationtrauma_space/nt_patrol/engineering)
+/area/shuttle/overmap_ship/nt_patrol/engineering)
 "ci" = (
 /obj/structure/cable/layer1,
 /obj/machinery/door/airlock/highsecurity{
@@ -839,13 +839,13 @@
 	id = "raven_core_shutters"
 	},
 /turf/open/floor/plating,
-/area/shuttle/stationtrauma_space/nt_patrol/engineering)
+/area/shuttle/overmap_ship/nt_patrol/engineering)
 "cj" = (
 /obj/effect/turf_decal/loading_area{
 	dir = 1
 	},
 /turf/open/floor/iron/dark/smooth_large,
-/area/shuttle/stationtrauma_space/nt_patrol/passage)
+/area/shuttle/overmap_ship/nt_patrol/passage)
 "ck" = (
 /obj/machinery/light/directional/north,
 /obj/structure/cable,
@@ -856,11 +856,11 @@
 	pixel_y = 38
 	},
 /turf/open/floor/plating,
-/area/shuttle/stationtrauma_space/nt_patrol/engineering)
+/area/shuttle/overmap_ship/nt_patrol/engineering)
 "cl" = (
 /obj/machinery/atmospherics/pipe/smart/simple/cyan/visible/layer2,
 /turf/open/floor/plating,
-/area/shuttle/stationtrauma_space/nt_patrol/engineering)
+/area/shuttle/overmap_ship/nt_patrol/engineering)
 "cm" = (
 /obj/machinery/atmospherics/components/unary/vent_scrubber/on/layer2{
 	dir = 2
@@ -870,21 +870,21 @@
 	req_access = list()
 	},
 /turf/open/floor/iron/dark/small,
-/area/shuttle/stationtrauma_space/nt_patrol/barracks)
+/area/shuttle/overmap_ship/nt_patrol/barracks)
 "cn" = (
 /obj/effect/turf_decal/loading_area{
 	dir = 1
 	},
 /obj/machinery/light/directional/east,
 /turf/open/floor/iron/dark/smooth_large,
-/area/shuttle/stationtrauma_space/nt_patrol/passage)
+/area/shuttle/overmap_ship/nt_patrol/passage)
 "co" = (
 /obj/structure/sign/departments/security/directional/south,
 /obj/machinery/atmospherics/pipe/smart/manifold4w/supply/hidden/layer4,
 /obj/machinery/atmospherics/pipe/smart/manifold4w/scrubbers/hidden/layer2,
 /obj/structure/cable,
 /turf/open/floor/iron/dark,
-/area/shuttle/stationtrauma_space/nt_patrol/passage)
+/area/shuttle/overmap_ship/nt_patrol/passage)
 "cp" = (
 /obj/machinery/atmospherics/components/tank/air/layer2{
 	dir = 8;
@@ -892,19 +892,19 @@
 	name = "waste gas tank"
 	},
 /turf/open/floor/plating,
-/area/shuttle/stationtrauma_space/nt_patrol/engineering)
+/area/shuttle/overmap_ship/nt_patrol/engineering)
 "cq" = (
-/obj/machinery/stationtrauma_drop_launcher,
+/obj/machinery/overmap_drop_launcher,
 /obj/effect/turf_decal/stripes/box,
 /turf/open/floor/iron/dark/small,
-/area/shuttle/stationtrauma_space/nt_patrol/passage)
+/area/shuttle/overmap_ship/nt_patrol/passage)
 "cs" = (
 /obj/machinery/atmospherics/components/binary/pump/on/layer4{
 	dir = 8;
 	target_pressure = 506.625
 	},
 /turf/open/floor/plating,
-/area/shuttle/stationtrauma_space/nt_patrol/engineering)
+/area/shuttle/overmap_ship/nt_patrol/engineering)
 "ct" = (
 /obj/machinery/door/airlock/external{
 	dir = 4;
@@ -916,7 +916,7 @@
 	},
 /obj/structure/fans/tiny,
 /turf/open/floor/iron/dark/textured,
-/area/shuttle/stationtrauma_space/nt_patrol/eva)
+/area/shuttle/overmap_ship/nt_patrol/eva)
 "cu" = (
 /obj/machinery/atmospherics/components/unary/vent_scrubber/on/layer2{
 	dir = 4
@@ -924,13 +924,13 @@
 /obj/effect/turf_decal/stripes/box,
 /obj/machinery/atmospherics/pipe/smart/manifold4w/supply/hidden/layer4,
 /turf/open/floor/iron/dark/textured,
-/area/shuttle/stationtrauma_space/nt_patrol/eva)
+/area/shuttle/overmap_ship/nt_patrol/eva)
 "cv" = (
 /obj/effect/turf_decal/tile/blue/half/contrasted{
 	dir = 8
 	},
 /turf/open/floor/iron/dark,
-/area/shuttle/stationtrauma_space/nt_patrol/passage)
+/area/shuttle/overmap_ship/nt_patrol/passage)
 "cw" = (
 /obj/structure/rack/gunrack,
 /obj/effect/spawner/armory_spawn/red_armory,
@@ -938,7 +938,7 @@
 	dir = 1
 	},
 /turf/open/floor/iron/dark/smooth_large,
-/area/shuttle/stationtrauma_space/nt_patrol/armory)
+/area/shuttle/overmap_ship/nt_patrol/armory)
 "cx" = (
 /obj/effect/turf_decal/stripes/white/line{
 	dir = 2
@@ -949,14 +949,14 @@
 /obj/item/reagent_containers/cup/bottle/morphine,
 /obj/machinery/airalarm/directional/north,
 /turf/open/floor/iron/dark,
-/area/shuttle/stationtrauma_space/nt_patrol/medbay)
+/area/shuttle/overmap_ship/nt_patrol/medbay)
 "cy" = (
 /obj/effect/turf_decal/tile/neutral/fourcorners,
-/obj/item/stack/stationtrauma_autocannon_shell{
+/obj/item/stack/overmap_autocannon_shell{
 	amount = 30
 	},
 /turf/open/floor/iron/dark/smooth_large,
-/area/shuttle/stationtrauma_space/nt_patrol/bridge)
+/area/shuttle/overmap_ship/nt_patrol/bridge)
 "cA" = (
 /obj/effect/mapping_helpers/airlock/cyclelink_helper{
 	dir = 8
@@ -971,7 +971,7 @@
 /obj/machinery/atmospherics/pipe/smart/manifold4w/scrubbers/hidden/layer2,
 /obj/machinery/atmospherics/pipe/smart/manifold4w/supply/hidden/layer4,
 /turf/open/floor/plating,
-/area/shuttle/stationtrauma_space/nt_patrol/eva)
+/area/shuttle/overmap_ship/nt_patrol/eva)
 "cB" = (
 /obj/structure/table/reinforced,
 /obj/item/storage/toolbox/mechanical,
@@ -979,22 +979,22 @@
 	pixel_x = 8
 	},
 /turf/open/floor/plating,
-/area/shuttle/stationtrauma_space/nt_patrol/engineering)
+/area/shuttle/overmap_ship/nt_patrol/engineering)
 "cE" = (
 /obj/machinery/airalarm/directional/north{
 	req_access = list()
 	},
 /obj/effect/turf_decal/tile/red/opposingcorners,
 /turf/open/floor/iron/dark/small,
-/area/shuttle/stationtrauma_space/nt_patrol/armory)
+/area/shuttle/overmap_ship/nt_patrol/armory)
 "cF" = (
 /obj/effect/turf_decal/tile/brown/full,
-/obj/machinery/computer/stationtrauma_combat_power_console{
+/obj/machinery/computer/overmap_combat_power_console{
 	dir = 2
 	},
 /obj/structure/cable,
 /turf/open/floor/iron/dark/smooth_large,
-/area/shuttle/stationtrauma_space/nt_patrol/bridge)
+/area/shuttle/overmap_ship/nt_patrol/bridge)
 "cG" = (
 /obj/effect/turf_decal/tile/red/opposingcorners,
 /obj/effect/turf_decal/stripes/red/line{
@@ -1006,11 +1006,11 @@
 /obj/item/ammo_box/magazine/wt550m9,
 /obj/item/ammo_box/magazine/recharge,
 /obj/item/ammo_box/magazine/recharge,
-/obj/item/stack/stationtrauma_autocannon_shell/plasma/full,
-/obj/item/stack/stationtrauma_autocannon_shell/heavy{
+/obj/item/stack/overmap_autocannon_shell/plasma/full,
+/obj/item/stack/overmap_autocannon_shell/heavy{
 	amount = 8
 	},
-/obj/item/stack/stationtrauma_autocannon_shell{
+/obj/item/stack/overmap_autocannon_shell{
 	amount = 18
 	},
 /obj/structure/closet/crate/secure/weapon{
@@ -1018,14 +1018,14 @@
 	req_access = list("cent_specops")
 	},
 /turf/open/floor/iron/dark/small,
-/area/shuttle/stationtrauma_space/nt_patrol/armory)
+/area/shuttle/overmap_ship/nt_patrol/armory)
 "cH" = (
 /obj/machinery/atmospherics/pipe/smart/manifold4w/supply/hidden/layer4,
 /obj/machinery/atmospherics/pipe/smart/manifold4w/scrubbers/hidden/layer2,
 /obj/machinery/atmospherics/pipe/smart/manifold4w/purple/visible,
 /obj/structure/cable,
 /turf/open/floor/plating,
-/area/shuttle/stationtrauma_space/nt_patrol/engineering)
+/area/shuttle/overmap_ship/nt_patrol/engineering)
 "cI" = (
 /obj/machinery/atmospherics/pipe/smart/manifold4w/supply/hidden/layer4,
 /obj/machinery/atmospherics/pipe/smart/manifold4w/scrubbers/hidden/layer2,
@@ -1033,7 +1033,7 @@
 /obj/machinery/airalarm/directional/south,
 /obj/structure/cable,
 /turf/open/floor/plating,
-/area/shuttle/stationtrauma_space/nt_patrol/engineering)
+/area/shuttle/overmap_ship/nt_patrol/engineering)
 "cJ" = (
 /obj/machinery/atmospherics/pipe/smart/manifold4w/supply/hidden/layer4,
 /obj/machinery/atmospherics/pipe/smart/manifold4w/scrubbers/hidden/layer2,
@@ -1042,7 +1042,7 @@
 	},
 /obj/structure/cable,
 /turf/open/floor/plating,
-/area/shuttle/stationtrauma_space/nt_patrol/engineering)
+/area/shuttle/overmap_ship/nt_patrol/engineering)
 "cK" = (
 /obj/machinery/atmospherics/pipe/smart/manifold4w/supply/hidden/layer4,
 /obj/machinery/atmospherics/pipe/smart/manifold4w/scrubbers/hidden/layer2,
@@ -1051,33 +1051,33 @@
 	},
 /obj/structure/cable,
 /turf/open/floor/plating,
-/area/shuttle/stationtrauma_space/nt_patrol/engineering)
+/area/shuttle/overmap_ship/nt_patrol/engineering)
 "cL" = (
 /obj/machinery/atmospherics/pipe/smart/manifold4w/supply/hidden/layer4,
 /obj/machinery/atmospherics/pipe/smart/manifold4w/scrubbers/hidden/layer2,
 /obj/structure/cable,
 /turf/open/floor/plating,
-/area/shuttle/stationtrauma_space/nt_patrol/engineering)
+/area/shuttle/overmap_ship/nt_patrol/engineering)
 "cM" = (
 /obj/machinery/atmospherics/pipe/smart/manifold4w/supply/hidden/layer4,
 /obj/machinery/atmospherics/pipe/smart/manifold4w/scrubbers/hidden/layer2,
 /obj/structure/cable,
 /turf/open/floor/iron/dark,
-/area/shuttle/stationtrauma_space/nt_patrol/passage)
+/area/shuttle/overmap_ship/nt_patrol/passage)
 "cO" = (
 /obj/effect/turf_decal/tile/dark_blue/full,
-/obj/machinery/computer/stationtrauma_fusion_monitor{
+/obj/machinery/computer/overmap_fusion_monitor{
 	dir = 2
 	},
 /obj/structure/cable,
 /turf/open/floor/iron/dark/smooth_large,
-/area/shuttle/stationtrauma_space/nt_patrol/bridge)
+/area/shuttle/overmap_ship/nt_patrol/bridge)
 "cP" = (
-/obj/machinery/computer/stationtrauma_transponder/nt_patrol,
+/obj/machinery/computer/overmap_transponder/nt_patrol,
 /obj/structure/sign/nanotrasen/directional/north,
 /obj/effect/turf_decal/tile/brown/full,
 /turf/open/floor/iron/dark/smooth_large,
-/area/shuttle/stationtrauma_space/nt_patrol/bridge)
+/area/shuttle/overmap_ship/nt_patrol/bridge)
 "cQ" = (
 /obj/structure/cable,
 /obj/machinery/atmospherics/pipe/smart/manifold4w/supply/hidden/layer4,
@@ -1089,7 +1089,7 @@
 	req_one_access = list()
 	},
 /turf/open/floor/iron/dark/smooth_large,
-/area/shuttle/stationtrauma_space/nt_patrol/barracks)
+/area/shuttle/overmap_ship/nt_patrol/barracks)
 "cR" = (
 /obj/effect/landmark/away_mission/nt_patrol_officer,
 /obj/structure/cable,
@@ -1100,29 +1100,29 @@
 /obj/machinery/atmospherics/pipe/smart/manifold4w/supply/hidden/layer4,
 /obj/machinery/atmospherics/pipe/smart/manifold4w/scrubbers/hidden/layer2,
 /turf/open/floor/iron/dark/smooth_large,
-/area/shuttle/stationtrauma_space/nt_patrol/barracks)
+/area/shuttle/overmap_ship/nt_patrol/barracks)
 "cS" = (
 /obj/structure/bed,
 /turf/open/floor/iron/dark/smooth_large,
-/area/shuttle/stationtrauma_space/nt_patrol/barracks)
+/area/shuttle/overmap_ship/nt_patrol/barracks)
 "cT" = (
 /obj/structure/sign/nanotrasen/directional/north,
 /obj/structure/chair/comfy/shuttle/tactical{
 	dir = 2
 	},
 /turf/open/floor/iron/dark,
-/area/shuttle/stationtrauma_space/nt_patrol/passage)
+/area/shuttle/overmap_ship/nt_patrol/passage)
 "cY" = (
 /obj/structure/bed,
 /obj/machinery/light/directional/north,
 /turf/open/floor/iron/dark/small,
-/area/shuttle/stationtrauma_space/nt_patrol/barracks)
+/area/shuttle/overmap_ship/nt_patrol/barracks)
 "dh" = (
 /obj/structure/cable,
 /obj/machinery/atmospherics/pipe/smart/manifold4w/supply/hidden/layer4,
 /obj/structure/cable/layer1,
 /turf/open/floor/plating,
-/area/shuttle/stationtrauma_space/nt_patrol/engineering)
+/area/shuttle/overmap_ship/nt_patrol/engineering)
 "dk" = (
 /obj/structure/closet/wall/emergency/directional/north,
 /obj/machinery/computer/monitor{
@@ -1130,99 +1130,99 @@
 	},
 /obj/structure/cable/layer1,
 /turf/open/floor/plating,
-/area/shuttle/stationtrauma_space/nt_patrol/engineering)
+/area/shuttle/overmap_ship/nt_patrol/engineering)
 "dl" = (
 /obj/effect/turf_decal/stripes/white/line{
 	dir = 2
 	},
 /obj/structure/closet/wall/medical/directional/north,
 /turf/open/floor/iron/dark,
-/area/shuttle/stationtrauma_space/nt_patrol/medbay)
+/area/shuttle/overmap_ship/nt_patrol/medbay)
 "dn" = (
 /turf/closed/wall/mineral/plastitanium,
-/area/shuttle/stationtrauma_space/nt_patrol/medbay)
+/area/shuttle/overmap_ship/nt_patrol/medbay)
 "dq" = (
 /obj/effect/landmark/away_mission/nt_patrol_engineer,
 /turf/open/floor/plating,
-/area/shuttle/stationtrauma_space/nt_patrol/engineering)
+/area/shuttle/overmap_ship/nt_patrol/engineering)
 "dw" = (
 /obj/structure/table,
 /obj/machinery/coffeemaker,
 /turf/open/floor/iron/dark,
-/area/shuttle/stationtrauma_space/nt_patrol/mess)
+/area/shuttle/overmap_ship/nt_patrol/mess)
 "dx" = (
 /obj/effect/landmark/away_mission/nt_patrol_officer,
 /turf/open/floor/iron/dark,
-/area/shuttle/stationtrauma_space/nt_patrol/mess)
+/area/shuttle/overmap_ship/nt_patrol/mess)
 "dy" = (
 /turf/open/floor/iron/dark,
-/area/shuttle/stationtrauma_space/nt_patrol/mess)
+/area/shuttle/overmap_ship/nt_patrol/mess)
 "dz" = (
 /obj/effect/spawner/structure/window/reinforced/plasma/plastitanium,
 /turf/open/floor/iron/dark,
-/area/shuttle/stationtrauma_space/nt_patrol/mess)
+/area/shuttle/overmap_ship/nt_patrol/mess)
 "dB" = (
 /obj/machinery/light/warm/directional/north,
 /obj/structure/chair/comfy/shuttle{
 	dir = 4
 	},
 /turf/open/floor/iron/dark/small,
-/area/shuttle/stationtrauma_space/nt_patrol/mess)
+/area/shuttle/overmap_ship/nt_patrol/mess)
 "dC" = (
 /obj/structure/table/wood,
 /obj/item/storage/box/donkpockets,
 /turf/open/floor/iron/dark/small,
-/area/shuttle/stationtrauma_space/nt_patrol/mess)
+/area/shuttle/overmap_ship/nt_patrol/mess)
 "dI" = (
 /obj/structure/cable,
 /turf/open/floor/iron/dark,
-/area/shuttle/stationtrauma_space/nt_patrol/passage)
+/area/shuttle/overmap_ship/nt_patrol/passage)
 "dJ" = (
 /obj/machinery/airalarm/directional/north{
 	req_access = list()
 	},
 /obj/structure/cable,
 /turf/open/floor/iron/dark,
-/area/shuttle/stationtrauma_space/nt_patrol/passage)
+/area/shuttle/overmap_ship/nt_patrol/passage)
 "dO" = (
 /obj/machinery/light/directional/north,
 /turf/open/floor/iron/dark,
-/area/shuttle/stationtrauma_space/nt_patrol/passage)
+/area/shuttle/overmap_ship/nt_patrol/passage)
 "ev" = (
 /obj/structure/table/optable,
 /turf/open/floor/iron/white/smooth_large,
-/area/shuttle/stationtrauma_space/nt_patrol/medbay)
+/area/shuttle/overmap_ship/nt_patrol/medbay)
 "iM" = (
 /obj/machinery/light/cold/no_nightlight/directional/south,
 /obj/machinery/atmospherics/components/unary/vent_pump/on/layer4{
 	dir = 4
 	},
 /turf/open/floor/iron/white/smooth_large,
-/area/shuttle/stationtrauma_space/nt_patrol/medbay)
+/area/shuttle/overmap_ship/nt_patrol/medbay)
 "iU" = (
 /turf/closed/wall/mineral/plastitanium,
-/area/shuttle/stationtrauma_space/nt_patrol/bridge)
+/area/shuttle/overmap_ship/nt_patrol/bridge)
 "jW" = (
 /turf/open/floor/iron/white/smooth_large,
-/area/shuttle/stationtrauma_space/nt_patrol/medbay)
+/area/shuttle/overmap_ship/nt_patrol/medbay)
 "kg" = (
 /turf/closed/wall/mineral/plastitanium/nodiagonal,
-/area/shuttle/stationtrauma_space/nt_patrol/medbay)
+/area/shuttle/overmap_ship/nt_patrol/medbay)
 "mR" = (
 /turf/closed/wall/mineral/plastitanium/nodiagonal,
-/area/shuttle/stationtrauma_space/nt_patrol/passage)
+/area/shuttle/overmap_ship/nt_patrol/passage)
 "mX" = (
 /obj/machinery/atmospherics/pipe/smart/manifold4w/supply/hidden/layer4,
 /obj/machinery/atmospherics/pipe/smart/manifold4w/scrubbers/hidden/layer2,
 /turf/open/floor/iron/white/smooth_large,
-/area/shuttle/stationtrauma_space/nt_patrol/medbay)
+/area/shuttle/overmap_ship/nt_patrol/medbay)
 "nK" = (
 /obj/structure/cable,
 /obj/machinery/atmospherics/pipe/smart/manifold4w/supply/hidden/layer4,
 /obj/machinery/atmospherics/pipe/smart/manifold4w/scrubbers/hidden/layer2,
 /obj/effect/turf_decal/tile/blue/fourcorners,
 /turf/open/floor/iron/dark,
-/area/shuttle/stationtrauma_space/nt_patrol/passage)
+/area/shuttle/overmap_ship/nt_patrol/passage)
 "oQ" = (
 /obj/machinery/door/airlock/highsecurity{
 	dir = 1;
@@ -1235,7 +1235,7 @@
 /obj/machinery/atmospherics/pipe/smart/manifold4w/scrubbers/hidden/layer2,
 /obj/effect/turf_decal/tile/neutral/fourcorners,
 /turf/open/floor/iron/dark,
-/area/shuttle/stationtrauma_space/nt_patrol/passage)
+/area/shuttle/overmap_ship/nt_patrol/passage)
 "pW" = (
 /obj/machinery/door/airlock/highsecurity{
 	dir = 1;
@@ -1246,7 +1246,7 @@
 /obj/machinery/atmospherics/pipe/smart/manifold4w/supply/hidden/layer4,
 /obj/machinery/atmospherics/pipe/smart/manifold4w/scrubbers/hidden/layer2,
 /turf/open/floor/iron/white/smooth_large,
-/area/shuttle/stationtrauma_space/nt_patrol/medbay)
+/area/shuttle/overmap_ship/nt_patrol/medbay)
 "qD" = (
 /obj/machinery/atmospherics/components/unary/vent_pump/on/layer4{
 	dir = 2
@@ -1256,9 +1256,9 @@
 	},
 /obj/machinery/stasis,
 /turf/open/floor/iron/dark,
-/area/shuttle/stationtrauma_space/nt_patrol/medbay)
+/area/shuttle/overmap_ship/nt_patrol/medbay)
 "se" = (
-/obj/machinery/door/airlock/stationtrauma_docking/ship{
+/obj/machinery/door/airlock/overmap_docking/ship{
 	dir = 8;
 	req_access = list("cent_specops");
 	req_one_access = list();
@@ -1268,11 +1268,11 @@
 	dir = 4
 	},
 /turf/open/floor/iron/dark,
-/area/shuttle/stationtrauma_space/nt_patrol/passage)
+/area/shuttle/overmap_ship/nt_patrol/passage)
 "ss" = (
 /obj/machinery/power/shuttle_engine/propulsion/standard,
 /turf/open/floor/engine/airless,
-/area/shuttle/stationtrauma_space/nt_patrol/exterior)
+/area/shuttle/overmap_ship/nt_patrol/exterior)
 "sv" = (
 /obj/machinery/atmospherics/components/unary/vent_scrubber/on/layer2{
 	dir = 2
@@ -1283,7 +1283,7 @@
 	},
 /obj/structure/bed/medical/anchored,
 /turf/open/floor/iron/dark,
-/area/shuttle/stationtrauma_space/nt_patrol/medbay)
+/area/shuttle/overmap_ship/nt_patrol/medbay)
 "sV" = (
 /obj/structure/cable,
 /obj/machinery/power/apc/auto_name/directional/south{
@@ -1293,13 +1293,13 @@
 /obj/machinery/atmospherics/pipe/smart/manifold4w/supply/hidden/layer4,
 /obj/machinery/atmospherics/pipe/smart/manifold4w/scrubbers/hidden/layer2,
 /turf/open/floor/iron/white/smooth_large,
-/area/shuttle/stationtrauma_space/nt_patrol/medbay)
+/area/shuttle/overmap_ship/nt_patrol/medbay)
 "tJ" = (
 /turf/closed/wall/mineral/plastitanium/nodiagonal,
-/area/shuttle/stationtrauma_space/nt_patrol/engineering)
+/area/shuttle/overmap_ship/nt_patrol/engineering)
 "vF" = (
 /turf/open/floor/iron/dark,
-/area/shuttle/stationtrauma_space/nt_patrol/passage)
+/area/shuttle/overmap_ship/nt_patrol/passage)
 "wh" = (
 /obj/effect/turf_decal/stripes/white/line{
 	dir = 2
@@ -1307,12 +1307,12 @@
 /obj/machinery/atmospherics/pipe/smart/manifold4w/supply/hidden/layer4,
 /obj/machinery/atmospherics/pipe/smart/manifold4w/scrubbers/hidden/layer2,
 /turf/open/floor/iron/dark,
-/area/shuttle/stationtrauma_space/nt_patrol/medbay)
+/area/shuttle/overmap_ship/nt_patrol/medbay)
 "wJ" = (
 /turf/closed/wall/mineral/plastitanium,
-/area/shuttle/stationtrauma_space/nt_patrol/engineering)
+/area/shuttle/overmap_ship/nt_patrol/engineering)
 "yw" = (
-/obj/machinery/door/airlock/stationtrauma_docking/ship{
+/obj/machinery/door/airlock/overmap_docking/ship{
 	dir = 4;
 	req_access = list("cent_specops");
 	req_one_access = list();
@@ -1322,115 +1322,115 @@
 	dir = 8
 	},
 /turf/open/floor/iron/dark,
-/area/shuttle/stationtrauma_space/nt_patrol/passage)
+/area/shuttle/overmap_ship/nt_patrol/passage)
 "yT" = (
 /turf/closed/wall/mineral/plastitanium/nodiagonal,
-/area/shuttle/stationtrauma_space/nt_patrol/bridge)
+/area/shuttle/overmap_ship/nt_patrol/bridge)
 "zp" = (
 /turf/closed/wall/mineral/plastitanium,
-/area/shuttle/stationtrauma_space/nt_patrol/barracks)
+/area/shuttle/overmap_ship/nt_patrol/barracks)
 "BI" = (
 /turf/closed/wall/mineral/plastitanium/nodiagonal,
-/area/shuttle/stationtrauma_space/nt_patrol/barracks)
+/area/shuttle/overmap_ship/nt_patrol/barracks)
 "BX" = (
-/obj/docking_port/mobile/stationtrauma_space{
+/obj/docking_port/mobile/overmap_ship{
 	name = "Патрульный эсминец НТ";
 	shuttle_id = "nt_patrol_destroyer";
 	combat_power_managed = 1;
 	ship_class = "medium";
-	area_type = /area/shuttle/stationtrauma_space/nt_patrol;
+	area_type = /area/shuttle/overmap_ship/nt_patrol;
 	dir = 1;
 	preferred_direction = 1;
-	overmap_x = 380;
-	overmap_y = -120
+	spawn_sector_x = 380;
+	spawn_sector_y = -120
 	},
 /obj/structure/cable,
 /obj/machinery/atmospherics/pipe/smart/manifold4w/supply/hidden/layer4,
 /obj/machinery/atmospherics/pipe/smart/manifold4w/scrubbers/hidden/layer2,
 /obj/effect/turf_decal/tile/neutral/fourcorners,
 /turf/open/floor/iron/dark,
-/area/shuttle/stationtrauma_space/nt_patrol/passage)
+/area/shuttle/overmap_ship/nt_patrol/passage)
 "EO" = (
 /obj/machinery/computer/operating,
 /turf/open/floor/iron/white/smooth_large,
-/area/shuttle/stationtrauma_space/nt_patrol/medbay)
+/area/shuttle/overmap_ship/nt_patrol/medbay)
 "Hw" = (
-/obj/structure/stationtrauma_autocannon_barrel{
+/obj/structure/overmap_autocannon_barrel{
 	dir = 1
 	},
 /turf/open/floor/engine/airless,
-/area/shuttle/stationtrauma_space/nt_patrol/exterior)
+/area/shuttle/overmap_ship/nt_patrol/exterior)
 "JR" = (
 /obj/structure/cable,
 /obj/machinery/atmospherics/pipe/smart/manifold4w/supply/hidden/layer4,
 /obj/machinery/atmospherics/pipe/smart/manifold4w/scrubbers/hidden/layer2,
 /obj/effect/turf_decal/tile/neutral/fourcorners,
 /turf/open/floor/iron/dark,
-/area/shuttle/stationtrauma_space/nt_patrol/passage)
+/area/shuttle/overmap_ship/nt_patrol/passage)
 "Mb" = (
 /turf/closed/wall/mineral/plastitanium/nodiagonal,
-/area/shuttle/stationtrauma_space/nt_patrol/eva)
+/area/shuttle/overmap_ship/nt_patrol/eva)
 "Mj" = (
 /obj/structure/cable,
 /obj/machinery/atmospherics/pipe/smart/manifold4w/supply/hidden/layer4,
 /obj/machinery/atmospherics/pipe/smart/manifold4w/scrubbers/hidden/layer2,
 /obj/effect/turf_decal/tile/neutral/fourcorners,
 /turf/open/floor/iron/dark/smooth_large,
-/area/shuttle/stationtrauma_space/nt_patrol/bridge)
+/area/shuttle/overmap_ship/nt_patrol/bridge)
 "NZ" = (
 /obj/structure/cable,
 /obj/machinery/atmospherics/pipe/smart/manifold4w/supply/hidden/layer4,
 /obj/machinery/atmospherics/pipe/smart/manifold4w/scrubbers/hidden/layer2,
 /turf/open/floor/iron/dark,
-/area/shuttle/stationtrauma_space/nt_patrol/passage)
+/area/shuttle/overmap_ship/nt_patrol/passage)
 "OE" = (
 /turf/closed/wall/mineral/plastitanium/nodiagonal,
-/area/shuttle/stationtrauma_space/nt_patrol/armory)
+/area/shuttle/overmap_ship/nt_patrol/armory)
 "OK" = (
 /obj/effect/landmark/away_mission/nt_patrol_pilot,
 /turf/open/floor/iron/dark/smooth_large,
-/area/shuttle/stationtrauma_space/nt_patrol/bridge)
+/area/shuttle/overmap_ship/nt_patrol/bridge)
 "Pc" = (
-/obj/structure/stationtrauma_autocannon_barrel/plasma{
+/obj/structure/overmap_autocannon_barrel/plasma{
 	dir = 1
 	},
 /turf/open/floor/engine/airless,
-/area/shuttle/stationtrauma_space/nt_patrol/exterior)
+/area/shuttle/overmap_ship/nt_patrol/exterior)
 "Pd" = (
-/obj/machinery/stationtrauma_autocannon/laser{
+/obj/machinery/overmap_autocannon/laser{
 	dir = 1
 	},
 /turf/open/floor/engine/airless,
-/area/shuttle/stationtrauma_space/nt_patrol/exterior)
+/area/shuttle/overmap_ship/nt_patrol/exterior)
 "QL" = (
 /turf/closed/wall/mineral/plastitanium,
-/area/shuttle/stationtrauma_space/nt_patrol/eva)
+/area/shuttle/overmap_ship/nt_patrol/eva)
 "QN" = (
 /obj/structure/cable,
 /turf/open/floor/iron/dark/smooth_large,
-/area/shuttle/stationtrauma_space/nt_patrol/bridge)
+/area/shuttle/overmap_ship/nt_patrol/bridge)
 "QR" = (
 /obj/machinery/recharge_station,
 /turf/open/floor/iron/dark/textured,
-/area/shuttle/stationtrauma_space/nt_patrol/eva)
+/area/shuttle/overmap_ship/nt_patrol/eva)
 "Uc" = (
 /obj/machinery/cryopod/away_mission{
 	dir = 4
 	},
 /turf/open/floor/iron/white/smooth_large,
-/area/shuttle/stationtrauma_space/nt_patrol/medbay)
+/area/shuttle/overmap_ship/nt_patrol/medbay)
 "Vn" = (
 /obj/machinery/atmospherics/components/unary/vent_scrubber/on/layer2{
 	dir = 1
 	},
 /turf/open/floor/iron/dark,
-/area/shuttle/stationtrauma_space/nt_patrol/passage)
+/area/shuttle/overmap_ship/nt_patrol/passage)
 "Xg" = (
 /obj/structure/chair/comfy/shuttle{
 	dir = 4
 	},
 /turf/open/floor/iron/dark/smooth_large,
-/area/shuttle/stationtrauma_space/nt_patrol/bridge)
+/area/shuttle/overmap_ship/nt_patrol/bridge)
 "XH" = (
 /obj/effect/landmark/away_mission/nt_patrol_medic,
 /obj/structure/cable,
@@ -1438,7 +1438,7 @@
 /obj/machinery/atmospherics/pipe/smart/manifold4w/scrubbers/hidden/layer2,
 /obj/machinery/light/cold/directional/south,
 /turf/open/floor/iron/white/smooth_large,
-/area/shuttle/stationtrauma_space/nt_patrol/medbay)
+/area/shuttle/overmap_ship/nt_patrol/medbay)
 "XK" = (
 /obj/structure/cable,
 /obj/machinery/atmospherics/pipe/smart/manifold4w/supply/hidden/layer4,
@@ -1446,28 +1446,28 @@
 /obj/effect/turf_decal/tile/neutral/fourcorners,
 /obj/effect/turf_decal/tile/neutral/fourcorners,
 /turf/open/floor/iron/dark,
-/area/shuttle/stationtrauma_space/nt_patrol/passage)
+/area/shuttle/overmap_ship/nt_patrol/passage)
 "XO" = (
 /obj/machinery/atmospherics/components/unary/vent_scrubber/on/layer2{
 	dir = 8
 	},
 /turf/open/floor/iron/white/smooth_large,
-/area/shuttle/stationtrauma_space/nt_patrol/medbay)
+/area/shuttle/overmap_ship/nt_patrol/medbay)
 "XX" = (
 /obj/structure/table,
 /obj/machinery/microwave,
 /turf/open/floor/iron/dark/small,
-/area/shuttle/stationtrauma_space/nt_patrol/mess)
+/area/shuttle/overmap_ship/nt_patrol/mess)
 "Zg" = (
 /turf/closed/wall/mineral/plastitanium/nodiagonal,
-/area/shuttle/stationtrauma_space/nt_patrol/mess)
+/area/shuttle/overmap_ship/nt_patrol/mess)
 "ZZ" = (
 /obj/structure/chair/comfy/shuttle{
 	dir = 1
 	},
 /obj/effect/turf_decal/tile/brown/full,
 /turf/open/floor/iron/dark/smooth_large,
-/area/shuttle/stationtrauma_space/nt_patrol/bridge)
+/area/shuttle/overmap_ship/nt_patrol/bridge)
 
 (1,1,1) = {"
 aa

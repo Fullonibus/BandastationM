@@ -4,50 +4,50 @@
 /area/space)
 "ab" = (
 /turf/closed/wall/r_wall,
-/area/shuttle/stationtrauma_space)
+/area/shuttle/overmap_ship)
 "ac" = (
 /turf/open/floor/engine/hull/air,
-/area/shuttle/stationtrauma_space)
+/area/shuttle/overmap_ship)
 "ad" = (
-/obj/docking_port/mobile/stationtrauma_space{
+/obj/docking_port/mobile/overmap_ship{
 	dir = 1;
 	name = "Тестовый шлюп S";
-	overmap_x = 1000;
-	overmap_y = 0;
+	spawn_sector_x = 1000;
+	spawn_sector_y = 0;
 	ship_class = "small";
 	shuttle_id = "overmap_s_dock_test";
-	starting_dock = "cyberiad_s_dock"
+	initial_docking_site_id = "cyberiad_s_dock"
 	},
 /obj/machinery/power/shuttle_engine/propulsion{
 	dir = 2
 	},
 /turf/open/floor/engine/hull,
-/area/shuttle/stationtrauma_space)
+/area/shuttle/overmap_ship)
 "ae" = (
-/obj/machinery/computer/stationtrauma_space_navigation,
+/obj/machinery/computer/overmap_navigation,
 /turf/open/floor/engine/hull/air,
-/area/shuttle/stationtrauma_space)
+/area/shuttle/overmap_ship)
 "af" = (
-/obj/machinery/door/airlock/stationtrauma_docking/ship{
+/obj/machinery/door/airlock/overmap_docking/ship{
 	dir = 4
 	},
 /turf/open/floor/engine/hull/air,
-/area/shuttle/stationtrauma_space)
+/area/shuttle/overmap_ship)
 "ag" = (
 /obj/machinery/door/airlock{
 	dir = 4
 	},
 /turf/open/floor/engine/hull/air,
-/area/shuttle/stationtrauma_space)
+/area/shuttle/overmap_ship)
 "ah" = (
 /obj/machinery/light/directional/north,
 /turf/open/floor/engine/hull/air,
-/area/shuttle/stationtrauma_space)
+/area/shuttle/overmap_ship)
 "ai" = (
 /obj/machinery/holopad/ship,
 /obj/machinery/light/directional/south,
 /turf/open/floor/engine/hull/air,
-/area/shuttle/stationtrauma_space)
+/area/shuttle/overmap_ship)
 
 (1,1,1) = {"
 aa

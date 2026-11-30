@@ -1,7 +1,7 @@
 // Orders for one find from the destination: bring it out where it lies, then catalogue that very find on the station.
 
 /// Whether `site` is a planet that rolled the anomalous zone, where fields and live anomalies grow.
-/proc/expedition_site_has_anomaly_zone(datum/stationtrauma_overmap_site/space/planet/site)
+/proc/expedition_site_has_anomaly_zone(datum/overmap/site/space/planet/site)
 	return istype(site) && (/datum/expedition_planet_modifier/anomaly_zone::name in site.modifier_log)
 
 /// Dig a large artifact out on the destination and have it analysed in full.
@@ -10,7 +10,7 @@
 	research_reward = 300
 	credit_reward = 2500
 
-/datum/expedition_contract/large_find/build_steps(datum/stationtrauma_overmap_site/space/site)
+/datum/expedition_contract/large_find/build_steps(datum/overmap/site/space/site)
 	steps += new /datum/expedition_contract_step/recover(/obj/machinery/artifact, "извлечь на раскопках [target_name] крупный артефакт")
 	steps += new /datum/expedition_contract_step/catalogue("провести полный анализ этого артефакта на анализаторе станции")
 
@@ -20,10 +20,10 @@
 	research_reward = 300
 	credit_reward = 2000
 
-/datum/expedition_contract/containment/can_target(datum/stationtrauma_overmap_site/space/site)
+/datum/expedition_contract/containment/can_target(datum/overmap/site/space/site)
 	return expedition_site_has_anomaly_zone(site)
 
-/datum/expedition_contract/containment/build_steps(datum/stationtrauma_overmap_site/space/site)
+/datum/expedition_contract/containment/build_steps(datum/overmap/site/space/site)
 	steps += new /datum/expedition_contract_step/recover(/obj/item/assembly/signaler/anomaly/planetary, "нейтрализовать живую аномалию на [target_name] и забрать её ядро")
 	steps += new /datum/expedition_contract_step/catalogue("каталогизировать это ядро на сканирующей площадке станции")
 
@@ -33,10 +33,10 @@
 	research_reward = 300
 	credit_reward = 2000
 
-/datum/expedition_contract/field_artefact/can_target(datum/stationtrauma_overmap_site/space/site)
+/datum/expedition_contract/field_artefact/can_target(datum/overmap/site/space/site)
 	return expedition_site_has_anomaly_zone(site)
 
-/datum/expedition_contract/field_artefact/build_steps(datum/stationtrauma_overmap_site/space/site)
+/datum/expedition_contract/field_artefact/build_steps(datum/overmap/site/space/site)
 	steps += new /datum/expedition_contract_step/recover(/obj/item/field_artefact, "извлечь коллектором артефакт аномального поля на [target_name]")
 	steps += new /datum/expedition_contract_step/catalogue("каталогизировать этот артефакт на сканирующей площадке станции")
 
@@ -45,7 +45,7 @@
 	name = "Керн"
 	research_reward = 200
 
-/datum/expedition_contract/core_sample/build_steps(datum/stationtrauma_overmap_site/space/site)
+/datum/expedition_contract/core_sample/build_steps(datum/overmap/site/space/site)
 	steps += new /datum/expedition_contract_step/core_sample(target_name)
 
 /// A find of `find_type` comes out on the destination; it becomes the order's own find.

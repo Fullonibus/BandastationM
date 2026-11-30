@@ -8,16 +8,16 @@
 	dir = 2
 	},
 /turf/open/floor/carpet/green,
-/area/shuttle/stationtrauma_space/pocketrocket/crew/canteen)
+/area/shuttle/overmap_ship/pocketrocket/crew/canteen)
 "ab" = (
-/obj/machinery/door/airlock/stationtrauma_docking/ship{
+/obj/machinery/door/airlock/overmap_docking/ship{
 	dir = 2
 	},
 /obj/structure/fans/tiny,
 /obj/effect/mapping_helpers/airlock/access/all/expedition/general,
 /obj/effect/mapping_helpers/airlock/autoname,
 /turf/open/floor/plating,
-/area/shuttle/stationtrauma_space/pocketrocket/cargo)
+/area/shuttle/overmap_ship/pocketrocket/cargo)
 "ac" = (
 /obj/structure/cable,
 /obj/machinery/light,
@@ -31,7 +31,7 @@
 /obj/effect/decal/cleanable/dirt,
 /obj/machinery/holopad/ship,
 /turf/open/floor/carpet/black,
-/area/shuttle/stationtrauma_space/pocketrocket/bridge)
+/area/shuttle/overmap_ship/pocketrocket/bridge)
 "ad" = (
 /obj/structure/table/wood,
 /obj/machinery/microwave,
@@ -42,14 +42,14 @@
 	pixel_y = -24
 	},
 /turf/open/floor/wood,
-/area/shuttle/stationtrauma_space/pocketrocket/crew/canteen)
+/area/shuttle/overmap_ship/pocketrocket/crew/canteen)
 "ae" = (
 /obj/machinery/atmospherics/components/unary/vent_pump/on/layer4{
 	dir = 4
 	},
 /obj/machinery/airalarm/directional/north,
 /turf/open/floor/iron,
-/area/shuttle/stationtrauma_space/pocketrocket/cargo)
+/area/shuttle/overmap_ship/pocketrocket/cargo)
 "af" = (
 /obj/effect/turf_decal/stripes/line,
 /obj/effect/turf_decal/stripes/full,
@@ -58,7 +58,7 @@
 	open_ports = 15
 	},
 /turf/open/floor/iron,
-/area/shuttle/stationtrauma_space/pocketrocket/cargo)
+/area/shuttle/overmap_ship/pocketrocket/cargo)
 "ag" = (
 /obj/machinery/light,
 /obj/effect/turf_decal/stripes/line,
@@ -66,19 +66,19 @@
 	dir = 4
 	},
 /turf/open/floor/iron,
-/area/shuttle/stationtrauma_space/pocketrocket/cargo)
+/area/shuttle/overmap_ship/pocketrocket/cargo)
 "ah" = (
 /obj/effect/turf_decal/stripes/line,
 /obj/machinery/suit_storage_unit/engine,
 /obj/effect/turf_decal/stripes/full,
 /turf/open/floor/iron,
-/area/shuttle/stationtrauma_space/pocketrocket/cargo)
+/area/shuttle/overmap_ship/pocketrocket/cargo)
 "ai" = (
 /obj/machinery/power/shuttle_engine/propulsion/standard{
 	dir = 8
 	},
 /turf/open/floor/plating/airless,
-/area/shuttle/stationtrauma_space/pocketrocket/maintenance/central)
+/area/shuttle/overmap_ship/pocketrocket/maintenance/central)
 "aj" = (
 /obj/structure/window/reinforced/spawner/directional/west,
 /obj/machinery/door/window/right/directional/east{
@@ -89,10 +89,10 @@
 	dir = 8
 	},
 /turf/open/floor/plating,
-/area/shuttle/stationtrauma_space/pocketrocket/maintenance/central)
+/area/shuttle/overmap_ship/pocketrocket/maintenance/central)
 "ak" = (
 /turf/closed/wall/mineral/titanium/nodiagonal,
-/area/shuttle/stationtrauma_space/pocketrocket/cargo)
+/area/shuttle/overmap_ship/pocketrocket/cargo)
 "al" = (
 /obj/structure/cable,
 /obj/machinery/atmospherics/components/unary/vent_scrubber/on/layer2{
@@ -100,15 +100,15 @@
 	},
 /obj/effect/decal/cleanable/dirt,
 /turf/open/floor/plating,
-/area/shuttle/stationtrauma_space/pocketrocket/maintenance/central)
+/area/shuttle/overmap_ship/pocketrocket/maintenance/central)
 "am" = (
-/obj/docking_port/mobile/stationtrauma_space{
+/obj/docking_port/mobile/overmap_ship{
 	name = "Pocket Rocket";
 	shuttle_id = "pocketrocket";
 	ship_class = "small";
-	area_type = /area/shuttle/stationtrauma_space/pocketrocket;
-	overmap_x = 280;
-	overmap_y = 80;
+	area_type = /area/shuttle/overmap_ship/pocketrocket;
+	spawn_sector_x = 280;
+	spawn_sector_y = 80;
 	preferred_direction = 4
 	},
 /obj/machinery/door/airlock/external{
@@ -121,25 +121,25 @@
 	},
 /obj/structure/fans/tiny,
 /turf/open/floor/plating,
-/area/shuttle/stationtrauma_space/pocketrocket/cargo)
+/area/shuttle/overmap_ship/pocketrocket/cargo)
 "an" = (
 /obj/effect/decal/cleanable/dirt,
 /obj/effect/turf_decal/stripes/line,
 /obj/machinery/suit_storage_unit/standard_unit,
 /obj/effect/turf_decal/stripes/full,
 /turf/open/floor/iron,
-/area/shuttle/stationtrauma_space/pocketrocket/cargo)
+/area/shuttle/overmap_ship/pocketrocket/cargo)
 "ao" = (
 /obj/machinery/airalarm/directional/west,
 /obj/effect/decal/cleanable/dirt,
 /obj/machinery/atmospherics/pipe/smart/simple/scrubbers/hidden/layer2{
 	dir = 10
 	},
-/obj/machinery/computer/stationtrauma_ship_core{
+/obj/machinery/computer/overmap_ship_core{
 	dir = 4
 	},
 /turf/open/floor/plating,
-/area/shuttle/stationtrauma_space/pocketrocket/maintenance/central)
+/area/shuttle/overmap_ship/pocketrocket/maintenance/central)
 "ap" = (
 /obj/machinery/firealarm{
 	pixel_y = 25
@@ -152,19 +152,19 @@
 	dir = 8
 	},
 /turf/open/floor/iron,
-/area/shuttle/stationtrauma_space/pocketrocket/cargo)
+/area/shuttle/overmap_ship/pocketrocket/cargo)
 "aq" = (
 /obj/machinery/airalarm/directional/west,
 /obj/effect/decal/cleanable/dirt,
 /turf/open/floor/carpet/black,
-/area/shuttle/stationtrauma_space/pocketrocket/bridge)
+/area/shuttle/overmap_ship/pocketrocket/bridge)
 "ar" = (
 /obj/machinery/atmospherics/components/unary/portables_connector/visible{
 	dir = 8
 	},
 /obj/machinery/portable_atmospherics/canister/plasma,
 /turf/open/floor/plating,
-/area/shuttle/stationtrauma_space/pocketrocket/maintenance/central)
+/area/shuttle/overmap_ship/pocketrocket/maintenance/central)
 "as" = (
 /obj/effect/decal/cleanable/greenglow,
 /obj/effect/decal/cleanable/dirt,
@@ -172,28 +172,28 @@
 	dir = 4
 	},
 /turf/open/floor/plating,
-/area/shuttle/stationtrauma_space/pocketrocket/maintenance/central)
+/area/shuttle/overmap_ship/pocketrocket/maintenance/central)
 "at" = (
 /obj/structure/table/wood,
 /obj/item/storage/toolbox/mechanical,
 /turf/open/floor/wood,
-/area/shuttle/stationtrauma_space/pocketrocket/crew/canteen)
+/area/shuttle/overmap_ship/pocketrocket/crew/canteen)
 "au" = (
-/obj/machinery/computer/stationtrauma_planet_survey{
+/obj/machinery/computer/overmap_planet_survey{
 	dir = 8
 	},
 /turf/open/floor/carpet/black,
-/area/shuttle/stationtrauma_space/pocketrocket/bridge)
+/area/shuttle/overmap_ship/pocketrocket/bridge)
 "av" = (
-/obj/machinery/computer/stationtrauma_transponder/pocketrocket{
+/obj/machinery/computer/overmap_transponder/pocketrocket{
 	dir = 2
 	},
 /turf/open/floor/carpet/black,
-/area/shuttle/stationtrauma_space/pocketrocket/bridge)
+/area/shuttle/overmap_ship/pocketrocket/bridge)
 "aw" = (
-/obj/machinery/computer/stationtrauma_bluespace,
+/obj/machinery/computer/overmap_bluespace,
 /turf/open/floor/carpet/black,
-/area/shuttle/stationtrauma_space/pocketrocket/bridge)
+/area/shuttle/overmap_ship/pocketrocket/bridge)
 "ax" = (
 /obj/effect/decal/cleanable/dirt,
 /obj/machinery/power/port_gen/pacman,
@@ -201,7 +201,7 @@
 /obj/structure/cable,
 /obj/item/stack/sheet/mineral/plasma/thirty,
 /turf/open/floor/plating,
-/area/shuttle/stationtrauma_space/pocketrocket/maintenance/central)
+/area/shuttle/overmap_ship/pocketrocket/maintenance/central)
 "az" = (
 /obj/structure/cable,
 /obj/machinery/light/small{
@@ -209,14 +209,14 @@
 	},
 /obj/machinery/power/smes/ship,
 /turf/open/floor/plating,
-/area/shuttle/stationtrauma_space/pocketrocket/maintenance/central)
+/area/shuttle/overmap_ship/pocketrocket/maintenance/central)
 "aC" = (
 /obj/machinery/airalarm/directional/north,
-/obj/machinery/stationtrauma_bluespace_drive{
+/obj/machinery/overmap_bluespace_drive{
 	charges = 2
 	},
 /turf/open/floor/wood,
-/area/shuttle/stationtrauma_space/pocketrocket/crew/canteen)
+/area/shuttle/overmap_ship/pocketrocket/crew/canteen)
 "aD" = (
 /obj/effect/turf_decal/stripes/line,
 /obj/machinery/atmospherics/components/unary/vent_scrubber/on/layer2{
@@ -227,11 +227,11 @@
 	},
 /obj/structure/closet/wall/emergency/directional/south,
 /turf/open/floor/iron,
-/area/shuttle/stationtrauma_space/pocketrocket/cargo)
+/area/shuttle/overmap_ship/pocketrocket/cargo)
 "aE" = (
 /obj/effect/turf_decal/stripes/line,
 /turf/open/floor/iron,
-/area/shuttle/stationtrauma_space/pocketrocket/cargo)
+/area/shuttle/overmap_ship/pocketrocket/cargo)
 "aF" = (
 /obj/machinery/button/door{
 	id = "shutterspocket";
@@ -249,7 +249,7 @@
 	pixel_x = 28
 	},
 /turf/open/floor/carpet/black,
-/area/shuttle/stationtrauma_space/pocketrocket/bridge)
+/area/shuttle/overmap_ship/pocketrocket/bridge)
 "aH" = (
 /obj/machinery/atmospherics/pipe/smart/simple/supply/hidden/layer4{
 	dir = 9
@@ -259,7 +259,7 @@
 	},
 /obj/effect/decal/cleanable/dirt,
 /turf/open/floor/iron,
-/area/shuttle/stationtrauma_space/pocketrocket/cargo)
+/area/shuttle/overmap_ship/pocketrocket/cargo)
 "aI" = (
 /obj/machinery/sleeper{
 	dir = 4
@@ -273,7 +273,7 @@
 	},
 /obj/item/storage/medkit/regular,
 /turf/open/floor/iron/grimy,
-/area/shuttle/stationtrauma_space/pocketrocket/crew)
+/area/shuttle/overmap_ship/pocketrocket/crew)
 "aJ" = (
 /obj/machinery/light/small{
 	dir = 1
@@ -284,7 +284,7 @@
 /obj/machinery/airalarm/directional/north,
 /obj/effect/decal/cleanable/dirt,
 /turf/open/floor/iron/grimy,
-/area/shuttle/stationtrauma_space/pocketrocket/crew)
+/area/shuttle/overmap_ship/pocketrocket/crew)
 "aK" = (
 /obj/structure/cable,
 /obj/machinery/atmospherics/components/unary/portables_connector/visible{
@@ -292,7 +292,7 @@
 	},
 /obj/machinery/portable_atmospherics/canister/plasma,
 /turf/open/floor/plating,
-/area/shuttle/stationtrauma_space/pocketrocket/maintenance/central)
+/area/shuttle/overmap_ship/pocketrocket/maintenance/central)
 "aL" = (
 /obj/structure/cable,
 /obj/machinery/atmospherics/pipe/smart/simple/supply/hidden/layer4{
@@ -308,26 +308,26 @@
 	dir = 10
 	},
 /turf/open/floor/plating,
-/area/shuttle/stationtrauma_space/pocketrocket/maintenance/central)
+/area/shuttle/overmap_ship/pocketrocket/maintenance/central)
 "aM" = (
 /obj/machinery/atmospherics/components/unary/outlet_injector/layer2{
 	dir = 4
 	},
 /turf/open/floor/plating,
-/area/shuttle/stationtrauma_space/pocketrocket/maintenance/central)
+/area/shuttle/overmap_ship/pocketrocket/maintenance/central)
 "aN" = (
 /obj/machinery/atmospherics/pipe/smart/simple/scrubbers/hidden/layer2{
 	dir = 10
 	},
 /turf/closed/wall/mineral/titanium/nodiagonal,
-/area/shuttle/stationtrauma_space/pocketrocket/maintenance/central)
+/area/shuttle/overmap_ship/pocketrocket/maintenance/central)
 "aP" = (
 /obj/structure/cable,
 /obj/machinery/atmospherics/pipe/smart/simple/scrubbers/hidden/layer2{
 	dir = 10
 	},
 /turf/open/floor/plating,
-/area/shuttle/stationtrauma_space/pocketrocket/maintenance/central)
+/area/shuttle/overmap_ship/pocketrocket/maintenance/central)
 "aQ" = (
 /obj/structure/cable,
 /obj/machinery/power/terminal{
@@ -341,13 +341,13 @@
 	dir = 10
 	},
 /turf/open/floor/plating,
-/area/shuttle/stationtrauma_space/pocketrocket/maintenance/central)
+/area/shuttle/overmap_ship/pocketrocket/maintenance/central)
 "aR" = (
 /obj/machinery/power/port_gen/pacman,
 /obj/structure/cable,
 /obj/effect/turf_decal/stripes/full,
 /turf/open/floor/plating,
-/area/shuttle/stationtrauma_space/pocketrocket/maintenance/central)
+/area/shuttle/overmap_ship/pocketrocket/maintenance/central)
 "aS" = (
 /obj/structure/cable,
 /obj/machinery/power/apc/auto_name/directional/north,
@@ -358,22 +358,22 @@
 /obj/item/circuitboard/machine/autolathe,
 /obj/item/storage/toolbox/electrical,
 /turf/open/floor/wood,
-/area/shuttle/stationtrauma_space/pocketrocket/crew/canteen)
+/area/shuttle/overmap_ship/pocketrocket/crew/canteen)
 "aT" = (
 /obj/structure/cable,
 /obj/machinery/telecomms/allinone/ship,
 /turf/open/floor/wood,
-/area/shuttle/stationtrauma_space/pocketrocket/crew/canteen)
+/area/shuttle/overmap_ship/pocketrocket/crew/canteen)
 "aU" = (
 /obj/machinery/atmospherics/components/unary/vent_scrubber/on/layer2,
 /turf/open/floor/wood,
-/area/shuttle/stationtrauma_space/pocketrocket/crew/canteen)
+/area/shuttle/overmap_ship/pocketrocket/crew/canteen)
 "bi" = (
 /turf/open/space/basic,
 /area/space)
 "bU" = (
 /turf/closed/wall/mineral/titanium/nodiagonal,
-/area/shuttle/stationtrauma_space/pocketrocket/maintenance/central)
+/area/shuttle/overmap_ship/pocketrocket/maintenance/central)
 "cW" = (
 /obj/structure/cable,
 /obj/machinery/atmospherics/pipe/smart/simple/supply/hidden/layer4{
@@ -388,7 +388,7 @@
 	},
 /obj/effect/decal/cleanable/dirt,
 /turf/open/floor/carpet/black,
-/area/shuttle/stationtrauma_space/pocketrocket/bridge)
+/area/shuttle/overmap_ship/pocketrocket/bridge)
 "dZ" = (
 /obj/machinery/door/airlock/freezer{
 	name = "Shoilet";
@@ -396,7 +396,7 @@
 	req_one_access = list()
 	},
 /turf/open/floor/mineral/titanium,
-/area/shuttle/stationtrauma_space/pocketrocket/crew)
+/area/shuttle/overmap_ship/pocketrocket/crew)
 "eW" = (
 /obj/structure/cable,
 /obj/machinery/door/airlock/public/glass{
@@ -412,20 +412,20 @@
 /obj/machinery/door/firedoor,
 /obj/effect/decal/cleanable/dirt,
 /turf/open/floor/iron/grimy,
-/area/shuttle/stationtrauma_space/pocketrocket/crew)
+/area/shuttle/overmap_ship/pocketrocket/crew)
 "fr" = (
-/obj/machinery/computer/stationtrauma_space_navigation{
+/obj/machinery/computer/overmap_navigation{
 	dir = 8
 	},
 /turf/open/floor/carpet/black,
-/area/shuttle/stationtrauma_space/pocketrocket/bridge)
+/area/shuttle/overmap_ship/pocketrocket/bridge)
 "fU" = (
 /obj/structure/cable,
 /obj/machinery/atmospherics/pipe/smart/simple/supply/hidden/layer4,
 /obj/machinery/atmospherics/pipe/smart/simple/scrubbers/hidden/layer2,
 /obj/effect/decal/cleanable/dirt,
 /turf/open/floor/wood,
-/area/shuttle/stationtrauma_space/pocketrocket/crew/canteen)
+/area/shuttle/overmap_ship/pocketrocket/crew/canteen)
 "gd" = (
 /obj/structure/cable,
 /obj/machinery/atmospherics/pipe/smart/manifold/supply/hidden/layer4{
@@ -437,16 +437,16 @@
 /obj/effect/decal/cleanable/dirt,
 /obj/effect/decal/cleanable/dirt,
 /turf/open/floor/iron,
-/area/shuttle/stationtrauma_space/pocketrocket/cargo)
+/area/shuttle/overmap_ship/pocketrocket/cargo)
 "gD" = (
 /turf/open/floor/iron/grimy,
-/area/shuttle/stationtrauma_space/pocketrocket/crew)
+/area/shuttle/overmap_ship/pocketrocket/crew)
 "gK" = (
 /turf/closed/wall/mineral/titanium,
-/area/shuttle/stationtrauma_space/pocketrocket/crew)
+/area/shuttle/overmap_ship/pocketrocket/crew)
 "hS" = (
 /turf/closed/wall/mineral/titanium/nodiagonal,
-/area/shuttle/stationtrauma_space/pocketrocket/crew/canteen)
+/area/shuttle/overmap_ship/pocketrocket/crew/canteen)
 "jk" = (
 /obj/structure/cable,
 /obj/machinery/atmospherics/pipe/smart/manifold/supply/hidden/layer4{
@@ -457,17 +457,17 @@
 	},
 /obj/effect/decal/cleanable/dirt,
 /turf/open/floor/carpet/green,
-/area/shuttle/stationtrauma_space/pocketrocket/crew/canteen)
+/area/shuttle/overmap_ship/pocketrocket/crew/canteen)
 "jp" = (
 /obj/effect/spawner/structure/window/reinforced/shuttle,
 /obj/machinery/door/poddoor/shutters/preopen{
 	id = "shutterspocket"
 	},
 /turf/open/floor/plating,
-/area/shuttle/stationtrauma_space/pocketrocket/bridge)
+/area/shuttle/overmap_ship/pocketrocket/bridge)
 "lC" = (
 /turf/closed/wall/mineral/titanium,
-/area/shuttle/stationtrauma_space/pocketrocket/bridge)
+/area/shuttle/overmap_ship/pocketrocket/bridge)
 "lE" = (
 /obj/machinery/light{
 	dir = 8
@@ -477,7 +477,7 @@
 	},
 /obj/effect/decal/cleanable/dirt,
 /turf/open/floor/wood,
-/area/shuttle/stationtrauma_space/pocketrocket/crew/canteen)
+/area/shuttle/overmap_ship/pocketrocket/crew/canteen)
 "mI" = (
 /obj/structure/cable,
 /obj/machinery/light{
@@ -486,22 +486,22 @@
 /obj/machinery/power/apc/auto_name/directional/north,
 /obj/effect/decal/cleanable/dirt,
 /turf/open/floor/iron,
-/area/shuttle/stationtrauma_space/pocketrocket/cargo)
+/area/shuttle/overmap_ship/pocketrocket/cargo)
 "nc" = (
 /turf/open/floor/plating,
-/area/shuttle/stationtrauma_space/pocketrocket/cargo)
+/area/shuttle/overmap_ship/pocketrocket/cargo)
 "nu" = (
 /obj/machinery/atmospherics/components/unary/vent_scrubber/on/layer2,
 /obj/effect/decal/cleanable/dirt,
 /turf/open/floor/carpet/black,
-/area/shuttle/stationtrauma_space/pocketrocket/bridge)
+/area/shuttle/overmap_ship/pocketrocket/bridge)
 "pG" = (
 /obj/effect/spawner/structure/window/reinforced/shuttle,
 /obj/machinery/door/poddoor/shutters/preopen{
 	id = "shutterspocket"
 	},
 /turf/open/floor/plating,
-/area/shuttle/stationtrauma_space/pocketrocket/crew)
+/area/shuttle/overmap_ship/pocketrocket/crew)
 "rw" = (
 /obj/structure/cable,
 /obj/machinery/atmospherics/pipe/smart/simple/supply/hidden/layer4{
@@ -513,7 +513,7 @@
 	},
 /obj/effect/decal/cleanable/dirt,
 /turf/open/floor/iron/grimy,
-/area/shuttle/stationtrauma_space/pocketrocket/crew)
+/area/shuttle/overmap_ship/pocketrocket/crew)
 "sv" = (
 /obj/structure/cable,
 /obj/machinery/door/airlock/public/glass{
@@ -524,7 +524,7 @@
 /obj/machinery/atmospherics/pipe/smart/simple/scrubbers/hidden/layer2,
 /obj/machinery/door/firedoor,
 /turf/open/floor/iron,
-/area/shuttle/stationtrauma_space/pocketrocket/crew/canteen)
+/area/shuttle/overmap_ship/pocketrocket/crew/canteen)
 "us" = (
 /obj/structure/cable,
 /obj/machinery/door/airlock/command{
@@ -540,7 +540,7 @@
 	},
 /obj/machinery/door/firedoor,
 /turf/open/floor/carpet/black,
-/area/shuttle/stationtrauma_space/pocketrocket/bridge)
+/area/shuttle/overmap_ship/pocketrocket/bridge)
 "uS" = (
 /obj/structure/table/wood,
 /obj/machinery/recharger{
@@ -554,7 +554,7 @@
 	},
 /obj/effect/decal/cleanable/dirt,
 /turf/open/floor/wood,
-/area/shuttle/stationtrauma_space/pocketrocket/crew/canteen)
+/area/shuttle/overmap_ship/pocketrocket/crew/canteen)
 "uX" = (
 /obj/structure/cable,
 /obj/machinery/door/airlock/external{
@@ -565,7 +565,7 @@
 /obj/machinery/atmospherics/pipe/smart/simple/scrubbers/hidden/layer2,
 /obj/machinery/door/firedoor,
 /turf/open/floor/iron,
-/area/shuttle/stationtrauma_space/pocketrocket/cargo)
+/area/shuttle/overmap_ship/pocketrocket/cargo)
 "wv" = (
 /obj/machinery/atmospherics/components/unary/vent_pump/on/layer4{
 	dir = 8
@@ -576,10 +576,10 @@
 	},
 /obj/effect/decal/cleanable/dirt,
 /turf/open/floor/carpet/black,
-/area/shuttle/stationtrauma_space/pocketrocket/bridge)
+/area/shuttle/overmap_ship/pocketrocket/bridge)
 "wH" = (
 /turf/closed/wall/mineral/titanium/nodiagonal,
-/area/shuttle/stationtrauma_space/pocketrocket/cargo)
+/area/shuttle/overmap_ship/pocketrocket/cargo)
 "ym" = (
 /obj/structure/cable,
 /obj/machinery/atmospherics/pipe/smart/simple/supply/hidden/layer4{
@@ -590,10 +590,10 @@
 	},
 /obj/effect/decal/cleanable/dirt,
 /turf/open/floor/iron,
-/area/shuttle/stationtrauma_space/pocketrocket/cargo)
+/area/shuttle/overmap_ship/pocketrocket/cargo)
 "BZ" = (
 /turf/closed/wall/mineral/titanium/nodiagonal,
-/area/shuttle/stationtrauma_space/pocketrocket/crew)
+/area/shuttle/overmap_ship/pocketrocket/crew)
 "Ct" = (
 /obj/structure/cable,
 /obj/machinery/light/small{
@@ -607,7 +607,7 @@
 	pixel_x = 26
 	},
 /turf/open/floor/plating,
-/area/shuttle/stationtrauma_space/pocketrocket/maintenance/central)
+/area/shuttle/overmap_ship/pocketrocket/maintenance/central)
 "Ib" = (
 /obj/structure/toilet{
 	dir = 8
@@ -627,7 +627,7 @@
 	dir = 4
 	},
 /turf/open/floor/mineral/titanium,
-/area/shuttle/stationtrauma_space/pocketrocket/crew)
+/area/shuttle/overmap_ship/pocketrocket/crew)
 "Jh" = (
 /obj/structure/cable,
 /obj/machinery/atmospherics/pipe/smart/manifold/supply/hidden/layer4,
@@ -636,23 +636,23 @@
 	},
 /obj/effect/decal/cleanable/dirt,
 /turf/open/floor/iron,
-/area/shuttle/stationtrauma_space/pocketrocket/cargo)
+/area/shuttle/overmap_ship/pocketrocket/cargo)
 "JW" = (
 /turf/closed/wall/mineral/titanium/nodiagonal,
-/area/shuttle/stationtrauma_space/pocketrocket/bridge)
+/area/shuttle/overmap_ship/pocketrocket/bridge)
 "KI" = (
 /obj/effect/spawner/structure/window/reinforced/shuttle,
 /obj/machinery/door/poddoor/shutters/preopen{
 	id = "shutterspocket"
 	},
 /turf/open/floor/plating,
-/area/shuttle/stationtrauma_space/pocketrocket/crew/canteen)
+/area/shuttle/overmap_ship/pocketrocket/crew/canteen)
 "KO" = (
 /turf/closed/wall/mineral/titanium,
-/area/shuttle/stationtrauma_space/pocketrocket/cargo)
+/area/shuttle/overmap_ship/pocketrocket/cargo)
 "Qd" = (
 /turf/closed/wall/mineral/titanium,
-/area/shuttle/stationtrauma_space/pocketrocket/maintenance/central)
+/area/shuttle/overmap_ship/pocketrocket/maintenance/central)
 "QX" = (
 /obj/structure/cable,
 /obj/machinery/atmospherics/pipe/smart/manifold/scrubbers/hidden/layer2{
@@ -663,7 +663,7 @@
 	},
 /obj/effect/decal/cleanable/dirt,
 /turf/open/floor/iron,
-/area/shuttle/stationtrauma_space/pocketrocket/cargo)
+/area/shuttle/overmap_ship/pocketrocket/cargo)
 "WU" = (
 /obj/structure/cable,
 /obj/machinery/atmospherics/pipe/smart/simple/supply/hidden/layer4{
@@ -674,7 +674,7 @@
 	},
 /obj/effect/decal/cleanable/dirt,
 /turf/open/floor/wood,
-/area/shuttle/stationtrauma_space/pocketrocket/crew/canteen)
+/area/shuttle/overmap_ship/pocketrocket/crew/canteen)
 
 (1,1,1) = {"
 bi

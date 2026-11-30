@@ -1,5 +1,5 @@
 /** Finite research source: испещрённый бороздами монолит, with authored survey and laboratory observations. */
-/obj/structure/stationtrauma_research_source/expedition_monolith
+/obj/structure/expedition_research_source/expedition_monolith
 	name = "испещрённый бороздами монолит"
 	desc = "Каменный блок с повторяющимися бороздами. Можно обследовать поверхность и отобрать пробу отслоившегося материала."
 	icon = 'icons/obj/fluff/flora/rocks.dmi'
@@ -8,14 +8,14 @@
 	laboratory_notes = "Минеральный налёт на стенках борозд моложе самого блока. Следы обработки появились после образования породы; назначение последовательностей пока неизвестно."
 
 /** Finite research source: окаменелый фрагмент скелета, with authored survey and laboratory observations. */
-/obj/structure/stationtrauma_research_source/mineral/expedition_fossil
+/obj/structure/expedition_research_source/mineral/expedition_fossil
 	name = "окаменелый фрагмент скелета"
 	desc = "В слоистой породе сохранились повторяющиеся костные дуги. Можно обследовать находку и отобрать образец матрицы."
 	field_notes = "Дуги окружены тонкими слоями осадка. Трещина пересекает и окаменелость, и вмещающую породу."
 	laboratory_notes = "Минералы заместили исходные ткани, сохранив их внутреннюю структуру. Осадок формировался в воде; находка предшествует высыханию этого участка поверхности."
 
 /** Finite research source: отпечаток древней раковины, with authored survey and laboratory observations. */
-/obj/structure/stationtrauma_research_source/mineral/expedition_shell
+/obj/structure/expedition_research_source/mineral/expedition_shell
 	name = "отпечаток древней раковины"
 	desc = "Ребристый отпечаток в камне. После обследования можно отобрать образец."
 	field_notes = "На отпечатке различимы концентрические линии роста. Рядом лежат более мелкие фрагменты той же формы."

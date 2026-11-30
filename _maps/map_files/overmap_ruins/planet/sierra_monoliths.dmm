@@ -13,7 +13,7 @@
 /turf/open/floor/iron,
 /area/expedition_planet/barren)
 "y" = (
-/obj/effect/anomaly/grav/stationtrauma_icarus,
+/obj/effect/anomaly/grav/expedition_icarus,
 /obj/structure/window/reinforced/spawner/directional/east,
 /obj/structure/window/reinforced/spawner/directional/north,
 /obj/structure/window/reinforced/spawner/directional/west,
@@ -21,7 +21,7 @@
 /turf/open/floor/iron,
 /area/expedition_planet/barren)
 "R" = (
-/obj/structure/stationtrauma_research_source/expedition_monolith,
+/obj/structure/expedition_research_source/expedition_monolith,
 /turf/template_noop,
 /area/expedition_planet/barren)
 

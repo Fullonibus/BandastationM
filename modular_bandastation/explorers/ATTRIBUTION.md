@@ -40,7 +40,7 @@
 
 Лицензия графики — [CC BY-SA 3.0](https://creativecommons.org/licenses/by-sa/3.0/),
 согласно [лицензионной политике источника](https://github.com/SierraBay/SierraBay12/blob/c5ad038ddf56f54c7e7f3bfc11883cd28e6e2037/README.md#лизцензия).
-Полный текст уже включён в [space_overmap/LICENSE-ASSETS-CC-BY-SA-3.0.txt](../space_overmap/LICENSE-ASSETS-CC-BY-SA-3.0.txt).
+Полный текст уже включён в [overmap/LICENSE-ASSETS-CC-BY-SA-3.0.txt](../overmap/LICENSE-ASSETS-CC-BY-SA-3.0.txt).
 
 ## Мачете
 

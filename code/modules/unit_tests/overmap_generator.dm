@@ -183,7 +183,7 @@
 	var/obj/structure/frame/machine/frame = locate() in cable.loc
 	TEST_ASSERT(frame, "Dismantling must leave a native machine frame")
 	installation += frame
-	var/obj/item/circuitboard/machine/stationtrauma_ship_generator/board = locate() in cable.loc
+	var/obj/item/circuitboard/machine/overmap_ship_generator/board = locate() in cable.loc
 	TEST_ASSERT(board, "Dismantling must return the ship generator's own board")
 	operator.put_in_hands(board)
 	TEST_ASSERT(frame.install_board(operator, board), "The fixed plasma board must fit the native frame")

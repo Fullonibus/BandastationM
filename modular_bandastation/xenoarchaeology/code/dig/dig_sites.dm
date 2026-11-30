@@ -29,7 +29,7 @@
  * Plans the dig sites of the level being decorated on `surface`; each is built once its ground is laid. Records go to
  * `planet`, which owns them for the round. Returns how many were planned.
  */
-/datum/map_generator/expedition_barren/proc/place_dig_sites(area/surface, datum/stationtrauma_overmap_site/space/planet/planet, surface_sites = XENOARCH_SITES_PER_PLANET, buried_sites = 1)
+/datum/map_generator/expedition_barren/proc/place_dig_sites(area/surface, datum/overmap/site/space/planet/planet, surface_sites = XENOARCH_SITES_PER_PLANET, buried_sites = 1)
 	if(!planet)
 		return 0
 	var/band = xenoarch_band_for_level(planet.modifier_level)
@@ -60,7 +60,7 @@
 	return planned
 
 /// Builds a planned site worked from [anchor] on the laid ground; a site whose rock turned out to hold ore is given up.
-/datum/map_generator/expedition_barren/proc/build_planned_dig_site(datum/dig_site_record/site, turf/anchor, area/surface, datum/stationtrauma_overmap_site/space/planet/planet, buried)
+/datum/map_generator/expedition_barren/proc/build_planned_dig_site(datum/dig_site_record/site, turf/anchor, area/surface, datum/overmap/site/space/planet/planet, buried)
 	var/needed = max(site.large_left + site.small_left, 1)
 	var/list/walls = buried ? collect_buried_dig_site_walls(anchor, surface, needed) : collect_dig_site_walls(anchor, surface, needed)
 	if(!walls)

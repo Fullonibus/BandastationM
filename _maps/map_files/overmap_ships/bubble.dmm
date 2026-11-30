@@ -8,7 +8,7 @@
 /obj/item/storage/toolbox/electrical,
 /obj/item/multitool,
 /turf/open/floor/iron,
-/area/shuttle/stationtrauma_space/bubble/science)
+/area/shuttle/overmap_ship/bubble/science)
 "az" = (
 /obj/structure/rack,
 /obj/machinery/airalarm/directional/west,
@@ -21,7 +21,7 @@
 /obj/item/mining_scanner,
 /obj/structure/lattice/catwalk,
 /turf/open/floor/plating,
-/area/shuttle/stationtrauma_space/bubble/cargo)
+/area/shuttle/overmap_ship/bubble/cargo)
 "aJ" = (
 /obj/effect/turf_decal/tile/purple{
 	dir = 10
@@ -30,25 +30,25 @@
 /obj/machinery/airalarm/directional/south,
 /obj/machinery/atmospherics/pipe/smart/simple/scrubbers/hidden/layer4,
 /turf/open/floor/iron,
-/area/shuttle/stationtrauma_space/bubble/science)
+/area/shuttle/overmap_ship/bubble/science)
 "aZ" = (
 /turf/closed/wall,
-/area/shuttle/stationtrauma_space/bubble/engineering)
+/area/shuttle/overmap_ship/bubble/engineering)
 "bo" = (
-/obj/machinery/computer/stationtrauma_transponder/bubble{
+/obj/machinery/computer/overmap_transponder/bubble{
 	dir = 8
 	},
 /obj/machinery/atmospherics/pipe/smart/manifold4w/scrubbers/hidden/layer4,
 /obj/machinery/atmospherics/pipe/smart/manifold4w/supply/hidden/layer2,
 /obj/structure/cable,
 /turf/open/floor/iron,
-/area/shuttle/stationtrauma_space/bubble/hallway/central)
+/area/shuttle/overmap_ship/bubble/hallway/central)
 "bE" = (
 /obj/effect/turf_decal/stripes/corner{
 	dir = 1
 	},
 /turf/open/floor/plating,
-/area/shuttle/stationtrauma_space/bubble/external)
+/area/shuttle/overmap_ship/bubble/external)
 "bO" = (
 /obj/structure/sink/directional/west,
 /obj/machinery/shower/directional/west,
@@ -59,7 +59,7 @@
 	pixel_y = 7
 	},
 /turf/open/floor/plating/rust,
-/area/shuttle/stationtrauma_space/bubble/maintenance/port)
+/area/shuttle/overmap_ship/bubble/maintenance/port)
 "bS" = (
 /obj/effect/turf_decal/stripes/line{
 	dir = 10
@@ -68,7 +68,7 @@
 	dir = 1
 	},
 /turf/open/floor/plating,
-/area/shuttle/stationtrauma_space/bubble/external)
+/area/shuttle/overmap_ship/bubble/external)
 "bT" = (
 /obj/effect/turf_decal/tile/green/fourcorners,
 /obj/machinery/door/airlock{
@@ -82,7 +82,7 @@
 /obj/machinery/atmospherics/pipe/smart/simple/supply/hidden/layer2,
 /obj/structure/cable,
 /turf/open/floor/iron/smooth_large,
-/area/shuttle/stationtrauma_space/bubble/crew/dorm)
+/area/shuttle/overmap_ship/bubble/crew/dorm)
 "cv" = (
 /obj/machinery/power/shieldwallgen{
 	dir = 8
@@ -93,7 +93,7 @@
 	},
 /obj/structure/cable,
 /turf/open/floor/iron/dark/smooth_large,
-/area/shuttle/stationtrauma_space/bubble/cargo)
+/area/shuttle/overmap_ship/bubble/cargo)
 "cy" = (
 /obj/item/kirbyplants/random,
 /obj/machinery/firealarm/directional/west,
@@ -103,13 +103,13 @@
 	},
 /obj/item/clothing/neck/stethoscope,
 /turf/open/floor/iron,
-/area/shuttle/stationtrauma_space/bubble/bridge)
+/area/shuttle/overmap_ship/bubble/bridge)
 "da" = (
 /obj/machinery/door/airlock/external,
 /obj/machinery/atmospherics/pipe/smart/simple/supply/hidden/layer2,
 /obj/machinery/atmospherics/pipe/smart/simple/scrubbers/hidden/layer4,
 /turf/open/floor/iron/dark/smooth_large,
-/area/shuttle/stationtrauma_space/bubble/engineering)
+/area/shuttle/overmap_ship/bubble/engineering)
 "dd" = (
 /obj/effect/turf_decal/trimline/brown/line{
 	dir = 1
@@ -118,13 +118,13 @@
 /obj/machinery/atmospherics/pipe/smart/simple/scrubbers/hidden/layer4,
 /obj/structure/cable,
 /turf/open/floor/iron,
-/area/shuttle/stationtrauma_space/bubble/hallway/central)
+/area/shuttle/overmap_ship/bubble/hallway/central)
 "dj" = (
 /obj/machinery/light/directional/south,
 /obj/effect/turf_decal/trimline/purple/line,
 /obj/structure/tank_dispenser/oxygen,
 /turf/open/floor/iron,
-/area/shuttle/stationtrauma_space/bubble/hallway/central)
+/area/shuttle/overmap_ship/bubble/hallway/central)
 "dx" = (
 /obj/effect/turf_decal/tile/yellow{
 	dir = 1
@@ -140,7 +140,7 @@
 	dir = 8
 	},
 /turf/open/floor/iron,
-/area/shuttle/stationtrauma_space/bubble/engineering)
+/area/shuttle/overmap_ship/bubble/engineering)
 "dz" = (
 /obj/effect/turf_decal/trimline/brown/line{
 	dir = 1
@@ -152,7 +152,7 @@
 /obj/machinery/firealarm/directional/east,
 /obj/machinery/atmospherics/components/unary/vent_scrubber/on/layer4,
 /turf/open/floor/iron,
-/area/shuttle/stationtrauma_space/bubble/hallway/central)
+/area/shuttle/overmap_ship/bubble/hallway/central)
 "dY" = (
 /obj/machinery/door/poddoor/shutters{
 	dir = 4;
@@ -163,7 +163,7 @@
 	dir = 8
 	},
 /turf/open/floor/plating,
-/area/shuttle/stationtrauma_space/bubble/maintenance/aft)
+/area/shuttle/overmap_ship/bubble/maintenance/aft)
 "eK" = (
 /obj/structure/chair/comfy/shuttle{
 	dir = 4
@@ -172,7 +172,7 @@
 	dir = 10
 	},
 /turf/open/floor/iron,
-/area/shuttle/stationtrauma_space/bubble/bridge)
+/area/shuttle/overmap_ship/bubble/bridge)
 "fH" = (
 /obj/machinery/door/firedoor/border_only{
 	dir = 1
@@ -181,7 +181,7 @@
 /obj/machinery/door/airlock/maintenance_hatch,
 /obj/machinery/atmospherics/pipe/smart/simple/supply/hidden/layer2,
 /turf/open/floor/iron/smooth_large,
-/area/shuttle/stationtrauma_space/bubble/bridge)
+/area/shuttle/overmap_ship/bubble/bridge)
 "fK" = (
 /obj/effect/turf_decal/tile/brown/fourcorners,
 /obj/machinery/door/firedoor/border_only{
@@ -189,7 +189,7 @@
 	},
 /obj/machinery/door/firedoor/border_only,
 /turf/open/floor/iron/smooth_large,
-/area/shuttle/stationtrauma_space/bubble/cargo)
+/area/shuttle/overmap_ship/bubble/cargo)
 "gt" = (
 /obj/effect/turf_decal/tile/yellow,
 /obj/machinery/atmospherics/pipe/smart/simple/supply/hidden/layer2,
@@ -198,18 +198,18 @@
 	},
 /obj/structure/cable,
 /turf/open/floor/iron,
-/area/shuttle/stationtrauma_space/bubble/engineering)
+/area/shuttle/overmap_ship/bubble/engineering)
 "gW" = (
 /obj/machinery/atmospherics/components/unary/portables_connector,
 /obj/machinery/portable_atmospherics/canister/plasma,
 /turf/open/floor/plating,
-/area/shuttle/stationtrauma_space/bubble/maintenance/aft)
+/area/shuttle/overmap_ship/bubble/maintenance/aft)
 "hF" = (
 /obj/effect/turf_decal/trimline/purple/line,
 /obj/machinery/airalarm/directional/west,
 /obj/item/kirbyplants/random,
 /turf/open/floor/iron,
-/area/shuttle/stationtrauma_space/bubble/hallway/central)
+/area/shuttle/overmap_ship/bubble/hallway/central)
 "hI" = (
 /obj/machinery/door/firedoor/border_only{
 	dir = 4
@@ -228,7 +228,7 @@
 	dir = 4
 	},
 /turf/open/floor/iron/smooth_large,
-/area/shuttle/stationtrauma_space/bubble/maintenance/aft)
+/area/shuttle/overmap_ship/bubble/maintenance/aft)
 "ia" = (
 /obj/machinery/holopad/ship,
 /obj/machinery/atmospherics/pipe/smart/simple/scrubbers/hidden/layer4{
@@ -237,7 +237,7 @@
 /obj/machinery/atmospherics/pipe/smart/manifold/supply/hidden/layer2,
 /obj/structure/cable,
 /turf/open/floor/iron,
-/area/shuttle/stationtrauma_space/bubble/bridge)
+/area/shuttle/overmap_ship/bubble/bridge)
 "id" = (
 /obj/machinery/power/shuttle_engine/propulsion{
 	dir = 8
@@ -248,12 +248,12 @@
 	id = "exp_celadon_bubble_thr"
 	},
 /turf/open/floor/plating,
-/area/shuttle/stationtrauma_space/bubble/maintenance/aft)
+/area/shuttle/overmap_ship/bubble/maintenance/aft)
 "jw" = (
 /obj/structure/lattice/catwalk,
 /obj/structure/cable,
 /turf/open/floor/plating,
-/area/shuttle/stationtrauma_space/bubble/cargo)
+/area/shuttle/overmap_ship/bubble/cargo)
 "jZ" = (
 /obj/machinery/power/smes/full{
 	dir = 4
@@ -261,13 +261,13 @@
 /obj/structure/window/reinforced/spawner/directional/west,
 /obj/structure/cable,
 /turf/open/floor/plating,
-/area/shuttle/stationtrauma_space/bubble/maintenance/aft)
+/area/shuttle/overmap_ship/bubble/maintenance/aft)
 "kt" = (
 /obj/machinery/atmospherics/pipe/smart/simple/supply/hidden/layer2{
 	dir = 6
 	},
 /turf/open/floor/plating,
-/area/shuttle/stationtrauma_space/bubble/maintenance/starboard)
+/area/shuttle/overmap_ship/bubble/maintenance/starboard)
 "kw" = (
 /obj/machinery/light_switch{
 	pixel_x = 11;
@@ -283,34 +283,34 @@
 /obj/machinery/power/apc/auto_name/directional/north,
 /obj/structure/cable,
 /turf/open/floor/plating,
-/area/shuttle/stationtrauma_space/bubble/engineering)
+/area/shuttle/overmap_ship/bubble/engineering)
 "ld" = (
 /obj/machinery/atmospherics/pipe/smart/simple/supply/hidden/layer2,
 /turf/open/floor/iron,
-/area/shuttle/stationtrauma_space/bubble/bridge)
+/area/shuttle/overmap_ship/bubble/bridge)
 "lv" = (
 /obj/machinery/atmospherics/pipe/smart/simple/scrubbers/hidden/layer4,
 /obj/machinery/atmospherics/components/unary/vent_pump/on/layer2,
 /obj/structure/cable,
 /turf/open/floor/carpet,
-/area/shuttle/stationtrauma_space/bubble/crew/dorm)
+/area/shuttle/overmap_ship/bubble/crew/dorm)
 "lS" = (
 /obj/machinery/airalarm/directional/east,
 /turf/open/floor/plating,
-/area/shuttle/stationtrauma_space/bubble/maintenance/aft)
+/area/shuttle/overmap_ship/bubble/maintenance/aft)
 "nf" = (
 /obj/structure/bed,
 /obj/structure/curtain/bounty,
 /obj/machinery/light_switch/directional/north,
 /obj/effect/spawner/random/bedsheet,
 /turf/open/floor/carpet,
-/area/shuttle/stationtrauma_space/bubble/crew/dorm)
+/area/shuttle/overmap_ship/bubble/crew/dorm)
 "nv" = (
 /obj/machinery/atmospherics/components/binary/dp_vent_pump/high_volume/layer2,
 /obj/machinery/atmospherics/pipe/smart/simple/scrubbers/hidden/layer4,
 /obj/structure/lattice/catwalk,
 /turf/open/floor/plating,
-/area/shuttle/stationtrauma_space/bubble/engineering)
+/area/shuttle/overmap_ship/bubble/engineering)
 "ny" = (
 /obj/effect/turf_decal/tile/yellow{
 	dir = 4
@@ -321,27 +321,27 @@
 	dir = 8
 	},
 /turf/open/floor/iron,
-/area/shuttle/stationtrauma_space/bubble/engineering)
+/area/shuttle/overmap_ship/bubble/engineering)
 "nE" = (
 /obj/effect/turf_decal/tile/purple/anticorner{
 	dir = 1
 	},
 /obj/structure/frame/machine,
 /turf/open/floor/iron,
-/area/shuttle/stationtrauma_space/bubble/science)
+/area/shuttle/overmap_ship/bubble/science)
 "om" = (
 /obj/effect/turf_decal/stripes/line{
 	dir = 1
 	},
 /obj/machinery/light/directional/south,
 /turf/open/floor/plating,
-/area/shuttle/stationtrauma_space/bubble/external)
+/area/shuttle/overmap_ship/bubble/external)
 "ov" = (
 /obj/machinery/atmospherics/pipe/smart/simple/supply/hidden/layer2,
 /obj/machinery/atmospherics/pipe/smart/simple/scrubbers/hidden/layer4,
 /obj/structure/cable,
 /turf/open/floor/iron,
-/area/shuttle/stationtrauma_space/bubble/science)
+/area/shuttle/overmap_ship/bubble/science)
 "oQ" = (
 /obj/effect/turf_decal/tile/brown/fourcorners,
 /obj/machinery/door/airlock/multi_tile/public/glass,
@@ -353,13 +353,13 @@
 /obj/machinery/atmospherics/pipe/smart/simple/scrubbers/hidden/layer4,
 /obj/structure/cable,
 /turf/open/floor/iron/smooth_large,
-/area/shuttle/stationtrauma_space/bubble/cargo)
+/area/shuttle/overmap_ship/bubble/cargo)
 "oV" = (
 /obj/effect/turf_decal/stripes/line{
 	dir = 9
 	},
 /turf/open/floor/plating,
-/area/shuttle/stationtrauma_space/bubble/external)
+/area/shuttle/overmap_ship/bubble/external)
 "py" = (
 /obj/effect/turf_decal/trimline/green/line{
 	dir = 1
@@ -368,7 +368,7 @@
 /obj/machinery/atmospherics/pipe/smart/simple/supply/hidden/layer2,
 /obj/structure/cable,
 /turf/open/floor/iron,
-/area/shuttle/stationtrauma_space/bubble/hallway/central)
+/area/shuttle/overmap_ship/bubble/hallway/central)
 "qh" = (
 /obj/structure/rack,
 /obj/structure/closet/crate,
@@ -380,7 +380,7 @@
 /obj/item/construction/rcd/arcd,
 /obj/item/construction/rcd/combat,
 /turf/open/floor/plating,
-/area/shuttle/stationtrauma_space/bubble/maintenance/aft)
+/area/shuttle/overmap_ship/bubble/maintenance/aft)
 "rC" = (
 /obj/machinery/power/terminal{
 	dir = 1
@@ -390,7 +390,7 @@
 	dir = 4
 	},
 /turf/open/floor/plating,
-/area/shuttle/stationtrauma_space/bubble/engineering)
+/area/shuttle/overmap_ship/bubble/engineering)
 "rE" = (
 /obj/machinery/power/shieldwallgen{
 	dir = 4
@@ -401,12 +401,12 @@
 	},
 /obj/structure/cable,
 /turf/open/floor/iron/dark/smooth_large,
-/area/shuttle/stationtrauma_space/bubble/cargo)
+/area/shuttle/overmap_ship/bubble/cargo)
 "rO" = (
 /obj/effect/turf_decal/trimline/yellow/line,
 /obj/structure/frame/machine,
 /turf/open/floor/iron,
-/area/shuttle/stationtrauma_space/bubble/hallway/central)
+/area/shuttle/overmap_ship/bubble/hallway/central)
 "sg" = (
 /obj/machinery/light_switch{
 	pixel_x = 11;
@@ -418,7 +418,7 @@
 /obj/machinery/firealarm/directional/north,
 /obj/structure/frame/machine,
 /turf/open/floor/iron,
-/area/shuttle/stationtrauma_space/bubble/science)
+/area/shuttle/overmap_ship/bubble/science)
 "sr" = (
 /obj/effect/turf_decal/tile/yellow{
 	dir = 8
@@ -428,34 +428,34 @@
 	dir = 8
 	},
 /turf/open/floor/iron,
-/area/shuttle/stationtrauma_space/bubble/engineering)
+/area/shuttle/overmap_ship/bubble/engineering)
 "sw" = (
 /obj/item/soap,
 /turf/open/floor/plating/rust,
-/area/shuttle/stationtrauma_space/bubble/maintenance/port)
+/area/shuttle/overmap_ship/bubble/maintenance/port)
 "sA" = (
 /obj/machinery/atmospherics/pipe/smart/simple/scrubbers/hidden/layer4,
 /turf/closed/wall,
-/area/shuttle/stationtrauma_space/bubble/science)
+/area/shuttle/overmap_ship/bubble/science)
 "sI" = (
 /obj/machinery/vending/clothing,
 /obj/machinery/firealarm/directional/south,
 /obj/machinery/newscaster/directional/west,
 /turf/open/floor/carpet,
-/area/shuttle/stationtrauma_space/bubble/crew/dorm)
+/area/shuttle/overmap_ship/bubble/crew/dorm)
 "sK" = (
 /obj/effect/turf_decal/trimline/yellow/line,
 /obj/machinery/atmospherics/pipe/smart/simple/supply/hidden/layer2,
 /obj/machinery/atmospherics/pipe/smart/simple/scrubbers/hidden/layer4,
 /obj/structure/cable,
 /turf/open/floor/iron,
-/area/shuttle/stationtrauma_space/bubble/hallway/central)
+/area/shuttle/overmap_ship/bubble/hallway/central)
 "sU" = (
 /obj/structure/window/reinforced/spawner/directional/west,
 /obj/structure/window/reinforced/spawner/directional/north,
 /obj/structure/window/reinforced/spawner/directional/south,
 /turf/open/floor/plating,
-/area/shuttle/stationtrauma_space/bubble/maintenance/aft)
+/area/shuttle/overmap_ship/bubble/maintenance/aft)
 "tf" = (
 /obj/machinery/atmospherics/pipe/smart/simple/scrubbers/hidden/layer4{
 	dir = 4
@@ -463,9 +463,9 @@
 /obj/machinery/atmospherics/pipe/smart/manifold/supply/hidden/layer2,
 /obj/structure/cable,
 /turf/open/floor/iron,
-/area/shuttle/stationtrauma_space/bubble/hallway/central)
+/area/shuttle/overmap_ship/bubble/hallway/central)
 "tQ" = (
-/obj/machinery/computer/stationtrauma_bluespace{
+/obj/machinery/computer/overmap_bluespace{
 	dir = 8
 	},
 /obj/effect/turf_decal/tile/blue/anticorner,
@@ -474,12 +474,12 @@
 	},
 /obj/machinery/newscaster/directional/south,
 /turf/open/floor/iron,
-/area/shuttle/stationtrauma_space/bubble/bridge)
+/area/shuttle/overmap_ship/bubble/bridge)
 "tT" = (
 /obj/effect/turf_decal/trimline/purple/line,
 /obj/item/kirbyplants/random,
 /turf/open/floor/iron,
-/area/shuttle/stationtrauma_space/bubble/hallway/central)
+/area/shuttle/overmap_ship/bubble/hallway/central)
 "uc" = (
 /obj/effect/turf_decal/stripes/line{
 	dir = 1
@@ -489,7 +489,7 @@
 /obj/machinery/power/port_gen/pacman,
 /obj/machinery/light/directional/east,
 /turf/open/floor/plating,
-/area/shuttle/stationtrauma_space/bubble/engineering)
+/area/shuttle/overmap_ship/bubble/engineering)
 "ui" = (
 /obj/effect/turf_decal/tile/purple{
 	dir = 9
@@ -498,7 +498,7 @@
 	dir = 4
 	},
 /turf/open/floor/iron,
-/area/shuttle/stationtrauma_space/bubble/science)
+/area/shuttle/overmap_ship/bubble/science)
 "uY" = (
 /obj/structure/cable,
 /obj/effect/turf_decal/stripes/corner{
@@ -510,22 +510,22 @@
 /obj/machinery/power/port_gen/pacman/super,
 /obj/machinery/airalarm/directional/south,
 /turf/open/floor/plating,
-/area/shuttle/stationtrauma_space/bubble/engineering)
+/area/shuttle/overmap_ship/bubble/engineering)
 "vI" = (
 /obj/structure/table/wood,
 /obj/machinery/airalarm/directional/west,
 /turf/open/floor/carpet,
-/area/shuttle/stationtrauma_space/bubble/crew/dorm)
+/area/shuttle/overmap_ship/bubble/crew/dorm)
 "wN" = (
 /obj/structure/cable,
 /turf/open/floor/plating,
-/area/shuttle/stationtrauma_space/bubble/maintenance/aft)
+/area/shuttle/overmap_ship/bubble/maintenance/aft)
 "xs" = (
 /obj/machinery/firealarm/directional/east,
 /obj/machinery/light_switch/directional/west,
 /obj/machinery/atmospherics/components/unary/vent_scrubber/on/layer4,
 /turf/open/floor/plating,
-/area/shuttle/stationtrauma_space/bubble/maintenance/aft)
+/area/shuttle/overmap_ship/bubble/maintenance/aft)
 "xA" = (
 /obj/effect/turf_decal/trimline/green/line{
 	dir = 1
@@ -553,7 +553,7 @@
 /obj/machinery/light_switch/directional/east,
 /obj/structure/cable,
 /turf/open/floor/iron,
-/area/shuttle/stationtrauma_space/bubble/hallway/central)
+/area/shuttle/overmap_ship/bubble/hallway/central)
 "xX" = (
 /obj/machinery/atmospherics/pipe/smart/simple/supply/hidden/layer2{
 	dir = 9
@@ -566,13 +566,13 @@
 	pixel_y = -4
 	},
 /turf/open/floor/plating,
-/area/shuttle/stationtrauma_space/bubble/maintenance/starboard)
+/area/shuttle/overmap_ship/bubble/maintenance/starboard)
 "zN" = (
 /obj/effect/turf_decal/stripes/line{
 	dir = 1
 	},
 /turf/open/floor/plating,
-/area/shuttle/stationtrauma_space/bubble/external)
+/area/shuttle/overmap_ship/bubble/external)
 "Ab" = (
 /obj/structure/rack,
 /obj/machinery/atmospherics/pipe/smart/simple/orange/visible{
@@ -580,13 +580,13 @@
 	},
 /obj/structure/cable,
 /turf/open/floor/plating,
-/area/shuttle/stationtrauma_space/bubble/maintenance/aft)
+/area/shuttle/overmap_ship/bubble/maintenance/aft)
 "AE" = (
 /obj/machinery/atmospherics/pipe/smart/simple/orange/visible{
 	dir = 9
 	},
 /turf/open/floor/plating,
-/area/shuttle/stationtrauma_space/bubble/maintenance/aft)
+/area/shuttle/overmap_ship/bubble/maintenance/aft)
 "AQ" = (
 /obj/machinery/computer/cryopod/directional/west,
 /obj/machinery/cryopod{
@@ -594,14 +594,14 @@
 	},
 /obj/machinery/light/directional/north,
 /turf/open/floor/carpet,
-/area/shuttle/stationtrauma_space/bubble/crew/dorm)
+/area/shuttle/overmap_ship/bubble/crew/dorm)
 "BJ" = (
 /obj/machinery/power/apc/auto_name/directional/west,
 /obj/machinery/light_switch/directional/east,
 /obj/structure/cable,
 /obj/structure/lattice/catwalk,
 /turf/open/floor/plating,
-/area/shuttle/stationtrauma_space/bubble/cargo)
+/area/shuttle/overmap_ship/bubble/cargo)
 "BR" = (
 /obj/structure/cable,
 /obj/machinery/atmospherics/pipe/smart/simple/supply/hidden/layer2{
@@ -611,7 +611,7 @@
 	dir = 4
 	},
 /turf/open/floor/iron,
-/area/shuttle/stationtrauma_space/bubble/hallway/central)
+/area/shuttle/overmap_ship/bubble/hallway/central)
 "Ce" = (
 /obj/structure/window/reinforced/spawner/directional/east,
 /obj/effect/turf_decal/tile/purple{
@@ -623,30 +623,30 @@
 	amount = 5
 	},
 /turf/open/floor/iron,
-/area/shuttle/stationtrauma_space/bubble/science)
+/area/shuttle/overmap_ship/bubble/science)
 "Dz" = (
 /obj/structure/lattice/catwalk,
 /turf/open/floor/plating,
-/area/shuttle/stationtrauma_space/bubble/cargo)
+/area/shuttle/overmap_ship/bubble/cargo)
 "DX" = (
-/obj/docking_port/mobile/stationtrauma_space{
+/obj/docking_port/mobile/overmap_ship{
 	name = "Bubble";
 	shuttle_id = "stationtrauma_bubble";
 	ship_class = "small";
-	area_type = /area/shuttle/stationtrauma_space/bubble;
+	area_type = /area/shuttle/overmap_ship/bubble;
 	preferred_direction = 4
 	},
 /obj/machinery/door/airlock/external,
 /obj/machinery/atmospherics/pipe/layer_manifold,
 /obj/structure/fans/tiny,
 /turf/open/floor/iron/dark/smooth_large,
-/area/shuttle/stationtrauma_space/bubble/engineering)
+/area/shuttle/overmap_ship/bubble/engineering)
 "ES" = (
 /obj/machinery/atmospherics/components/binary/pump{
 	name = "engine fuel pump"
 	},
 /turf/open/floor/plating,
-/area/shuttle/stationtrauma_space/bubble/maintenance/aft)
+/area/shuttle/overmap_ship/bubble/maintenance/aft)
 "FA" = (
 /obj/effect/turf_decal/tile/yellow/fourcorners,
 /obj/machinery/door/firedoor/border_only{
@@ -658,12 +658,12 @@
 /obj/machinery/atmospherics/pipe/smart/simple/scrubbers/hidden/layer4,
 /obj/structure/cable,
 /turf/open/floor/iron/smooth_large,
-/area/shuttle/stationtrauma_space/bubble/engineering)
+/area/shuttle/overmap_ship/bubble/engineering)
 "Ht" = (
 /obj/structure/rack,
 /obj/structure/cable,
 /turf/open/floor/plating,
-/area/shuttle/stationtrauma_space/bubble/maintenance/aft)
+/area/shuttle/overmap_ship/bubble/maintenance/aft)
 "HF" = (
 /obj/effect/turf_decal/tile/blue/fourcorners,
 /obj/machinery/door/firedoor/border_only{
@@ -683,7 +683,7 @@
 	},
 /obj/structure/cable,
 /turf/open/floor/iron/smooth_large,
-/area/shuttle/stationtrauma_space/bubble/bridge)
+/area/shuttle/overmap_ship/bubble/bridge)
 "HI" = (
 /obj/machinery/door/firedoor/border_only{
 	dir = 1
@@ -692,10 +692,10 @@
 /obj/effect/turf_decal/tile/brown/fourcorners,
 /obj/machinery/mineral/ore_redemption,
 /turf/open/floor/iron/smooth_large,
-/area/shuttle/stationtrauma_space/bubble/cargo)
+/area/shuttle/overmap_ship/bubble/cargo)
 "Ia" = (
 /turf/closed/wall,
-/area/shuttle/stationtrauma_space/bubble/bridge)
+/area/shuttle/overmap_ship/bubble/bridge)
 "Id" = (
 /obj/machinery/door/poddoor{
 	id = "exp_celadon_bubble_bubbledoors";
@@ -703,7 +703,7 @@
 	},
 /obj/structure/cable,
 /turf/open/floor/iron/dark/smooth_large,
-/area/shuttle/stationtrauma_space/bubble/cargo)
+/area/shuttle/overmap_ship/bubble/cargo)
 "Im" = (
 /obj/machinery/light/directional/north,
 /obj/effect/turf_decal/trimline/green/line{
@@ -711,7 +711,7 @@
 	},
 /obj/structure/reagent_dispensers/water_cooler,
 /turf/open/floor/iron,
-/area/shuttle/stationtrauma_space/bubble/hallway/central)
+/area/shuttle/overmap_ship/bubble/hallway/central)
 "Is" = (
 /obj/effect/turf_decal/trimline/yellow/line,
 /obj/effect/turf_decal/trimline/blue/line{
@@ -722,13 +722,13 @@
 	dir = 1
 	},
 /turf/open/floor/iron,
-/area/shuttle/stationtrauma_space/bubble/hallway/central)
+/area/shuttle/overmap_ship/bubble/hallway/central)
 "IA" = (
 /obj/machinery/light/directional/east,
 /obj/structure/lattice/catwalk,
 /obj/machinery/suit_storage_unit/mining/eva,
 /turf/open/floor/plating,
-/area/shuttle/stationtrauma_space/bubble/cargo)
+/area/shuttle/overmap_ship/bubble/cargo)
 "IX" = (
 /obj/machinery/light/directional/east,
 /obj/machinery/atmospherics/components/unary/vent_pump/on/layer2{
@@ -736,10 +736,10 @@
 	},
 /obj/structure/cable,
 /turf/open/floor/plating,
-/area/shuttle/stationtrauma_space/bubble/maintenance/aft)
+/area/shuttle/overmap_ship/bubble/maintenance/aft)
 "JH" = (
 /turf/open/floor/plating,
-/area/shuttle/stationtrauma_space/bubble/external)
+/area/shuttle/overmap_ship/bubble/external)
 "JU" = (
 /obj/machinery/ore_silo,
 /obj/item/multitool,
@@ -747,22 +747,22 @@
 /obj/machinery/firealarm/directional/west,
 /obj/structure/lattice/catwalk,
 /turf/open/floor/plating,
-/area/shuttle/stationtrauma_space/bubble/cargo)
+/area/shuttle/overmap_ship/bubble/cargo)
 "JW" = (
 /obj/effect/turf_decal/trimline/brown/line{
 	dir = 1
 	},
 /obj/machinery/atmospherics/components/unary/vent_pump/on/layer2,
 /turf/open/floor/iron,
-/area/shuttle/stationtrauma_space/bubble/hallway/central)
+/area/shuttle/overmap_ship/bubble/hallway/central)
 "Kc" = (
 /turf/closed/wall,
-/area/shuttle/stationtrauma_space/bubble/science)
+/area/shuttle/overmap_ship/bubble/science)
 "Kk" = (
 /obj/structure/frame/machine,
 /obj/machinery/light/directional/north,
 /turf/open/floor/iron,
-/area/shuttle/stationtrauma_space/bubble/science)
+/area/shuttle/overmap_ship/bubble/science)
 "Kn" = (
 /obj/machinery/atmospherics/pipe/smart/simple/supply/hidden/layer2{
 	dir = 4
@@ -772,7 +772,7 @@
 	},
 /obj/structure/cable,
 /turf/open/floor/iron,
-/area/shuttle/stationtrauma_space/bubble/hallway/central)
+/area/shuttle/overmap_ship/bubble/hallway/central)
 "Ky" = (
 /obj/structure/safe/floor,
 /obj/item/stack/spacecash/c1000,
@@ -780,10 +780,10 @@
 /obj/item/circuitboard/machine/protolathe/department/science,
 /obj/item/circuitboard/machine/circuit_imprinter/department/science,
 /turf/open/floor/iron,
-/area/shuttle/stationtrauma_space/bubble/bridge)
+/area/shuttle/overmap_ship/bubble/bridge)
 "KM" = (
 /turf/closed/wall,
-/area/shuttle/stationtrauma_space/bubble/crew/dorm)
+/area/shuttle/overmap_ship/bubble/crew/dorm)
 "KN" = (
 /obj/effect/turf_decal/tile/purple{
 	dir = 10
@@ -795,19 +795,19 @@
 	},
 /obj/structure/cable,
 /turf/open/floor/iron,
-/area/shuttle/stationtrauma_space/bubble/science)
+/area/shuttle/overmap_ship/bubble/science)
 "LN" = (
 /obj/effect/turf_decal/stripes/line{
 	dir = 4
 	},
 /turf/open/floor/plating,
-/area/shuttle/stationtrauma_space/bubble/external)
+/area/shuttle/overmap_ship/bubble/external)
 "Mb" = (
 /obj/effect/turf_decal/stripes/line{
 	dir = 5
 	},
 /turf/open/floor/plating,
-/area/shuttle/stationtrauma_space/bubble/external)
+/area/shuttle/overmap_ship/bubble/external)
 "Mp" = (
 /obj/structure/cable,
 /obj/machinery/atmospherics/pipe/smart/simple/supply/hidden/layer2{
@@ -817,7 +817,7 @@
 	dir = 5
 	},
 /turf/open/floor/plating,
-/area/shuttle/stationtrauma_space/bubble/maintenance/aft)
+/area/shuttle/overmap_ship/bubble/maintenance/aft)
 "Mv" = (
 /obj/effect/turf_decal/tile/purple/fourcorners,
 /obj/machinery/door/firedoor/border_only,
@@ -829,26 +829,26 @@
 /obj/machinery/atmospherics/pipe/smart/simple/scrubbers/hidden/layer4,
 /obj/structure/cable,
 /turf/open/floor/iron/smooth_large,
-/area/shuttle/stationtrauma_space/bubble/science)
+/area/shuttle/overmap_ship/bubble/science)
 "MA" = (
 /obj/structure/bed,
 /obj/effect/spawner/random/bedsheet,
 /obj/structure/curtain/bounty,
 /turf/open/floor/carpet,
-/area/shuttle/stationtrauma_space/bubble/crew/dorm)
+/area/shuttle/overmap_ship/bubble/crew/dorm)
 "NU" = (
 /obj/structure/cable,
 /turf/closed/wall,
-/area/shuttle/stationtrauma_space/bubble/bridge)
+/area/shuttle/overmap_ship/bubble/bridge)
 "NZ" = (
 /obj/machinery/atmospherics/components/unary/vent_scrubber/on/layer4,
 /obj/structure/cable,
 /turf/open/floor/carpet,
-/area/shuttle/stationtrauma_space/bubble/crew/dorm)
+/area/shuttle/overmap_ship/bubble/crew/dorm)
 "Od" = (
 /obj/effect/turf_decal/stripes/line,
 /turf/open/floor/plating,
-/area/shuttle/stationtrauma_space/bubble/external)
+/area/shuttle/overmap_ship/bubble/external)
 "Ot" = (
 /obj/machinery/door/firedoor/border_only{
 	dir = 4
@@ -860,7 +860,7 @@
 	dir = 4
 	},
 /turf/open/floor/iron/smooth_large,
-/area/shuttle/stationtrauma_space/bubble/engineering)
+/area/shuttle/overmap_ship/bubble/engineering)
 "Ou" = (
 /obj/effect/turf_decal/trimline/green/line{
 	dir = 1
@@ -875,7 +875,7 @@
 	},
 /obj/machinery/newscaster/directional/north,
 /turf/open/floor/iron,
-/area/shuttle/stationtrauma_space/bubble/hallway/central)
+/area/shuttle/overmap_ship/bubble/hallway/central)
 "Ov" = (
 /obj/machinery/door/firedoor/border_only{
 	dir = 8
@@ -887,14 +887,14 @@
 	dir = 4
 	},
 /turf/open/floor/iron/smooth_large,
-/area/shuttle/stationtrauma_space/bubble/cargo)
+/area/shuttle/overmap_ship/bubble/cargo)
 "OU" = (
 /obj/machinery/atmospherics/pipe/smart/simple/supply/hidden/layer2,
 /obj/machinery/atmospherics/components/unary/vent_scrubber/on/layer4,
 /obj/structure/cable,
 /obj/structure/lattice/catwalk,
 /turf/open/floor/plating,
-/area/shuttle/stationtrauma_space/bubble/cargo)
+/area/shuttle/overmap_ship/bubble/cargo)
 "PQ" = (
 /obj/machinery/door/window/right/directional/east,
 /obj/machinery/door/firedoor/border_only{
@@ -904,7 +904,7 @@
 	dir = 8
 	},
 /turf/open/floor/iron,
-/area/shuttle/stationtrauma_space/bubble/science)
+/area/shuttle/overmap_ship/bubble/science)
 "Qx" = (
 /obj/machinery/power/terminal{
 	dir = 8
@@ -914,10 +914,10 @@
 	},
 /obj/structure/cable,
 /turf/open/floor/plating,
-/area/shuttle/stationtrauma_space/bubble/maintenance/aft)
+/area/shuttle/overmap_ship/bubble/maintenance/aft)
 "Ra" = (
 /turf/closed/wall,
-/area/shuttle/stationtrauma_space/bubble/maintenance/aft)
+/area/shuttle/overmap_ship/bubble/maintenance/aft)
 "Rm" = (
 /obj/effect/turf_decal/stripes/line{
 	dir = 1
@@ -926,7 +926,7 @@
 /obj/machinery/atmospherics/pipe/smart/simple/supply/hidden/layer2,
 /obj/machinery/atmospherics/pipe/smart/simple/scrubbers/hidden/layer4,
 /turf/open/floor/plating,
-/area/shuttle/stationtrauma_space/bubble/engineering)
+/area/shuttle/overmap_ship/bubble/engineering)
 "RL" = (
 /obj/machinery/button/door/directional/west{
 	id = "exp_celadon_bubble_shield"
@@ -937,7 +937,7 @@
 /obj/structure/lattice/catwalk,
 /obj/machinery/suit_storage_unit/mining/eva,
 /turf/open/floor/plating,
-/area/shuttle/stationtrauma_space/bubble/cargo)
+/area/shuttle/overmap_ship/bubble/cargo)
 "SK" = (
 /obj/machinery/power/apc/auto_name/directional/north,
 /obj/machinery/light_switch{
@@ -946,7 +946,7 @@
 	},
 /obj/structure/cable,
 /turf/open/floor/carpet,
-/area/shuttle/stationtrauma_space/bubble/crew/dorm)
+/area/shuttle/overmap_ship/bubble/crew/dorm)
 "SL" = (
 /obj/machinery/atmospherics/pipe/smart/simple/supply/hidden/layer2,
 /obj/machinery/atmospherics/pipe/smart/simple/scrubbers/hidden/layer4{
@@ -954,7 +954,7 @@
 	},
 /obj/structure/cable,
 /turf/open/floor/iron,
-/area/shuttle/stationtrauma_space/bubble/science)
+/area/shuttle/overmap_ship/bubble/science)
 "Tr" = (
 /turf/template_noop,
 /area/template_noop)
@@ -964,16 +964,16 @@
 /obj/machinery/atmospherics/pipe/smart/simple/scrubbers/hidden/layer4,
 /obj/structure/cable,
 /turf/open/floor/iron,
-/area/shuttle/stationtrauma_space/bubble/hallway/central)
+/area/shuttle/overmap_ship/bubble/hallway/central)
 "TP" = (
 /turf/closed/wall,
-/area/shuttle/stationtrauma_space/bubble/maintenance/starboard)
+/area/shuttle/overmap_ship/bubble/maintenance/starboard)
 "TY" = (
 /obj/machinery/atmospherics/components/unary/vent_pump/on/layer2,
 /obj/structure/lattice/catwalk,
 /obj/structure/cable,
 /turf/open/floor/plating,
-/area/shuttle/stationtrauma_space/bubble/cargo)
+/area/shuttle/overmap_ship/bubble/cargo)
 "Ui" = (
 /obj/effect/turf_decal/trimline/blue/line{
 	dir = 4
@@ -984,14 +984,14 @@
 /obj/machinery/atmospherics/pipe/smart/manifold/scrubbers/hidden/layer4,
 /obj/structure/cable,
 /turf/open/floor/iron,
-/area/shuttle/stationtrauma_space/bubble/hallway/central)
+/area/shuttle/overmap_ship/bubble/hallway/central)
 "UU" = (
 /obj/machinery/power/terminal{
 	dir = 8
 	},
 /obj/structure/cable,
 /turf/open/floor/plating,
-/area/shuttle/stationtrauma_space/bubble/maintenance/aft)
+/area/shuttle/overmap_ship/bubble/maintenance/aft)
 "UW" = (
 /obj/machinery/power/shuttle_engine/propulsion{
 	dir = 8
@@ -1001,26 +1001,26 @@
 	id = "exp_celadon_bubble_thr"
 	},
 /turf/open/floor/plating,
-/area/shuttle/stationtrauma_space/bubble/maintenance/aft)
+/area/shuttle/overmap_ship/bubble/maintenance/aft)
 "Vl" = (
 /turf/closed/wall,
-/area/shuttle/stationtrauma_space/bubble/maintenance/port)
+/area/shuttle/overmap_ship/bubble/maintenance/port)
 "VV" = (
 /obj/machinery/atmospherics/components/unary/portables_connector/layer2{
 	dir = 1
 	},
 /obj/machinery/portable_atmospherics/canister/air,
 /turf/open/floor/plating,
-/area/shuttle/stationtrauma_space/bubble/maintenance/starboard)
+/area/shuttle/overmap_ship/bubble/maintenance/starboard)
 "VW" = (
 /obj/structure/cable,
 /obj/machinery/atmospherics/pipe/smart/manifold4w/supply/hidden/layer2,
 /obj/machinery/atmospherics/pipe/smart/manifold4w/scrubbers/hidden/layer4,
 /turf/open/floor/iron,
-/area/shuttle/stationtrauma_space/bubble/hallway/central)
+/area/shuttle/overmap_ship/bubble/hallway/central)
 "Wf" = (
 /turf/closed/wall,
-/area/shuttle/stationtrauma_space/bubble/cargo)
+/area/shuttle/overmap_ship/bubble/cargo)
 "WD" = (
 /obj/machinery/light_switch/directional/east,
 /obj/machinery/power/apc/auto_name/directional/west,
@@ -1031,7 +1031,7 @@
 /obj/structure/closet/emcloset,
 /obj/item/stack/spacecash/c1000,
 /turf/open/floor/iron,
-/area/shuttle/stationtrauma_space/bubble/bridge)
+/area/shuttle/overmap_ship/bubble/bridge)
 "WX" = (
 /obj/effect/spawner/structure/window/reinforced,
 /obj/machinery/door/poddoor/shutters{
@@ -1039,7 +1039,7 @@
 	id = "exp_celadon_bubble_bridge"
 	},
 /turf/open/floor/plating,
-/area/shuttle/stationtrauma_space/bubble/bridge)
+/area/shuttle/overmap_ship/bubble/bridge)
 "XB" = (
 /obj/machinery/door/firedoor/border_only,
 /obj/machinery/door/firedoor/border_only{
@@ -1047,29 +1047,29 @@
 	},
 /obj/machinery/door/airlock/maintenance_hatch,
 /turf/open/floor/iron/smooth_large,
-/area/shuttle/stationtrauma_space/bubble/bridge)
+/area/shuttle/overmap_ship/bubble/bridge)
 "XT" = (
-/obj/machinery/computer/stationtrauma_space_navigation{
+/obj/machinery/computer/overmap_navigation{
 	dir = 8
 	},
 /obj/effect/turf_decal/tile/blue/half{
 	dir = 4
 	},
 /turf/open/floor/iron,
-/area/shuttle/stationtrauma_space/bubble/bridge)
+/area/shuttle/overmap_ship/bubble/bridge)
 "Yo" = (
 /obj/machinery/atmospherics/components/binary/pump{
 	dir = 8;
 	name = "engine fuel pump"
 	},
 /turf/open/floor/plating,
-/area/shuttle/stationtrauma_space/bubble/maintenance/aft)
+/area/shuttle/overmap_ship/bubble/maintenance/aft)
 "Yz" = (
 /obj/machinery/atmospherics/pipe/smart/manifold/scrubbers/hidden/layer4{
 	dir = 1
 	},
 /turf/open/floor/iron,
-/area/shuttle/stationtrauma_space/bubble/science)
+/area/shuttle/overmap_ship/bubble/science)
 "YN" = (
 /obj/structure/rack,
 /obj/structure/closet/crate/engineering,
@@ -1078,16 +1078,16 @@
 	dir = 9
 	},
 /turf/open/floor/plating,
-/area/shuttle/stationtrauma_space/bubble/maintenance/aft)
+/area/shuttle/overmap_ship/bubble/maintenance/aft)
 "Zc" = (
 /obj/machinery/atmospherics/pipe/smart/simple/orange/visible,
 /obj/structure/cable,
 /turf/open/floor/plating,
-/area/shuttle/stationtrauma_space/bubble/maintenance/aft)
+/area/shuttle/overmap_ship/bubble/maintenance/aft)
 "Zp" = (
 /obj/structure/reagent_dispensers/watertank,
 /turf/open/floor/plating/rust,
-/area/shuttle/stationtrauma_space/bubble/maintenance/port)
+/area/shuttle/overmap_ship/bubble/maintenance/port)
 "ZG" = (
 /obj/machinery/airalarm/directional/north,
 /obj/effect/turf_decal/tile/blue/anticorner{
@@ -1100,13 +1100,13 @@
 	pixel_x = 1
 	},
 /turf/open/floor/iron,
-/area/shuttle/stationtrauma_space/bubble/bridge)
+/area/shuttle/overmap_ship/bubble/bridge)
 "ZK" = (
 /obj/machinery/power/apc/auto_name/directional/east,
 /obj/machinery/light_switch/directional/west,
 /obj/structure/cable,
 /turf/open/floor/plating,
-/area/shuttle/stationtrauma_space/bubble/maintenance/aft)
+/area/shuttle/overmap_ship/bubble/maintenance/aft)
 
 (1,1,1) = {"
 Tr

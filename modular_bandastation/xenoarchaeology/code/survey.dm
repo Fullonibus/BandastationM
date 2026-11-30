@@ -15,7 +15,7 @@
 		if(!wall.dig_find)
 			return NONE
 		return wall.tag_dig_site(user)
-	if(!istype(interacting_with, /obj/structure/stationtrauma_research_source))
+	if(!istype(interacting_with, /obj/structure/expedition_research_source))
 		return ..()
 	if(!surveying && user.is_holding(src))
 		INVOKE_ASYNC(src, PROC_REF(survey), interacting_with, user)
@@ -37,7 +37,7 @@
 	return TRUE
 
 /** Survey a source while the operator holds the scanner. */
-/obj/item/excavation/depth_scanner/proc/survey(obj/structure/stationtrauma_research_source/source, mob/living/user)
+/obj/item/excavation/depth_scanner/proc/survey(obj/structure/expedition_research_source/source, mob/living/user)
 	if(surveying || QDELETED(source) || !user?.is_holding(src) || !user.can_perform_action(source, NEED_HANDS|FORBID_TELEKINESIS_REACH))
 		return
 	surveying = TRUE
@@ -49,7 +49,7 @@
 	surveying = FALSE
 	if(!completed || QDELETED(source) || QDELETED(user) || user.mind != operator || !user.is_holding(src) || !user.can_perform_action(source, NEED_HANDS|FORBID_TELEKINESIS_REACH))
 		return
-	var/datum/stationtrauma_research_record/record = source.research_record()
+	var/datum/expedition_research_record/record = source.research_record()
 	var/first_survey = !record.surveyed
 	record.log_observation(user, source, first_survey ? "Полевое обследование: [record.field_notes]" : "Повторное полевое обследование.")
 	record.surveyed = TRUE

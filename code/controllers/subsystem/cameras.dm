@@ -303,7 +303,7 @@ SUBSYSTEM_DEF(cameras)
 
 	var/list/filtered_cameras = list()
 	for(var/obj/machinery/camera/camera as anything in cameras)
-		if(!is_camera_available(camera, networks_available, z_levels_available) || (viewer && !stationtrauma_comms_in_range(viewer, camera)))
+		if(!is_camera_available(camera, networks_available, z_levels_available) || (viewer && !overmap_comms_in_range(viewer, camera)))
 			continue
 
 		filtered_cameras += camera

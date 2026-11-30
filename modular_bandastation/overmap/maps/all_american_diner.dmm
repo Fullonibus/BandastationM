@@ -1,0 +1,3381 @@
+//MAP CONVERTED BY dmm2tgm.py THIS HEADER COMMENT PREVENTS RECONVERSION, DO NOT REMOVE
+"ab" = (
+/turf/open/space/basic,
+/area/space)
+"ac" = (
+/obj/effect/turf_decal/trimline/brown/arrow_ccw{
+	dir = 4
+	},
+/turf/open/floor/iron,
+/area/ruin/space/has_grav/allamericandiner/operational)
+"ad" = (
+/obj/machinery/door/airlock/overmap_docking/wall{
+	dir = 8
+	},
+/turf/open/floor/plating,
+/area/ruin/space/has_grav/allamericandiner/operational)
+"ae" = (
+/obj/machinery/door/airlock/overmap_docking/wall{
+	dir = 4
+	},
+/turf/open/floor/plating,
+/area/ruin/space/has_grav/allamericandiner/operational)
+"af" = (
+/obj/machinery/light/directional/south,
+/turf/open/floor/iron,
+/area/ruin/space/has_grav/allamericandiner/operational)
+"ag" = (
+/obj/machinery/computer/overmap_dock_controller/medium{
+	dir = 2;
+	dock_name = "Хряк Форсаж (M)";
+	site_id = "all_american_diner_m_2";
+	row_offset = 12
+	},
+/turf/open/floor/iron,
+/area/ruin/space/has_grav/allamericandiner/operational)
+"ah" = (
+/obj/effect/landmark/away_mission/diner/chef,
+/turf/open/floor/iron/kitchen/small,
+/area/ruin/space/has_grav/allamericandiner/operational)
+"ai" = (
+/obj/effect/landmark/away_mission/diner/waiter,
+/turf/open/floor/iron/kitchen,
+/area/ruin/space/has_grav/allamericandiner/operational)
+"aj" = (
+/obj/effect/landmark/away_mission/diner/janitor,
+/obj/effect/turf_decal/stripes/line{
+	dir = 4
+	},
+/obj/effect/turf_decal/stripes/line{
+	dir = 8
+	},
+/obj/effect/decal/cleanable/dirt,
+/turf/open/floor/plating,
+/area/ruin/space/has_grav/allamericandiner/operational)
+"ak" = (
+/obj/machinery/cryopod/away_mission{
+	dir = 8
+	},
+/obj/machinery/light/small/directional/east,
+/obj/effect/decal/cleanable/dirt,
+/obj/machinery/computer/cryopod{
+	req_one_access = null;
+	dir = 4;
+	pixel_x = 28
+	},
+/turf/open/floor/plating,
+/area/ruin/space/has_grav/allamericandiner/operational)
+"al" = (
+/obj/item/storage/toolbox/mechanical,
+/obj/structure/table,
+/obj/item/storage/toolbox/electrical{
+	pixel_x = 1;
+	pixel_y = -1
+	},
+/obj/item/multitool,
+/turf/open/floor/plating,
+/area/ruin/space/has_grav/allamericandiner/operational)
+"am" = (
+/obj/structure/cable/layer1,
+/obj/effect/decal/cleanable/dirt,
+/obj/effect/turf_decal/stripes/corner{
+	dir = 4
+	},
+/turf/open/floor/plating,
+/area/ruin/space/has_grav/allamericandiner/operational)
+"an" = (
+/obj/structure/cable,
+/obj/effect/spawner/structure/electrified_grille,
+/turf/open/floor/plating,
+/area/ruin/space/has_grav/allamericandiner/operational)
+"ao" = (
+/obj/structure/table/reinforced,
+/obj/structure/tipjar,
+/turf/open/floor/iron/kitchen/small,
+/area/ruin/space/has_grav/allamericandiner/operational)
+"ap" = (
+/obj/effect/landmark/away_mission/diner/manager,
+/obj/effect/turf_decal/siding/dark_green{
+	dir = 1
+	},
+/turf/open/floor/wood,
+/area/ruin/space/has_grav/allamericandiner/operational)
+"aq" = (
+/obj/machinery/concert_player,
+/obj/effect/turf_decal/siding/brown{
+	dir = 4
+	},
+/turf/open/floor/iron,
+/area/ruin/space/has_grav/allamericandiner/operational)
+"ar" = (
+/obj/structure/table/wood,
+/obj/item/clipboard{
+	pixel_x = -6;
+	pixel_y = 4
+	},
+/obj/item/stamp/granted{
+	pixel_x = 7;
+	pixel_y = 9
+	},
+/obj/item/stamp/denied{
+	pixel_x = 7;
+	pixel_y = 4
+	},
+/obj/effect/turf_decal/siding/dark_green{
+	dir = 1
+	},
+/turf/open/floor/wood,
+/area/ruin/space/has_grav/allamericandiner/operational)
+"aA" = (
+/obj/effect/turf_decal/trimline/dark_green/filled/line{
+	dir = 4
+	},
+/turf/open/floor/iron,
+/area/ruin/space/has_grav/allamericandiner/operational)
+"bA" = (
+/obj/machinery/power/rtg/advanced{
+	power_gen = 3000
+	},
+/obj/structure/cable,
+/turf/open/floor/plating,
+/area/ruin/space/has_grav/allamericandiner/operational)
+"bE" = (
+/obj/structure/curtain,
+/obj/machinery/light/small/directional/west,
+/turf/open/floor/iron/freezer,
+/area/ruin/space/has_grav/allamericandiner/operational)
+"bX" = (
+/obj/machinery/light/directional/north,
+/turf/open/floor/iron,
+/area/ruin/space/has_grav/allamericandiner/operational)
+"ce" = (
+/obj/effect/mapping_helpers/airlock/access/all/diner_staff,
+/obj/machinery/door/airlock{
+	name = "Морозильная камера"
+	},
+/turf/open/floor/iron/freezer,
+/area/ruin/space/has_grav/allamericandiner/operational)
+"ck" = (
+/obj/effect/turf_decal/trimline/dark_green/filled/line{
+	dir = 1
+	},
+/turf/open/floor/iron,
+/area/ruin/space/has_grav/allamericandiner/operational)
+"cQ" = (
+/obj/effect/turf_decal/bot,
+/obj/structure/reagent_dispensers/watertank,
+/obj/effect/decal/cleanable/dirt,
+/turf/open/floor/plating,
+/area/ruin/space/has_grav/allamericandiner/operational)
+"db" = (
+/obj/structure/chair/sofa/right/maroon{
+	dir = 1
+	},
+/obj/structure/window/reinforced/tinted/spawner/directional/south,
+/turf/open/floor/iron/kitchen,
+/area/ruin/space/has_grav/allamericandiner/operational)
+"dl" = (
+/obj/structure/tank_holder/extinguisher,
+/turf/open/floor/iron/kitchen/small,
+/area/ruin/space/has_grav/allamericandiner/operational)
+"dz" = (
+/obj/structure/chair/sofa/left/maroon,
+/turf/open/floor/iron/kitchen,
+/area/ruin/space/has_grav/allamericandiner/operational)
+"dB" = (
+/obj/structure/chair/office{
+	dir = 1
+	},
+/obj/effect/turf_decal/siding/dark_green{
+	dir = 1
+	},
+/turf/open/floor/wood,
+/area/ruin/space/has_grav/allamericandiner/operational)
+"dJ" = (
+/obj/structure/chair/sofa/left/maroon,
+/obj/structure/window/reinforced/tinted/spawner/directional/north,
+/turf/open/floor/iron/kitchen,
+/area/ruin/space/has_grav/allamericandiner/operational)
+"dY" = (
+/obj/structure/toilet{
+	dir = 4
+	},
+/turf/open/floor/iron/freezer,
+/area/ruin/space/has_grav/allamericandiner/operational)
+"ej" = (
+/obj/structure/closet/crate/bin,
+/turf/open/floor/iron/kitchen/small,
+/area/ruin/space/has_grav/allamericandiner/operational)
+"ep" = (
+/obj/structure/filingcabinet,
+/turf/open/floor/iron/grimy,
+/area/ruin/space/has_grav/allamericandiner/operational)
+"eM" = (
+/obj/machinery/door/airlock{
+	name = "Bathrooms"
+	},
+/turf/open/floor/iron/kitchen,
+/area/ruin/space/has_grav/allamericandiner/operational)
+"eN" = (
+/obj/effect/turf_decal/trimline/dark_green/filled/line{
+	dir = 8
+	},
+/obj/effect/decal/cleanable/dirt,
+/turf/open/floor/iron,
+/area/ruin/space/has_grav/allamericandiner/operational)
+"eR" = (
+/obj/effect/turf_decal/bot,
+/obj/machinery/suit_storage_unit/open,
+/obj/machinery/light/small/directional/east,
+/turf/open/floor/iron,
+/area/ruin/space/has_grav/allamericandiner/operational)
+"fu" = (
+/obj/effect/turf_decal/trimline/dark_green/filled/line,
+/obj/structure/chair/stool/directional{
+	dir = 8
+	},
+/turf/open/floor/iron,
+/area/ruin/space/has_grav/allamericandiner/operational)
+"fz" = (
+/obj/effect/decal/cleanable/dirt,
+/obj/structure/table/wood,
+/obj/item/trash/popcorn/salty{
+	pixel_x = -3;
+	pixel_y = 4
+	},
+/turf/open/floor/iron,
+/area/ruin/space/has_grav/allamericandiner/operational)
+"fL" = (
+/obj/structure/table,
+/turf/open/floor/iron/kitchen,
+/area/ruin/space/has_grav/allamericandiner/operational)
+"fR" = (
+/obj/effect/decal/cleanable/dirt,
+/obj/effect/turf_decal/stripes/line{
+	dir = 1
+	},
+/turf/open/floor/plating,
+/area/ruin/space/has_grav/allamericandiner/operational)
+"fV" = (
+/obj/structure/closet/secure_closet/freezer/meat/open,
+/obj/item/food/meat/slab/monkey,
+/obj/item/food/meat/slab/monkey,
+/obj/item/food/meat/slab/monkey,
+/obj/item/food/meat/slab/monkey,
+/obj/effect/turf_decal/bot/left,
+/turf/open/floor/iron/freezer,
+/area/ruin/space/has_grav/allamericandiner/operational)
+"ga" = (
+/obj/structure/table/reinforced,
+/obj/effect/decal/cleanable/dirt,
+/obj/item/reagent_containers/spray/cleaner{
+	pixel_x = -1;
+	pixel_y = 5
+	},
+/obj/item/rag{
+	pixel_x = 8;
+	pixel_y = 3
+	},
+/turf/open/floor/iron/kitchen/small,
+/area/ruin/space/has_grav/allamericandiner/operational)
+"gl" = (
+/obj/structure/chair/sofa/left/maroon{
+	dir = 4
+	},
+/obj/structure/window/reinforced/tinted/spawner/directional/west,
+/turf/open/floor/iron/kitchen,
+/area/ruin/space/has_grav/allamericandiner/operational)
+"gB" = (
+/obj/structure/window/reinforced/tinted/spawner/directional/east,
+/obj/effect/turf_decal/siding/green{
+	dir = 1
+	},
+/obj/effect/turf_decal/siding/brown,
+/obj/machinery/jukebox{
+	req_access = null
+	},
+/turf/open/floor/iron,
+/area/ruin/space/has_grav/allamericandiner/operational)
+"gO" = (
+/obj/structure/chair/sofa/middle/brown{
+	dir = 1
+	},
+/turf/open/floor/iron,
+/area/ruin/space/has_grav/allamericandiner/operational)
+"gU" = (
+/obj/structure/marker_beacon/burgundy,
+/turf/open/misc/asteroid/airless,
+/area/ruin/space)
+"hU" = (
+/obj/structure/chair/sofa/right/maroon{
+	dir = 4
+	},
+/obj/structure/window/reinforced/tinted/spawner/directional/west,
+/obj/machinery/light/dim/directional/south,
+/turf/open/floor/iron/kitchen,
+/area/ruin/space/has_grav/allamericandiner/operational)
+"iS" = (
+/obj/structure/chair/sofa/right/maroon{
+	dir = 4
+	},
+/obj/structure/window/reinforced/tinted/spawner/directional/west,
+/obj/effect/decal/cleanable/dirt,
+/turf/open/floor/iron/kitchen,
+/area/ruin/space/has_grav/allamericandiner/operational)
+"jl" = (
+/obj/structure/sign/poster/contraband/space_cola/directional/north,
+/obj/effect/decal/cleanable/dirt,
+/turf/open/floor/iron/kitchen,
+/area/ruin/space/has_grav/allamericandiner/operational)
+"jx" = (
+/obj/machinery/door/airlock{
+	name = "Bathroom 1"
+	},
+/turf/open/floor/iron/freezer,
+/area/ruin/space/has_grav/allamericandiner/operational)
+"jZ" = (
+/turf/open/floor/iron/kitchen/small,
+/area/ruin/space/has_grav/allamericandiner/operational)
+"kj" = (
+/obj/structure/kitchenspike,
+/obj/effect/turf_decal/bot,
+/obj/machinery/light/cold/directional/north,
+/turf/open/floor/iron/freezer,
+/area/ruin/space/has_grav/allamericandiner/operational)
+"kL" = (
+/obj/structure/table,
+/turf/open/floor/iron/kitchen/small,
+/area/ruin/space/has_grav/allamericandiner/operational)
+"lf" = (
+/obj/effect/turf_decal/trimline/dark_green/filled/line{
+	dir = 1
+	},
+/obj/machinery/computer/security/telescreen/entertainment/directional/north,
+/turf/open/floor/iron,
+/area/ruin/space/has_grav/allamericandiner/operational)
+"ls" = (
+/obj/effect/decal/cleanable/dirt,
+/obj/machinery/light/small/directional/west,
+/turf/open/floor/iron/freezer,
+/area/ruin/space/has_grav/allamericandiner/operational)
+"lF" = (
+/obj/machinery/chem_master/condimaster{
+	name = "CondiMaster Neo"
+	},
+/turf/open/floor/iron/kitchen/small,
+/area/ruin/space/has_grav/allamericandiner/operational)
+"lI" = (
+/obj/structure/chair/sofa/right/maroon{
+	dir = 8
+	},
+/turf/open/floor/iron/kitchen,
+/area/ruin/space/has_grav/allamericandiner/operational)
+"mK" = (
+/obj/structure/chair/sofa/left/maroon{
+	dir = 1
+	},
+/obj/structure/window/reinforced/tinted/spawner/directional/south,
+/obj/effect/decal/cleanable/dirt,
+/turf/open/floor/iron/kitchen,
+/area/ruin/space/has_grav/allamericandiner/operational)
+"na" = (
+/obj/effect/turf_decal/trimline/dark_green/filled/line{
+	dir = 6
+	},
+/obj/item/kirbyplants/random,
+/turf/open/floor/iron,
+/area/ruin/space/has_grav/allamericandiner/operational)
+"nq" = (
+/obj/machinery/shower/directional/east,
+/obj/structure/fluff/shower_drain,
+/obj/item/soap,
+/turf/open/floor/iron/freezer,
+/area/ruin/space/has_grav/allamericandiner/operational)
+"nr" = (
+/obj/structure/table/wood,
+/obj/item/paper_bin{
+	pixel_x = -3;
+	pixel_y = 3
+	},
+/obj/item/pen{
+	pixel_x = -3;
+	pixel_y = 4
+	},
+/obj/effect/decal/cleanable/dirt,
+/turf/open/floor/iron/grimy,
+/area/ruin/space/has_grav/allamericandiner/operational)
+"ny" = (
+/obj/machinery/oven,
+/obj/effect/decal/cleanable/dirt,
+/turf/open/floor/iron/kitchen/small,
+/area/ruin/space/has_grav/allamericandiner/operational)
+"nM" = (
+/obj/structure/table/reinforced,
+/obj/structure/desk_bell{
+	pixel_y = 10
+	},
+/turf/open/floor/iron/kitchen/small,
+/area/ruin/space/has_grav/allamericandiner/operational)
+"nU" = (
+/obj/structure/reagent_dispensers/fueltank,
+/obj/effect/turf_decal/bot,
+/obj/effect/decal/cleanable/dirt,
+/turf/open/floor/plating,
+/area/ruin/space/has_grav/allamericandiner/operational)
+"og" = (
+/obj/structure/reagent_dispensers/cooking_oil,
+/obj/item/reagent_containers/cup/bucket,
+/obj/effect/decal/cleanable/dirt,
+/turf/open/floor/plating,
+/area/ruin/space/has_grav/allamericandiner/operational)
+"oh" = (
+/obj/structure/closet/secure_closet/freezer/meat/open,
+/obj/item/food/meat/slab/monkey,
+/obj/item/food/meat/slab/monkey,
+/obj/item/food/meat/slab/monkey,
+/obj/item/food/meat/slab/monkey,
+/obj/effect/turf_decal/bot,
+/turf/open/floor/iron/freezer,
+/area/ruin/space/has_grav/allamericandiner/operational)
+"oj" = (
+/obj/structure/chair/sofa/right/maroon,
+/obj/structure/window/reinforced/tinted/spawner/directional/north,
+/obj/effect/decal/cleanable/dirt,
+/turf/open/floor/iron/kitchen,
+/area/ruin/space/has_grav/allamericandiner/operational)
+"oN" = (
+/turf/closed/mineral/random/low_chance,
+/area/ruin/space)
+"pa" = (
+/obj/machinery/vending/cigarette,
+/obj/structure/window/spawner/directional/east,
+/obj/machinery/light/dim/directional/north,
+/obj/effect/decal/cleanable/dirt,
+/turf/open/floor/iron/kitchen/small,
+/area/ruin/space/has_grav/allamericandiner/operational)
+"pg" = (
+/obj/effect/turf_decal/bot,
+/obj/structure/urinal/directional/north,
+/turf/open/floor/iron/freezer,
+/area/ruin/space/has_grav/allamericandiner/operational)
+"qB" = (
+/obj/structure/closet/crate/trashcart/filled,
+/turf/open/misc/asteroid/airless,
+/area/ruin/space)
+"qQ" = (
+/obj/item/trash/cheesie{
+	pixel_y = -3;
+	pixel_x = 11
+	},
+/obj/structure/chair/sofa/right/brown{
+	dir = 1
+	},
+/turf/open/floor/iron,
+/area/ruin/space/has_grav/allamericandiner/operational)
+"qY" = (
+/obj/structure/sink/directional/east,
+/obj/structure/mirror/directional/west,
+/obj/effect/decal/cleanable/dirt,
+/turf/open/floor/iron/freezer,
+/area/ruin/space/has_grav/allamericandiner/operational)
+"rb" = (
+/obj/effect/mapping_helpers/airlock/access/all/diner_staff,
+/obj/machinery/door/airlock/maintenance_hatch{
+	name = "Кладовая уборщика"
+	},
+/turf/open/floor/plating,
+/area/ruin/space/has_grav/allamericandiner/operational)
+"rd" = (
+/turf/open/floor/iron/kitchen,
+/area/ruin/space/has_grav/allamericandiner/operational)
+"ri" = (
+/obj/machinery/door/window/left/directional/south{
+	name = "Trash Dumpster"
+	},
+/obj/structure/plasticflaps,
+/turf/open/floor/plating,
+/area/ruin/space/has_grav/allamericandiner/operational)
+"rG" = (
+/obj/structure/chair/stool/bar/directional/north,
+/obj/effect/decal/cleanable/dirt,
+/turf/open/floor/iron/kitchen,
+/area/ruin/space/has_grav/allamericandiner/operational)
+"rV" = (
+/obj/effect/spawner/random/food_or_drink/keg,
+/obj/effect/turf_decal/bot,
+/turf/open/floor/iron/freezer,
+/area/ruin/space/has_grav/allamericandiner/operational)
+"sw" = (
+/obj/structure/chair/stool/directional{
+	dir = 8
+	},
+/turf/open/floor/iron,
+/area/ruin/space/has_grav/allamericandiner/operational)
+"tg" = (
+/obj/machinery/photocopier/gratis,
+/obj/structure/sign/flag/ssc/directional/north,
+/obj/effect/decal/cleanable/dirt,
+/turf/open/floor/iron/grimy,
+/area/ruin/space/has_grav/allamericandiner/operational)
+"ue" = (
+/obj/structure/table,
+/obj/machinery/coffeemaker,
+/obj/effect/turf_decal/trimline/dark_green/filled/line{
+	dir = 9
+	},
+/obj/effect/decal/cleanable/dirt,
+/turf/open/floor/iron,
+/area/ruin/space/has_grav/allamericandiner/operational)
+"ug" = (
+/obj/structure/table/reinforced,
+/obj/item/reagent_containers/condiment/saltshaker{
+	pixel_x = -3
+	},
+/obj/item/reagent_containers/condiment/peppermill{
+	pixel_x = 3
+	},
+/obj/effect/decal/cleanable/dirt,
+/turf/open/floor/iron/kitchen/small,
+/area/ruin/space/has_grav/allamericandiner/operational)
+"ui" = (
+/obj/structure/sign/poster/contraband/moffuchis_pizza/directional/north{
+	name = "Ray's Pizza";
+	desc = "Ray's Famous Original Pizza: Family style pizza for 2 centuries."
+	},
+/obj/structure/table,
+/obj/machinery/microwave,
+/turf/open/floor/iron/kitchen/small,
+/area/ruin/space/has_grav/allamericandiner/operational)
+"ux" = (
+/obj/effect/decal/cleanable/dirt,
+/turf/open/floor/iron,
+/area/ruin/space/has_grav/allamericandiner/operational)
+"uy" = (
+/obj/effect/turf_decal/stripes/line{
+	dir = 1
+	},
+/obj/structure/sink/kitchen/directional/west,
+/turf/open/floor/iron/freezer,
+/area/ruin/space/has_grav/allamericandiner/operational)
+"uP" = (
+/obj/structure/kitchenspike,
+/obj/effect/turf_decal/bot,
+/turf/open/floor/iron/freezer,
+/area/ruin/space/has_grav/allamericandiner/operational)
+"vp" = (
+/obj/structure/window/reinforced/tinted/spawner/directional/north,
+/turf/open/floor/iron/kitchen,
+/area/ruin/space/has_grav/allamericandiner/operational)
+"vu" = (
+/obj/structure/fans/tiny,
+/obj/machinery/door/airlock,
+/turf/open/floor/iron,
+/area/ruin/space/has_grav/allamericandiner/operational)
+"vA" = (
+/obj/effect/decal/cleanable/dirt,
+/obj/item/trash/sosjerky{
+	pixel_x = -7;
+	pixel_y = 5
+	},
+/obj/structure/chair/sofa/left/brown{
+	dir = 1
+	},
+/turf/open/floor/iron,
+/area/ruin/space/has_grav/allamericandiner/operational)
+"vE" = (
+/obj/structure/table/reinforced,
+/obj/effect/decal/cleanable/dirt,
+/obj/effect/decal/cleanable/dirt,
+/obj/item/storage/box/cups,
+/turf/open/floor/iron/kitchen/small,
+/area/ruin/space/has_grav/allamericandiner/operational)
+"wC" = (
+/obj/structure/closet{
+	desc = "Why leave the chairs in a locker?";
+	name = "CHAIRS"
+	},
+/obj/item/chair/plastic,
+/obj/item/chair/plastic,
+/obj/item/chair/plastic,
+/obj/item/chair/plastic,
+/turf/open/misc/asteroid/airless,
+/area/ruin/space)
+"wJ" = (
+/obj/effect/decal/cleanable/dirt,
+/obj/structure/table/wood,
+/obj/item/storage/crayons{
+	pixel_x = -2;
+	pixel_y = -5
+	},
+/turf/open/floor/iron,
+/area/ruin/space/has_grav/allamericandiner/operational)
+"wW" = (
+/obj/effect/spawner/structure/window,
+/turf/open/floor/plating,
+/area/ruin/space/has_grav/allamericandiner/operational)
+"xa" = (
+/obj/effect/turf_decal/bot,
+/obj/machinery/suit_storage_unit/open,
+/turf/open/floor/iron,
+/area/ruin/space/has_grav/allamericandiner/operational)
+"yl" = (
+/obj/structure/table,
+/obj/effect/decal/cleanable/dirt,
+/turf/open/floor/iron/kitchen,
+/area/ruin/space/has_grav/allamericandiner/operational)
+"yB" = (
+/obj/machinery/door/airlock/command{
+	name = "Кабинет управляющего"
+	},
+/obj/effect/mapping_helpers/airlock/access/all/diner_office,
+/turf/open/floor/wood,
+/area/ruin/space/has_grav/allamericandiner/operational)
+"yE" = (
+/obj/structure/table,
+/obj/machinery/cell_charger,
+/obj/item/stock_parts/power_store/cell/high,
+/obj/machinery/power/terminal{
+	dir = 4
+	},
+/obj/structure/cable,
+/turf/open/floor/plating,
+/area/ruin/space/has_grav/allamericandiner/operational)
+"yQ" = (
+/obj/structure/chair/sofa/left/maroon{
+	dir = 8
+	},
+/turf/open/floor/iron/kitchen,
+/area/ruin/space/has_grav/allamericandiner/operational)
+"yY" = (
+/obj/effect/turf_decal/siding/brown/corner{
+	dir = 8
+	},
+/turf/open/floor/iron,
+/area/ruin/space/has_grav/allamericandiner/operational)
+"zw" = (
+/obj/machinery/vending/dinnerware,
+/obj/machinery/light/dim/directional/north,
+/obj/effect/decal/cleanable/dirt,
+/turf/open/floor/iron/kitchen/small,
+/area/ruin/space/has_grav/allamericandiner/operational)
+"zM" = (
+/obj/effect/turf_decal/trimline/dark_green/filled/line,
+/obj/effect/decal/cleanable/dirt,
+/obj/machinery/light/directional/south,
+/turf/open/floor/iron,
+/area/ruin/space/has_grav/allamericandiner/operational)
+"zN" = (
+/obj/effect/turf_decal/trimline/dark_green/filled/line{
+	dir = 10
+	},
+/obj/structure/chair/stool/directional{
+	dir = 4
+	},
+/turf/open/floor/iron,
+/area/ruin/space/has_grav/allamericandiner/operational)
+"Al" = (
+/obj/effect/turf_decal/stripes/line{
+	dir = 1
+	},
+/turf/open/floor/iron/freezer,
+/area/ruin/space/has_grav/allamericandiner/operational)
+"Ao" = (
+/obj/effect/turf_decal/stripes/line{
+	dir = 1
+	},
+/obj/structure/sink/kitchen/directional/east,
+/turf/open/floor/iron/freezer,
+/area/ruin/space/has_grav/allamericandiner/operational)
+"Ap" = (
+/obj/structure/chair/sofa/right/maroon{
+	dir = 8
+	},
+/obj/structure/window/reinforced/tinted/spawner/directional/east,
+/turf/open/floor/iron/kitchen,
+/area/ruin/space/has_grav/allamericandiner/operational)
+"Bg" = (
+/obj/machinery/light/dim/directional/west,
+/obj/structure/chair/sofa/left/maroon{
+	dir = 1
+	},
+/obj/structure/window/reinforced/tinted/spawner/directional/south,
+/turf/open/floor/iron/kitchen,
+/area/ruin/space/has_grav/allamericandiner/operational)
+"Bl" = (
+/obj/structure/closet/secure_closet/freezer/meat/open,
+/obj/effect/turf_decal/bot,
+/obj/item/food/meat/slab/monkey,
+/obj/item/food/meat/slab/monkey,
+/obj/item/food/meat/slab/monkey,
+/obj/item/food/meat/slab/monkey,
+/turf/open/floor/iron/freezer,
+/area/ruin/space/has_grav/allamericandiner/operational)
+"Bn" = (
+/turf/open/misc/asteroid/airless,
+/area/ruin/space)
+"Cr" = (
+/obj/structure/table/reinforced,
+/obj/structure/transmitter/service{
+	display_name = "Хряк Форсаж";
+	pixel_y = 6
+	},
+/obj/effect/decal/cleanable/dirt,
+/turf/open/floor/iron/kitchen/small,
+/area/ruin/space/has_grav/allamericandiner/operational)
+"CC" = (
+/obj/effect/decal/cleanable/dirt,
+/obj/machinery/light/small/directional/east,
+/turf/open/floor/iron/freezer,
+/area/ruin/space/has_grav/allamericandiner/operational)
+"CF" = (
+/obj/machinery/shower/directional/west,
+/obj/structure/fluff/shower_drain,
+/obj/item/soap,
+/turf/open/floor/iron/freezer,
+/area/ruin/space/has_grav/allamericandiner/operational)
+"Du" = (
+/obj/structure/table/reinforced,
+/obj/item/reagent_containers/condiment/peppermill{
+	pixel_x = 3
+	},
+/obj/item/reagent_containers/condiment/saltshaker{
+	pixel_x = -3
+	},
+/turf/open/floor/iron/kitchen/small,
+/area/ruin/space/has_grav/allamericandiner/operational)
+"Dv" = (
+/obj/effect/turf_decal/trimline/dark_green/filled/line,
+/obj/effect/decal/cleanable/dirt,
+/turf/open/floor/iron,
+/area/ruin/space/has_grav/allamericandiner/operational)
+"DQ" = (
+/obj/structure/chair/sofa/right/maroon,
+/obj/effect/decal/cleanable/dirt,
+/turf/open/floor/iron/kitchen,
+/area/ruin/space/has_grav/allamericandiner/operational)
+"DU" = (
+/obj/effect/turf_decal/siding/brown{
+	dir = 4
+	},
+/turf/open/floor/iron,
+/area/ruin/space/has_grav/allamericandiner/operational)
+"DZ" = (
+/obj/machinery/door/window/left/directional/east{
+	name = "Кухня"
+	},
+/obj/effect/decal/cleanable/dirt,
+/turf/open/floor/iron/kitchen/small,
+/area/ruin/space/has_grav/allamericandiner/operational)
+"EK" = (
+/turf/closed/wall,
+/area/ruin/space/has_grav/allamericandiner/operational)
+"ET" = (
+/obj/structure/chair/sofa/left/maroon{
+	dir = 8
+	},
+/obj/structure/window/reinforced/tinted/spawner/directional/east,
+/turf/open/floor/iron/kitchen,
+/area/ruin/space/has_grav/allamericandiner/operational)
+"Fr" = (
+/obj/effect/decal/cleanable/dirt,
+/turf/open/floor/iron/kitchen/small,
+/area/ruin/space/has_grav/allamericandiner/operational)
+"Fv" = (
+/obj/effect/turf_decal/trimline/dark_green/filled/line,
+/obj/structure/table/wood,
+/obj/item/toy/cards/deck,
+/turf/open/floor/iron,
+/area/ruin/space/has_grav/allamericandiner/operational)
+"FB" = (
+/obj/structure/chair/stool/bar/directional/north,
+/turf/open/floor/iron/kitchen,
+/area/ruin/space/has_grav/allamericandiner/operational)
+"FP" = (
+/obj/structure/window/reinforced/tinted/spawner/directional/west,
+/obj/effect/turf_decal/siding/brown,
+/obj/structure/tank_dispenser/oxygen,
+/turf/open/floor/iron,
+/area/ruin/space/has_grav/allamericandiner/operational)
+"Go" = (
+/obj/effect/turf_decal/siding/dark_green{
+	dir = 1
+	},
+/turf/open/floor/wood,
+/area/ruin/space/has_grav/allamericandiner/operational)
+"Gw" = (
+/obj/effect/turf_decal/siding/green{
+	dir = 1
+	},
+/turf/open/floor/iron,
+/area/ruin/space/has_grav/allamericandiner/operational)
+"GE" = (
+/obj/structure/chair/stool/bar/directional/east,
+/turf/open/floor/iron/kitchen,
+/area/ruin/space/has_grav/allamericandiner/operational)
+"GU" = (
+/obj/structure/chair/sofa/right/maroon{
+	dir = 4
+	},
+/obj/structure/window/reinforced/tinted/spawner/directional/west,
+/turf/open/floor/iron/kitchen,
+/area/ruin/space/has_grav/allamericandiner/operational)
+"GX" = (
+/obj/item/reagent_containers/condiment/soymilk,
+/obj/item/reagent_containers/condiment/milk,
+/obj/item/reagent_containers/condiment/milk,
+/obj/item/storage/fancy/egg_box,
+/obj/item/storage/fancy/egg_box,
+/obj/effect/turf_decal/bot,
+/obj/item/storage/fancy/egg_box,
+/obj/structure/closet/secure_closet/freezer/fridge{
+	locked = 0
+	},
+/turf/open/floor/iron/freezer,
+/area/ruin/space/has_grav/allamericandiner/operational)
+"Hg" = (
+/obj/structure/mirror/directional/north,
+/obj/structure/sink/directional/south,
+/obj/effect/decal/cleanable/dirt,
+/turf/open/floor/iron/freezer,
+/area/ruin/space/has_grav/allamericandiner/operational)
+"Hj" = (
+/obj/effect/turf_decal/stripes/corner{
+	dir = 1
+	},
+/obj/effect/turf_decal/stripes/line{
+	dir = 4
+	},
+/obj/effect/decal/cleanable/dirt,
+/turf/open/floor/plating,
+/area/ruin/space/has_grav/allamericandiner/operational)
+"Hn" = (
+/obj/structure/mop_bucket/janitorialcart,
+/obj/item/mop/advanced,
+/obj/item/storage/bag/trash,
+/obj/item/holosign_creator/janibarrier,
+/obj/effect/turf_decal/bot,
+/obj/effect/decal/cleanable/dirt,
+/obj/structure/sign/poster/official/cleanliness/directional/east,
+/turf/open/floor/plating,
+/area/ruin/space/has_grav/allamericandiner/operational)
+"Hz" = (
+/obj/structure/closet/secure_closet/freezer/meat/open,
+/obj/item/food/meat/slab/monkey,
+/obj/item/food/meat/slab/monkey,
+/obj/item/food/meat/slab/monkey,
+/obj/item/food/meat/slab/monkey,
+/obj/effect/turf_decal/bot/right,
+/turf/open/floor/iron/freezer,
+/area/ruin/space/has_grav/allamericandiner/operational)
+"HB" = (
+/obj/structure/table/wood,
+/obj/structure/transmitter/command{
+	display_name = "Хряк Форсаж — Управляющий";
+	pixel_y = 6
+	},
+/turf/open/floor/iron/grimy,
+/area/ruin/space/has_grav/allamericandiner/operational)
+"HF" = (
+/obj/structure/noticeboard/directional/north,
+/obj/machinery/deepfryer,
+/obj/effect/decal/cleanable/dirt,
+/turf/open/floor/iron/kitchen/small,
+/area/ruin/space/has_grav/allamericandiner/operational)
+"Id" = (
+/obj/structure/window/reinforced/tinted/spawner/directional/west,
+/obj/effect/turf_decal/siding/green{
+	dir = 1
+	},
+/obj/structure/rack,
+/obj/item/radio,
+/obj/item/gps/spaceruin{
+	pixel_x = 7;
+	pixel_y = -2
+	},
+/turf/open/floor/iron,
+/area/ruin/space/has_grav/allamericandiner/operational)
+"Ie" = (
+/obj/structure/billboard/hog_overdrive,
+/turf/open/misc/asteroid/airless,
+/area/ruin/space)
+"Im" = (
+/obj/machinery/door/airlock{
+	name = "Bathroom 2"
+	},
+/turf/open/floor/iron/freezer,
+/area/ruin/space/has_grav/allamericandiner/operational)
+"Is" = (
+/obj/machinery/vending/cola,
+/obj/structure/window/spawner/directional/east,
+/obj/effect/decal/cleanable/dirt,
+/turf/open/floor/iron/kitchen/small,
+/area/ruin/space/has_grav/allamericandiner/operational)
+"IY" = (
+/obj/structure/table/wood,
+/obj/item/paper_bin,
+/obj/item/pen,
+/turf/open/floor/iron,
+/area/ruin/space/has_grav/allamericandiner/operational)
+"Jw" = (
+/obj/machinery/griddle,
+/turf/open/floor/iron/kitchen/small,
+/area/ruin/space/has_grav/allamericandiner/operational)
+"JC" = (
+/obj/machinery/light/small/directional/south,
+/turf/open/misc/asteroid/airless,
+/area/ruin/space)
+"JD" = (
+/obj/structure/chair/sofa/left/maroon{
+	dir = 4
+	},
+/obj/structure/window/reinforced/tinted/spawner/directional/west,
+/obj/effect/decal/cleanable/dirt,
+/turf/open/floor/iron/kitchen,
+/area/ruin/space/has_grav/allamericandiner/operational)
+"JH" = (
+/obj/structure/table/wood,
+/obj/effect/spawner/random/food_or_drink/booze{
+	pixel_y = 3;
+	pixel_x = 5
+	},
+/turf/open/misc/asteroid/airless,
+/area/ruin/space)
+"Ka" = (
+/obj/structure/chair/stool/bar/directional/north,
+/obj/effect/decal/cleanable/dirt,
+/obj/effect/decal/cleanable/dirt,
+/turf/open/floor/iron/kitchen,
+/area/ruin/space/has_grav/allamericandiner/operational)
+"Kp" = (
+/turf/open/floor/iron/freezer,
+/area/ruin/space/has_grav/allamericandiner/operational)
+"Kr" = (
+/obj/structure/sign/poster/official/bless_this_spess/directional/north,
+/obj/effect/decal/cleanable/dirt,
+/turf/open/floor/iron/kitchen,
+/area/ruin/space/has_grav/allamericandiner/operational)
+"Kx" = (
+/obj/structure/table,
+/obj/item/book/manual/chef_recipes,
+/obj/item/lighter{
+	pixel_y = -3;
+	pixel_x = -9
+	},
+/obj/item/stack/sheet/mineral/coal{
+	amount = 10
+	},
+/turf/open/floor/iron/kitchen/small,
+/area/ruin/space/has_grav/allamericandiner/operational)
+"KT" = (
+/obj/item/reagent_containers/condiment/flour,
+/obj/item/reagent_containers/condiment/flour,
+/obj/effect/turf_decal/bot,
+/obj/structure/closet/secure_closet/freezer/fridge{
+	locked = 0
+	},
+/turf/open/floor/iron/freezer,
+/area/ruin/space/has_grav/allamericandiner/operational)
+"Lp" = (
+/obj/machinery/light/small/directional/east,
+/obj/structure/curtain,
+/turf/open/floor/iron/freezer,
+/area/ruin/space/has_grav/allamericandiner/operational)
+"Lu" = (
+/obj/effect/mapping_helpers/airlock/access/all/diner_staff,
+/obj/machinery/door/airlock{
+	name = "Служебный вход на кухню"
+	},
+/turf/open/floor/iron,
+/area/ruin/space/has_grav/allamericandiner/operational)
+"LR" = (
+/obj/structure/sink/kitchen/directional/west,
+/turf/open/floor/iron/kitchen/small,
+/area/ruin/space/has_grav/allamericandiner/operational)
+"Mq" = (
+/obj/effect/turf_decal/stripes/line{
+	dir = 4
+	},
+/obj/effect/turf_decal/stripes/line{
+	dir = 8
+	},
+/obj/effect/decal/cleanable/dirt,
+/turf/open/floor/plating,
+/area/ruin/space/has_grav/allamericandiner/operational)
+"Mt" = (
+/obj/machinery/computer/overmap_dock_controller/medium{
+	dir = 1;
+	dock_name = "Хряк Форсаж (M)";
+	site_id = "all_american_diner_m_1";
+	row_offset = 12
+	},
+/turf/open/floor/iron,
+/area/ruin/space/has_grav/allamericandiner/operational)
+"MJ" = (
+/obj/structure/urinal/directional/north,
+/obj/effect/turf_decal/bot,
+/turf/open/floor/iron/freezer,
+/area/ruin/space/has_grav/allamericandiner/operational)
+"MQ" = (
+/obj/effect/turf_decal/bot,
+/obj/machinery/suit_storage_unit/open,
+/obj/machinery/light/small/directional/west,
+/turf/open/floor/iron,
+/area/ruin/space/has_grav/allamericandiner/operational)
+"MS" = (
+/obj/structure/table/wood,
+/obj/item/reagent_containers/cup/glass/bottle/beer{
+	pixel_x = -9;
+	pixel_y = 7
+	},
+/obj/item/reagent_containers/cup/glass/bottle/beer{
+	pixel_x = -9
+	},
+/obj/item/reagent_containers/cup/glass/bottle/beer{
+	pixel_x = -3;
+	pixel_y = 2
+	},
+/turf/open/floor/iron,
+/area/ruin/space/has_grav/allamericandiner/operational)
+"Nx" = (
+/obj/effect/turf_decal/trimline/dark_green/filled/line{
+	dir = 1
+	},
+/obj/item/trash/raisins,
+/turf/open/floor/iron,
+/area/ruin/space/has_grav/allamericandiner/operational)
+"NC" = (
+/obj/structure/table,
+/obj/item/storage/bag/tray,
+/obj/item/kitchen/rollingpin,
+/obj/item/knife/kitchen,
+/obj/effect/decal/cleanable/dirt,
+/turf/open/floor/iron/kitchen/small,
+/area/ruin/space/has_grav/allamericandiner/operational)
+"NH" = (
+/obj/machinery/grill,
+/turf/open/floor/iron/kitchen/small,
+/area/ruin/space/has_grav/allamericandiner/operational)
+"Ot" = (
+/obj/machinery/light/dim/directional/south,
+/obj/structure/window/reinforced/tinted/spawner/directional/east,
+/obj/structure/chair/sofa/left/maroon{
+	dir = 8
+	},
+/turf/open/floor/iron/kitchen,
+/area/ruin/space/has_grav/allamericandiner/operational)
+"OE" = (
+/obj/effect/turf_decal/trimline/dark_green/filled/line,
+/obj/effect/decal/cleanable/dirt,
+/obj/structure/table/wood,
+/obj/item/storage/dice,
+/turf/open/floor/iron,
+/area/ruin/space/has_grav/allamericandiner/operational)
+"Ph" = (
+/obj/structure/chair/sofa/left/maroon{
+	dir = 4
+	},
+/turf/open/floor/iron/kitchen,
+/area/ruin/space/has_grav/allamericandiner/operational)
+"Pn" = (
+/obj/structure/chair/sofa/right/maroon{
+	dir = 4
+	},
+/turf/open/floor/iron/kitchen,
+/area/ruin/space/has_grav/allamericandiner/operational)
+"PW" = (
+/obj/effect/decal/cleanable/dirt,
+/turf/open/floor/iron/kitchen,
+/area/ruin/space/has_grav/allamericandiner/operational)
+"Qn" = (
+/obj/structure/table,
+/obj/item/reagent_containers/condiment/soysauce{
+	pixel_x = -7;
+	pixel_y = 9
+	},
+/obj/item/reagent_containers/condiment/enzyme{
+	pixel_y = 3;
+	pixel_x = -7
+	},
+/obj/item/reagent_containers/cup/beaker{
+	pixel_x = 5
+	},
+/obj/machinery/reagentgrinder{
+	pixel_x = 4;
+	pixel_y = 13
+	},
+/turf/open/floor/iron/kitchen/small,
+/area/ruin/space/has_grav/allamericandiner/operational)
+"Qu" = (
+/obj/effect/landmark/away_mission/diner/musician,
+/obj/effect/turf_decal/siding/green{
+	dir = 1
+	},
+/obj/effect/turf_decal/siding/brown/corner,
+/turf/open/floor/iron,
+/area/ruin/space/has_grav/allamericandiner/operational)
+"Sl" = (
+/obj/structure/table,
+/obj/effect/turf_decal/trimline/dark_green/filled/line{
+	dir = 1
+	},
+/obj/effect/decal/cleanable/dirt,
+/obj/item/storage/fancy/donut_box{
+	pixel_y = 4
+	},
+/turf/open/floor/iron,
+/area/ruin/space/has_grav/allamericandiner/operational)
+"ST" = (
+/obj/structure/sink/directional/west,
+/obj/structure/mirror/directional/east,
+/obj/effect/decal/cleanable/dirt,
+/turf/open/floor/iron/freezer,
+/area/ruin/space/has_grav/allamericandiner/operational)
+"SZ" = (
+/obj/effect/decal/cleanable/dirt,
+/obj/item/clothing/under/misc/patriotsuit,
+/obj/item/bedsheet/patriot,
+/turf/open/floor/plating,
+/area/ruin/space/has_grav/allamericandiner/operational)
+"Tv" = (
+/obj/effect/turf_decal/trimline/brown/arrow_cw{
+	dir = 8
+	},
+/turf/open/floor/iron,
+/area/ruin/space/has_grav/allamericandiner/operational)
+"Ty" = (
+/obj/structure/table/wood,
+/turf/open/misc/asteroid/airless,
+/area/ruin/space)
+"TD" = (
+/obj/structure/table/wood,
+/obj/item/pizzabox,
+/turf/open/misc/asteroid/airless,
+/area/ruin/space)
+"TF" = (
+/obj/machinery/light/directional/west,
+/turf/open/floor/iron/grimy,
+/area/ruin/space/has_grav/allamericandiner/operational)
+"TN" = (
+/obj/structure/table,
+/obj/machinery/processor,
+/turf/open/floor/iron/kitchen/small,
+/area/ruin/space/has_grav/allamericandiner/operational)
+"Uc" = (
+/obj/structure/table,
+/obj/effect/decal/cleanable/dirt,
+/turf/open/floor/iron/kitchen/small,
+/area/ruin/space/has_grav/allamericandiner/operational)
+"Ud" = (
+/obj/effect/turf_decal/siding/brown{
+	dir = 8
+	},
+/turf/open/floor/iron,
+/area/ruin/space/has_grav/allamericandiner/operational)
+"Uh" = (
+/obj/structure/cable/layer1,
+/obj/machinery/power/smes{
+	cable_layer = 1
+	},
+/turf/open/floor/plating,
+/area/ruin/space/has_grav/allamericandiner/operational)
+"Ui" = (
+/obj/structure/table/wood,
+/obj/item/storage/fancy/cigarettes/cigars/havana{
+	pixel_x = 2;
+	pixel_y = 11
+	},
+/obj/item/reagent_containers/cup/glass/bottle/whiskey{
+	pixel_x = -7;
+	pixel_y = 11
+	},
+/obj/item/reagent_containers/cup/glass/drinkingglass/shotglass{
+	pixel_x = -9;
+	pixel_y = -4
+	},
+/obj/item/reagent_containers/cup/glass/drinkingglass/shotglass{
+	pixel_y = -4
+	},
+/obj/item/lighter{
+	pixel_y = -3;
+	pixel_x = 9
+	},
+/obj/effect/decal/cleanable/dirt,
+/turf/open/floor/iron/grimy,
+/area/ruin/space/has_grav/allamericandiner/operational)
+"Uv" = (
+/obj/structure/toilet{
+	dir = 8
+	},
+/turf/open/floor/iron/freezer,
+/area/ruin/space/has_grav/allamericandiner/operational)
+"UM" = (
+/obj/structure/table,
+/obj/item/storage/box/monkeycubes{
+	pixel_x = -4
+	},
+/obj/item/storage/box/monkeycubes{
+	pixel_x = 6
+	},
+/obj/effect/turf_decal/bot,
+/turf/open/floor/iron/freezer,
+/area/ruin/space/has_grav/allamericandiner/operational)
+"UR" = (
+/obj/structure/table/wood,
+/obj/item/pizzabox{
+	open = 1
+	},
+/turf/open/floor/iron,
+/area/ruin/space/has_grav/allamericandiner/operational)
+"UY" = (
+/obj/structure/mirror/directional/north,
+/obj/structure/sink/directional/south,
+/turf/open/floor/iron/freezer,
+/area/ruin/space/has_grav/allamericandiner/operational)
+"Vq" = (
+/obj/structure/table/reinforced,
+/obj/machinery/light/dim/directional/east,
+/obj/machinery/chem_dispenser/drinks/fullupgrade{
+	dir = 1
+	},
+/obj/structure/window/spawner/directional/south,
+/turf/open/floor/iron/kitchen/small,
+/area/ruin/space/has_grav/allamericandiner/operational)
+"Vy" = (
+/obj/effect/turf_decal/trimline/dark_green/filled/line{
+	dir = 5
+	},
+/obj/item/kirbyplants/random,
+/turf/open/floor/iron,
+/area/ruin/space/has_grav/allamericandiner/operational)
+"WC" = (
+/obj/machinery/gibber{
+	pixel_y = -2
+	},
+/obj/effect/turf_decal/stripes/end{
+	dir = 1
+	},
+/turf/open/floor/iron/freezer,
+/area/ruin/space/has_grav/allamericandiner/operational)
+"WK" = (
+/obj/machinery/power/apc/auto_name/directional/east{
+	cable_layer = 1
+	},
+/obj/structure/cable/layer1,
+/obj/effect/decal/cleanable/dirt,
+/obj/effect/turf_decal/stripes/line{
+	dir = 1
+	},
+/turf/open/floor/plating,
+/area/ruin/space/has_grav/allamericandiner/operational)
+"WS" = (
+/turf/open/floor/iron,
+/area/ruin/space/has_grav/allamericandiner/operational)
+"WT" = (
+/obj/structure/table/wood,
+/obj/effect/spawner/random/food_or_drink/booze{
+	pixel_x = -6;
+	pixel_y = 3
+	},
+/turf/open/misc/asteroid/airless,
+/area/ruin/space)
+"Xj" = (
+/obj/machinery/deepfryer,
+/obj/effect/decal/cleanable/dirt,
+/turf/open/floor/iron/kitchen/small,
+/area/ruin/space/has_grav/allamericandiner/operational)
+"Xs" = (
+/obj/item/kirbyplants/random,
+/obj/effect/turf_decal/trimline/dark_green/filled/line{
+	dir = 1
+	},
+/turf/open/floor/iron,
+/area/ruin/space/has_grav/allamericandiner/operational)
+"Xw" = (
+/obj/structure/table/reinforced,
+/turf/open/floor/iron/kitchen/small,
+/area/ruin/space/has_grav/allamericandiner/operational)
+"XE" = (
+/obj/effect/turf_decal/bot,
+/obj/machinery/suit_storage_unit/open,
+/obj/structure/window/reinforced/tinted/spawner/directional/east,
+/turf/open/floor/iron,
+/area/ruin/space/has_grav/allamericandiner/operational)
+"Yo" = (
+/obj/structure/table/wood,
+/obj/item/folder{
+	pixel_x = -4
+	},
+/obj/item/pen{
+	pixel_x = -6;
+	pixel_y = 5
+	},
+/obj/item/reagent_containers/cup/glass/mug{
+	pixel_x = 9;
+	pixel_y = 1
+	},
+/turf/open/floor/iron/grimy,
+/area/ruin/space/has_grav/allamericandiner/operational)
+"Yr" = (
+/obj/effect/spawner/structure/electrified_grille,
+/turf/open/floor/plating,
+/area/ruin/space/has_grav/allamericandiner/operational)
+"YK" = (
+/obj/structure/table/reinforced,
+/obj/item/reagent_containers/condiment/saltshaker{
+	pixel_x = -3
+	},
+/obj/item/reagent_containers/condiment/peppermill{
+	pixel_x = 3
+	},
+/turf/open/floor/iron/kitchen/small,
+/area/ruin/space/has_grav/allamericandiner/operational)
+"YW" = (
+/obj/effect/decal/cleanable/dirt,
+/turf/open/floor/iron/grimy,
+/area/ruin/space/has_grav/allamericandiner/operational)
+"YX" = (
+/obj/effect/decal/cleanable/dirt,
+/turf/open/floor/iron/freezer,
+/area/ruin/space/has_grav/allamericandiner/operational)
+"Zk" = (
+/obj/structure/chair/sofa/right/maroon{
+	dir = 8
+	},
+/obj/structure/window/reinforced/tinted/spawner/directional/east,
+/obj/effect/decal/cleanable/dirt,
+/turf/open/floor/iron/kitchen,
+/area/ruin/space/has_grav/allamericandiner/operational)
+"Zr" = (
+/obj/structure/chair/sofa/right/maroon{
+	dir = 1
+	},
+/obj/structure/window/reinforced/tinted/spawner/directional/south,
+/obj/effect/decal/cleanable/dirt,
+/turf/open/floor/iron/kitchen,
+/area/ruin/space/has_grav/allamericandiner/operational)
+"Zu" = (
+/obj/structure/chair/comfy/brown,
+/turf/open/floor/iron/grimy,
+/area/ruin/space/has_grav/allamericandiner/operational)
+"Zw" = (
+/obj/effect/turf_decal/trimline/dark_green/filled/line,
+/turf/open/floor/iron,
+/area/ruin/space/has_grav/allamericandiner/operational)
+"ZS" = (
+/obj/item/food/bun,
+/obj/item/food/bun,
+/obj/item/food/bun,
+/obj/item/food/bun,
+/obj/item/food/bun,
+/obj/item/food/bun,
+/obj/item/food/raw_patty,
+/obj/item/food/raw_patty,
+/obj/item/food/raw_patty,
+/obj/item/food/raw_patty,
+/obj/item/food/raw_patty,
+/obj/item/food/raw_patty,
+/obj/item/storage/box/ingredients/american,
+/obj/item/storage/box/ingredients/american,
+/obj/item/storage/box/ingredients/american,
+/obj/effect/turf_decal/bot,
+/obj/structure/closet/secure_closet/freezer/fridge{
+	locked = 0
+	},
+/turf/open/floor/iron/freezer,
+/area/ruin/space/has_grav/allamericandiner/operational)
+
+(1,1,1) = {"
+ab
+ab
+ab
+ab
+ab
+ab
+ab
+ab
+ab
+ab
+ab
+oN
+oN
+ab
+ab
+ab
+ab
+ab
+ab
+ab
+ab
+ab
+ab
+ab
+ab
+ab
+ab
+ab
+ab
+ab
+ab
+ab
+ab
+ab
+ab
+ab
+ab
+ab
+ab
+ab
+ab
+ab
+ab
+ab
+ab
+ab
+ab
+ab
+ab
+ab
+ab
+ab
+ab
+ab
+ab
+"}
+(2,1,1) = {"
+ab
+ab
+ab
+ab
+ab
+ab
+ab
+ab
+ab
+ab
+oN
+oN
+oN
+oN
+ab
+ab
+ab
+ab
+ab
+ab
+ab
+ab
+ab
+ab
+ab
+ab
+ab
+ab
+ab
+ab
+ab
+ab
+ab
+ab
+ab
+ab
+ab
+ab
+ab
+ab
+ab
+ab
+ab
+ab
+ab
+ab
+ab
+ab
+ab
+ab
+ab
+ab
+ab
+ab
+ab
+"}
+(3,1,1) = {"
+ab
+ab
+ab
+ab
+ab
+ab
+ab
+ab
+ab
+oN
+oN
+oN
+EK
+EK
+wW
+EK
+EK
+wW
+EK
+wW
+EK
+EK
+EK
+ab
+ab
+ab
+ab
+ab
+ab
+ab
+ab
+ab
+ab
+ab
+ab
+ab
+ab
+ab
+ab
+ab
+ab
+ab
+ab
+ab
+ab
+ab
+ab
+ab
+ab
+ab
+ab
+ab
+ab
+ab
+ab
+"}
+(4,1,1) = {"
+ab
+ab
+ab
+ab
+ab
+ab
+ab
+ab
+oN
+oN
+oN
+oN
+EK
+DQ
+yl
+mK
+oj
+fL
+Bg
+vp
+Ph
+Pn
+EK
+ab
+ab
+ab
+ab
+ab
+ab
+ab
+ab
+ab
+ab
+ab
+ab
+ab
+ab
+ab
+ab
+ab
+ab
+ab
+ab
+ab
+ab
+ab
+ab
+ab
+ab
+ab
+ab
+ab
+ab
+ab
+ab
+"}
+(5,1,1) = {"
+ab
+ab
+ab
+ab
+ab
+ab
+ab
+oN
+oN
+oN
+oN
+oN
+EK
+dz
+fL
+Zr
+dJ
+fL
+db
+vp
+fL
+fL
+wW
+ab
+ab
+ab
+ab
+ab
+ab
+ab
+ab
+ab
+ab
+ab
+ab
+ab
+ab
+ab
+ab
+ab
+ab
+ab
+ab
+ab
+ab
+ab
+ab
+ab
+ab
+ab
+ab
+ab
+ab
+ab
+ab
+"}
+(6,1,1) = {"
+ab
+ab
+ab
+ab
+ab
+ab
+ab
+oN
+oN
+oN
+oN
+oN
+EK
+jl
+rd
+rd
+rd
+PW
+PW
+PW
+Zk
+ET
+EK
+ab
+ab
+ab
+ab
+ab
+ab
+ab
+ab
+ab
+ab
+ab
+ab
+ab
+ab
+ab
+ab
+ab
+ab
+ab
+ab
+ab
+ab
+ab
+ab
+ab
+ab
+ab
+ab
+ab
+ab
+ab
+ab
+"}
+(7,1,1) = {"
+ab
+ab
+ab
+ab
+ab
+ab
+oN
+oN
+oN
+oN
+oN
+oN
+EK
+Kr
+PW
+rd
+GE
+GE
+rd
+PW
+JD
+iS
+EK
+ab
+ab
+ab
+ab
+ab
+ab
+ab
+ab
+ab
+ab
+ab
+ab
+ab
+ab
+ab
+ab
+ab
+ab
+ab
+ab
+ab
+ab
+ab
+ab
+ab
+ab
+ab
+ab
+ab
+ab
+ab
+ab
+"}
+(8,1,1) = {"
+ab
+ab
+ab
+ab
+ab
+ab
+oN
+oN
+oN
+oN
+oN
+oN
+EK
+pa
+Is
+DZ
+Xw
+Du
+FB
+PW
+fL
+fL
+wW
+ab
+ab
+ab
+ab
+ab
+ab
+ab
+ab
+ab
+ab
+ab
+ab
+ab
+ab
+ab
+ab
+ab
+ab
+ab
+ab
+ab
+ab
+ab
+ab
+ab
+ab
+ab
+ab
+ab
+ab
+ab
+ab
+"}
+(9,1,1) = {"
+ab
+ab
+ab
+ab
+ab
+ab
+oN
+oN
+oN
+oN
+oN
+oN
+EK
+dl
+jZ
+jZ
+jZ
+Xw
+FB
+PW
+Ap
+Ot
+EK
+EK
+EK
+ab
+ab
+ab
+EK
+ad
+ad
+ad
+ad
+ad
+ad
+ad
+ad
+ad
+ad
+ad
+ad
+ad
+ad
+ad
+ad
+ad
+ad
+ad
+ad
+ad
+ad
+ad
+ad
+ad
+EK
+"}
+(10,1,1) = {"
+ab
+ab
+ab
+ab
+ab
+ab
+oN
+oN
+oN
+oN
+oN
+oN
+EK
+Jw
+jZ
+ny
+jZ
+Xw
+FB
+rd
+Id
+FP
+xa
+MQ
+EK
+EK
+EK
+EK
+EK
+WS
+WS
+WS
+WS
+WS
+WS
+WS
+WS
+WS
+WS
+WS
+WS
+WS
+WS
+WS
+WS
+WS
+WS
+WS
+WS
+WS
+WS
+WS
+WS
+WS
+EK
+"}
+(11,1,1) = {"
+ab
+ab
+ab
+ab
+ab
+oN
+oN
+oN
+oN
+oN
+oN
+oN
+EK
+Jw
+Fr
+ny
+Fr
+YK
+FB
+rd
+Gw
+yY
+Ud
+Ud
+WS
+WS
+vu
+WS
+WS
+WS
+Tv
+WS
+WS
+Tv
+WS
+WS
+EK
+bX
+WS
+Tv
+WS
+Mt
+WS
+Tv
+WS
+WS
+EK
+bX
+WS
+Tv
+WS
+WS
+Tv
+WS
+EK
+"}
+(12,1,1) = {"
+ab
+ab
+ab
+ab
+ab
+oN
+oN
+EK
+EK
+EK
+EK
+EK
+EK
+ui
+Fr
+NC
+Fr
+Xw
+rG
+rd
+Qu
+aq
+DU
+DU
+WS
+WS
+vu
+WS
+WS
+WS
+ac
+WS
+WS
+ac
+WS
+af
+EK
+WS
+WS
+ac
+WS
+ag
+WS
+ac
+WS
+af
+EK
+WS
+WS
+ac
+WS
+WS
+ac
+WS
+EK
+"}
+(13,1,1) = {"
+ab
+ab
+ab
+ab
+oN
+oN
+oN
+EK
+Hz
+Ao
+KT
+GX
+EK
+TN
+jZ
+Uc
+jZ
+ao
+rG
+rd
+gB
+XE
+xa
+eR
+EK
+EK
+EK
+EK
+EK
+WS
+WS
+WS
+WS
+WS
+WS
+WS
+WS
+WS
+WS
+WS
+WS
+WS
+WS
+WS
+WS
+WS
+WS
+WS
+WS
+WS
+WS
+WS
+WS
+WS
+EK
+"}
+(14,1,1) = {"
+ab
+ab
+ab
+ab
+oN
+oN
+oN
+EK
+oh
+Al
+Kp
+Kp
+ce
+jZ
+ah
+kL
+jZ
+nM
+rG
+ai
+gl
+hU
+EK
+EK
+EK
+ab
+ab
+ab
+EK
+ae
+ae
+ae
+ae
+ae
+ae
+ae
+ae
+ae
+ae
+ae
+ae
+ae
+ae
+ae
+ae
+ae
+ae
+ae
+ae
+ae
+ae
+ae
+ae
+ae
+EK
+"}
+(15,1,1) = {"
+ab
+ab
+ab
+ab
+oN
+oN
+oN
+EK
+uP
+Al
+UM
+ZS
+EK
+zw
+jZ
+Qn
+Fr
+ga
+rG
+PW
+yl
+yl
+wW
+ab
+ab
+ab
+ab
+ab
+ab
+ab
+ab
+ab
+ab
+ab
+ab
+ab
+ab
+ab
+ab
+ab
+ab
+ab
+ab
+ab
+ab
+ab
+ab
+ab
+ab
+ab
+ab
+ab
+ab
+ab
+ab
+"}
+(16,1,1) = {"
+ab
+ab
+ab
+ab
+oN
+oN
+oN
+EK
+kj
+Al
+Kp
+WC
+EK
+HF
+Fr
+Kx
+Fr
+Cr
+rG
+PW
+Zk
+ET
+EK
+ab
+ab
+ab
+ab
+ab
+ab
+ab
+ab
+ab
+ab
+ab
+ab
+ab
+ab
+ab
+ab
+ab
+ab
+ab
+ab
+ab
+ab
+ab
+ab
+ab
+ab
+ab
+ab
+ab
+ab
+ab
+ab
+"}
+(17,1,1) = {"
+ab
+ab
+ab
+ab
+oN
+oN
+oN
+EK
+uP
+Al
+rV
+ZS
+EK
+Xj
+Fr
+NH
+Fr
+ug
+rG
+rd
+gl
+GU
+EK
+ab
+ab
+ab
+ab
+ab
+ab
+ab
+ab
+ab
+ab
+ab
+ab
+ab
+ab
+ab
+ab
+ab
+ab
+ab
+ab
+ab
+ab
+ab
+ab
+ab
+ab
+ab
+ab
+ab
+ab
+ab
+ab
+"}
+(18,1,1) = {"
+ab
+ab
+ab
+ab
+oN
+oN
+oN
+EK
+Bl
+Al
+Kp
+Kp
+ce
+Fr
+Fr
+lF
+Fr
+vE
+Ka
+PW
+fL
+fL
+wW
+ab
+ab
+ab
+ab
+ab
+ab
+ab
+ab
+ab
+ab
+ab
+ab
+ab
+ab
+ab
+ab
+ab
+ab
+ab
+ab
+ab
+ab
+ab
+ab
+ab
+ab
+ab
+ab
+ab
+ab
+ab
+ab
+"}
+(19,1,1) = {"
+ab
+ab
+ab
+ab
+oN
+oN
+oN
+EK
+fV
+uy
+KT
+GX
+EK
+ej
+jZ
+LR
+jZ
+Vq
+rd
+rd
+lI
+yQ
+EK
+ab
+ab
+ab
+ab
+ab
+ab
+ab
+ab
+ab
+ab
+ab
+ab
+ab
+ab
+ab
+ab
+ab
+ab
+ab
+ab
+ab
+ab
+ab
+ab
+ab
+ab
+ab
+ab
+ab
+ab
+ab
+ab
+"}
+(20,1,1) = {"
+ab
+ab
+ab
+oN
+oN
+oN
+EK
+EK
+EK
+EK
+EK
+EK
+EK
+EK
+Lu
+EK
+EK
+EK
+EK
+eM
+EK
+EK
+EK
+EK
+EK
+oN
+Bn
+Bn
+ab
+ab
+ab
+ab
+ab
+ab
+ab
+ab
+ab
+ab
+ab
+ab
+ab
+ab
+ab
+ab
+ab
+ab
+ab
+ab
+ab
+ab
+ab
+ab
+ab
+ab
+ab
+"}
+(21,1,1) = {"
+ab
+ab
+ab
+oN
+oN
+oN
+EK
+ep
+TF
+HB
+ar
+EK
+ue
+eN
+eN
+zN
+EK
+MJ
+ls
+YX
+EK
+qY
+EK
+dY
+EK
+oN
+Bn
+Bn
+Bn
+ab
+ab
+ab
+ab
+ab
+ab
+ab
+ab
+ab
+ab
+ab
+ab
+ab
+ab
+ab
+ab
+ab
+ab
+ab
+ab
+ab
+ab
+ab
+ab
+ab
+ab
+"}
+(22,1,1) = {"
+ab
+ab
+ab
+oN
+oN
+oN
+EK
+ep
+Zu
+Yo
+dB
+EK
+Sl
+ux
+wJ
+OE
+EK
+EK
+UY
+Kp
+jx
+Kp
+Lp
+CF
+EK
+oN
+oN
+gU
+Ie
+ab
+ab
+ab
+ab
+ab
+ab
+ab
+ab
+ab
+ab
+ab
+ab
+ab
+ab
+ab
+ab
+ab
+ab
+ab
+ab
+ab
+ab
+ab
+ab
+ab
+ab
+"}
+(23,1,1) = {"
+ab
+ab
+ab
+oN
+oN
+oN
+EK
+tg
+YW
+Ui
+ap
+EK
+Xs
+WS
+IY
+Fv
+EK
+pg
+Kp
+Kp
+EK
+EK
+EK
+EK
+EK
+oN
+oN
+Bn
+gU
+ab
+ab
+ab
+ab
+ab
+ab
+ab
+ab
+ab
+ab
+ab
+ab
+ab
+ab
+ab
+ab
+ab
+ab
+ab
+ab
+ab
+ab
+ab
+ab
+ab
+ab
+"}
+(24,1,1) = {"
+ab
+ab
+ab
+ab
+oN
+oN
+EK
+nr
+YW
+YW
+Go
+yB
+ck
+WS
+sw
+fu
+EK
+EK
+Hg
+YX
+Im
+YX
+bE
+nq
+EK
+oN
+oN
+gU
+Bn
+ab
+ab
+ab
+ab
+ab
+ab
+ab
+ab
+ab
+ab
+ab
+ab
+ab
+ab
+ab
+ab
+ab
+ab
+ab
+ab
+ab
+ab
+ab
+ab
+ab
+ab
+"}
+(25,1,1) = {"
+ab
+ab
+ab
+ab
+oN
+oN
+EK
+EK
+EK
+EK
+EK
+EK
+ck
+WS
+WS
+zM
+EK
+MJ
+CC
+Kp
+EK
+ST
+EK
+Uv
+EK
+oN
+oN
+oN
+Bn
+ab
+ab
+ab
+ab
+ab
+ab
+ab
+ab
+ab
+ab
+ab
+ab
+ab
+ab
+ab
+ab
+ab
+ab
+ab
+ab
+ab
+ab
+ab
+ab
+ab
+ab
+"}
+(26,1,1) = {"
+ab
+ab
+ab
+ab
+ab
+oN
+Bn
+Bn
+wC
+qB
+qB
+ri
+ck
+fz
+vA
+Dv
+EK
+EK
+EK
+rb
+EK
+EK
+EK
+EK
+EK
+oN
+oN
+oN
+oN
+ab
+ab
+ab
+ab
+ab
+ab
+ab
+ab
+ab
+ab
+ab
+ab
+ab
+ab
+ab
+ab
+ab
+ab
+ab
+ab
+ab
+ab
+ab
+ab
+ab
+ab
+"}
+(27,1,1) = {"
+ab
+ab
+ab
+ab
+ab
+Bn
+Bn
+Bn
+Bn
+Bn
+Bn
+EK
+lf
+MS
+gO
+Dv
+EK
+cQ
+nU
+fR
+SZ
+yE
+an
+bA
+EK
+oN
+oN
+oN
+oN
+ab
+ab
+ab
+ab
+ab
+ab
+ab
+ab
+ab
+ab
+ab
+ab
+ab
+ab
+ab
+ab
+ab
+ab
+ab
+ab
+ab
+ab
+ab
+ab
+ab
+ab
+"}
+(28,1,1) = {"
+ab
+ab
+ab
+ab
+ab
+Bn
+Bn
+WT
+TD
+Bn
+Bn
+EK
+Nx
+UR
+qQ
+Zw
+rb
+Mq
+aj
+Hj
+am
+Uh
+Yr
+bA
+EK
+oN
+oN
+oN
+oN
+ab
+ab
+ab
+ab
+ab
+ab
+ab
+ab
+ab
+ab
+ab
+ab
+ab
+ab
+ab
+ab
+ab
+ab
+ab
+ab
+ab
+ab
+ab
+ab
+ab
+ab
+"}
+(29,1,1) = {"
+ab
+ab
+ab
+ab
+ab
+Bn
+Bn
+Ty
+JH
+Bn
+JC
+EK
+Vy
+aA
+aA
+na
+EK
+og
+Hn
+ak
+WK
+al
+Yr
+bA
+EK
+oN
+oN
+oN
+oN
+ab
+ab
+ab
+ab
+ab
+ab
+ab
+ab
+ab
+ab
+ab
+ab
+ab
+ab
+ab
+ab
+ab
+ab
+ab
+ab
+ab
+ab
+ab
+ab
+ab
+ab
+"}
+(30,1,1) = {"
+ab
+ab
+ab
+ab
+ab
+ab
+Bn
+Bn
+Bn
+Bn
+Bn
+EK
+EK
+EK
+EK
+EK
+EK
+EK
+EK
+EK
+EK
+EK
+EK
+EK
+EK
+oN
+oN
+oN
+oN
+ab
+ab
+ab
+ab
+ab
+ab
+ab
+ab
+ab
+ab
+ab
+ab
+ab
+ab
+ab
+ab
+ab
+ab
+ab
+ab
+ab
+ab
+ab
+ab
+ab
+ab
+"}
+(31,1,1) = {"
+ab
+ab
+ab
+ab
+ab
+ab
+ab
+Bn
+Bn
+Bn
+oN
+oN
+oN
+oN
+oN
+oN
+oN
+oN
+oN
+oN
+oN
+oN
+oN
+oN
+oN
+oN
+oN
+oN
+oN
+ab
+ab
+ab
+ab
+ab
+ab
+ab
+ab
+ab
+ab
+ab
+ab
+ab
+ab
+ab
+ab
+ab
+ab
+ab
+ab
+ab
+ab
+ab
+ab
+ab
+ab
+"}
+(32,1,1) = {"
+ab
+ab
+ab
+ab
+ab
+ab
+ab
+ab
+Bn
+oN
+oN
+oN
+oN
+oN
+oN
+oN
+oN
+oN
+oN
+oN
+oN
+oN
+oN
+oN
+oN
+oN
+oN
+oN
+oN
+ab
+ab
+ab
+ab
+ab
+ab
+ab
+ab
+ab
+ab
+ab
+ab
+ab
+ab
+ab
+ab
+ab
+ab
+ab
+ab
+ab
+ab
+ab
+ab
+ab
+ab
+"}
+(33,1,1) = {"
+ab
+ab
+ab
+ab
+ab
+ab
+ab
+ab
+ab
+ab
+ab
+ab
+ab
+oN
+oN
+oN
+oN
+oN
+oN
+oN
+oN
+oN
+oN
+oN
+oN
+oN
+oN
+oN
+oN
+ab
+ab
+ab
+ab
+ab
+ab
+ab
+ab
+ab
+ab
+ab
+ab
+ab
+ab
+ab
+ab
+ab
+ab
+ab
+ab
+ab
+ab
+ab
+ab
+ab
+ab
+"}
+(34,1,1) = {"
+ab
+ab
+ab
+ab
+ab
+ab
+ab
+ab
+ab
+ab
+ab
+ab
+ab
+ab
+ab
+ab
+oN
+oN
+oN
+oN
+oN
+oN
+oN
+oN
+oN
+oN
+oN
+ab
+ab
+ab
+ab
+ab
+ab
+ab
+ab
+ab
+ab
+ab
+ab
+ab
+ab
+ab
+ab
+ab
+ab
+ab
+ab
+ab
+ab
+ab
+ab
+ab
+ab
+ab
+ab
+"}
+(35,1,1) = {"
+ab
+ab
+ab
+ab
+ab
+ab
+ab
+ab
+ab
+ab
+ab
+ab
+ab
+ab
+ab
+ab
+ab
+ab
+ab
+ab
+oN
+oN
+oN
+oN
+ab
+ab
+ab
+ab
+ab
+ab
+ab
+ab
+ab
+ab
+ab
+ab
+ab
+ab
+ab
+ab
+ab
+ab
+ab
+ab
+ab
+ab
+ab
+ab
+ab
+ab
+ab
+ab
+ab
+ab
+ab
+"}

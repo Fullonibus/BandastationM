@@ -896,7 +896,7 @@
 /area/ruin/space/has_grav/expedition_content/exp_sierra_oldlab2/oldlab2/test1)
 "fM" = (
 /obj/structure/table,
-/obj/machinery/stationtrauma_sample_analyzer{
+/obj/machinery/expedition_sample_analyzer{
 	pixel_y = 10
 	},
 /obj/effect/turf_decal/tile/yellow,
@@ -945,7 +945,7 @@
 /turf/open/floor/iron,
 /area/ruin/space/has_grav/expedition_content/exp_sierra_oldlab2/oldlab2/test2)
 "fU" = (
-/obj/machinery/stationtrauma_sample_analyzer,
+/obj/machinery/expedition_sample_analyzer,
 /obj/machinery/light{
 	dir = 1
 	},
@@ -2299,7 +2299,7 @@
 /turf/open/floor/wood,
 /area/ruin/space/has_grav/expedition_content/exp_sierra_oldlab2/oldlab2/recandlockers)
 "nl" = (
-/obj/machinery/stationtrauma_sample_analyzer,
+/obj/machinery/expedition_sample_analyzer,
 /obj/effect/turf_decal/tile/yellow,
 /turf/open/floor/iron/dark,
 /area/ruin/space/has_grav/expedition_content/exp_sierra_oldlab2/oldlab2/lab)
@@ -6632,7 +6632,7 @@
 /turf/open/floor/iron/white,
 /area/ruin/space/has_grav/expedition_content/exp_sierra_oldlab2/oldlab2/mess)
 "KG" = (
-/obj/effect/anomaly/grav/stationtrauma_icarus,
+/obj/effect/anomaly/grav/expedition_icarus,
 /turf/open/floor/engine,
 /area/ruin/space/has_grav/expedition_content/exp_sierra_oldlab2/oldlab2/test2)
 "KI" = (
@@ -8119,7 +8119,7 @@
 /obj/effect/turf_decal/tile/yellow{
 	dir = 4
 	},
-/obj/machinery/stationtrauma_sample_analyzer,
+/obj/machinery/expedition_sample_analyzer,
 /obj/structure/table/reinforced,
 /obj/machinery/atmospherics/components/unary/vent_scrubber/layer4,
 /turf/open/floor/iron/dark,
@@ -8594,7 +8594,7 @@
 /turf/open/floor/iron/dark,
 /area/ruin/space/has_grav/expedition_content/exp_sierra_oldlab2/oldlab2/fixedsecurity)
 "Vr" = (
-/obj/structure/stationtrauma_research_source/mineral/expedition_barren,
+/obj/structure/expedition_research_source/mineral/expedition_barren,
 /obj/effect/turf_decal/tile/yellow,
 /obj/machinery/light,
 /turf/open/floor/iron/dark,
@@ -8750,7 +8750,7 @@
 /turf/open/floor/iron/white,
 /area/ruin/space/has_grav/expedition_content/exp_sierra_oldlab2/oldlab2/lab)
 "Wr" = (
-/obj/structure/closet/crate/stationtrauma_icarus_tools,
+/obj/structure/closet/crate/expedition_icarus_tools,
 /obj/machinery/atmospherics/components/unary/vent_pump/layer2{
 	dir = 8
 	},
@@ -8854,7 +8854,7 @@
 	initialize_directions = 12
 	},
 /obj/structure/table,
-/obj/machinery/stationtrauma_sample_analyzer{
+/obj/machinery/expedition_sample_analyzer{
 	pixel_x = -8
 	},
 /turf/open/floor/iron/white,

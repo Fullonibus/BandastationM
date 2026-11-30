@@ -1,0 +1,431 @@
+/** Mapper-declared scenario: extra hull templates are loaded before the shared destinations. */
+/obj/effect/landmark/overmap_sector
+	name = "space overmap sector"
+	/// Additional hull template paths loaded for this mapped sector scenario.
+	var/list/ship_templates = list()
+
+/** Resident star system with shared destinations and separate per-crew charts. */
+/datum/overmap/sector/space
+	/// Stable sector key used by jump routes and mapped hulls.
+	var/id = "frontier"
+	/// Navigation display name, independent of the central star.
+	var/name = "ST 220 AB-C d1-1"
+	/// Arrival coordinates in virtual sector units.
+	var/entry_x = 200
+	/// Arrival ordinate in virtual sector units.
+	var/entry_y = -400
+	/// Sector IDs reachable through the bluespace terminal.
+	var/list/jump_routes = list("epsilon_eridani")
+	/// True only after every physical destination has finished loading.
+	var/ready = FALSE
+	/// Per-hull discoveries retained between sector visits; contains no vessel references.
+	var/list/ship_charts = list()
+	/// Ship IDs and decks reserved until registration commits or its cleanup finishes.
+	var/list/pending_ship_levels = list()
+	/// Living space worms owned by this sector, independent of the ship registry.
+	var/list/datum/overmap/space_worm/space_worms = list()
+	/// Sector-owned encounter regions.
+	var/list/zones = list()
+	/// Chart-only bodies: name, position, symbol radius and orbit centre; never landing targets.
+	var/list/celestial_bodies = list()
+	/// Points already given to round-random destinations and hazards, the arrival point included.
+	var/list/taken_positions
+	/// Centre of the asteroid belt; the asteroid field destination lies inside it.
+	var/belt_x = 1250
+	/// Northing of the asteroid belt centre.
+	var/belt_y = -450
+	/// Chart name of the central star; null leaves it unlabelled.
+	var/star_name
+	/// Chart radius of the central star symbol.
+	var/star_radius = 10
+	/// Planets and ruins this system charts: frontier systems differ in size
+	var/planet_count = 5
+	var/ruin_count = 6
+	/// Crew-facing size of the system on the jump terminal
+	var/size_name = "Крупная"
+	/// Place on the galaxy map of the jump terminal (SS220 political map units, Sol at 512, 512)
+	var/galaxy_x = 0
+	var/galaxy_y = 0
+	/// Keys of the gateway away maps charted in this system; see GLOB.overmap_away_sites
+	var/list/away_sites = list()
+
+/datum/overmap/sector/space/Destroy()
+	SSovermap.unregister_sector(src)
+	for(var/datum/overmap/kinetic_shot/shot as anything in kinetic_shots.Copy())
+		qdel(shot)
+	kinetic_shots.Cut()
+	for(var/datum/overmap/space_worm/worm as anything in space_worms.Copy())
+		qdel(worm)
+	fixed_combat_sites.Cut()
+	QDEL_LIST_ASSOC_VAL(outpost_territories)
+	QDEL_NULL(station_territory)
+	. = ..()
+	ship_charts.Cut()
+	QDEL_LIST(zones)
+
+/** Environment category affecting detection at a virtual point; nebulae outrank the scattered-object regions. */
+/datum/overmap/sector/space/proc/zone_kind_at(px, py)
+	for(var/datum/overmap/zone/zone as anything in zones)
+		if(zone.kind == "nebula" && (px - zone.sector_x) ** 2 + (py - zone.sector_y) ** 2 <= zone.radius ** 2)
+			return "nebula"
+	for(var/datum/overmap/zone/zone as anything in zones)
+		if((zone.kind == "asteroids" || zone.kind == "meteors") && (px - zone.sector_x) ** 2 + (py - zone.sector_y) ** 2 <= zone.radius ** 2)
+			return zone.kind
+	return null
+
+/** Epsilon Eridani station sector, sharing the native station map rather than a copy. */
+/datum/overmap/sector/space/home
+	id = "epsilon_eridani"
+	name = "Эпсилон Эридана"
+	star_name = "Эпсилон"
+	star_radius = 18
+	// every frontier system is charted from here; see load_sectors()
+	jump_routes = list()
+	galaxy_x = 436
+	galaxy_y = 559
+	celestial_bodies = list(
+		list("name" = "Лазис Ардакс", "x" = 1000, "y" = -240, "radius" = 22, "kind" = "lava", "orbit_x" = 0, "orbit_y" = 0),
+		list("name" = "Эгир", "x" = 1320, "y" = -400, "radius" = 7, "kind" = "moon", "orbit_x" = 1000, "orbit_y" = -240),
+	)
+	/// Fixed native berth created from the station's controller during sector loading.
+	var/obj/docking_port/stationary/overmap_berth/configured_station_berth
+	/// Radar observations and the pulse cooldown shared by this station's consoles.
+	var/datum/overmap/observer/station/station_radar
+	/// Consoles supplying power to the shared radar in this sector.
+	var/list/station_radar_machines = list()
+
+/datum/overmap/sector/space/home/Destroy()
+	QDEL_NULL(shuttle_supply)
+	QDEL_NULL(station_radar)
+	for(var/obj/machinery/computer/overmap_station_radar/console as anything in station_radar_machines)
+		console.radar_network = null
+	station_radar_machines.Cut()
+	. = ..()
+	if(!QDELETED(configured_station_berth))
+		qdel(configured_station_berth, force = TRUE)
+	configured_station_berth = null
+
+/// Place the diner 0.8 AU from the station toward its farthest jump.
+/datum/overmap/sector/space/home/proc/diner_position_near_station(station_site_id, obj/docking_port/stationary/overmap_berth/main_berth, list/dock_controllers)
+	var/station_x = main_berth?.sector_x || 0
+	var/station_y = main_berth?.sector_y || 0
+	if(!main_berth)
+		for(var/obj/machinery/computer/overmap_dock_controller/controller as anything in dock_controllers)
+			if(controller.site_id == station_site_id && is_station_level(controller.z))
+				station_x = controller.sector_x
+				station_y = controller.sector_y
+				break
+
+	var/datum/overmap/site/space/jump_point/farthest
+	var/best_distance = -1
+	for(var/datum/overmap/site/space/jump_point/jump as anything in jump_points)
+		var/distance = (jump.sector_x - station_x) ** 2 + (jump.sector_y - station_y) ** 2
+		if(distance > best_distance)
+			best_distance = distance
+			farthest = jump
+	if(best_distance <= 0)
+		return null
+
+	var/list/occupied_positions = taken_positions.Copy()
+	for(var/obj/machinery/computer/overmap_dock_controller/controller as anything in dock_controllers)
+		var/outpost_name = trade_outpost_names["[controller.z]"]
+		if(controller.site_id && outpost_name && outpost_name != /datum/roundstart_away_mission/diner::name)
+			occupied_positions += list(list(controller.sector_x, controller.sector_y))
+
+	var/scale = 800 / sqrt(best_distance)
+	var/offset_x = (farthest.sector_x - station_x) * scale
+	var/offset_y = (farthest.sector_y - station_y) * scale
+	var/minimum_gap_squared = (2 * OVERMAP_SPACE_DOCK_RANGE) ** 2
+	// Try nearby bearings so the approach circles stay apart at the same distance from Cyberiad.
+	for(var/turn in list(0, 15, -15, 30, -30, 45, -45))
+		var/cosine = cos(turn)
+		var/sine = sin(turn)
+		var/diner_x = round(station_x + offset_x * cosine - offset_y * sine)
+		var/diner_y = round(station_y + offset_x * sine + offset_y * cosine)
+		var/clear = TRUE
+		for(var/list/occupied as anything in occupied_positions)
+			if((diner_x - occupied[1]) ** 2 + (diner_y - occupied[2]) ** 2 < minimum_gap_squared)
+				clear = FALSE
+				break
+		if(clear)
+			return list(diner_x, diner_y)
+	return null
+
+/** The sector retains each hull's static chart between visits, without retaining the hull itself. */
+/datum/overmap/sector/space/register(id, datum/overmap/navigation/space/navigation)
+	if(!istype(navigation) || (pending_ship_levels[id] && pending_ship_levels[id] != navigation.flight_levels) || !..())
+		return FALSE
+	bind_ship_chart(id, navigation)
+	return TRUE
+
+/// A new registration may bring its initial discoveries. A visiting hull starts a separate chart for this sector.
+/datum/overmap/sector/space/proc/bind_ship_chart(id, datum/overmap/navigation/space/navigation, visiting = FALSE)
+	var/list/chart = ship_charts[id]
+	if(!chart)
+		chart = visiting ? list(list(), list(), list()) : list(navigation.discovered_sites, navigation.visited_sites, navigation.charted_zones)
+		ship_charts[id] = chart
+	navigation.discovered_sites = chart[1]
+	navigation.visited_sites = chart[2]
+	navigation.charted_zones = chart[3]
+	navigation.zones = zones
+
+/datum/overmap/sector/space/unregister(datum/overmap/navigation/space/navigation)
+	if(navigation.sector == src)
+		navigation.clear_biosignature_course()
+		navigation.rescue_bearing = null
+		navigation.cancel_station_docking()
+		navigation.clear_worm_projections()
+	if(!..())
+		return FALSE
+	navigation.discovered_sites = list()
+	navigation.visited_sites = list()
+	navigation.charted_zones = list()
+	navigation.zones = list()
+	return TRUE
+
+/// Independent hulls need distinct flight decks, including registrations whose placement is still running.
+/datum/overmap/sector/space/proc/can_reserve_ship_levels(list/levels)
+	for(var/ship_id in ships)
+		var/datum/overmap/navigation/space/other = ships[ship_id]
+		var/list/used_levels = length(other.flight_levels) ? other.flight_levels : list(other.flight_berth?.z)
+		if(length(levels & used_levels))
+			return FALSE
+	for(var/ship_id in pending_ship_levels)
+		if(length(levels & pending_ship_levels[ship_id]))
+			return FALSE
+	return TRUE
+
+/datum/overmap/sector/space
+	/// Display names of the trade outpost's traffic target, keyed by its loaded Z-level.
+	var/list/trade_outpost_names
+	/// Authored outpost geography survives repairs and the withdrawal of its last public berth.
+	var/list/datum/overmap/site_territory/outpost_territories
+	/// Station territory uses the configured main deck, regardless of the order its berths are published.
+	var/datum/overmap/site_territory/station/station_territory
+
+/** Physical destinations belong to the sector and are loaded exactly once. */
+/datum/overmap/sector/space/proc/load_locations()
+	if(ready || length(sites))
+		return ready
+	if(istype(src, /datum/overmap/sector/space/home))
+		var/list/outpost_maps = list(
+			"Концерн Sable" = 'modular_bandastation/overmap/maps/trade_outpost_industrial.dmm',
+			"Зелёная Экспансия" = 'modular_bandastation/overmap/maps/trade_outpost_medical.dmm',
+			"Ol Corp" = 'modular_bandastation/overmap/maps/trade_outpost_agricultural.dmm',
+			"Верфи Зувийена" = 'modular_bandastation/overmap/maps/trade_outpost_research.dmm',
+			"WitherVit" = 'modular_bandastation/overmap/maps/trade_outpost_security.dmm',
+			"Donk Co." = 'modular_bandastation/overmap/maps/trade_outpost_service.dmm',
+			"Interdyne Pharmaceutics" = 'modular_bandastation/overmap/maps/trade_outpost_interdyne.dmm',
+			"NanoTrasen" = 'modular_bandastation/overmap/maps/trade_outpost_corporate.dmm',
+		)
+		if(SSmapping.current_map?.overmap)
+			outpost_maps[/datum/roundstart_away_mission/diner::name] = 'modular_bandastation/overmap/maps/all_american_diner.dmm'
+		var/list/trade_levels = list()
+		trade_outpost_names = list()
+		outpost_territories = list()
+		for(var/outpost_name in outpost_maps)
+			var/datum/map_template/overmap/installation/outpost = new(outpost_maps[outpost_name], outpost_name)
+			var/datum/space_level/trade_level = outpost.load_new_z()
+			if(!trade_level)
+				qdel(outpost)
+				log_mapping("Failed to load Epsilon Eridani outpost [outpost_name]")
+				return FALSE
+			outpost_territories["[trade_level.z_value]"] = outpost.territory
+			qdel(outpost)
+			trade_levels += trade_level.z_value
+			trade_outpost_names["[trade_level.z_value]"] = outpost_name
+		// The map loader connects the cable nets after machine initialization.
+		for(var/obj/machinery/power/solar_control/controller as anything in SSmachines.get_machines_by_type(/obj/machinery/power/solar_control))
+			if(!(controller.z in trade_levels))
+				continue
+			controller.search_for_connected()
+			controller.set_panels(SSsun.azimuth)
+		taken_positions = list()
+		chart_jump_points()
+		var/station_site_id = SSmapping.current_map.overmap?["station_id"]
+		var/obj/docking_port/stationary/overmap_berth/main_berth
+		for(var/obj/docking_port/stationary/overmap_berth/port in SSshuttle.stationary_docking_ports)
+			if(station_site_id && port.site_id == station_site_id)
+				main_berth = port
+				break
+		var/datum/overmap/sector/space/home/home_sector = src
+		for(var/obj/machinery/computer/overmap_dock_controller/station/controller as anything in SSmachines.get_machines_by_type(/obj/machinery/computer/overmap_dock_controller/station))
+			if(!station_site_id || controller.site_id != station_site_id || !is_station_level(controller.z))
+				continue
+			if(main_berth)
+				log_mapping("Multiple definitions for station berth [station_site_id] at [COORD(controller)]")
+				return FALSE
+			main_berth = controller.create_station_berth()
+			if(!main_berth)
+				log_mapping("Invalid station berth [station_site_id] at [COORD(controller)]")
+				return FALSE
+			home_sector.configured_station_berth = main_berth
+		if(main_berth && is_station_level(main_berth.z))
+			station_territory = new(main_berth.z)
+		for(var/obj/docking_port/stationary/overmap_berth/port in SSshuttle.stationary_docking_ports)
+			if(port.host_ship_id || istype(port, /obj/docking_port/stationary/overmap_berth/standard))
+				continue
+			var/datum/overmap/site/space/site = new
+			site.id = port.site_id
+			site.name = port.station_name
+			site.sector_x = port.sector_x
+			site.sector_y = port.sector_y
+			site.physical_docking = TRUE
+			site.berth = port
+			sites[site.id] = site
+			var/outpost_name = trade_outpost_names["[port.z]"]
+			var/target_id
+			var/target_name
+			if(outpost_name)
+				target_id = "traffic:outpost:[port.z]"
+				target_name = outpost_name
+			else if(is_station_level(port.z))
+				target_id = "traffic:station"
+				target_name = main_berth?.station_name || "Станция"
+			else
+				target_id = "traffic:site:[port.site_id]"
+				target_name = site.name
+			if(!register_docking_berth(site, target_id, target_name))
+				log_mapping("Couldn't publish overmap berth [site.id] for [target_id] at [COORD(port)]")
+				return FALSE
+			taken_positions += list(list(site.sector_x, site.sector_y))
+		for(var/list/body as anything in celestial_bodies)
+			taken_positions += list(list(body["x"], body["y"]))
+		var/list/dock_controllers = SSmachines.get_machines_by_type_and_subtypes(/obj/machinery/computer/overmap_dock_controller)
+		var/list/diner_position = station_site_id ? home_sector.diner_position_near_station(station_site_id, main_berth, dock_controllers) : null
+		for(var/obj/machinery/computer/overmap_dock_controller/controller as anything in dock_controllers)
+			if(!controller.site_id || istype(controller, /obj/machinery/computer/overmap_dock_controller/station) || istype(get_area(controller), /area/shuttle) || !(is_station_level(controller.z) || trade_outpost_names["[controller.z]"]))
+				continue
+			if(diner_position && trade_outpost_names["[controller.z]"] == /datum/roundstart_away_mission/diner::name)
+				controller.sector_x = diner_position[1]
+				controller.sector_y = diner_position[2]
+			var/problem = controller.publish_slot(initializing = TRUE)
+			if(problem)
+				log_mapping("Could not register dock [controller.site_id] at [COORD(controller)]: [problem]")
+				continue
+			taken_positions += list(list(controller.sector_x, controller.sector_y))
+		if(!length(sites))
+			return FALSE
+		// A few charted wrecks around the station for short runs and for crew lost overboard.
+		SSovermap.chart_ruins(src, 4)
+		ready = TRUE
+		return ready
+	// Every round charts a new system: its name, and where its planets, ruins and hazards lie.
+	name = "[pick("HD ", "HIP ", "Gliese ", "Kepler-", "TOI-", "Wolf ", "Ross ", "LHS ")][rand(100, 9999)]"
+	taken_positions = list()
+	chart_jump_points()
+	// crews arrive at the jump point facing Epsilon Eridani; the planets grow more dangerous away from it
+	var/list/entry = arrival_point(SSovermap.get_sector("epsilon_eridani"))
+	if(entry)
+		entry_x = entry[1]
+		entry_y = entry[2]
+	var/list/belt = random_position(1100, 1700, 600)
+	belt_x = belt[1]
+	belt_y = belt[2]
+	var/list/cargo = random_position(600, 1200, 350)
+	var/list/locations = list(
+		list("[id]_asteroid_field", "Астероидное поле", belt_x, belt_y, 'modular_bandastation/overmap/maps/asteroid_field.dmm', /atom/movable/screen/parallax_layer/random/asteroids, "asteroids"),
+		list("[id]_drift_cargo", "Дрейфующий груз", cargo[1], cargo[2], 'modular_bandastation/overmap/maps/drift_cargo.dmm', /atom/movable/screen/parallax_layer/layer_3, "cargo"),
+	)
+	for(var/list/location as anything in locations)
+		var/datum/overmap/site/space/site = new
+		site.id = location[1]
+		site.name = location[2]
+		site.sector_x = location[3]
+		site.sector_y = location[4]
+		site.discovered = FALSE
+		site.needs_scan = TRUE
+		site.approach_scene = location[7]
+		site.map_loader = CALLBACK(src, PROC_REF(load_location), site, location[5], location[6])
+		sites[site.id] = site
+	var/list/positions = list()
+	for(var/index in 1 to planet_count)
+		positions += list(random_position(700, 2000, 450))
+	var/list/profiles = shuffle(list(
+		/datum/overmap/site/space/planet,
+		/datum/overmap/site/space/planet/frozen,
+		/datum/overmap/site/space/planet/frozen/plain,
+		/datum/overmap/site/space/planet/arid,
+		/datum/overmap/site/space/planet/lush,
+		/datum/overmap/site/space/planet/forest,
+		/datum/overmap/site/space/planet/lava,
+		/datum/overmap/site/space/planet/dead,
+	))
+	var/static/list/planet_letters = list("b", "c", "d", "e", "f")
+	var/first_seed = rand(1, 1000001 - length(positions))
+	// Planets farther from the arrival point roll stronger dangers and rewards.
+	var/list/levels = list()
+	for(var/index in 1 to length(positions))
+		// out at the edge the arrival point lies further from the planets: the same spread of dangers as from the old central entry
+		levels += sqrt((positions[index][1] - entry_x) ** 2 + (positions[index][2] - entry_y) ** 2) / 880
+	// Whatever the rolls, the two farthest worlds with wildlife hold anomaly fields and dangerous fauna; the farther one is overrun.
+	var/overrun
+	var/infested
+	for(var/index in 1 to length(positions))
+		var/datum/overmap/site/space/planet/profile = profiles[index]
+		var/datum/map_generator/expedition_barren/generator_type = initial(profile.generator_type)
+		if(!initial(generator_type.wildlife))
+			continue
+		if(!overrun || levels[index] > levels[overrun])
+			infested = overrun
+			overrun = index
+		else if(!infested || levels[index] > levels[infested])
+			infested = index
+	for(var/index in 1 to length(positions))
+		var/profile = profiles[index]
+		var/list/required
+		if(index == overrun)
+			required = list(/datum/expedition_planet_modifier/anomaly_zone, /datum/expedition_planet_modifier/horde)
+		else if(index == infested)
+			required = list(/datum/expedition_planet_modifier/anomaly_zone, /datum/expedition_planet_modifier/predators)
+		var/datum/overmap/site/space/planet/planet = create_expedition_planet(seed = first_seed + index - 1, planet_id = "[id]_planet_[index]", planet_name = "[name] [planet_letters[index]]", planet_type = profile, modifier_level = levels[index], required_modifiers = required)
+		if(!planet)
+			return FALSE
+		planet.sector_x = positions[index][1]
+		planet.sector_y = positions[index][2]
+		sites[planet.id] = planet
+		// Clearings beside the first: the survey offers a choice of where to land, and several hulls stand there at once.
+		add_pads(planet, OVERMAP_PLANET_EXTRA_PADS)
+	for(var/key in away_sites)
+		chart_away_site(key)
+	if(!SSovermap.chart_ruins(src, ruin_count))
+		return null
+	build_encounters()
+	ready = TRUE
+	return TRUE
+
+/** Load a charted fixed location on its own level; the first approach runs this. */
+/**
+ * A free point on a ring around the star, at least `gap` from points already taken. Permanent locations reserve the result.
+ *
+ * Gives up spacing after a few tries rather than fail the sector, so a crowded ring still places everything.
+ */
+/datum/overmap/sector/space/proc/random_position(min_radius, max_radius, gap, reserve = TRUE)
+	var/list/point
+	for(var/attempt in 1 to 30)
+		var/angle = rand(0, 359)
+		var/distance = rand(min_radius, max_radius)
+		point = list(round(distance * sin(angle)), round(distance * cos(angle)))
+		var/clear = TRUE
+		for(var/list/taken as anything in taken_positions)
+			if((point[1] - taken[1]) ** 2 + (point[2] - taken[2]) ** 2 < gap ** 2)
+				clear = FALSE
+				break
+		if(clear)
+			break
+	if(reserve)
+		taken_positions += list(point)
+	return point
+
+/datum/overmap/sector/space/proc/load_location(datum/overmap/site/space/site, map_path, parallax)
+	var/datum/map_template/overmap/installation/template = new(map_path, site.name)
+	var/datum/space_level/level = template.load_new_z()
+	if(!level)
+		qdel(template)
+		return FALSE
+	level.space_parallax_background = parallax
+	site.territory = template.territory
+	var/right_edge = round((world.maxx - template.width) / 2) + template.width
+	site.berth = new /obj/docking_port/stationary/overmap_site(locate(right_edge + 1, round(world.maxy / 2), level.z_value))
+	qdel(template)
+	return TRUE

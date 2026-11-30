@@ -84,7 +84,7 @@
 
 /datum/unit_test/overmap_surface_dock/New()
 	..()
-	var/area/stationtrauma_space_site/pad_area = new /area/stationtrauma_space_site/unit_test_standard_dock
+	var/area/overmap_site/pad_area = new /area/overmap_site/unit_test_standard_dock
 	allocated += pad_area
 	surface_records = prepare_surface_pad(get_turf(bay), 7, 15, pad_area)
 	var/turf/marked_pad = locate(bay.x + 1, bay.y + 1, bay.z)
@@ -97,7 +97,7 @@
 	/// The one-shot native preflight obstruction.
 	var/obj/item/departure_blocker
 	/// Connected passage inspected inside native preflight after the real fold.
-	var/datum/stationtrauma_dock_gangway/departure_passage
+	var/datum/overmap/dock_gangway/departure_passage
 	/// Whether the actual animated departure reached its folded native boundary.
 	var/folded_before_preflight = FALSE
 	/// Completion of the one real asynchronous blocked departure.
@@ -126,8 +126,8 @@
 	ship.preflight_action = CALLBACK(src, PROC_REF(block_surface_departure), get_turf(navigation.flight_berth))
 	INVOKE_ASYNC(src, PROC_REF(attempt_surface_departure))
 	var/deadline = world.time + 30 SECONDS
-	UNTIL((locate(/obj/effect/constructing_effect/stationtrauma_gangway) in path) || blocked_departure_finished || world.time >= deadline)
-	TEST_ASSERT((locate(/obj/effect/constructing_effect/stationtrauma_gangway) in path), "Animated retraction must display its real construction effect on a reused floor")
+	UNTIL((locate(/obj/effect/constructing_effect/overmap_gangway) in path) || blocked_departure_finished || world.time >= deadline)
+	TEST_ASSERT((locate(/obj/effect/constructing_effect/overmap_gangway) in path), "Animated retraction must display its real construction effect on a reused floor")
 	TEST_ASSERT_EQUAL(path.type, /turf/open/floor/iron/white, "The real substrate must remain walkable while its passage retracts")
 	TEST_ASSERT_EQUAL(ship.get_docked(), moored_berth, "The hull must remain moored during the floor passage's construction effect")
 	deadline = world.time + 8 SECONDS
@@ -194,19 +194,19 @@
 
 	var/turf/marked_pad = locate(bay.x + 1, bay.y + 1, bay.z)
 	TEST_ASSERT(navigation.dock(instant = TRUE), "The ship must land on clear solid ground without a wall or docking hatch. Status: [navigation.status]")
-	var/obj/docking_port/stationary/stationtrauma_space_site/standard/berth = bay.active_berth
+	var/obj/docking_port/stationary/overmap_site/standard/berth = bay.active_berth
 	TEST_ASSERT_NOTNULL(berth, "The hangar must reserve a native berth")
 	TEST_ASSERT_EQUAL(ship.get_docked(), berth, "The ship must physically occupy the reserved berth")
 	TEST_ASSERT(ship.has_docking_layer(marked_pad), "The landed hull must cover the original pad floor")
 	TEST_ASSERT(!length(berth.routes) && !length(berth.gangways), "A landing must neither reserve nor build a gangway")
-	TEST_ASSERT(!(locate(/obj/effect/temp_visual/stationtrauma_hangar_glow) in marked_pad), "Pad glow must never be added to a landed hull tile")
+	TEST_ASSERT(!(locate(/obj/effect/temp_visual/overmap_hangar_glow) in marked_pad), "Pad glow must never be added to a landed hull tile")
 	var/turf/cutout = locate(bay.x + 2, bay.y + 14, bay.z)
-	TEST_ASSERT((locate(/obj/effect/temp_visual/stationtrauma_hangar_glow) in cutout), "Exposed floor within the bounds of an irregular hull must still glow")
+	TEST_ASSERT((locate(/obj/effect/temp_visual/overmap_hangar_glow) in cutout), "Exposed floor within the bounds of an irregular hull must still glow")
 
 	TEST_ASSERT(navigation.depart(instant = TRUE), "A hatchless ship must take off normally. Status: [navigation.status]")
 	TEST_ASSERT_EQUAL(ship.get_docked(), navigation.flight_berth, "The hull must physically return to its flight berth")
 	TEST_ASSERT_NULL(bay.active_berth, "Takeoff must release the hangar berth")
-	TEST_ASSERT((locate(/obj/effect/temp_visual/stationtrauma_hangar_glow) in marked_pad), "Takeoff must light the newly exposed floor")
+	TEST_ASSERT((locate(/obj/effect/temp_visual/overmap_hangar_glow) in marked_pad), "Takeoff must light the newly exposed floor")
 	assert_surface_restored(marked_pad, surface_records[marked_pad])
 
 /** A real M controller commissions a clear solid pad and rejects a loose object on the same floor. */
@@ -220,16 +220,16 @@
 	var/turf/anchor = locate(anchor_x, anchor_y, level)
 	prepare_vacuum(anchor, locate(anchor_x + 22, anchor_y + 24, level), get_area(bay))
 	var/area/station_area = get_area(locate(bay.x + 9, bay.y, level))
-	var/datum/stationtrauma_overmap_sector/space/home/home = prepare_controller_sector(level)
+	var/datum/overmap/sector/space/home/home = prepare_controller_sector(level)
 	var/list/records = prepare_surface_pad(anchor, 19, 25, station_area)
 	for(var/row in anchor_y to anchor_y + 24)
 		var/turf/wall_floor = lay_controller_floor(locate(anchor_x + 20, row, level), station_area)
-		var/obj/machinery/door/airlock/stationtrauma_docking/wall/segment = allocate(/obj/machinery/door/airlock/stationtrauma_docking/wall, wall_floor)
+		var/obj/machinery/door/airlock/overmap_docking/wall/segment = allocate(/obj/machinery/door/airlock/overmap_docking/wall, wall_floor)
 		segment.setDir(WEST)
 		station_objects += segment
 		lay_controller_floor(locate(anchor_x + 21, row, level), station_area)
 	var/turf/control_floor = lay_controller_floor(locate(anchor_x + 22, anchor_y, level), station_area)
-	first_controller = allocate(/obj/machinery/computer/stationtrauma_dock_controller/medium, control_floor)
+	first_controller = allocate(/obj/machinery/computer/overmap_dock_controller/medium, control_floor)
 	first_controller.setDir(NORTH)
 	var/turf/blocked_floor = locate(anchor_x + 5, anchor_y + 5, level)
 	var/obj/item/blocker = allocate(/obj/item, blocked_floor)
@@ -240,7 +240,7 @@
 		return
 	qdel(blocker)
 	TEST_ASSERT_NULL(first_controller.publish_slot(), "The identical M floor pad must publish once its obstruction is removed")
-	var/obj/docking_port/stationary/stationtrauma_space_station/standard/runtime/slot = first_controller.owned_slot
+	var/obj/docking_port/stationary/overmap_berth/standard/runtime/slot = first_controller.owned_slot
 	TEST_ASSERT_NOTNULL(slot, "A clear solid M pad must create its real runtime marker")
 	TEST_ASSERT(slot.width == 19 && slot.height == 25 && slot.accepted_ship_class == "medium", "Floor publication must retain the actual M standard")
 	TEST_ASSERT_EQUAL(home.sites[slot.site_id], slot.published_site, "The solid M destination must enter the live station registry")
@@ -248,7 +248,7 @@
 /** A floor does not grant a station berth permission to overwrite an unrelated native hull. */
 /datum/unit_test/overmap_surface_dock/foreign_floor
 	/// Independently registered native hull occupying part of the pad.
-	var/obj/docking_port/mobile/stationtrauma_space/unit_test_docking/foreign_ship
+	var/obj/docking_port/mobile/overmap_ship/unit_test_docking/foreign_ship
 
 /datum/unit_test/overmap_surface_dock/foreign_floor/Destroy()
 	if(foreign_ship)
@@ -257,17 +257,17 @@
 	return ..()
 
 /datum/unit_test/overmap_surface_dock/foreign_floor/Run()
-	var/area/shuttle/stationtrauma_space/foreign_area = new /area/shuttle/stationtrauma_space/unit_test_docking
+	var/area/shuttle/overmap_ship/foreign_area = new /area/shuttle/overmap_ship/unit_test_docking
 	allocated += foreign_area
 	var/turf/foreign_origin = locate(bay.x + 2, bay.y + 5, bay.z)
 	for(var/turf/tile as anything in block(foreign_origin, locate(foreign_origin.x + 1, foreign_origin.y + 2, foreign_origin.z)))
 		tile.change_area(get_area(tile), foreign_area)
-	foreign_ship = allocate(/obj/docking_port/mobile/stationtrauma_space/unit_test_docking, foreign_origin, list(foreign_area))
+	foreign_ship = allocate(/obj/docking_port/mobile/overmap_ship/unit_test_docking, foreign_origin, list(foreign_area))
 	foreign_ship.calculate_docking_port_information()
 	foreign_ship.register()
 	var/turf/foreign_floor = locate(foreign_origin.x + 1, foreign_origin.y + 1, foreign_origin.z)
 	TEST_ASSERT_EQUAL(SSshuttle.get_containing_shuttle(foreign_floor), foreign_ship, "The obstruction must be a real owned hull floor without a marker on the tested cell")
-	TEST_ASSERT(!stationtrauma_standard_dock_clear_space(foreign_floor), "Floor admission must reject another mobile hull's ownership")
+	TEST_ASSERT(!overmap_standard_dock_clear_space(foreign_floor), "Floor admission must reject another mobile hull's ownership")
 	var/turf/departure = get_turf(ship)
 	TEST_ASSERT(navigation.select_site(site.id), "The mapped berth remains selectable before its occupied floor is checked")
 	TEST_ASSERT(!navigation.dock(instant = TRUE), "A real arrival must reject the foreign floor within the hull projection")
@@ -291,17 +291,17 @@
 	navigation.observer.observe_ships(navigation.sensor_range)
 	TEST_ASSERT(approve_guest() && navigation.dock(instant = TRUE), "The guest must perform real native docking above the carrier's own solid deck")
 	TEST_ASSERT(host_ship.has_docking_layer(parent_probe), "Real docking must recognize the newly built parent floor without a test-only registry refresh")
-	var/datum/stationtrauma_dock_gangway/gangway = hatch.gangway
+	var/datum/overmap/dock_gangway/gangway = hatch.gangway
 	var/deadline = world.time + 5 SECONDS
 	UNTIL(!gangway.busy || world.time >= deadline)
 	TEST_ASSERT(!gangway.busy, "The carried solid-floor passage must finish its real arrival operation")
-	TEST_ASSERT(istype(gangway.floors[1], /turf/open/floor/plating/stationtrauma_dock_gangway), "The one vacuum gap must deploy a real temporary bridge beside the solid carrier pad")
+	TEST_ASSERT(istype(gangway.floors[1], /turf/open/floor/plating/overmap_dock_gangway), "The one vacuum gap must deploy a real temporary bridge beside the solid carrier pad")
 	var/turf/source_host = get_turf(host_ship)
 	var/turf/source_guest = get_turf(ship)
 	var/source_direction = host_ship.dir
 	var/obj/docking_port/stationary/target = position_carrier_target()
 	var/list/projected = project_assembly(target)
-	var/area/stationtrauma_space_site/ground_area = new /area/stationtrauma_space_site/unit_test_standard_dock
+	var/area/overmap_site/ground_area = new /area/overmap_site/unit_test_standard_dock
 	allocated += ground_area
 	var/list/ground_records = prepare_surface_pad(locate(4, 4, target.z), 14, 10, ground_area, turf_type = /turf/open/floor/wood)
 	var/turf/ground_probe = projected[parent_probe]
@@ -327,7 +327,7 @@
 	TEST_ASSERT_EQUAL(ship.get_docked(), moored_berth, "The cancelled guest departure must retain its actual native berth")
 	TEST_ASSERT_EQUAL(get_turf(ship), moored_position, "The cancelled guest departure must leave the child physically moored")
 	TEST_ASSERT(hatch.gangway && !hatch.gangway.breached && (moved_gap in hatch.gangway.floors), "Rollback must reconnect the carried passage without breaching it")
-	TEST_ASSERT(istype(moved_gap, /turf/open/floor/plating/stationtrauma_dock_gangway), "Rollback must rebuild the original temporary overlay instead of adopting the external wood floor")
+	TEST_ASSERT(istype(moved_gap, /turf/open/floor/plating/overmap_dock_gangway), "Rollback must rebuild the original temporary overlay instead of adopting the external wood floor")
 	QDEL_NULL(late_blocker)
 	TEST_ASSERT(navigation.depart(instant = TRUE), "The guest must independently depart without taking the parent deck or its external substrate. Status: [navigation.status]")
 	TEST_ASSERT_EQUAL(ship.get_docked(), navigation.flight_berth, "Only the guest must return to its original flight berth")
@@ -362,6 +362,6 @@
 
 /** Block the real flight target after normal departure has already exposed the external floor below the temporary bridge. */
 /datum/unit_test/overmap_surface_dock/carrier_layers/proc/block_guest_departure(turf/target)
-	var/datum/stationtrauma_dock_gangway/passage = hatch.gangway
+	var/datum/overmap/dock_gangway/passage = hatch.gangway
 	guest_fold_observed = passage && length(passage.folded_path) && !length(passage.floors)
 	block_compound_target(target)

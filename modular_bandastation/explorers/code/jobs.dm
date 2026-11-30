@@ -26,7 +26,7 @@
 	job_flags = STATION_JOB_FLAGS
 
 /datum/job/explorer/map_check()
-	if(type != /datum/job/explorer && !SSmapping.current_map.space_overmap)
+	if(type != /datum/job/explorer && !SSmapping.current_map.overmap)
 		return FALSE
 	return ..()
 

@@ -4,7 +4,7 @@
 #define EXPEDITION_VOLCANIC_ATMOS (GAS_CO2 + "=60;" + GAS_N2 + "=30;TEMP=380")
 
 /** Hot oxygen-free volcanic surface profile with basalt plains, ash scrub and lava lakes. */
-/datum/stationtrauma_overmap_site/space/planet/lava
+/datum/overmap/site/space/planet/lava
 	name = "Вулканическая экзопланета"
 	orbit_look = "Чёрная корка в багровых трещинах лавы, затянутая дымом."
 	generator_type = /datum/map_generator/expedition_barren/lava
@@ -26,7 +26,7 @@
 	endless_storm_type = /datum/weather/particle/ash_storm/expedition_endless
 	sky_color = "#ff9060"
 	floor_type = /turf/open/misc/asteroid/basalt/expedition_volcanic
-	source_type = /obj/structure/stationtrauma_research_source/mineral/expedition_volcanic
+	source_type = /obj/structure/expedition_research_source/mineral/expedition_volcanic
 	// Native lavaland density: basalt halls and ash thickets inside one tunnel maze instead of separate mountains.
 	surface_open_percent = 51
 	// The native lavaland megafauna weights.
@@ -62,12 +62,12 @@
 		/obj/item/stack/ore/iron = 100,
 	)
 
-/datum/stationtrauma_overmap_site/space/planet/lava/load_ruin(datum/map_template/ruin/expedition/template, turf/bottom, area/surface, datum/map_generator/expedition_barren/builder)
+/datum/overmap/site/space/planet/lava/load_ruin(datum/map_template/ruin/expedition/template, turf/bottom, area/surface, datum/map_generator/expedition_barren/builder)
 	. = ..()
 	if(!. || !istype(template, /datum/map_template/ruin/expedition/sierra_excavation_site))
 		return
 	for(var/turf/tile as anything in template.get_affected_turfs(bottom))
-		var/obj/structure/stationtrauma_research_source/mineral/expedition_fossil/fossil = locate() in tile
+		var/obj/structure/expedition_research_source/mineral/expedition_fossil/fossil = locate() in tile
 		if(fossil)
 			fossil.AddComponent(/datum/component/gps, "Старые раскопки")
 			return
@@ -263,7 +263,7 @@
 	)
 
 /** Finite research source: застывший лавовый натёк, with authored survey and laboratory observations. */
-/obj/structure/stationtrauma_research_source/mineral/expedition_volcanic
+/obj/structure/expedition_research_source/mineral/expedition_volcanic
 	name = "застывший лавовый натёк"
 	desc = "Волнистая корка остывшей лавы с газовыми пузырями и стекловатыми прожилками. Можно обследовать и отобрать пробу."
 	icon_state = "plasma"

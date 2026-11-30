@@ -1,5 +1,5 @@
 /** Find the first real hull barrier on the impact ray; this runs only on contact, not every helm tick. */
-/proc/stationtrauma_navigation_hull_target(obj/docking_port/mobile/vessel, heading, decks, dx, dy, bow_direction = EAST)
+/proc/overmap_navigation_hull_target(obj/docking_port/mobile/vessel, heading, decks, dx, dy, bow_direction = EAST)
 	if(QDELETED(vessel))
 		return null
 	var/rotation = heading - dir2angle(bow_direction)
@@ -40,10 +40,10 @@
  *
  * Returns the struck wall or barrier, or null when the ray found no plating.
  */
-/proc/stationtrauma_hull_hit(obj/docking_port/mobile/vessel, heading, dx, dy, kind, power)
+/proc/overmap_hull_hit(obj/docking_port/mobile/vessel, heading, dx, dy, kind, power)
 	if(QDELETED(vessel) || power <= 0)
 		return null
-	var/atom/target = stationtrauma_navigation_hull_target(vessel, heading, 1, dx, dy, vessel.preferred_direction)
+	var/atom/target = overmap_navigation_hull_target(vessel, heading, 1, dx, dy, vessel.preferred_direction)
 	if(!target)
 		return null
 	switch(kind)
@@ -69,8 +69,8 @@
 			to_chat(viewer, span_danger("Корпус сотрясается от внешнего удара!"))
 	return target
 
-/datum/stationtrauma_overmap/space/on_collision(datum/stationtrauma_overmap_terrain/obstacle, impact_speed)
-	var/list/nearest = obstacle.nearest(motion.pos_x, motion.pos_y)
+/datum/overmap/navigation/space/on_collision(datum/overmap/terrain/obstacle, impact_speed)
+	var/list/nearest = obstacle.nearest(motion.sector_x, motion.sector_y)
 	// A full-speed impact (5 sector units/s) reaches the severe, repairable hull tear tier.
-	var/atom/struck = stationtrauma_hull_hit(vessel, motion.course, nearest[1] - motion.pos_x, nearest[2] - motion.pos_y, SHIP_HIT_IMPACT, impact_speed * 12)
-	stationtrauma_ship_jolt(get_turf(struck) || get_turf(vessel), "СТОЛКНОВЕНИЕ С АСТЕРОИДОМ!", impact_speed >= 1)
+	var/atom/struck = overmap_hull_hit(vessel, motion.heading, nearest[1] - motion.sector_x, nearest[2] - motion.sector_y, SHIP_HIT_IMPACT, impact_speed * 12)
+	overmap_ship_jolt(get_turf(struck) || get_turf(vessel), "СТОЛКНОВЕНИЕ С АСТЕРОИДОМ!", impact_speed >= 1)

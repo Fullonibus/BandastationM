@@ -43,7 +43,7 @@ GLOBAL_LIST_INIT(planetary_anomaly_weights, list(
  * On a planet with the anomalous zone modifier, plans one drifting anomaly per danger band
  * step on open ground away from the camp, ruins, dig sites, field clusters and each other. Returns how many.
  */
-/datum/map_generator/expedition_barren/proc/place_planetary_anomalies(datum/stationtrauma_overmap_site/space/planet/planet)
+/datum/map_generator/expedition_barren/proc/place_planetary_anomalies(datum/overmap/site/space/planet/planet)
 	if(!anomaly_fields || !planet)
 		return 0
 	var/band = XENOARCH_BAND_INDEX(xenoarch_band_for_level(planet.modifier_level))

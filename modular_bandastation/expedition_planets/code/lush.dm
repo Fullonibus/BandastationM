@@ -2,7 +2,7 @@
 // https://github.com/SierraBay/SierraBay12/blob/8623b35f6943130998002e94cf001a9c6ccb3f4c/code/modules/overmap/exoplanets/planet_types/grass.dm
 // Donor kudzu, gardens, capybaras, chicken flocks, ore veins, burrows, anomalies and terrain patches are omitted.
 /** Temperate breathable surface profile populated with jungle flora and wildlife. */
-/datum/stationtrauma_overmap_site/space/planet/lush
+/datum/overmap/site/space/planet/lush
 	name = "Экзопланета с джунглями"
 	orbit_look = "Сплошная яркая зелень джунглей под густыми влажными облаками."
 	generator_type = /datum/map_generator/expedition_barren/lush
@@ -24,7 +24,7 @@
 	// Towns without radiation may stand in the jungle on a widened surface.
 	large_ruin_chance = 25
 	large_ruin_biome = "lush"
-	source_type = /obj/structure/stationtrauma_research_source/expedition_lush
+	source_type = /obj/structure/expedition_research_source/expedition_lush
 	mountain_height = 0.85
 	mineral_chance = 5
 	// Celadon jungle greebles; anomaly sites are rarer because neutralizing one yields an anomaly core.
@@ -241,7 +241,7 @@
 	fauna_types = list(/mob/living/basic/lightgeist = 1)
 
 /** Finite research source: пластинчатая растительная колония, with authored survey and laboratory observations. */
-/obj/structure/stationtrauma_research_source/expedition_lush
+/obj/structure/expedition_research_source/expedition_lush
 	name = "пластинчатая растительная колония"
 	desc = "Плотные листовые пластины соединены влажными волокнами. Можно обследовать колонию и отобрать образец."
 	icon = 'icons/obj/fluff/flora/jungleflora.dmi'

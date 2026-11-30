@@ -87,7 +87,7 @@
 /turf/open/floor/engine/airless,
 /area/space)
 "ap" = (
-/obj/machinery/atmospherics/components/binary/stationtrauma_fusion_core{
+/obj/machinery/atmospherics/components/binary/overmap_fusion_core{
 	pixel_y = -43
 	},
 /obj/structure/cable/layer1,
@@ -187,7 +187,7 @@
 /turf/open/floor/engine/airless,
 /area/space)
 "aD" = (
-/obj/machinery/stationtrauma_bluespace_drive{
+/obj/machinery/overmap_bluespace_drive{
 	charges = 2
 	},
 /turf/open/floor/mineral/plastitanium,
@@ -325,7 +325,7 @@
 /turf/open/floor/mineral/plastitanium,
 /area/space)
 "aZ" = (
-/obj/machinery/computer/stationtrauma_fusion_monitor{
+/obj/machinery/computer/overmap_fusion_monitor{
 	dir = 4
 	},
 /turf/open/floor/mineral/plastitanium/red,
@@ -344,11 +344,11 @@
 /turf/open/floor/mineral/plastitanium/red,
 /area/space)
 "bd" = (
-/obj/machinery/stationtrauma_combat_power,
+/obj/machinery/overmap_combat_power,
 /turf/open/floor/mineral/plastitanium,
 /area/space)
 "be" = (
-/obj/machinery/computer/stationtrauma_engine_console{
+/obj/machinery/computer/overmap_engine_console{
 	dir = 4
 	},
 /turf/open/floor/mineral/plastitanium/red,
@@ -377,13 +377,13 @@
 /turf/open/floor/mineral/plastitanium/red,
 /area/space)
 "bi" = (
-/obj/machinery/computer/stationtrauma_weapon_console{
+/obj/machinery/computer/overmap_weapon_console{
 	dir = 8
 	},
 /turf/open/floor/mineral/plastitanium/red,
 /area/space)
 "bj" = (
-/obj/machinery/stationtrauma_autocannon_loader/compact,
+/obj/machinery/overmap_autocannon_loader/compact,
 /obj/effect/turf_decal/stripes/box,
 /turf/open/floor/mineral/plastitanium/red,
 /area/space)
@@ -402,23 +402,23 @@
 /turf/open/floor/engine/airless,
 /area/space)
 "bq" = (
-/obj/machinery/computer/stationtrauma_space_navigation,
+/obj/machinery/computer/overmap_navigation,
 /turf/open/floor/mineral/plastitanium/red,
 /area/space)
 "bs" = (
-/obj/machinery/stationtrauma_autocannon{
+/obj/machinery/overmap_autocannon{
 	dir = 1
 	},
 /turf/open/floor/engine/airless,
 /area/space)
 "bt" = (
-/obj/machinery/stationtrauma_autocannon/heavy{
+/obj/machinery/overmap_autocannon/heavy{
 	dir = 1
 	},
 /turf/open/floor/engine/airless,
 /area/space)
 "bu" = (
-/obj/structure/stationtrauma_autocannon_barrel{
+/obj/structure/overmap_autocannon_barrel{
 	dir = 1
 	},
 /turf/open/floor/engine/airless,
@@ -430,7 +430,7 @@
 /area/space)
 "bw" = (
 /obj/structure/cable,
-/obj/machinery/computer/stationtrauma_transponder/syndi{
+/obj/machinery/computer/overmap_transponder/syndi{
 	dir = 8
 	},
 /turf/open/floor/mineral/plastitanium/red,
@@ -440,13 +440,13 @@
 /turf/open/floor/mineral/plastitanium/red,
 /area/space)
 "by" = (
-/obj/machinery/computer/stationtrauma_planet_survey{
+/obj/machinery/computer/overmap_planet_survey{
 	dir = 4
 	},
 /turf/open/floor/mineral/plastitanium/red,
 /area/space)
 "bz" = (
-/obj/machinery/computer/stationtrauma_bluespace{
+/obj/machinery/computer/overmap_bluespace{
 	dir = 8
 	},
 /turf/open/floor/mineral/plastitanium/red,

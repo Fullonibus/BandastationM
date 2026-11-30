@@ -418,7 +418,7 @@
 	if(!invalid_body && request_mind?.late_joiner && istype(job, /datum/job/away_mission))
 		var/datum/job/away_mission/away_job = job
 		var/datum/roundstart_away_mission/mission = away_job.get_away_mission()
-		var/obj/docking_port/mobile/stationtrauma_space/vessel = request_mind.away_mission_ship?.resolve()
+		var/obj/docking_port/mobile/overmap_ship/vessel = request_mind.away_mission_ship?.resolve()
 		invalid_body = !mission?.get_instance_limit() || !mission.is_crew_destination(spawning_mob, vessel)
 
 	// AI initialization can already hand the client to the body.

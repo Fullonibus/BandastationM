@@ -6,7 +6,7 @@
 	..()
 	hull_area.requires_power = TRUE
 	hull_area.power_equip = FALSE
-	var/area/shuttle/stationtrauma_space/engine_bay = new /area/shuttle/stationtrauma_space/unit_test_docking
+	var/area/shuttle/overmap_ship/engine_bay = new /area/shuttle/overmap_ship/unit_test_docking
 	allocated += engine_bay
 	engine_bay.requires_power = FALSE
 	var/turf/bay_tile = get_step(ship, NORTH)
@@ -52,9 +52,9 @@
 
 /// A powered helm's limited forecast and its physical exterior must follow the same sector step.
 /datum/unit_test/overmap_docking/sector_flight/Run()
-	var/datum/stationtrauma_overmap_sector/space/chart = allocate(/datum/stationtrauma_overmap_sector/space)
+	var/datum/overmap/sector/space/chart = allocate(/datum/overmap/sector/space)
 	navigation.sites.Cut()
-	navigation.selected_destination = null
+	navigation.selected_site_id = null
 	navigation.prepared_site = null
 	ship.measure_hull()
 	TEST_ASSERT(chart.register(ship.shuttle_id, navigation), "The flight must run through a registered hull.")
@@ -79,10 +79,10 @@
 	TEST_ASSERT(loose.GetComponent(/datum/component/shuttle_cling), "Starting to move must also catch an object already outside the hull.")
 	for(var/second in 2 to 20)
 		chart.advance_to(start + second SECONDS)
-	var/x = navigation.motion.pos_x
-	TEST_ASSERT(abs(x - limited_forecast[1]["x"]) < 0.02 && abs(navigation.motion.pos_y - limited_forecast[1]["y"]) < 0.02, "At the same constant order and available thrust, the sector must reach the displayed 20-second position.")
+	var/x = navigation.motion.sector_x
+	TEST_ASSERT(abs(x - limited_forecast[1]["x"]) < 0.02 && abs(navigation.motion.sector_y - limited_forecast[1]["y"]) < 0.02, "At the same constant order and available thrust, the sector must reach the displayed 20-second position.")
 	chart.advance_to(start + 20 SECONDS)
-	TEST_ASSERT_EQUAL(navigation.motion.pos_x, x, "Reading the sector again at the same time cannot move the hull twice.")
+	TEST_ASSERT_EQUAL(navigation.motion.sector_x, x, "Reading the sector again at the same time cannot move the hull twice.")
 
 /// The engineer sheds only the hull's ordinary loads and restores them in order.
 /datum/unit_test/overmap_docking/power/quiet_recovery/Run()
@@ -92,7 +92,7 @@
 	apc.lighting = APC_CHANNEL_ON
 	apc.equipment = APC_CHANNEL_ON
 	apc.environ = APC_CHANNEL_ON
-	var/obj/machinery/atmospherics/components/binary/stationtrauma_fusion_core/core = allocate(__IMPLIED_TYPE__, mount)
+	var/obj/machinery/atmospherics/components/binary/overmap_fusion_core/core = allocate(__IMPLIED_TYPE__, mount)
 	core.connect_to_shuttle(FALSE, ship)
 	var/datum/overmap/quiet_running/mode = ship.overmap_ship.quiet_running
 	TEST_ASSERT_EQUAL(navigation.quiet_running, mode, "The helm and reactor must share the hull's quiet-running state.")
@@ -127,7 +127,7 @@
 	apc.set_machine_stat(apc.machine_stat & ~MAINT)
 	apc.toggle_breaker()
 	TEST_ASSERT(apc.operating && generator.powernet && terminal.powernet == generator.powernet, "The generator must supply the APC over the cable")
-	var/obj/machinery/computer/stationtrauma_space_navigation/helm = allocate(__IMPLIED_TYPE__, mount)
+	var/obj/machinery/computer/overmap_navigation/helm = allocate(__IMPLIED_TYPE__, mount)
 	helm.connect_to_shuttle(FALSE, ship)
 	apc.cell.use(apc.cell.charge - (6 KILO JOULES))
 	TEST_ASSERT(!navigation.observer.begin_radar_pulse(), "A direct APC with only 6 kJ must refuse an 8 kJ pulse")
@@ -138,7 +138,7 @@
 	apc.cell.give(apc.cell.max_charge())
 	navigation.observer.next_scan = world.time
 
-	var/obj/machinery/stationtrauma_combat_power/bus = allocate(__IMPLIED_TYPE__, mount)
+	var/obj/machinery/overmap_combat_power/bus = allocate(__IMPLIED_TYPE__, mount)
 	bus.connect_to_shuttle(FALSE, ship)
 	navigation.set_engines_running(FALSE)
 	TEST_ASSERT(bus.set_allocation(0, 100, 0, bus.allocation_revision), "The systems circuit must own the transmitter")

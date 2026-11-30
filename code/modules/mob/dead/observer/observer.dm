@@ -418,7 +418,7 @@ GAME_VERB_DESC(/mob/eye, ghost, "Ghost", "Relinquish your life and enter the lan
 
 	// Abstract movement bypasses turf Entered(), including the linked space borders.
 	var/turf/open/border = NewLoc
-	if(istype(border) && border.destination_z && SSmapping.current_map?.space_overmap)
+	if(istype(border) && border.destination_z && SSmapping.current_map?.overmap)
 		NewLoc = locate(border.destination_x, border.destination_y, border.destination_z) || NewLoc
 	abstract_move(NewLoc)
 

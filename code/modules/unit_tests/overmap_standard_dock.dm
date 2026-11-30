@@ -1,15 +1,15 @@
 /// Purchase and fail deliveries at an isolated station berth using the real dispatch budget and timer checks.
 /datum/unit_test/overmap_shuttle_order_reservation
-	var/obj/docking_port/stationary/stationtrauma_space_station/bay
-	var/obj/docking_port/stationary/stationtrauma_space_station/second_bay
-	var/datum/stationtrauma_overmap_site/space/site
+	var/obj/docking_port/stationary/overmap_berth/bay
+	var/obj/docking_port/stationary/overmap_berth/second_bay
+	var/datum/overmap/site/space/site
 	var/datum/bank_account/department/account
 	var/test_advance = 0
 
 /datum/unit_test/overmap_shuttle_order_reservation/Run()
 	var/list/levels = SSmapping.levels_by_trait(ZTRAIT_STATION)
 	TEST_ASSERT(length(levels), "The dispatch fixture needs a real station level.")
-	var/datum/stationtrauma_overmap_sector/space/home/sector = allocate(__IMPLIED_TYPE__)
+	var/datum/overmap/sector/space/home/sector = allocate(__IMPLIED_TYPE__)
 	sector.ready = TRUE
 	bay = allocate(__IMPLIED_TYPE__, locate(16, 16, levels[1]))
 	bay.width = 35
@@ -35,7 +35,7 @@
 		account.adjust_money(test_advance, "Unit test shuttle dispatch")
 	var/balance = account.account_balance
 	TEST_ASSERT_NULL(sector.shuttle_supply.order_shuttle(operator, "cargo", site.id, price), "Purchasing a cargo shuttle must reserve the berth.")
-	var/datum/stationtrauma_shuttle_order/order = site.berth_order()
+	var/datum/overmap/shuttle_order/order = site.berth_order()
 	TEST_ASSERT(order && order.reservation == site.berth_reservation && !order.reservation.ship, "The order must own the berth before a physical ship exists.")
 	TEST_ASSERT_EQUAL(account.account_balance, balance - price, "The paid order must debit cargo exactly once.")
 	TEST_ASSERT_NOTNULL(sector.shuttle_supply.order_shuttle(operator, "raven", site.id, 0), "A second delivery must not displace the first claim.")
@@ -49,7 +49,7 @@
 	second_bay.height = bay.height
 	second_bay.dwidth = bay.dwidth
 	second_bay.dheight = bay.dheight
-	var/datum/stationtrauma_overmap_site/space/second = allocate(__IMPLIED_TYPE__)
+	var/datum/overmap/site/space/second = allocate(__IMPLIED_TYPE__)
 	second.id = "unit_test_dispatch_second"
 	second.physical_docking = TRUE
 	second.berth = second_bay
@@ -75,10 +75,10 @@
 
 /// Load an ordered cargo hull from its DMM, then reject physical arrival at an obstructed station berth.
 /datum/unit_test/overmap_shuttle_order_paid_rollback
-	var/datum/stationtrauma_overmap_sector/space/home/home_sector
-	var/datum/stationtrauma_overmap_site/space/site
-	var/obj/docking_port/stationary/stationtrauma_space_station/bay
-	var/obj/docking_port/mobile/stationtrauma_space/rejected
+	var/datum/overmap/sector/space/home/home_sector
+	var/datum/overmap/site/space/site
+	var/obj/docking_port/stationary/overmap_berth/bay
+	var/obj/docking_port/mobile/overmap_ship/rejected
 	var/rejected_id
 	var/datum/bank_account/department/account
 	var/advance = 0
@@ -98,7 +98,7 @@
 	rejected_id = rejected?.shuttle_id
 
 /datum/unit_test/overmap_shuttle_order_paid_rollback/Run()
-	if(!SSmapping.current_map.space_overmap)
+	if(!SSmapping.current_map.overmap)
 		return
 	home_sector = SSovermap.get_sector("epsilon_eridani")
 	TEST_ASSERT(home_sector?.ready, "The real catalog assigns cargo_s to the mapped home sector.")
@@ -123,7 +123,7 @@
 	var/fleet = length(SSovermap.get_ships())
 	var/mob/living/carbon/human/consistent/operator = allocate(__IMPLIED_TYPE__, run_loc_floor_bottom_left)
 	TEST_ASSERT_NULL(home_sector.shuttle_supply.order_shuttle(operator, "cargo", site.id, price), "The payable cargo dispatch must reserve the physical berth.")
-	var/datum/stationtrauma_shuttle_order/order = site.berth_order()
+	var/datum/overmap/shuttle_order/order = site.berth_order()
 	var/datum/overmap/berth_reservation/claim = site.berth_reservation
 	RegisterSignal(claim, COMSIG_QDELETING, PROC_REF(claim_released))
 	TEST_ASSERT_EQUAL(account.account_balance, balance - price, "The order must have been paid before the blocker arrives.")
@@ -134,7 +134,7 @@
 	TEST_ASSERT(!site.berth_reservation && account.account_balance == balance && get_turf(blocker) == get_turf(bay), "Physical rollback must refund exactly once, release the site and preserve the obstacle.")
 
 /// Station floor for the dock fixture without replacing a map's registered area.
-/area/stationtrauma_space_site/unit_test_standard_dock
+/area/overmap_site/unit_test_standard_dock
 	area_flags_mapping = NONE
 
 /// Native hull and berth fixtures for standard docks, with a one-tile vacuum gap along the wall.
@@ -153,15 +153,15 @@
 	/// Empty private levels shared across these cases. Each fixture restores its changed cells.
 	var/static/list/datum/space_level/test_levels
 	/// Real overmap navigation with its periodic processing stopped during the test.
-	var/datum/stationtrauma_overmap/space/navigation
+	var/datum/overmap/navigation/space/navigation
 	/// Real overmap mobile port on the southwest corner of the departure footprint.
-	var/obj/docking_port/mobile/stationtrauma_space/unit_test_docking/ship
+	var/obj/docking_port/mobile/overmap_ship/unit_test_docking/ship
 	/// The ship hatch that travels with the hull.
-	var/obj/machinery/door/airlock/stationtrauma_docking/ship/hatch
+	var/obj/machinery/door/airlock/overmap_docking/ship/hatch
 	/// Mapped dock marker that defines the destination envelope.
-	var/obj/docking_port/stationary/stationtrauma_space_station/standard/bay
+	var/obj/docking_port/stationary/overmap_berth/standard/bay
 	/// Overmap destination represented by the dock marker.
-	var/datum/stationtrauma_overmap_site/space/site
+	var/datum/overmap/site/space/site
 	/// Owned wall segments and any obstruction, removed before releasing their turfs.
 	var/list/station_objects = list()
 	/// Native registration keeps its ID counters after port deletion.
@@ -183,9 +183,9 @@
 	var/datum/space_level/flight_level = test_levels[1]
 	var/datum/space_level/station_level = test_levels[2]
 	TEST_ASSERT(world.maxx >= max(15, 4 + hull_width) && world.maxy >= 4 + hull_length, "The test map must fit the standard hull and wall")
-	var/area/space/stationtrauma_space_home/exterior = new /area/space/stationtrauma_space_home/unit_test_docking
-	var/area/shuttle/stationtrauma_space/hull_area = new /area/shuttle/stationtrauma_space/unit_test_docking
-	var/area/stationtrauma_space_site/station_area = new /area/stationtrauma_space_site/unit_test_standard_dock
+	var/area/space/overmap_flight/exterior = new /area/space/overmap_flight/unit_test_docking
+	var/area/shuttle/overmap_ship/hull_area = new /area/shuttle/overmap_ship/unit_test_docking
+	var/area/overmap_site/station_area = new /area/overmap_site/unit_test_standard_dock
 	allocated += list(exterior, hull_area, station_area)
 	var/source_x = 4
 	var/source_y = 4
@@ -202,7 +202,7 @@
 		tile = tile.ChangeTurf(/turf/open/floor/plating)
 		tile.change_area(get_area(tile), hull_area)
 	var/turf/origin = locate(source_x, source_y, flight_z)
-	ship = allocate(/obj/docking_port/mobile/stationtrauma_space/unit_test_docking, origin, list(hull_area))
+	ship = allocate(/obj/docking_port/mobile/overmap_ship/unit_test_docking, origin, list(hull_area))
 	ship.ship_class = fixture_ship_class
 	ship.calculate_docking_port_information()
 	TEST_ASSERT_EQUAL(ship.width, hull_width, "The fixture hull must span the intended width")
@@ -212,29 +212,29 @@
 		if(get_area(tile) == hull_area)
 			ship.underlying_areas_by_turf[tile] = exterior
 	var/hatch_x = hatch_direction == EAST ? last_x : source_x
-	hatch = allocate(/obj/machinery/door/airlock/stationtrauma_docking/ship, locate(hatch_x, source_y + hatch_y, flight_z))
+	hatch = allocate(/obj/machinery/door/airlock/overmap_docking/ship, locate(hatch_x, source_y + hatch_y, flight_z))
 	hatch.setDir(hatch_direction)
 	var/datum/overmap/ship/entity = allocate(/datum/overmap/ship, ship)
-	entity.navigation = allocate(/datum/stationtrauma_overmap/space, ship)
+	entity.navigation = allocate(/datum/overmap/navigation/space, ship)
 	navigation = entity.navigation
 	navigation.exterior = exterior
 	navigation.preparing = FALSE
 	var/turf/pad_corner = locate(4, 4, station_z)
-	bay = allocate(/obj/docking_port/stationary/stationtrauma_space_station/standard_s, pad_corner)
+	bay = allocate(/obj/docking_port/stationary/overmap_berth/standard_s, pad_corner)
 	for(var/turf/tile as anything in block(locate(bay.x + 8, bay.y, station_z), locate(bay.x + 9, bay.y + 14, station_z)))
 		tile = tile.ChangeTurf(/turf/open/floor/plating)
 		tile.change_area(get_area(tile), station_area)
 		if(tile.x == bay.x + 8)
-			var/obj/machinery/door/airlock/stationtrauma_docking/wall/segment = allocate(/obj/machinery/door/airlock/stationtrauma_docking/wall, tile)
+			var/obj/machinery/door/airlock/overmap_docking/wall/segment = allocate(/obj/machinery/door/airlock/overmap_docking/wall, tile)
 			segment.setDir(WEST)
 			station_objects += segment
-	site = allocate(/datum/stationtrauma_overmap_site/space)
+	site = allocate(/datum/overmap/site/space)
 	site.id = "unit_test_standard_dock"
 	site.name = "Unit test standard S dock"
 	site.physical_docking = TRUE
 	site.berth = bay
-	site.pos_x = navigation.motion.pos_x
-	site.pos_y = navigation.motion.pos_y
+	site.sector_x = navigation.motion.sector_x
+	site.sector_y = navigation.motion.sector_y
 	navigation.sites[site.id] = site
 
 /// Use initialized vacuum on the private levels so map edges cannot relocate a fixture.
@@ -321,7 +321,7 @@
 		qdel(shooter)
 
 /// A real enclosed cell behind the selected door keeps pressure stable across the opening animations.
-/datum/unit_test/overmap_standard_dock/proc/pressurize_endpoint(obj/machinery/door/airlock/stationtrauma_docking/endpoint)
+/datum/unit_test/overmap_standard_dock/proc/pressurize_endpoint(obj/machinery/door/airlock/overmap_docking/endpoint)
 	var/closed = endpoint.close()
 	TEST_ASSERT(closed && endpoint.density && !endpoint.operating, "The pressure fixture must close its real endpoint before filling the isolated chamber")
 	var/turf/open/floor/doorway = get_turf(endpoint)
@@ -355,7 +355,7 @@
 /datum/unit_test/overmap_standard_dock/preserve_orientation/Run()
 	TEST_ASSERT_NOTNULL(site, "The real dock fixture must finish setup")
 	var/turf/wall_tile = locate(bay.x + 8, bay.y + 3, bay.z)
-	var/obj/machinery/door/airlock/stationtrauma_docking/wall/wall = locate() in wall_tile
+	var/obj/machinery/door/airlock/overmap_docking/wall/wall = locate() in wall_tile
 	TEST_ASSERT_NOTNULL(wall, "The pressure fixture requires the aligned wall section")
 	if(!pressurize_endpoint(hatch) || !pressurize_endpoint(wall))
 		return
@@ -422,7 +422,7 @@
 	TEST_ASSERT_EQUAL(ship.get_docked(), moored_berth, "Rejected animated departure must leave the hull physically docked")
 	TEST_ASSERT_EQUAL(site.berth_reservation?.ship, navigation, "Rejected animated departure must keep ownership of the dock")
 	bridge = TURF_FROM_COORDS_LIST(bridge_coordinates)
-	TEST_ASSERT(istype(bridge, /turf/open/floor/plating/stationtrauma_dock_gangway), "Rejected animated departure must restore the bridge on its original tile")
+	TEST_ASSERT(istype(bridge, /turf/open/floor/plating/overmap_dock_gangway), "Rejected animated departure must restore the bridge on its original tile")
 	TEST_ASSERT_EQUAL(get_turf(traveller), bridge, "The restored bridge must still hold the traveller")
 	TEST_ASSERT_EQUAL(get_turf(loose_item), bridge, "The restored bridge must still hold the loose item")
 	QDEL_NULL(late_flight_blocker)
@@ -432,11 +432,11 @@
 	bridge_retraction_time = null
 	var/turf/first_hull_turf = get_turf(ship)
 	RegisterSignal(first_hull_turf, COMSIG_TURF_ON_SHUTTLE_MOVE, PROC_REF(check_bridge_at_takeoff))
-	INVOKE_ASYNC(navigation, TYPE_PROC_REF(/datum/stationtrauma_overmap/space, depart))
+	INVOKE_ASYNC(navigation, TYPE_PROC_REF(/datum/overmap/navigation/space, depart))
 	// Allow for the normal twenty-second mooring manoeuvre, then observe the actual construction effect.
 	deadline = world.time + 30 SECONDS
-	UNTIL((locate(/obj/effect/constructing_effect/stationtrauma_gangway) in bridge) || world.time >= deadline)
-	TEST_ASSERT((locate(/obj/effect/constructing_effect/stationtrauma_gangway) in bridge), "Normal departure must show the bridge retraction effect")
+	UNTIL((locate(/obj/effect/constructing_effect/overmap_gangway) in bridge) || world.time >= deadline)
+	TEST_ASSERT((locate(/obj/effect/constructing_effect/overmap_gangway) in bridge), "Normal departure must show the bridge retraction effect")
 	TEST_ASSERT(isfloorturf(bridge), "The bridge floor must remain while its retraction effect is playing")
 	TEST_ASSERT(hatch.density && wall.density, "The endpoints must close before the bridge retraction effect")
 	TEST_ASSERT_EQUAL(ship.get_docked(), moored_berth, "The hull must remain docked during the retraction effect")
@@ -509,7 +509,7 @@
 /datum/unit_test/overmap_standard_dock/damaged_wall/Run()
 	TEST_ASSERT_NOTNULL(site, "The real dock fixture must finish setup")
 	var/turf/wall_tile = locate(bay.x + 8, bay.y + 3, bay.z)
-	var/obj/machinery/door/airlock/stationtrauma_docking/wall/wall = locate() in wall_tile
+	var/obj/machinery/door/airlock/overmap_docking/wall/wall = locate() in wall_tile
 	TEST_ASSERT_NOTNULL(wall, "The aligned wall should be present before damage")
 	TEST_ASSERT(navigation.select_site(site.id), "The registered berth should remain selectable")
 
@@ -531,7 +531,7 @@
 	TEST_ASSERT_NULL(site.berth_reservation, "A failed approach must release the overmap site")
 
 /// Record the balloon request without requiring a connected DreamSeeker client.
-/obj/machinery/door/airlock/stationtrauma_docking/ship/unit_test_feedback
+/obj/machinery/door/airlock/overmap_docking/ship/unit_test_feedback
 	/// Most recent personal alert.
 	var/personal_problem
 	/// Recipient of the personal alert.
@@ -539,18 +539,18 @@
 	/// Most recent alert for nearby viewers.
 	var/local_problem
 
-/obj/machinery/door/airlock/stationtrauma_docking/ship/unit_test_feedback/balloon_alert(mob/viewer, text)
+/obj/machinery/door/airlock/overmap_docking/ship/unit_test_feedback/balloon_alert(mob/viewer, text)
 	problem_viewer = viewer
 	personal_problem = text
 
-/obj/machinery/door/airlock/stationtrauma_docking/ship/unit_test_feedback/balloon_alert_to_viewers(message, self_message, vision_distance, list/ignored_mobs)
+/obj/machinery/door/airlock/overmap_docking/ship/unit_test_feedback/balloon_alert_to_viewers(message, self_message, vision_distance, list/ignored_mobs)
 	local_problem = message
 
 /// Show the failure above the actual hatch for a manual attempt and for a failed arrival opening.
 /datum/unit_test/overmap_standard_dock/hatch_feedback/Run()
 	var/turf/hatch_tile = get_turf(hatch)
 	qdel(hatch)
-	var/obj/machinery/door/airlock/stationtrauma_docking/ship/unit_test_feedback/test_hatch = allocate(/obj/machinery/door/airlock/stationtrauma_docking/ship/unit_test_feedback, hatch_tile)
+	var/obj/machinery/door/airlock/overmap_docking/ship/unit_test_feedback/test_hatch = allocate(/obj/machinery/door/airlock/overmap_docking/ship/unit_test_feedback, hatch_tile)
 	hatch = test_hatch
 	test_hatch.setDir(hatch_direction)
 	var/mob/living/carbon/human/user = allocate(/mob/living/carbon/human, get_step(test_hatch, WEST))
@@ -560,7 +560,7 @@
 	TEST_ASSERT_NULL(test_hatch.local_problem, "Manual feedback must not alert nearby viewers")
 
 	var/turf/wall_tile = locate(bay.x + 8, bay.y + hatch_y, bay.z)
-	var/obj/machinery/door/airlock/stationtrauma_docking/wall/wall = locate() in wall_tile
+	var/obj/machinery/door/airlock/overmap_docking/wall/wall = locate() in wall_tile
 	TEST_ASSERT_NOTNULL(wall, "The aligned wall should have a door")
 	var/area/dock_area = get_area(wall)
 	dock_area.requires_power = TRUE
@@ -598,15 +598,15 @@
 /// A real registered station berth requires a pilot clearance before accepting the hull.
 /datum/unit_test/overmap_standard_dock/station_clearance
 	/// Original sector restored after exercising the station console.
-	var/datum/stationtrauma_overmap_sector/space/home/original_home
+	var/datum/overmap/sector/space/home/original_home
 	/// The private fixture deck temporarily counts as part of the station.
 	var/datum/space_level/traffic_level
 	/// Previous value of the cached station trait.
 	var/previous_station_cache
 	/// Foreign berth owned by the fixture, even if an assertion fails.
-	var/obj/docking_port/stationary/stationtrauma_space_station/standard_s/remote_berth
+	var/obj/docking_port/stationary/overmap_berth/standard_s/remote_berth
 	/// Second local slot selectable by the dispatcher.
-	var/obj/docking_port/stationary/stationtrauma_space_station/standard_m/alternate_berth
+	var/obj/docking_port/stationary/overmap_berth/standard_m/alternate_berth
 
 /datum/unit_test/overmap_standard_dock/station_clearance/Destroy()
 	if(alternate_berth)
@@ -624,7 +624,7 @@
 
 /datum/unit_test/overmap_standard_dock/station_clearance/Run()
 	TEST_ASSERT_NOTNULL(site, "The clearance test needs a real berth")
-	var/datum/stationtrauma_overmap_sector/space/home/home = allocate(/datum/stationtrauma_overmap_sector/space/home)
+	var/datum/overmap/sector/space/home/home = allocate(/datum/overmap/sector/space/home)
 	home.ready = TRUE
 	original_home = SSovermap.replace_test_sector(home.id, home)
 	traffic_level = SSmapping.get_level(bay.z)
@@ -637,8 +637,8 @@
 	home.sites[site.id] = site
 	home.register_docking_berth(site, "traffic:station", "Test station")
 	var/target_id = site.docking_target.id
-	alternate_berth = allocate(/obj/docking_port/stationary/stationtrauma_space_station/standard_m, locate(16, 4, bay.z))
-	var/datum/stationtrauma_overmap_site/space/alternate_site = allocate(/datum/stationtrauma_overmap_site/space)
+	alternate_berth = allocate(/obj/docking_port/stationary/overmap_berth/standard_m, locate(16, 4, bay.z))
+	var/datum/overmap/site/space/alternate_site = allocate(/datum/overmap/site/space)
 	alternate_site.id = "unit_test_alternate_berth"
 	alternate_site.name = "Alternate M berth"
 	alternate_site.physical_docking = TRUE
@@ -650,13 +650,13 @@
 	TEST_ASSERT(!navigation.dock(instant = TRUE), "Station docking must refuse an uncleared pilot even with the approach timer skipped")
 	TEST_ASSERT_EQUAL(get_turf(ship), flight_position, "An uncleared request must leave the hull on its flight level")
 	TEST_ASSERT_NULL(site.berth_reservation, "An uncleared pilot must not reserve the berth")
-	var/obj/machinery/computer/stationtrauma_space_navigation/helm = allocate(/obj/machinery/computer/stationtrauma_space_navigation, flight_position)
+	var/obj/machinery/computer/overmap_navigation/helm = allocate(/obj/machinery/computer/overmap_navigation, flight_position)
 	helm.vessel = ship
 	var/turf/corridor = locate(bay.x + 9, bay.y + 3, bay.z)
 	var/turf/traffic_floor = get_step(corridor, EAST)
 	traffic_floor = traffic_floor.ChangeTurf(/turf/open/floor/plating)
 	traffic_floor.change_area(get_area(traffic_floor), get_area(corridor))
-	var/obj/machinery/computer/stationtrauma_station_traffic/traffic = allocate(/obj/machinery/computer/stationtrauma_station_traffic, traffic_floor)
+	var/obj/machinery/computer/overmap_station_traffic/traffic = allocate(/obj/machinery/computer/overmap_station_traffic, traffic_floor)
 	var/mob/living/carbon/human/consistent/operator = allocate(/mob/living/carbon/human/consistent, corridor)
 	TEST_ASSERT(!helm.navigation_command("request_station_dock", site.id), "A stale pilot command must reject a private berth ID")
 	TEST_ASSERT(helm.navigation_command("request_station_dock", target_id), "The pilot must be able to request the selected station")
@@ -684,8 +684,8 @@
 	TEST_ASSERT(traffic.respond_to_request(operator, ship.shuttle_id, stale_token, FALSE), "The dispatcher must be able to deny a pending request")
 
 	// A different fixed installation can register a berth in the same sector.
-	remote_berth = allocate(/obj/docking_port/stationary/stationtrauma_space_station/standard_s, locate(15, 19, flight_position.z))
-	var/datum/stationtrauma_overmap_site/space/remote_site = allocate(/datum/stationtrauma_overmap_site/space)
+	remote_berth = allocate(/obj/docking_port/stationary/overmap_berth/standard_s, locate(15, 19, flight_position.z))
+	var/datum/overmap/site/space/remote_site = allocate(/datum/overmap/site/space)
 	remote_site.id = "unit_test_remote_berth"
 	remote_site.name = "Remote installation"
 	remote_site.physical_docking = TRUE
@@ -750,14 +750,14 @@
 
 /// A hostile approach to a fixed chart contact must claim exactly one real berth and use its native gangway.
 /datum/unit_test/overmap_standard_dock/fixed_site_boarding/Run()
-	var/datum/stationtrauma_overmap_sector/space/home = allocate(/datum/stationtrauma_overmap_sector/space)
+	var/datum/overmap/sector/space/home = allocate(/datum/overmap/sector/space)
 	navigation.sites -= site.id
 	TEST_ASSERT(home.register(ship.shuttle_id, navigation), "Register the hull with the installation's sector")
 	home.sites[site.id] = site
 	home.register_docking_berth(site, "traffic:unit_test", "Test installation")
 	var/target_id = site.docking_target.id
 	TEST_ASSERT(navigation.select_site(target_id), "Select the public installation on the helm chart")
-	var/obj/machinery/computer/stationtrauma_space_navigation/helm = allocate(/obj/machinery/computer/stationtrauma_space_navigation, get_turf(ship))
+	var/obj/machinery/computer/overmap_navigation/helm = allocate(/obj/machinery/computer/overmap_navigation, get_turf(ship))
 	helm.vessel = ship
 	var/turf/origin = get_turf(ship)
 	var/obj/machinery/power/shuttle_engine/engine = allocate(/obj/machinery/power/shuttle_engine, locate(ship.x + 3, ship.y + 8, ship.z))
@@ -766,9 +766,9 @@
 	engine.connect_to_shuttle(TRUE, ship)
 	TEST_ASSERT(navigation.set_engines_running(TRUE), "Start the boarding ship's engine before it takes the berth")
 	TEST_ASSERT(!helm.navigation_command("board_site", site.id), "A private berth ID must never authorize boarding")
-	navigation.motion.pos_x = site.pos_x + 2000
+	navigation.motion.sector_x = site.sector_x + 2000
 	TEST_ASSERT(!helm.navigation_command("board_site", target_id), "Boarding cannot bring a distant ship to the installation")
-	navigation.motion.pos_x = site.pos_x
+	navigation.motion.sector_x = site.sector_x
 	TEST_ASSERT(helm.navigation_command("board_site", target_id), "Start a boarding countdown on the selected installation")
 	TEST_ASSERT_EQUAL(site.berth_reservation?.ship, navigation, "Traffic must see the claimed berth during the countdown")
 	TEST_ASSERT(!helm.navigation_command("request_station_dock", target_id), "An active capture cannot acquire a second clearance")
@@ -785,7 +785,7 @@
 	TEST_ASSERT_EQUAL(length(bay.active_berth?.gangways), 1, "A real gangway must connect the two maps")
 	TEST_ASSERT_EQUAL(site.berth_reservation?.ship, navigation, "The occupied berth remains reserved until the hull leaves")
 	// Docking starts the gangway's airlock cycle asynchronously; retraction needs that same interlock.
-	var/datum/stationtrauma_dock_gangway/gangway = bay.active_berth.gangways[1]
+	var/datum/overmap/dock_gangway/gangway = bay.active_berth.gangways[1]
 	UNTIL(!gangway.busy || world.time >= deadline)
 	TEST_ASSERT(!gangway.busy, "The arrival airlock cycle must finish before the bridge can retract")
 	TEST_ASSERT(navigation.depart(), "Release the captured berth via the pilot's timed departure: [navigation.status]")
@@ -795,11 +795,11 @@
 /// A public dock answers after a delay and preserves one reservation at a time.
 /datum/unit_test/overmap_standard_dock/automatic_clearance
 	/// Second pilot's mobile port, kept apart from the main fixture's hull.
-	var/obj/docking_port/mobile/stationtrauma_space/unit_test_docking/second_ship
+	var/obj/docking_port/mobile/overmap_ship/unit_test_docking/second_ship
 	/// The second pilot's real sector navigation.
-	var/datum/stationtrauma_overmap/space/second_navigation
+	var/datum/overmap/navigation/space/second_navigation
 	/// Larger free slot in the same endpoint, used only for the assignment tests.
-	var/obj/docking_port/stationary/stationtrauma_space_station/standard_m/medium_bay
+	var/obj/docking_port/stationary/overmap_berth/standard_m/medium_bay
 
 /datum/unit_test/overmap_standard_dock/automatic_clearance/Destroy()
 	if(medium_bay)
@@ -812,14 +812,14 @@
 	return ..()
 
 /datum/unit_test/overmap_standard_dock/automatic_clearance/Run()
-	var/datum/stationtrauma_overmap_sector/space/home/home = allocate(/datum/stationtrauma_overmap_sector/space/home)
+	var/datum/overmap/sector/space/home/home = allocate(/datum/overmap/sector/space/home)
 	navigation.sites -= site.id
 	TEST_ASSERT(home.register(ship.shuttle_id, navigation), "The first pilot must join the station sector")
 	home.sites[site.id] = site
 	bay.auto_approve_docking = TRUE
-	medium_bay = allocate(/obj/docking_port/stationary/stationtrauma_space_station/standard_m, locate(16, 4, bay.z))
+	medium_bay = allocate(/obj/docking_port/stationary/overmap_berth/standard_m, locate(16, 4, bay.z))
 	medium_bay.auto_approve_docking = TRUE
-	var/datum/stationtrauma_overmap_site/space/medium_site = allocate(/datum/stationtrauma_overmap_site/space)
+	var/datum/overmap/site/space/medium_site = allocate(/datum/overmap/site/space)
 	medium_site.id = "unit_test_public_medium_berth"
 	medium_site.name = "Public M berth"
 	medium_site.physical_docking = TRUE
@@ -832,24 +832,24 @@
 
 	var/turf/second_origin = locate(12, 4, ship.z)
 	var/turf/second_corner = locate(13, 6, ship.z)
-	var/area/shuttle/stationtrauma_space/second_area = new /area/shuttle/stationtrauma_space/unit_test_docking
+	var/area/shuttle/overmap_ship/second_area = new /area/shuttle/overmap_ship/unit_test_docking
 	allocated += second_area
 	prepare_vacuum(second_origin, second_corner, navigation.exterior)
 	for(var/turf/tile as anything in block(second_origin, second_corner))
 		tile = tile.ChangeTurf(/turf/open/floor/plating)
 		tile.change_area(get_area(tile), second_area)
-	second_ship = allocate(/obj/docking_port/mobile/stationtrauma_space/unit_test_docking, second_origin, list(second_area))
+	second_ship = allocate(/obj/docking_port/mobile/overmap_ship/unit_test_docking, second_origin, list(second_area))
 	second_ship.ship_class = fixture_ship_class
 	second_ship.register()
 	var/datum/overmap/ship/entity = allocate(/datum/overmap/ship, second_ship)
-	entity.navigation = allocate(/datum/stationtrauma_overmap/space, second_ship)
+	entity.navigation = allocate(/datum/overmap/navigation/space, second_ship)
 	second_navigation = entity.navigation
 	second_navigation.preparing = FALSE
 	TEST_ASSERT(home.register(second_ship.shuttle_id, second_navigation), "The second pilot must join the same sector")
 
-	var/obj/machinery/computer/stationtrauma_space_navigation/helm = allocate(/obj/machinery/computer/stationtrauma_space_navigation, get_turf(ship))
+	var/obj/machinery/computer/overmap_navigation/helm = allocate(/obj/machinery/computer/overmap_navigation, get_turf(ship))
 	helm.vessel = ship
-	var/obj/machinery/computer/stationtrauma_space_navigation/second_helm = allocate(/obj/machinery/computer/stationtrauma_space_navigation, second_origin)
+	var/obj/machinery/computer/overmap_navigation/second_helm = allocate(/obj/machinery/computer/overmap_navigation, second_origin)
 	second_helm.vessel = second_ship
 	TEST_ASSERT(navigation.select_site(target_id) && second_navigation.select_site(target_id), "Both pilots must be able to select the same dock")
 
@@ -905,14 +905,14 @@
 /// A newly built controller must publish a real slot without claiming another controller's envelope.
 /datum/unit_test/overmap_standard_dock/runtime_controller
 	/// The two independently placed controllers claim adjacent, overlapping positions.
-	var/obj/machinery/computer/stationtrauma_dock_controller/first_controller
-	var/obj/machinery/computer/stationtrauma_dock_controller/second_controller
+	var/obj/machinery/computer/overmap_dock_controller/first_controller
+	var/obj/machinery/computer/overmap_dock_controller/second_controller
 	/// Private test level temporarily marked as a station for controller publication.
 	var/datum/space_level/controller_level
 	/// Cached station classification to restore on teardown.
 	var/previous_station_cache
 	/// Temporary home sector when the running test map has no overmap of its own.
-	var/datum/stationtrauma_overmap_sector/space/home/temporary_home
+	var/datum/overmap/sector/space/home/temporary_home
 
 /datum/unit_test/overmap_standard_dock/runtime_controller/Destroy()
 	QDEL_NULL(first_controller)
@@ -935,19 +935,19 @@
 	var/turf/first_anchor = locate(anchor_x, anchor_y, level)
 	var/area/station_area = get_area(locate(bay.x + 9, bay.y, level))
 	prepare_vacuum(first_anchor, locate(anchor_x + 10, anchor_y + 15, level), get_area(bay))
-	var/datum/stationtrauma_overmap_sector/space/home/home_sector = prepare_controller_sector(level)
+	var/datum/overmap/sector/space/home/home_sector = prepare_controller_sector(level)
 	// Sixteen rows cover the fifteen-row envelopes at both offsets.
 	for(var/row in anchor_y to anchor_y + 15)
 		var/turf/wall_floor = lay_controller_floor(locate(anchor_x + 8, row, level), station_area)
-		var/obj/machinery/door/airlock/stationtrauma_docking/wall/segment = allocate(/obj/machinery/door/airlock/stationtrauma_docking/wall, wall_floor)
+		var/obj/machinery/door/airlock/overmap_docking/wall/segment = allocate(/obj/machinery/door/airlock/overmap_docking/wall, wall_floor)
 		segment.setDir(WEST)
 		station_objects += segment
 		lay_controller_floor(locate(anchor_x + 9, row, level), station_area)
 	var/turf/first_floor = lay_controller_floor(locate(anchor_x + 10, anchor_y, level), station_area)
 	var/turf/second_floor = lay_controller_floor(get_step(first_floor, NORTH), station_area)
-	first_controller = allocate(/obj/machinery/computer/stationtrauma_dock_controller, first_floor)
+	first_controller = allocate(/obj/machinery/computer/overmap_dock_controller, first_floor)
 	first_controller.setDir(NORTH)
-	second_controller = allocate(/obj/machinery/computer/stationtrauma_dock_controller, second_floor)
+	second_controller = allocate(/obj/machinery/computer/overmap_dock_controller, second_floor)
 	second_controller.setDir(NORTH)
 	var/initial_layout = second_controller.layout_key()
 	TEST_ASSERT(!second_controller.configure_offset(-1), "An offset cannot precede the first row")
@@ -964,7 +964,7 @@
 	var/obj/item/crowbar/loose_item = allocate(/obj/item/crowbar, first_anchor)
 	var/obj/structure/girder/corridor_blocker = allocate(/obj/structure/girder, corridor_tile)
 	var/list/turf/problem_tiles = list()
-	var/layout_problem = stationtrauma_standard_dock_problem(first_anchor, NORTH, first_controller.slot_width, first_controller.slot_height, problem_tiles = problem_tiles)
+	var/layout_problem = overmap_standard_dock_problem(first_anchor, NORTH, first_controller.slot_width, first_controller.slot_height, problem_tiles = problem_tiles)
 	TEST_ASSERT_NOTNULL(layout_problem, "A site with blocked cells must fail the layout check")
 	TEST_ASSERT(length(problem_tiles) == 2 && (first_anchor in problem_tiles) && (corridor_tile in problem_tiles), "The preview must identify both obstructions without marking any clear tiles")
 	qdel(loose_item)
@@ -972,10 +972,10 @@
 	first_controller.dock_name = "Причал Сигнал"
 	var/activation_error = first_controller.publish_slot()
 	TEST_ASSERT_NULL(activation_error, "A built controller must publish a complete free envelope")
-	var/obj/docking_port/stationary/stationtrauma_space_station/standard/runtime/first_slot = first_controller.owned_slot
+	var/obj/docking_port/stationary/overmap_berth/standard/runtime/first_slot = first_controller.owned_slot
 	TEST_ASSERT_NOTNULL(first_slot, "The controller must own a real native slot")
 	TEST_ASSERT_EQUAL(get_turf(first_slot), first_anchor, "The slot must use the anchor projected from the controller")
-	var/datum/stationtrauma_overmap_site/space/first_site = first_slot.published_site
+	var/datum/overmap/site/space/first_site = first_slot.published_site
 	TEST_ASSERT_NOTNULL(first_site, "Activation must publish an overmap destination")
 	TEST_ASSERT_EQUAL(first_site.name, "Причал Сигнал", "Publication must use the custom controller name")
 	var/first_id = first_site.id
@@ -985,7 +985,7 @@
 	var/turf/shifted_anchor = get_step(first_anchor, NORTH)
 	var/turf/clear_row = locate(anchor_x, anchor_y + 15, level)
 	problem_tiles.Cut()
-	layout_problem = stationtrauma_standard_dock_problem(shifted_anchor, NORTH, second_controller.slot_width, second_controller.slot_height, problem_tiles = problem_tiles)
+	layout_problem = overmap_standard_dock_problem(shifted_anchor, NORTH, second_controller.slot_width, second_controller.slot_height, problem_tiles = problem_tiles)
 	TEST_ASSERT_NOTNULL(layout_problem, "The shifted site must still overlap the registered dock")
 	TEST_ASSERT((shifted_anchor in problem_tiles) && !(clear_row in problem_tiles), "The preview must mark the shared rows and leave the clear row unmarked")
 	TEST_ASSERT_EQUAL(home_sector.sites[first_id], first_site, "An overlap rejection must retain the original destination")
@@ -996,7 +996,7 @@
 	TEST_ASSERT_NULL(activation_error, "The previously overlapping controller must succeed after the first is removed")
 	TEST_ASSERT_EQUAL(get_turf(second_controller.owned_slot), first_anchor, "Publication must use the player's offset")
 	TEST_ASSERT(!second_controller.configure_offset(0), "A registered controller must keep its offset until it retires")
-	var/datum/stationtrauma_overmap_site/space/second_site = second_controller.owned_slot?.published_site
+	var/datum/overmap/site/space/second_site = second_controller.owned_slot?.published_site
 	TEST_ASSERT_NOTNULL(second_site, "The newly freed envelope must publish an actual destination")
 	var/second_id = second_site.id
 	TEST_ASSERT_EQUAL(home_sector.sites[second_id], second_site, "The sector must list the second destination")
@@ -1010,7 +1010,7 @@
 	previous_station_cache = GLOB.station_levels_cache[level]
 	controller_level.traits[ZTRAIT_STATION] = TRUE
 	GLOB.station_levels_cache[level] = null
-	var/datum/stationtrauma_overmap_sector/space/home/home_sector = SSovermap.get_sector("epsilon_eridani")
+	var/datum/overmap/sector/space/home/home_sector = SSovermap.get_sector("epsilon_eridani")
 	if(!home_sector)
 		temporary_home = new
 		temporary_home.ready = TRUE
@@ -1044,17 +1044,17 @@
 	var/turf/anchor = locate(anchor_x, anchor_y, level)
 	var/area/station_area = get_area(locate(bay.x + 9, bay.y, level))
 	prepare_vacuum(anchor, locate(anchor_x + 22, anchor_y + 24, level), get_area(bay))
-	var/datum/stationtrauma_overmap_sector/space/home/home_sector = prepare_controller_sector(level)
-	var/obj/machinery/door/airlock/stationtrauma_docking/wall/last_segment
+	var/datum/overmap/sector/space/home/home_sector = prepare_controller_sector(level)
+	var/obj/machinery/door/airlock/overmap_docking/wall/last_segment
 	for(var/row in anchor_y to anchor_y + 24)
 		var/turf/wall_floor = lay_controller_floor(locate(anchor_x + 20, row, level), station_area)
-		var/obj/machinery/door/airlock/stationtrauma_docking/wall/segment = allocate(/obj/machinery/door/airlock/stationtrauma_docking/wall, wall_floor)
+		var/obj/machinery/door/airlock/overmap_docking/wall/segment = allocate(/obj/machinery/door/airlock/overmap_docking/wall, wall_floor)
 		segment.setDir(WEST)
 		station_objects += segment
 		lay_controller_floor(locate(anchor_x + 21, row, level), station_area)
 		last_segment = segment
 	var/turf/controller_floor = lay_controller_floor(locate(anchor_x + 22, anchor_y, level), station_area)
-	first_controller = allocate(/obj/machinery/computer/stationtrauma_dock_controller/medium, controller_floor)
+	first_controller = allocate(/obj/machinery/computer/overmap_dock_controller/medium, controller_floor)
 	first_controller.setDir(NORTH)
 	// The twenty-fifth section belongs to the M profile and must be mandatory.
 	last_segment.setDir(EAST)
@@ -1063,7 +1063,7 @@
 	last_segment.setDir(WEST)
 	var/activation_error = first_controller.publish_slot()
 	TEST_ASSERT_NULL(activation_error, "A complete M dock must register")
-	var/obj/docking_port/stationary/stationtrauma_space_station/standard/runtime/slot = first_controller.owned_slot
+	var/obj/docking_port/stationary/overmap_berth/standard/runtime/slot = first_controller.owned_slot
 	TEST_ASSERT_NOTNULL(slot, "Registration must create a native M slot")
 	TEST_ASSERT_EQUAL(get_turf(slot), anchor, "The controller must use the M setback to locate the slot")
 	TEST_ASSERT_EQUAL(slot.width, 19, "A runtime M slot must reserve 19 tiles of width")
@@ -1074,22 +1074,22 @@
 	var/turf/repair_tile = get_turf(last_segment)
 	qdel(last_segment)
 	var/mob/living/carbon/human/builder = allocate(/mob/living/carbon/human/consistent, get_step(repair_tile, WEST))
-	var/obj/item/stationtrauma_docking_kit/wall/repair_kit = allocate(/obj/item/stationtrauma_docking_kit/wall)
+	var/obj/item/overmap_docking_kit/wall/repair_kit = allocate(/obj/item/overmap_docking_kit/wall)
 	TEST_ASSERT(builder.put_in_active_hand(repair_kit), "The builder must hold the wall kit")
 	TEST_ASSERT_EQUAL(repair_kit.interact_with_atom(repair_tile, builder, list()), ITEM_INTERACT_SUCCESS, "The wall kit must mount from the dock side")
 	qdel(builder)
-	var/obj/machinery/door/airlock/stationtrauma_docking/wall/replacement = locate() in repair_tile
+	var/obj/machinery/door/airlock/overmap_docking/wall/replacement = locate() in repair_tile
 	TEST_ASSERT_NOTNULL(replacement, "Installation must replace the missing wall section")
 	station_objects += replacement
 	TEST_ASSERT_EQUAL(replacement.dir, WEST, "The repaired M wall must face the slot regardless of where the builder stood")
-	var/datum/stationtrauma_overmap_site/space/medium_site = slot.published_site
+	var/datum/overmap/site/space/medium_site = slot.published_site
 	TEST_ASSERT_NOTNULL(medium_site, "The M dock must publish a navigation destination")
 	var/medium_id = medium_site.id
 	TEST_ASSERT_EQUAL(home_sector.sites[medium_id], medium_site, "The M destination must be visible in the home sector")
 	navigation.sites -= site.id
 	TEST_ASSERT(home_sector.register(ship.shuttle_id, navigation), "The real ship must join the published destination's sector")
-	navigation.motion.pos_x = medium_site.pos_x
-	navigation.motion.pos_y = medium_site.pos_y
+	navigation.motion.sector_x = medium_site.sector_x
+	navigation.motion.sector_y = medium_site.sector_y
 	TEST_ASSERT(navigation.select_site(medium_id), "The runtime M berth must be selectable")
 	var/area/hull_area = get_area(flight_anchor)
 	var/turf/extension = locate(ship.x + 19, ship.y + 1, ship.z)
@@ -1102,9 +1102,9 @@
 	extension.change_area(get_area(extension), navigation.exterior)
 	ship.calculate_docking_port_information()
 	TEST_ASSERT_EQUAL(ship.width, 19, "Removing the extension must restore the valid M hull")
-	var/obj/machinery/door/airlock/stationtrauma_docking/ship/second_hatch = allocate(/obj/machinery/door/airlock/stationtrauma_docking/ship, locate(ship.x + 18, ship.y + 8, ship.z))
+	var/obj/machinery/door/airlock/overmap_docking/ship/second_hatch = allocate(/obj/machinery/door/airlock/overmap_docking/ship, locate(ship.x + 18, ship.y + 8, ship.z))
 	second_hatch.setDir(EAST)
-	var/obj/machinery/door/airlock/stationtrauma_docking/ship/opposite_hatch = allocate(/obj/machinery/door/airlock/stationtrauma_docking/ship, locate(ship.x, ship.y + 5, ship.z))
+	var/obj/machinery/door/airlock/overmap_docking/ship/opposite_hatch = allocate(/obj/machinery/door/airlock/overmap_docking/ship, locate(ship.x, ship.y + 5, ship.z))
 	opposite_hatch.setDir(WEST)
 	station_objects += list(second_hatch, opposite_hatch)
 	var/obj/machinery/power/shuttle_engine/engine = allocate(/obj/machinery/power/shuttle_engine, locate(ship.x + 3, ship.y + 8, ship.z))
@@ -1115,20 +1115,20 @@
 	TEST_ASSERT(navigation.dock(instant = TRUE, station_authorized = TRUE), "A full M hull must dock at the registered runtime M berth")
 	TEST_ASSERT_EQUAL(ship.dir, NORTH, "The original orientation must preserve both east-facing hatches")
 	TEST_ASSERT_EQUAL(get_turf(ship), anchor, "The full M hull must move into the real destination")
-	var/obj/docking_port/stationary/stationtrauma_space_site/standard/berth = ship.get_docked()
+	var/obj/docking_port/stationary/overmap_site/standard/berth = ship.get_docked()
 	TEST_ASSERT(istype(berth) && length(berth.gangways) == 2, "Both compatible hatches must have independent gangways")
 	var/turf/first_bridge = locate(anchor_x + 19, anchor_y + 3, level)
 	var/turf/second_bridge = locate(anchor_x + 19, anchor_y + 8, level)
-	TEST_ASSERT(istype(first_bridge, /turf/open/floor/plating/stationtrauma_dock_gangway), "The first hatch must deploy its real floor")
-	TEST_ASSERT(istype(second_bridge, /turf/open/floor/plating/stationtrauma_dock_gangway), "The second hatch must deploy its real floor")
+	TEST_ASSERT(istype(first_bridge, /turf/open/floor/plating/overmap_dock_gangway), "The first hatch must deploy its real floor")
+	TEST_ASSERT(istype(second_bridge, /turf/open/floor/plating/overmap_dock_gangway), "The second hatch must deploy its real floor")
 	TEST_ASSERT_NOTNULL(hatch.gangway, "The first hatch must own a gangway")
 	TEST_ASSERT_NOTNULL(second_hatch.gangway, "The second hatch must own a gangway")
 	TEST_ASSERT_NULL(opposite_hatch.gangway, "The opposite-facing hatch must remain separate")
 	var/deadline = world.time + 5 SECONDS
 	UNTIL((!hatch.gangway.busy && !second_hatch.gangway.busy) || world.time >= deadline)
 	TEST_ASSERT(!hatch.gangway.busy && !second_hatch.gangway.busy, "Both gangways must finish their arrival operations")
-	var/obj/machinery/door/airlock/stationtrauma_docking/wall/first_wall = hatch.gangway.wall
-	var/obj/machinery/door/airlock/stationtrauma_docking/wall/second_wall = second_hatch.gangway.wall
+	var/obj/machinery/door/airlock/overmap_docking/wall/first_wall = hatch.gangway.wall
+	var/obj/machinery/door/airlock/overmap_docking/wall/second_wall = second_hatch.gangway.wall
 	if(!pressurize_endpoint(hatch) || !pressurize_endpoint(first_wall) || !pressurize_endpoint(second_hatch) || !pressurize_endpoint(second_wall))
 		return
 	TEST_ASSERT(hatch.gangway.open_passage() && second_hatch.gangway.open_passage(), "Both pressurized M passages must open")
@@ -1162,13 +1162,13 @@
 	var/area/station_area = get_area(locate(bay.x + 9, bay.y, level))
 	prepare_vacuum(anchor, locate(anchor_x + 21, anchor_y + 24, level), get_area(bay))
 	qdel(bay, force = TRUE)
-	bay = allocate(/obj/docking_port/stationary/stationtrauma_space_station/standard_m, anchor)
+	bay = allocate(/obj/docking_port/stationary/overmap_berth/standard_m, anchor)
 	site.berth = bay
 	var/turf/wall_tile = locate(anchor_x + bay.width + 1, anchor_y + hatch_y, level)
 	for(var/turf/tile as anything in list(wall_tile, get_step(wall_tile, EAST)))
 		tile = tile.ChangeTurf(/turf/open/floor/plating)
 		tile.change_area(get_area(tile), station_area)
-	var/obj/machinery/door/airlock/stationtrauma_docking/wall/wall = allocate(/obj/machinery/door/airlock/stationtrauma_docking/wall, wall_tile)
+	var/obj/machinery/door/airlock/overmap_docking/wall/wall = allocate(/obj/machinery/door/airlock/overmap_docking/wall, wall_tile)
 	wall.setDir(WEST)
 	station_objects += wall
 	TEST_ASSERT(navigation.select_site(site.id), "The mapped M berth must be selectable")
@@ -1181,35 +1181,35 @@
 	test_flags = UNIT_TEST_MAP_TEST
 
 /datum/unit_test/overmap_controller_roundstart/Run()
-	if(SSmapping.current_map.space_overmap?["station_id"] != "cyberiad")
+	if(SSmapping.current_map.overmap?["station_id"] != "cyberiad")
 		return
-	var/datum/stationtrauma_overmap_sector/space/home = SSovermap.get_sector("epsilon_eridani")
+	var/datum/overmap/sector/space/home = SSovermap.get_sector("epsilon_eridani")
 	TEST_ASSERT(home?.ready && SSovermap.initialized, "Cyberiad Overmap must finish initializing its fleet")
-	var/datum/stationtrauma_overmap_site/space/station_site = home.sites["cyberiad"]
-	var/obj/docking_port/stationary/stationtrauma_space_station/standard/runtime/berth = station_site?.berth
+	var/datum/overmap/site/space/station_site = home.sites["cyberiad"]
+	var/obj/docking_port/stationary/overmap_berth/standard/runtime/berth = station_site?.berth
 	TEST_ASSERT(istype(berth), "Cyberiad's station ID must resolve to a standard controller-owned berth")
-	var/obj/machinery/computer/stationtrauma_dock_controller/medium/controller = berth.controller_ref?.resolve()
+	var/obj/machinery/computer/overmap_dock_controller/medium/controller = berth.controller_ref?.resolve()
 	TEST_ASSERT(istype(controller) && controller.owned_slot == berth, "The mapped controller must own the station berth")
 	TEST_ASSERT_EQUAL(berth.x, 53, "The M1 berth must start east of the arrivals pier")
 	TEST_ASSERT_EQUAL(berth.y, 118, "The M1 berth must line up with the north end of the pier")
 	TEST_ASSERT_NOTNULL(SSshuttle.getDock("emergency_home"), "The native evacuation port must remain present")
-	var/datum/stationtrauma_overmap_site/space/cargo_site = home.sites["cyberiad_cargo_s_dock_2"]
-	var/obj/docking_port/stationary/stationtrauma_space_station/standard/runtime/cargo_slot = cargo_site?.berth
+	var/datum/overmap/site/space/cargo_site = home.sites["cyberiad_cargo_s_dock_2"]
+	var/obj/docking_port/stationary/overmap_berth/standard/runtime/cargo_slot = cargo_site?.berth
 	TEST_ASSERT(istype(cargo_slot) && cargo_slot.active_berth, "Cargo S #2 must have a native berth for the starting ship")
-	var/datum/stationtrauma_overmap/space/cargo = home.ships["overmap_cargo_s"]
+	var/datum/overmap/navigation/space/cargo = home.ships["overmap_cargo_s"]
 	TEST_ASSERT_EQUAL(cargo?.docked, cargo_site, "The cargo ship must start docked at Cargo S #2")
 	TEST_ASSERT_EQUAL(cargo.vessel.get_docked(), cargo_slot.active_berth, "The cargo ship must be physically at Cargo S #2")
 	TEST_ASSERT_EQUAL(length(cargo_slot.active_berth.gangways), 1, "The cargo ship must have a gangway to the station")
-	var/datum/stationtrauma_overmap_site/space/industrial = home.sites["trade_industrial_m"]
+	var/datum/overmap/site/space/industrial = home.sites["trade_industrial_m"]
 	TEST_ASSERT_NOTNULL(industrial, "The converted trade controller must publish the previous berth ID")
 	TEST_ASSERT(industrial.docking_target?.docking_service?.automatic, "The trade outpost must still handle docking requests automatically")
-	TEST_ASSERT_EQUAL(industrial.pos_x, -1300, "The trade outpost must retain its chart position")
+	TEST_ASSERT_EQUAL(industrial.sector_x, -1300, "The trade outpost must retain its chart position")
 	TEST_ASSERT(berth.controller_valid(), "The mapped station controller must be ready for arrivals")
-	var/obj/docking_port/stationary/stationtrauma_space_station/standard/runtime/trade_berth = industrial.berth
+	var/obj/docking_port/stationary/overmap_berth/standard/runtime/trade_berth = industrial.berth
 	TEST_ASSERT(istype(trade_berth) && trade_berth.controller_valid(), "The converted trade controller must accept arrivals with real power")
 	if(SSmapping.current_map.map_name == "Cyberiad Overmap + Trurl")
-		var/datum/stationtrauma_overmap_site/space/carrier_site = home.sites["trurl_m1"]
-		var/obj/docking_port/stationary/stationtrauma_space_station/standard/runtime/carrier_berth = carrier_site?.berth
+		var/datum/overmap/site/space/carrier_site = home.sites["trurl_m1"]
+		var/obj/docking_port/stationary/overmap_berth/standard/runtime/carrier_berth = carrier_site?.berth
 		TEST_ASSERT(istype(carrier_berth) && carrier_berth.controller_valid(), "Trurl's converted controller must operate on its own deck")
 		TEST_ASSERT_EQUAL(carrier_site.host?.vessel.shuttle_id, "overmap_trurl", "The mapped controller must belong to its carrier")
 
@@ -1217,14 +1217,14 @@
 /datum/unit_test/overmap_nukeops
 	test_flags = UNIT_TEST_MAP_TEST
 	priority = TEST_LONGER
-	var/obj/docking_port/mobile/stationtrauma_space/nukeops/shershen
+	var/obj/docking_port/mobile/overmap_ship/nukeops/shershen
 	var/datum/team/nuclear/nuke_team
-	var/obj/docking_port/mobile/stationtrauma_space/unit_test_docking/berth_occupant
-	var/obj/docking_port/stationary/stationtrauma_space_site/standard/occupied_berth
-	var/datum/stationtrauma_overmap_site/space/reserved_arrivals_berth
+	var/obj/docking_port/mobile/overmap_ship/unit_test_docking/berth_occupant
+	var/obj/docking_port/stationary/overmap_site/standard/occupied_berth
+	var/datum/overmap/site/space/reserved_arrivals_berth
 
 /datum/unit_test/overmap_nukeops/Run()
-	if(SSmapping.current_map.space_overmap?["station_id"] != "cyberiad")
+	if(SSmapping.current_map.overmap?["station_id"] != "cyberiad")
 		return
 	try
 		exercise_nukeops()
@@ -1234,7 +1234,7 @@
 	discard_shershen()
 
 /datum/unit_test/overmap_nukeops/proc/exercise_nukeops()
-	TEST_ASSERT(SSmapping.current_map.space_overmap?["nukeops"], "Cyberiad Overmap must opt into the nuclear operative shuttle")
+	TEST_ASSERT(SSmapping.current_map.overmap?["nukeops"], "Cyberiad Overmap must opt into the nuclear operative shuttle")
 	TEST_ASSERT_NULL(SSshuttle.getShuttle("syndi"), "The Shershen must stay out of the starting fleet")
 	nuke_team = allocate(/datum/team/nuclear)
 	shershen = nuke_team.load_overmap_ship()
@@ -1243,13 +1243,13 @@
 	TEST_ASSERT_EQUAL(nuke_team.load_overmap_ship(), shershen, "Repeated activation must keep the same hull")
 	TEST_ASSERT_NULL(SSshuttle.getShuttle("syndicate"), "Loading the Shershen must not launch the legacy infiltrator")
 
-	var/datum/stationtrauma_overmap/space/navigation = shershen.get_navigation()
-	var/datum/stationtrauma_overmap_site/space/nukeops_base/base_dock = navigation.docked
+	var/datum/overmap/navigation/space/navigation = shershen.get_navigation()
+	var/datum/overmap/site/space/nukeops_base/base_dock = navigation.docked
 	TEST_ASSERT(istype(base_dock) && base_dock.physical_docking, "The starting dock must be the physical Syndicate base berth")
-	var/obj/docking_port/stationary/stationtrauma_space_site/standard/start_berth = shershen.get_docked()
+	var/obj/docking_port/stationary/overmap_site/standard/start_berth = shershen.get_docked()
 	TEST_ASSERT(istype(start_berth) && length(start_berth.gangways), "Operatives need a real passage from the base to the ship")
 	TEST_ASSERT(is_infiltrator_docked_at_syndiebase(nuke_team), "The result check must recognize the ship physically at the base")
-	var/datum/stationtrauma_overmap/space/cargo = navigation.sector.ships["overmap_cargo_s"]
+	var/datum/overmap/navigation/space/cargo = navigation.sector.ships["overmap_cargo_s"]
 	TEST_ASSERT(cargo && !cargo.knows_site(base_dock) && !cargo.select_site(base_dock.id), "The private route must not appear in an ordinary ship's helm")
 
 	var/obj/machinery/portable_atmospherics/canister/tritium/fuel
@@ -1261,7 +1261,7 @@
 			fuel = canister
 			break
 	TEST_ASSERT_NOTNULL(fuel, "The ship must carry a tritium canister at its fuel inlet")
-	var/obj/machinery/atmospherics/components/binary/stationtrauma_fusion_core/reactor = shershen.fusion_core?.resolve()
+	var/obj/machinery/atmospherics/components/binary/overmap_fusion_core/reactor = shershen.fusion_core?.resolve()
 	TEST_ASSERT(reactor && (reactor.active || reactor.control("power", null, null)), "The crew must be able to start the reactor")
 	var/ignition_deadline = world.time + 60 SECONDS
 	UNTIL(navigation.engine_fraction() > 0 || world.time >= ignition_deadline)
@@ -1276,15 +1276,15 @@
 
 	// Scope the flight test to real dock movement by starting each approach at its chart coordinates.
 	navigation.stop()
-	var/datum/stationtrauma_overmap_site/space/station_dock = navigation.sector.sites["cyberiad"]
+	var/datum/overmap/site/space/station_dock = navigation.sector.sites["cyberiad"]
 	TEST_ASSERT_NOTNULL(station_dock?.docking_target, "Cyberiad needs a boardable station destination")
 	if(!exercise_eva(navigation, station_dock, cargo))
 		return
 	navigation.stop()
 	TEST_ASSERT(navigation.select_site(station_dock.docking_target.id), "The pilot must be able to select Cyberiad")
-	navigation.motion.pos_x = station_dock.pos_x
-	navigation.motion.pos_y = station_dock.pos_y
-	var/datum/stationtrauma_overmap_site/space/other_berth = navigation.sector.sites["cyberiadm2"]
+	navigation.motion.sector_x = station_dock.sector_x
+	navigation.motion.sector_y = station_dock.sector_y
+	var/datum/overmap/site/space/other_berth = navigation.sector.sites["cyberiadm2"]
 	TEST_ASSERT(other_berth?.docking_target == station_dock.docking_target && !other_berth.berth_reservation, "Cyberiad must have a second available arrivals berth")
 	reserved_arrivals_berth = other_berth
 	reserved_arrivals_berth.reserve_berth(src, cargo)
@@ -1292,12 +1292,12 @@
 		return
 	clear_station_occupancy()
 	TEST_ASSERT(navigation.request_station_boarding(station_dock.docking_target.id), "The shipped hull must be able to initiate boarding")
-	var/datum/stationtrauma_boarding_attempt/station/boarding = navigation.boarding_attempt
+	var/datum/overmap/boarding_attempt/station/boarding = navigation.boarding_attempt
 	TEST_ASSERT_NOTNULL(boarding, "The station boarding request must reserve a real berth")
 	deltimer(boarding.commit_timer)
 	boarding.complete()
 	TEST_ASSERT_EQUAL(navigation.docked, station_dock, "Boarding must dock the Shershen at the real station. [navigation.status]")
-	var/obj/docking_port/stationary/stationtrauma_space_site/standard/station_berth = shershen.get_docked()
+	var/obj/docking_port/stationary/overmap_site/standard/station_berth = shershen.get_docked()
 	TEST_ASSERT(istype(station_berth) && length(station_berth.gangways), "The station's actual berth must deploy a passage")
 	TEST_ASSERT(!is_infiltrator_docked_at_syndiebase(nuke_team), "Docking at Cyberiad must not count as evacuation")
 	// A native move clears the old gas and power tick before the destination grid starts producing.
@@ -1310,31 +1310,31 @@
 	TEST_ASSERT(leave_berth(navigation), "The same ship must be able to leave Cyberiad. [navigation.status]. [engine_status()]")
 
 	navigation.stop()
-	navigation.motion.pos_x = base_dock.pos_x
-	navigation.motion.pos_y = base_dock.pos_y
+	navigation.motion.sector_x = base_dock.sector_x
+	navigation.motion.sector_y = base_dock.sector_y
 	TEST_ASSERT(navigation.select_site(base_dock.id), "The pilot must be able to select home for the return")
 	TEST_ASSERT(navigation.dock(instant = TRUE), "The Shershen must return to the real base berth. [navigation.status]")
 	TEST_ASSERT(is_infiltrator_docked_at_syndiebase(nuke_team), "Returning the same ship must satisfy the evacuation check")
 	verify_team_capacity()
 
 /// Move the original hull to open space on the station level, then take the normal helm back out.
-/datum/unit_test/overmap_nukeops/proc/exercise_eva(datum/stationtrauma_overmap/space/navigation, datum/stationtrauma_overmap_site/space/station_dock, datum/stationtrauma_overmap/space/cargo)
-	var/datum/stationtrauma_overmap_site/space/nukeops_berth/eva/eva_site = navigation.sector.sites["nukeops_eva"]
+/datum/unit_test/overmap_nukeops/proc/exercise_eva(datum/overmap/navigation/space/navigation, datum/overmap/site/space/station_dock, datum/overmap/navigation/space/cargo)
+	var/datum/overmap/site/space/nukeops_berth/eva/eva_site = navigation.sector.sites["nukeops_eva"]
 	TEST_ASSERT(istype(eva_site) && eva_site.physical_docking, "The Shershen needs a physical EVA chart site")
 	TEST_ASSERT(!cargo.knows_site(eva_site) && !cargo.select_site(eva_site.id), "An ordinary ship must not see or select the private EVA site")
-	var/obj/docking_port/stationary/stationtrauma_space_site/nukeops_eva/eva_berth = eva_site.berth
+	var/obj/docking_port/stationary/overmap_site/nukeops_eva/eva_berth = eva_site.berth
 	TEST_ASSERT(istype(eva_berth) && eva_berth.z == station_dock.berth.z && is_station_level(eva_berth.z), "The EVA berth must be on Cyberiad's main level")
 	for(var/turf/tile as anything in eva_berth.return_turfs())
 		TEST_ASSERT(isspaceturf(tile), "Before arrival, the entire EVA footprint must be open space")
 	TEST_ASSERT(navigation.select_site(eva_site.id), "The nuke crew must be able to select the EVA site")
-	navigation.motion.pos_x = eva_site.pos_x
-	navigation.motion.pos_y = eva_site.pos_y
+	navigation.motion.sector_x = eva_site.sector_x
+	navigation.motion.sector_y = eva_site.sector_y
 	if(!exercise_station_radar(navigation))
 		return
 	TEST_ASSERT(!navigation.dock(), "The EVA fallback must stay unavailable while the station's M berth is free")
 	TEST_ASSERT_EQUAL(shershen.get_docked(), navigation.flight_berth, "A rejected EVA order must leave the hull in free flight")
 
-	var/obj/docking_port/stationary/stationtrauma_space_station/standard/station_slot = station_dock.berth
+	var/obj/docking_port/stationary/overmap_berth/standard/station_slot = station_dock.berth
 	TEST_ASSERT(istype(station_slot) && !station_slot.active_berth, "Cyberiad's M slot must be clear before adding the competing hull")
 	var/turf/anchor = get_turf(station_slot)
 	berth_occupant = new(anchor, list())
@@ -1392,14 +1392,14 @@
 	return TRUE
 
 /// A real assault shuttle in range must give the station an echo without exposing its private destinations.
-/datum/unit_test/overmap_nukeops/proc/exercise_station_radar(datum/stationtrauma_overmap/space/navigation)
-	var/datum/stationtrauma_overmap_sector/space/home/home = navigation.sector
+/datum/unit_test/overmap_nukeops/proc/exercise_station_radar(datum/overmap/navigation/space/navigation)
+	var/datum/overmap/sector/space/home/home = navigation.sector
 	TEST_ASSERT(home.sample_station_radar(active = TRUE), "The station's initial radar pulse must start")
 	var/list/chart = home.station_radar_data()
 	TEST_ASSERT(length(chart["ship_contacts"]), "A nearby Shershen must produce an echo")
 	var/found_shershen = FALSE
 	for(var/list/contact as anything in chart["ship_contacts"])
-		if(contact["x"] == navigation.motion.pos_x && contact["y"] == navigation.motion.pos_y)
+		if(contact["x"] == navigation.motion.sector_x && contact["y"] == navigation.motion.sector_y)
 			found_shershen = TRUE
 	TEST_ASSERT(found_shershen, "Radar must report the measured position on the public station chart")
 	for(var/list/site as anything in chart["routes"])
@@ -1410,13 +1410,13 @@
 	return TRUE
 
 /// Use the mapped launcher, payload, and station while physical boarding has no compatible slot.
-/datum/unit_test/overmap_nukeops/proc/exercise_drop_pod(datum/stationtrauma_overmap/space/navigation, datum/stationtrauma_overmap_site/space/station_dock)
-	var/obj/docking_port/stationary/stationtrauma_space_station/standard/station_slot = station_dock.berth
+/datum/unit_test/overmap_nukeops/proc/exercise_drop_pod(datum/overmap/navigation/space/navigation, datum/overmap/site/space/station_dock)
+	var/obj/docking_port/stationary/overmap_berth/standard/station_slot = station_dock.berth
 	var/target_id = station_dock.docking_target.id
 	TEST_ASSERT(!navigation.request_station_boarding(target_id), "Physical boarding must wait while both M berths are busy")
 
-	var/obj/machinery/computer/stationtrauma_drop_pod_console/console
-	for(var/obj/machinery/computer/stationtrauma_drop_pod_console/candidate as anything in SSmachines.get_machines_by_type(/obj/machinery/computer/stationtrauma_drop_pod_console))
+	var/obj/machinery/computer/overmap_drop_pod_console/console
+	for(var/obj/machinery/computer/overmap_drop_pod_console/candidate as anything in SSmachines.get_machines_by_type(/obj/machinery/computer/overmap_drop_pod_console))
 		if(candidate.current_vessel() == shershen)
 			console = candidate
 			break
@@ -1425,11 +1425,11 @@
 	var/list/launch_data = console.ui_data(operator)
 	TEST_ASSERT(launch_data["launch_ready"] && (target_id in launch_data["drop_sites"]), "The drop console must offer Cyberiad while its M berths are busy")
 	TEST_ASSERT_EQUAL(length(shershen.drop_launchers), 5, "Five mapped racks must support the whole ten-person team")
-	var/obj/machinery/stationtrauma_drop_launcher/nukeops/rack = shershen.drop_launchers[1]
+	var/obj/machinery/overmap_drop_launcher/nukeops/rack = shershen.drop_launchers[1]
 	TEST_ASSERT(istype(rack) && rack.assemble_pod(), "A mapped assault rack must accept an assembly order with its shipped iron")
 	var/assembly_deadline = world.time + 15 SECONDS
 	UNTIL(rack.mounted_pod() || world.time >= assembly_deadline)
-	var/obj/structure/closet/stationtrauma_drop_pod/nukeops/pod = rack.mounted_pod()
+	var/obj/structure/closet/overmap_drop_pod/nukeops/pod = rack.mounted_pod()
 	TEST_ASSERT(istype(pod), "The rack must assemble a capsule capable of carrying the bomb")
 	allocated += pod
 	TEST_ASSERT(nuke_team.assign_nuke(), "The team must receive its shipboard bomb and code")
@@ -1467,7 +1467,7 @@
 	TEST_ASSERT_EQUAL(bomb.ui_status(passenger, bomb.ui_state(passenger)), UI_CLOSE, "The bomb must remain inaccessible inside the capsule")
 	operator.forceMove(get_turf(console))
 	TEST_ASSERT(console.launch_pod(navigation, pod, target_id, "site", operator), "The console must launch at the station when docking is blocked")
-	var/datum/stationtrauma_drop_flight/flight = pod.flight
+	var/datum/overmap/drop_flight/flight = pod.flight
 	TEST_ASSERT(flight?.result == "flying" && !pod.can_open(passenger), "The native flight must seal the capsule during transit")
 	allocated += flight
 	var/landing_deadline = flight.arrives_at + 10 SECONDS
@@ -1526,7 +1526,7 @@
 	TEST_ASSERT_EQUAL(length(elevator_starts), 10, "The roundstart elevator must have ten distinct starting tiles")
 
 /// Exercise the player helm and wait for the native move and approach to finish.
-/datum/unit_test/overmap_nukeops/proc/leave_berth(datum/stationtrauma_overmap/space/navigation)
+/datum/unit_test/overmap_nukeops/proc/leave_berth(datum/overmap/navigation/space/navigation)
 	if(!navigation.sail())
 		return FALSE
 	var/departure_deadline = world.time + 40 SECONDS
@@ -1539,8 +1539,8 @@
 		var/obj/machinery/atmospherics/components/unary/ship_engine_heater/feed = engine.combustion_feed?.resolve()
 		var/reason = feed ? feed.unavailable_reason() || "ready" : "unbound"
 		nozzle_status += "[COORD(engine)] [reason]"
-	var/obj/machinery/atmospherics/components/binary/stationtrauma_fusion_core/reactor = shershen.fusion_core?.resolve()
-	var/obj/machinery/stationtrauma_combat_power/distributor = shershen.combat_power_ref?.resolve()
+	var/obj/machinery/atmospherics/components/binary/overmap_fusion_core/reactor = shershen.fusion_core?.resolve()
+	var/obj/machinery/overmap_combat_power/distributor = shershen.combat_power_ref?.resolve()
 	var/area/distributor_area = get_area(distributor)
 	var/obj/machinery/power/apc/distributor_apc = distributor_area?.apc
 	var/datum/powernet/distributor_grid = distributor_apc?.terminal?.powernet
@@ -1553,9 +1553,9 @@
 		reserved_arrivals_berth = null
 	if(QDELETED(shershen))
 		return
-	var/datum/stationtrauma_overmap/space/navigation = shershen.get_navigation()
-	var/datum/stationtrauma_overmap_site/space/nukeops_base/base_dock = navigation?.sector?.sites["nukeops_base"]
-	var/obj/docking_port/stationary/stationtrauma_space_station/standard/base_slot = base_dock?.berth
+	var/datum/overmap/navigation/space/navigation = shershen.get_navigation()
+	var/datum/overmap/site/space/nukeops_base/base_dock = navigation?.sector?.sites["nukeops_base"]
+	var/obj/docking_port/stationary/overmap_berth/standard/base_slot = base_dock?.berth
 	if(navigation?.docked && navigation.set_engines_running(TRUE))
 		var/departure_deadline = world.time + 15 SECONDS
 		UNTIL(navigation.propulsion_available() || world.time >= departure_deadline)
