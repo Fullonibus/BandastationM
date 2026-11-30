@@ -353,7 +353,7 @@ GLOBAL_LIST_INIT(stationtrauma_survey_samples, stationtrauma_survey_samples())
 
 /// Whether a hull may claim [site]'s berth now
 /datum/stationtrauma_overmap/space/proc/pad_available(datum/stationtrauma_overmap_site/space/site)
-	if(site.docking_owner || site.failed)
+	if(site.berth_reservation || site.failed)
 		return FALSE
 	var/obj/docking_port/stationary/stationtrauma_space_station/standard/slot = site.berth
 	return istype(slot) ? (!slot.active_berth && slot.accepts(vessel)) : (site.berth && !site.berth.get_docked())
@@ -375,7 +375,7 @@ GLOBAL_LIST_INIT(stationtrauma_survey_samples, stationtrauma_survey_samples())
 			"x" = (pad[1] + pad[3]) / 2,
 			"y" = (pad[2] + pad[4]) / 2,
 			"label" = survey_pad_label(pad, survey.efficient),
-			"free" = site.docking_owner == src || pad_available(site),
+			"free" = site.berth_reservation?.ship == src || pad_available(site),
 			"chosen" = LAZYACCESS(chosen_pads, planet.id) == number,
 		))
 

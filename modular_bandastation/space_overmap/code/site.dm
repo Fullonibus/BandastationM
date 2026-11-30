@@ -1,9 +1,7 @@
 /** Space destination with native docking reservation and detection requirements. */
 /datum/stationtrauma_overmap_site/space
-	/// Navigation instance currently reserving or occupying this site.
-	var/datum/stationtrauma_overmap/space/docking_owner
-	/// Reservation held from purchase until the hull can begin docking.
-	var/datum/stationtrauma_shuttle_order/shuttle_order
+	/// The same claim follows a berth from dispatch or purchase through physical occupation.
+	var/datum/overmap/berth_reservation/berth_reservation
 	/// Whether this destination requires a surface landing.
 	var/landing = FALSE
 	/// Whether arrival moves the physical hull into the native station berth.
@@ -26,8 +24,8 @@
 	var/datum/stationtrauma_overmap_site/space/pad_parent
 
 /datum/stationtrauma_overmap_site/space/Destroy()
-	QDEL_NULL(shuttle_order)
-	docking_owner = null
+	qdel(berth_order())
+	QDEL_NULL(berth_reservation)
 	if(pad_parent)
 		LAZYREMOVE(pad_parent.pads, src)
 		pad_parent = null
@@ -39,6 +37,99 @@
 	// The loader callback holds the owning sector, which deletes its sites.
 	map_loader = null
 	return ..()
+
+/// One physical berth can have only one claim, including while an ordered hull has yet to be built.
+/datum/stationtrauma_overmap_site/space/proc/reserve_berth(datum/holder, datum/stationtrauma_overmap/space/ship)
+	RETURN_TYPE(/datum/overmap/berth_reservation)
+	if(berth_reservation || failed || QDELETED(src) || QDELETED(holder))
+		return null
+	berth_reservation = new(src, holder, ship)
+	return berth_reservation
+
+/datum/stationtrauma_overmap_site/space/proc/berth_order()
+	RETURN_TYPE(/datum/stationtrauma_shuttle_order)
+	var/datum/stationtrauma_shuttle_order/order = berth_reservation?.holder
+	return istype(order) ? order : null
+
+/// Cancel an unfinished approach or dispatch when a controller retires. A committed native move may finish.
+/datum/stationtrauma_overmap_site/space/proc/revoke_berth()
+	var/datum/overmap/berth_reservation/claim = berth_reservation
+	if(!claim || claim.phase != "reserved")
+		return
+	var/datum/stationtrauma_shuttle_order/order = berth_order()
+	claim.release(claim.holder)
+	if(order)
+		qdel(order)
+
+/datum/overmap/berth_reservation
+	/// Physical site. A stale callback must match this site's exact claim before changing it.
+	var/datum/stationtrauma_overmap_site/space/site
+	/// Dispatch request, boarding attempt, delivery order, or navigator taking the berth.
+	var/datum/holder
+	/// Null until a purchased hull exists.
+	var/datum/stationtrauma_overmap/space/ship
+	/// Reserved during approach, committed at final native preflight, occupied after physical arrival.
+	var/phase = "reserved"
+
+/datum/overmap/berth_reservation/New(datum/stationtrauma_overmap_site/space/site, datum/holder, datum/stationtrauma_overmap/space/ship)
+	src.site = site
+	src.holder = holder
+	src.ship = ship
+	RegisterSignal(holder, COMSIG_QDELETING, PROC_REF(holder_deleting))
+
+/datum/overmap/berth_reservation/Destroy()
+	if(holder)
+		UnregisterSignal(holder, COMSIG_QDELETING)
+	if(site?.berth_reservation == src)
+		site.berth_reservation = null
+	site = null
+	holder = null
+	ship = null
+	return ..()
+
+/datum/overmap/berth_reservation/proc/holder_deleting(datum/source)
+	SIGNAL_HANDLER
+	if(source == ship && (ship.docked == site || ship.sites[site.id] == site))
+		// Navigation clears its fitted berth and gangways before releasing a dock it still owns.
+		return
+	var/datum/stationtrauma_overmap_site/space/retired_site = site
+	var/orphaned = retired_site?.failed && !retired_site.berth && !QDELETED(ship?.sector) && ship.sector.sites[retired_site.id] != retired_site
+	release(source)
+	if(orphaned && !retired_site.berth_reservation)
+		qdel(retired_site)
+
+/// Hand the existing claim to the arriving hull without opening the berth between the two owners.
+/datum/overmap/berth_reservation/proc/transfer(datum/expected_holder, datum/next_holder, datum/stationtrauma_overmap/space/arriving)
+	if(!site || site.berth_reservation != src || holder != expected_holder || QDELETED(next_holder) || QDELETED(arriving) || (ship && ship != arriving) || phase != "reserved")
+		return FALSE
+	UnregisterSignal(holder, COMSIG_QDELETING)
+	holder = next_holder
+	RegisterSignal(holder, COMSIG_QDELETING, PROC_REF(holder_deleting))
+	ship = arriving
+	return TRUE
+
+/datum/overmap/berth_reservation/proc/commit(datum/stationtrauma_overmap/space/arriving)
+	if(site?.berth_reservation != src || holder != arriving || ship != arriving || phase != "reserved")
+		return FALSE
+	phase = "committed"
+	return TRUE
+
+/datum/overmap/berth_reservation/proc/occupy(datum/stationtrauma_overmap/space/arriving)
+	if(site?.berth_reservation != src || holder != arriving || ship != arriving)
+		return FALSE
+	phase = "occupied"
+	return TRUE
+
+/// Native takeoff can succeed before its marker is deleted during runway cleanup.
+/datum/overmap/berth_reservation/proc/reached_deleted_berth(datum/stationtrauma_overmap/space/arriving, obj/docking_port/stationary/target, turf/anchor, heading)
+	return phase == "committed" && holder == arriving && ship == arriving && site?.berth_reservation == src \
+		&& QDELETED(target) && anchor && !QDELETED(arriving.vessel) && get_turf(arriving.vessel) == anchor && arriving.vessel.dir == heading
+
+/datum/overmap/berth_reservation/proc/release(datum/expected_holder)
+	if(site?.berth_reservation != src || holder != expected_holder)
+		return FALSE
+	qdel(src)
+	return TRUE
 
 /** Callsigns of distress beacons transmitting at this space object; stations and planets carry none. */
 /datum/stationtrauma_overmap_site/space/proc/distress_callsigns()

@@ -111,8 +111,8 @@
 /datum/unit_test/overmap_carrier/proc/approve_guest(stale_token)
 	TEST_ASSERT(navigation.select_site(site.docking_target.id), "A detected carrier berth must be selectable")
 	TEST_ASSERT(navigation.request_station_docking(site.docking_target.id), "A pilot must be able to request the carrier berth")
-	var/datum/stationtrauma_station_docking_request/request = navigation.get_station_docking_request()
-	TEST_ASSERT_NOTNULL(request, "The non-station sector must own the pilot's request")
+	var/datum/overmap/docking_request/request = navigation.get_station_docking_request()
+	TEST_ASSERT_NOTNULL(request, "The carrier's traffic service must own the pilot's request")
 	// Standing crew recover from the ordinary native takeoff stun before operating the console again.
 	var/deadline = world.time + 2 SECONDS
 	UNTIL(!operator.IsParalyzed() || world.time >= deadline)
@@ -120,7 +120,7 @@
 	TEST_ASSERT_EQUAL(traffic.traffic_sector(), host_navigation.sector, "Carrier traffic must resolve its own live sector")
 	if(!isnull(stale_token))
 		TEST_ASSERT(!traffic.respond_to_request(operator, ship.shuttle_id, stale_token, TRUE, site.id), "A console action retained from the previous sector must not approve the new request")
-		TEST_ASSERT(!request.assigned_berth && !site.docking_owner, "The stale response must leave the replacement request pending and its berth unreserved")
+		TEST_ASSERT(!request.assigned_berth() && !site.berth_reservation, "The stale response must leave the replacement request pending and its berth unreserved")
 	TEST_ASSERT(traffic.respond_to_request(operator, ship.shuttle_id, request.token, TRUE, site.id), "The carrier's controller must approve its own berth")
 	return navigation.has_station_clearance(site)
 
@@ -300,13 +300,13 @@
 	carrier_sector.register_docking_berth(foreign_site, "traffic:foreign", "Foreign installation")
 	TEST_ASSERT(navigation.select_site(foreign_site.docking_target.id), "The independent foreign berth must be selectable for this scope check")
 	TEST_ASSERT(navigation.request_station_docking(foreign_site.docking_target.id), "The pilot must submit a genuine request for the foreign berth")
-	var/datum/stationtrauma_station_docking_request/request = navigation.get_station_docking_request()
+	var/datum/overmap/docking_request/request = navigation.get_station_docking_request()
 	TEST_ASSERT_NOTNULL(request, "The foreign request must exist in the same live sector")
 	var/list/data = traffic.ui_data(operator)
 	TEST_ASSERT_EQUAL(length(data["docks"]), 1, "The carrier console must list only its own berth")
 	TEST_ASSERT_EQUAL(length(data["requests"]), 0, "The carrier console must hide requests addressed to foreign berths")
 	TEST_ASSERT(!traffic.respond_to_request(operator, ship.shuttle_id, request.token, TRUE, site.id), "A forged console response must not approve a foreign berth")
-	TEST_ASSERT_NULL(foreign_site.docking_owner, "A rejected foreign response must not reserve that berth")
+	TEST_ASSERT_NULL(foreign_site.berth_reservation, "A rejected foreign response must not reserve that berth")
 	TEST_ASSERT(navigation.cancel_station_docking(), "The unrelated pilot request must remain independently cancellable")
 
 	navigation.observe_ships(navigation.sensor_range)
@@ -314,7 +314,11 @@
 	TEST_ASSERT(navigation.request_station_docking(site.docking_target.id), "The carrier console must receive a request for its own target")
 	request = navigation.get_station_docking_request()
 	TEST_ASSERT(!traffic.respond_to_request(operator, ship.shuttle_id, request.token, TRUE, foreign_site.id), "The carrier dispatcher must not assign a foreign berth to its own request")
-	TEST_ASSERT(!request.assigned_berth && !site.docking_owner && !foreign_site.docking_owner, "The rejected assignment must leave the request and both berths untouched")
+	TEST_ASSERT(!request.assigned_berth() && !site.berth_reservation && !foreign_site.berth_reservation, "The rejected assignment must leave the request and both berths untouched")
+	var/datum/overmap/docking_service/foreign_service = foreign_site.docking_target.docking_service
+	carrier_sector.unregister_docking_berth(foreign_site)
+	TEST_ASSERT(QDELETED(foreign_service), "Removing a receiver's last berth must retire its service")
+	TEST_ASSERT_EQUAL(site.docking_target.docking_service.get_request(ship.shuttle_id), request, "The carrier's pending request must outlive removal of an independent receiver")
 
 /** A charged native drive transfers the carrier's moored tree and its destination to the next real sector registry. */
 /datum/unit_test/overmap_carrier/sector_transfer
@@ -330,9 +334,10 @@
 /datum/unit_test/overmap_carrier/sector_transfer/Run()
 	navigation.observe_ships(navigation.sensor_range)
 	TEST_ASSERT(approve_guest(), "The transfer fixture must grant the first real docking request")
-	var/datum/stationtrauma_station_docking_request/origin_request = navigation.get_station_docking_request()
+	var/datum/overmap/docking_request/origin_request = navigation.get_station_docking_request()
 	var/origin_token = origin_request.token
 	var/datum/stationtrauma_overmap_site/space/docking_target/origin_target = site.docking_target
+	var/datum/overmap/docking_service/host_service = origin_target.docking_service
 	TEST_ASSERT(navigation.dock(instant = TRUE), "The transfer fixture must start with a genuinely moored guest")
 	var/deadline = world.time + 5 SECONDS
 	UNTIL(!host_navigation.carrier_busy() || world.time >= deadline)
@@ -389,7 +394,7 @@
 	TEST_ASSERT(!host_navigation.finish_jump(destination_sector.id, host_navigation.control_revision), "A late reservation for the guest must reject the entire assembly")
 	TEST_ASSERT_EQUAL(carrier_sector.get_ship(host_ship.shuttle_id), host_ship.overmap_ship, "Rejected transfer must retain the origin carrier")
 	TEST_ASSERT_EQUAL(carrier_sector.get_ship(ship.shuttle_id), ship.overmap_ship, "Rejected transfer must retain the origin guest")
-	TEST_ASSERT(carrier_sector.sites[site.id] == site && carrier_sector.sites[origin_target.id] == origin_target && site.docking_owner == navigation, "Rejected transfer must retain the origin bay, destination and mooring")
+	TEST_ASSERT(carrier_sector.sites[site.id] == site && carrier_sector.sites[origin_target.id] == origin_target && site.berth_reservation?.ship == navigation, "Rejected transfer must retain the origin bay, destination and mooring")
 	TEST_ASSERT(!length(destination_sector.ships) && !length(destination_sector.sites) && !length(destination_sector.ship_charts), "A rejected assembly must not create even a transient destination chart")
 	TEST_ASSERT(navigation.discovered_sites == guest_chart && drive.charges == 1, "The rejected guest must keep its discoveries and the drive its charge")
 	destination_sector.pending_ship_levels -= ship.shuttle_id
@@ -416,8 +421,9 @@
 	TEST_ASSERT_NULL(carrier_sector.sites[origin_target.id], "The old chart must release the carrier destination")
 	TEST_ASSERT_EQUAL(destination_sector.sites[origin_target.id], origin_target, "The carrier destination must transfer with its berths")
 	TEST_ASSERT_EQUAL(site.docking_target, origin_target, "The carried berth must remain attached to the same carrier destination")
+	TEST_ASSERT(host_service == traffic.traffic_service() && host_service.sector == destination_sector, "The physical console must retain its exact traffic service across the jump")
 	TEST_ASSERT_EQUAL(destination_sector.ships[ship.shuttle_id], navigation, "The child's independent registration must survive transfer")
-	TEST_ASSERT_EQUAL(site.docking_owner, navigation, "A sector transfer must retain physical berth occupancy")
+	TEST_ASSERT_EQUAL(site.berth_reservation?.ship, navigation, "A sector transfer must retain physical berth occupancy")
 	TEST_ASSERT_EQUAL(get_turf(host_ship), physical_host, "A virtual sector jump must leave the host's physical hull in place")
 	TEST_ASSERT_EQUAL(get_turf(ship), physical_guest, "A virtual sector jump must preserve the carried child's physical hull")
 	TEST_ASSERT_EQUAL(get_turf(bay), physical_slot, "A virtual sector jump must preserve the native berth")

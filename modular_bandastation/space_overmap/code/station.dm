@@ -84,7 +84,8 @@
 /** Service departure from a shared bay: no propulsion, fuel or helm order; the hull keeps its virtual position. */
 /datum/stationtrauma_overmap/space/proc/yield_station_bay()
 	var/datum/stationtrauma_overmap_site/space/site = docked
-	if(!site?.physical_docking || relocating || preparing || ship_docking || QDELETED(flight_berth) || !is_operational() || site.docking_owner != src || vessel.get_docked() != site.berth)
+	var/datum/overmap/berth_reservation/claim = site?.berth_reservation
+	if(!site?.physical_docking || relocating || preparing || ship_docking || QDELETED(flight_berth) || !is_operational() || site.berth_reservation?.ship != src || vessel.get_docked() != site.berth)
 		return
 	var/obj/docking_port/stationary/stationtrauma_space_flight/berth = flight_berth
 	var/turf/original_position = get_turf(berth)
@@ -110,8 +111,7 @@
 	// Native relocation yields; only a hull still holding this dock state drops it.
 	if(docked != site)
 		return
-	if(site.docking_owner == src)
-		site.docking_owner = null
+	claim?.release(src)
 	docked = null
 	if(selected_destination == site.id || (site.docking_target && selected_destination == site.docking_target.id))
 		selected_destination = null

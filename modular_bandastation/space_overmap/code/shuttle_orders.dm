@@ -35,7 +35,7 @@
 	var/obj/docking_port/mobile/moored = istype(slot) ? slot.active_berth?.get_docked() : berth.get_docked()
 	if(moored)
 		return "occupied"
-	if(docking_owner || (shuttle_order && shuttle_order != current_order) || (istype(slot) && slot.active_berth))
+	if((berth_reservation && berth_reservation.holder != current_order) || (istype(slot) && slot.active_berth))
 		return "reserved"
 	if(failed || stationtrauma_berth_unavailable(berth))
 		return "unavailable"
@@ -76,11 +76,15 @@
 	if(!price)
 		free_raven_dispatch = FALSE
 	var/datum/stationtrauma_shuttle_order/order = new(src, site, offer, price, account, user)
-	site.shuttle_order = order
+	order.reservation = site.reserve_berth(order)
+	if(!order.reservation)
+		qdel(order)
+		return "Причал больше не свободен. Выберите другой причал."
 	site.berth.investigate_log("Shuttle dispatch: [key_name(user)] ordered [ship_name] to [site.id] for [price] credits from cargo.", INVESTIGATE_CARGO)
 	return null
 
 /datum/stationtrauma_shuttle_order
+	var/datum/overmap/berth_reservation/reservation
 	/// Sector owning the delivery and its free dispatch entitlement.
 	var/datum/stationtrauma_overmap_sector/space/sector
 	/// Exact destination reserved by this order.
@@ -113,8 +117,8 @@
 
 /datum/stationtrauma_shuttle_order/Destroy()
 	deltimer(delivery_timer)
-	if(site?.shuttle_order == src)
-		site.shuttle_order = null
+	reservation?.release(src)
+	reservation = null
 	var/ship_name = offer["name"]
 	var/mob/operator = operator_ref?.resolve()
 	if(delivered)
@@ -136,7 +140,7 @@
 
 /** Check the same reservation after the timer and again after the map loader yields. */
 /datum/stationtrauma_shuttle_order/proc/can_deliver()
-	return !QDELETED(src) && !QDELETED(sector) && sector.is_shuttle_order_dock(site) && site.shuttle_order == src \
+	return !QDELETED(src) && !QDELETED(sector) && sector.is_shuttle_order_dock(site) && site.berth_reservation == reservation && reservation?.holder == src \
 		&& site.shuttle_order_dock_status(src) == "free" && site.fits_shuttle_offer(offer)
 
 /datum/stationtrauma_shuttle_order/proc/deliver()
@@ -168,5 +172,11 @@
 	navigation.sector.place_ship(navigation, site.pos_x, site.pos_y, navigation.motion.course)
 	navigation.encounter_x = navigation.motion.pos_x
 	navigation.encounter_y = navigation.motion.pos_y
-	site.shuttle_order = null
-	return navigation.dock(instant = TRUE, station_authorized = TRUE) && !QDELETED(src) && !QDELETED(site) && navigation.docked == site
+	var/datum/overmap/berth_reservation/claim = reservation
+	if(!claim.transfer(src, navigation, navigation))
+		return FALSE
+	if(!navigation.dock(instant = TRUE, station_authorized = TRUE))
+		claim?.release(navigation)
+		return FALSE
+	return !QDELETED(src) && !QDELETED(site) && !site.failed && sector?.is_shuttle_order_dock(site) \
+		&& site.berth_reservation == claim && claim?.holder == navigation && navigation.docked == site

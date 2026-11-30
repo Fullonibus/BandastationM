@@ -78,6 +78,85 @@
 	TEST_ASSERT(navigation.set_engines_running(TRUE), "The guest's real engine must start before docking")
 	TEST_ASSERT(navigation.can_join_ship(host_navigation), "The real voluntary docking checks must accept the two free hulls")
 
+/// Two real pilots compete for one berth. Deleting it during preflight must preserve the other pilot's grant.
+/datum/unit_test/overmap_docking/berth_contention
+	parent_type = /datum/unit_test/overmap_docking/ship_pair
+	var/obj/docking_port/stationary/stationtrauma_space_station/other_port
+
+/datum/unit_test/overmap_docking/berth_contention/Destroy()
+	if(other_port)
+		qdel(other_port, force = TRUE)
+		other_port = null
+	return ..()
+
+/datum/unit_test/overmap_docking/berth_contention/Run()
+	var/target_id = "traffic:two_berths"
+	ship_sector.sites[site.id] = site
+	TEST_ASSERT(ship_sector.register_docking_berth(site, target_id, "Test installation"), "Publish the first physical berth")
+	var/datum/overmap/docking_service/service = site.docking_target.docking_service
+	other_port = allocate(/obj/docking_port/stationary/stationtrauma_space_station, locate(bay.x - 5, bay.y + 1, bay.z))
+	other_port.width = bay.width
+	other_port.height = bay.height
+	other_port.setDir(bay.dir)
+	var/datum/stationtrauma_overmap_site/space/other_site = allocate(/datum/stationtrauma_overmap_site/space)
+	other_site.id = "second_berth"
+	other_site.physical_docking = TRUE
+	other_site.berth = other_port
+	other_site.pos_x = site.pos_x
+	other_site.pos_y = site.pos_y
+	ship_sector.sites[other_site.id] = other_site
+	TEST_ASSERT(ship_sector.register_docking_berth(other_site, target_id, "Test installation"), "Publish the second berth for the same dispatcher")
+	for(var/datum/stationtrauma_overmap/space/pilot as anything in list(navigation, host_navigation))
+		TEST_ASSERT(pilot.select_site(target_id) && pilot.request_station_docking(target_id), "Both pilots must be able to request the installation")
+	var/datum/overmap/docking_request/first = navigation.get_station_docking_request()
+	var/datum/overmap/docking_request/second = host_navigation.get_station_docking_request()
+	TEST_ASSERT(service.respond(ship.shuttle_id, first.token, TRUE, site.id), "Grant the first pilot the requested berth")
+	TEST_ASSERT(!service.respond(host_ship.shuttle_id, second.token, TRUE, site.id), "The competing pilot cannot take the first grant")
+	TEST_ASSERT(service.respond(host_ship.shuttle_id, second.token, TRUE, other_site.id), "The dispatcher can assign the waiting ship its other berth")
+	var/turf/start = get_turf(ship)
+	ship.preflight_action = CALLBACK(src, PROC_REF(remove_first_port))
+	TEST_ASSERT(!navigation.dock(instant = TRUE), "Removing the physical destination during preflight must reject takeoff")
+	TEST_ASSERT(QDELETED(bay) && QDELETED(first), "Removing a mapped berth must cancel the corresponding assignment")
+	TEST_ASSERT_EQUAL(get_turf(ship), start, "The interrupted hull must remain on its original turf")
+	TEST_ASSERT(second.is_current(), "Removing the neighboring berth must leave this exact clearance valid")
+	TEST_ASSERT(host_navigation.dock(instant = TRUE), "The second pilot must still be able to complete native docking")
+	TEST_ASSERT_EQUAL(host_ship.get_docked(), other_port, "The surviving berth must physically receive the second ship")
+
+/datum/unit_test/overmap_docking/berth_contention/proc/remove_first_port()
+	qdel(bay, force = TRUE)
+
+/// The host can disappear after takeoff while native movement still owns the guest's arrival berth.
+/datum/unit_test/overmap_docking/lost_ship_peer
+	parent_type = /datum/unit_test/overmap_docking/ship_pair
+	/// A blocked flight berth must let the surviving crew retry when the obstruction is removed.
+	var/block_home = FALSE
+	var/obj/item/home_blocker
+
+/datum/unit_test/overmap_docking/lost_ship_peer/blocked
+	block_home = TRUE
+
+/datum/unit_test/overmap_docking/lost_ship_peer/Run()
+	RegisterSignal(ship, COMSIG_ATOM_AFTER_SHUTTLE_MOVE, PROC_REF(remove_peer))
+	var/datum/stationtrauma_ship_docking/link = allocate(/datum/stationtrauma_ship_docking, navigation, host_navigation)
+	TEST_ASSERT(!link.connect(), "An arrival cannot finish after losing the other hull")
+	TEST_ASSERT(QDELETED(host_navigation) && QDELETED(link), "The peer and its interrupted connection must have been released")
+	if(block_home)
+		var/datum/stationtrauma_overmap_site/space/mooring = navigation.docked
+		TEST_ASSERT(!QDELETED(home_blocker) && get_turf(home_blocker) == get_turf(navigation.flight_berth), "A blocked fallback must leave the obstruction untouched")
+		TEST_ASSERT(mooring && mooring.berth_reservation?.ship == navigation, "A hull still alongside must retain an occupied mooring")
+		qdel(home_blocker)
+		TEST_ASSERT(navigation.depart(instant = TRUE), "The crew can retry native departure once its original berth is clear")
+		TEST_ASSERT(QDELETED(mooring), "Departure must retire the orphaned mooring")
+	TEST_ASSERT_EQUAL(ship.get_docked(), navigation.flight_berth, "The surviving guest must return to its physical flight berth")
+	TEST_ASSERT(!navigation.ship_docking && !navigation.preparing && !navigation.relocating, "The surviving pilot must regain control")
+
+/datum/unit_test/overmap_docking/lost_ship_peer/proc/remove_peer(obj/docking_port/mobile/source)
+	SIGNAL_HANDLER
+	UnregisterSignal(source, COMSIG_ATOM_AFTER_SHUTTLE_MOVE)
+	if(block_home)
+		home_blocker = allocate(/obj/item/crowbar, get_turf(navigation.flight_berth))
+	qdel(host_navigation)
+
 /** A committed hatch-to-hatch arrival must retain both hulls when the engines stop during native movement. */
 /datum/unit_test/overmap_docking/committed_ship_docking
 	parent_type = /datum/unit_test/overmap_docking/ship_pair

@@ -25,8 +25,7 @@
 	return (host || (!istype(get_area(src), /area/shuttle) && is_station_level(z))) \
 		&& ((allow_observer && isobserver(user)) || (can_interact(user) && allowed(user)))
 
-/obj/machinery/computer/stationtrauma_station_traffic/proc/traffic_sector()
-	var/datum/stationtrauma_overmap/space/host = stationtrauma_carrier_at(src)
+/obj/machinery/computer/stationtrauma_station_traffic/proc/traffic_sector(datum/stationtrauma_overmap/space/host = stationtrauma_carrier_at(src))
 	var/datum/stationtrauma_overmap_sector/space/sector = host ? host.sector : SSovermap.get_sector("epsilon_eridani")
 	return sector?.ready ? sector : null
 
@@ -40,8 +39,15 @@
 	return !berth.host_ship_id && is_station_level(berth.z)
 
 /// Resolve the installation served by this console independently of any user-supplied IDs.
-/obj/machinery/computer/stationtrauma_station_traffic/proc/traffic_destination(datum/stationtrauma_overmap_sector/space/sector, datum/stationtrauma_overmap/space/host)
-	return sector.sites[host ? "traffic:carrier:[host.vessel.shuttle_id]" : "traffic:station"]
+/obj/machinery/computer/stationtrauma_station_traffic/proc/traffic_service(datum/stationtrauma_overmap/space/host = stationtrauma_carrier_at(src))
+	RETURN_TYPE(/datum/overmap/docking_service)
+	if(!host && (istype(get_area(src), /area/shuttle) || !is_station_level(z)))
+		return null
+	var/datum/stationtrauma_overmap_sector/space/sector = traffic_sector(host)
+	if(QDELETED(sector))
+		return null
+	var/datum/stationtrauma_overmap_site/space/docking_target/target = sector.sites[host ? "traffic:carrier:[host.vessel.shuttle_id]" : "traffic:station"]
+	return istype(target) && target.host == host && target.docking_service?.sector == sector ? target.docking_service : null
 
 /obj/machinery/computer/stationtrauma_station_traffic/ui_interact(mob/user, datum/tgui/ui)
 	. = ..()
@@ -59,26 +65,25 @@
 	if(!can_operate(user, allow_observer = TRUE))
 		return list()
 	var/datum/stationtrauma_overmap/space/host = stationtrauma_carrier_at(src)
-	var/datum/stationtrauma_overmap_sector/space/sector = traffic_sector()
+	var/datum/stationtrauma_overmap_sector/space/sector = traffic_sector(host)
 	if(QDELETED(sector))
 		return list()
-	var/datum/stationtrauma_overmap_site/space/docking_target/target = traffic_destination(sector, host)
+	var/datum/overmap/docking_service/service = traffic_service(host)
 	var/list/requests = list()
 	var/list/approvals = list()
-	for(var/ship_id in sector.station_docking_requests)
-		var/datum/stationtrauma_station_docking_request/request = sector.station_docking_requests[ship_id]
-		if(QDELETED(request) || request.target != target || !request.is_current())
+	for(var/datum/overmap/docking_request/request as anything in service?.get_requests())
+		if(QDELETED(request) || !request.is_current())
 			continue
-		var/datum/stationtrauma_overmap_site/space/assigned_berth = request.assigned_berth
+		var/datum/stationtrauma_overmap_site/space/assigned_berth = request.assigned_berth()
 		var/list/compatible_docks = list()
 		if(assigned_berth)
 			approvals[assigned_berth] = request
 		else
-			for(var/datum/stationtrauma_overmap_site/space/site as anything in target.berths)
+			for(var/datum/stationtrauma_overmap_site/space/site as anything in service.berths)
 				if(controls_berth(sector, site, host) && request.can_assign(site))
 					compatible_docks += site.id
 		requests += list(list(
-			"ship_id" = ship_id,
+			"ship_id" = request.ship_id,
 			"token" = request.token,
 			"ship" = request.requester.vessel.name,
 			"ship_class" = request.requester.vessel.ship_class,
@@ -89,12 +94,12 @@
 			"compatible_docks" = compatible_docks,
 		))
 	var/list/docks = list()
-	for(var/datum/stationtrauma_overmap_site/space/site as anything in target?.berths)
+	for(var/datum/stationtrauma_overmap_site/space/site as anything in service?.berths)
 		if(controls_berth(sector, site, host))
 			docks += list(dock_data(site, approvals[site]))
-	return list("sector" = sector.name, "target" = target?.name || host?.vessel?.name, "docks" = docks, "requests" = requests)
+	return list("sector" = sector.name, "target" = service?.target?.name || host?.vessel?.name, "docks" = docks, "requests" = requests)
 
-/obj/machinery/computer/stationtrauma_station_traffic/proc/dock_data(datum/stationtrauma_overmap_site/space/site, datum/stationtrauma_station_docking_request/approval)
+/obj/machinery/computer/stationtrauma_station_traffic/proc/dock_data(datum/stationtrauma_overmap_site/space/site, datum/overmap/docking_request/approval)
 	var/obj/docking_port/stationary/stationtrauma_space_station/standard/slot = site.berth
 	var/is_standard = istype(slot)
 	var/obj/docking_port/mobile/moored = is_standard ? slot.active_berth?.get_docked() : site.berth.get_docked()
@@ -104,12 +109,12 @@
 	if(moored)
 		status = "occupied"
 		ship_name = moored.name
-	else if(approval && site.docking_owner == approval.requester && !(is_standard && slot.active_berth) && site.docking_owner.approach_site != site)
+	else if(approval && site.berth_reservation?.holder == approval && !(is_standard && slot.active_berth) && approval.requester.approach_site != site)
 		status = "approved"
 		ship_name = approval.requester.vessel.name
-	else if(site.docking_owner || site.shuttle_order || (is_standard && slot.active_berth))
+	else if(site.berth_reservation || (is_standard && slot.active_berth))
 		status = "reserved"
-		ship_name = site.shuttle_order?.offer["name"] || site.docking_owner?.vessel?.name
+		ship_name = site.berth_order()?.offer["name"] || site.berth_reservation?.ship?.vessel?.name
 		if(!ship_name && is_standard)
 			ship_name = slot.active_berth?.ship?.name
 	else if(closed)
@@ -144,16 +149,12 @@
 	if(!can_operate(user) || !istext(ship_id) || !istext(token) || (approve && !istext(dock_id)))
 		return FALSE
 	var/datum/stationtrauma_overmap/space/host = stationtrauma_carrier_at(src)
-	var/datum/stationtrauma_overmap_sector/space/sector = traffic_sector()
-	if(QDELETED(sector))
+	var/datum/overmap/docking_service/service = traffic_service(host)
+	if(QDELETED(service) || service.automatic)
 		return FALSE
-	var/datum/stationtrauma_overmap_site/space/docking_target/target = traffic_destination(sector, host)
-	var/datum/stationtrauma_station_docking_request/request = sector.station_docking_requests[ship_id]
-	if(QDELETED(target) || target.automatic || QDELETED(request) || request.target != target)
+	if(approve && !controls_berth(service.sector, service.sector.sites[dock_id], host))
 		return FALSE
-	if(approve && !controls_berth(sector, sector.sites[dock_id], host))
-		return FALSE
-	if(!sector.respond_station_docking(ship_id, token, approve, dock_id))
+	if(!service.respond(ship_id, token, approve, dock_id))
 		to_chat(user, span_warning("Заявка или причал изменились. Проверьте актуальный статус."))
 		return FALSE
 	return TRUE

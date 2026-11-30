@@ -233,7 +233,7 @@
 		for(var/obj/docking_port/stationary/stationtrauma_space_station/slot as anything in member.docks)
 			if(QDELETED(slot) || !(slot in navigation.carrier_docks) || slot.host != navigation)
 				return FALSE
-			var/datum/stationtrauma_overmap/space/claimant = slot.carrier_site?.docking_owner
+			var/datum/stationtrauma_overmap/space/claimant = slot.carrier_site?.berth_reservation?.ship
 			if(claimant && claimant.docked != slot.carrier_site)
 				return FALSE
 	for(var/obj/docking_port/port as anything in port_positions)
@@ -425,7 +425,7 @@
 		navigation.planet_flight.moved(layers?.target)
 
 /** Retain one native move, independent ownership and the existing movement callback contract. */
-/datum/stationtrauma_overmap/space/proc/relocate_carrier(obj/docking_port/stationary/target, datum/callback/before_takeoff)
+/datum/stationtrauma_overmap/space/proc/relocate_carrier(obj/docking_port/stationary/target, datum/callback/before_takeoff, datum/overmap/berth_reservation/claim)
 	if(relocating || QDELETED(vessel) || vessel.orbital_only || QDELETED(target) || (ship_docking && target != flight_berth && target != ship_docking.anchor))
 		return FALSE
 	if(vessel.get_docked() == target)
@@ -437,7 +437,7 @@
 		if(movement.lock_members() && movement.build())
 			movement.prepare_underlying()
 			var/result = vessel.initiate_docking(target, before_takeoff = CALLBACK(movement, TYPE_PROC_REF(/datum/stationtrauma_carrier_movement, commit)))
-			success = result == DOCKING_SUCCESS && vessel.get_docked() == target
+			success = result == DOCKING_SUCCESS && ((!QDELETED(target) && vessel.get_docked() == target) || claim?.reached_deleted_berth(src, target, movement.target_origin, movement.target_direction))
 	catch(var/exception/failure)
 		movement_failure = failure
 	movement.finish()

@@ -100,9 +100,12 @@
 	TEST_ASSERT_EQUAL(entity, ship.overmap_ship, "The native port and sector must expose the same ship.")
 	var/datum/stationtrauma_overmap/space/navigation = ship.get_navigation()
 	TEST_ASSERT_NOTNULL(navigation?.docked, "The new hull must start at its private construction berth")
+	var/datum/overmap/berth_reservation/claim = navigation.docked.berth_reservation
+	TEST_ASSERT(claim && claim.site == navigation.docked && claim.holder == navigation && claim.phase == "occupied", "The already built hull must own its initial physical berth.")
 	TEST_ASSERT_NOTEQUAL(navigation.flight_berth.z, station_z, "The flight berth must be on a dedicated level")
 	TEST_ASSERT(navigation.set_engines_running(TRUE), "The commissioned hull must have its fitted engine")
 	TEST_ASSERT(navigation.depart(instant = TRUE), "The new hull must be able to take off through normal navigation")
+	TEST_ASSERT(QDELETED(claim), "The first native departure must release the construction claim.")
 	TEST_ASSERT_EQUAL(get_turf(ship), get_turf(navigation.flight_berth), "The first departure must move the hull to its flight level")
 	TEST_ASSERT_NULL(locate(/obj/docking_port/stationary/stationtrauma_space_construction) in origin, "Departure must release the temporary construction berth")
 

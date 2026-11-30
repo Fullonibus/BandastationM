@@ -111,7 +111,7 @@ ADMIN_VERB(stationtrauma_overmap_skip_wait, R_DEBUG, "Overmap - Завершит
 				choices["[listed.vessel.name] ([id]): прыжок"] = list("sector" = listed_sector.id, "ship" = id)
 		for(var/id in listed_sector.sites)
 			var/datum/stationtrauma_overmap_site/space/site = listed_sector.sites[id]
-			var/datum/stationtrauma_shuttle_order/order = site.shuttle_order
+			var/datum/stationtrauma_shuttle_order/order = site.berth_order()
 			if(order?.delivery_timer)
 				choices["[site.name] ([id]): доставка"] = list("order" = WEAKREF(order))
 

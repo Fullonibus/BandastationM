@@ -56,9 +56,9 @@
 		return null
 	if(attempt)
 		var/datum/stationtrauma_overmap_site/space/held = attempt.reserved_berth
-		return station_berth_available(held, target, src) && distance_to(held) <= ST_SPACE_DOCK_RANGE ? held : null
+		return attempt.reservation?.holder == attempt && station_berth_available(held, target, attempt.reservation) && distance_to(held) <= ST_SPACE_DOCK_RANGE ? held : null
 	var/datum/stationtrauma_overmap_site/space/fallback
-	for(var/datum/stationtrauma_overmap_site/space/site as anything in target.berths)
+	for(var/datum/stationtrauma_overmap_site/space/site as anything in target.docking_service.berths)
 		if(!station_berth_available(site, target) || distance_to(site) > ST_SPACE_DOCK_RANGE)
 			continue
 		var/obj/docking_port/stationary/stationtrauma_space_station/standard/slot = site.berth
@@ -77,6 +77,10 @@
 		return FALSE
 	var/datum/stationtrauma_boarding_attempt/station/attempt = new(src)
 	attempt.reserved_berth = site
+	attempt.reservation = site.reserve_berth(attempt, src)
+	if(!attempt.reservation)
+		qdel(attempt)
+		return FALSE
 	attempt.begin()
 	return TRUE
 
@@ -158,13 +162,13 @@
 
 /** A fixed installation can be boarded at a free mapped berth without a dispatcher's approval. */
 /datum/stationtrauma_boarding_attempt/station
+	var/datum/overmap/berth_reservation/reservation
 	/// Held through the countdown and native preflight; the docked ship takes ownership on arrival.
 	var/datum/stationtrauma_overmap_site/space/reserved_berth
 	/// Native docking performs the final footprint, order and ownership checks during this phase.
 	var/committing = FALSE
 
 /datum/stationtrauma_boarding_attempt/station/begin()
-	reserved_berth.docking_owner = attacker
 	..()
 	attacker.navigation_notice("Начат абордаж объекта «[reserved_berth.docking_target.name]». Удерживайте дистанцию и скорость до [ST_BOARDING_SPEED] км/с.")
 	if(!is_station_level(reserved_berth.berth.z))
@@ -174,8 +178,12 @@
 	stationtrauma_announce_hostile_approach(message, title = "Несанкционированная стыковка")
 
 /datum/stationtrauma_boarding_attempt/station/Destroy()
-	if(!QDELETED(reserved_berth) && reserved_berth.docking_owner == attacker && attacker?.docked != reserved_berth)
-		reserved_berth.docking_owner = null
+	if(reservation && reservation.holder == attacker && reservation.phase == "reserved")
+		// A cancellation during native preflight still owns this approach until the physical commit.
+		reservation.release(attacker)
+	else
+		reservation?.release(src)
+	reservation = null
 	reserved_berth = null
 	return ..()
 
@@ -191,7 +199,14 @@
 		return
 	committing = TRUE
 	attacker.stop("Абордаж: захват причала")
+	var/datum/overmap/berth_reservation/claim = reservation
+	if(!claim?.transfer(src, attacker, attacker))
+		qdel(src)
+		return
+	var/datum/stationtrauma_overmap/space/arriving = attacker
 	var/arrived = attacker.dock(instant = TRUE, station_authorized = TRUE)
+	if(!arrived)
+		claim?.release(arriving)
 	if(QDELETED(src))
 		return
 	if(arrived)
@@ -267,25 +282,18 @@
 	if(QDELETED(src))
 		return FALSE
 	closing = TRUE
-	var/problem = collar?.seal_for_release()
+	var/problem = release_to_flight(departing, revision, CALLBACK(src, PROC_REF(can_commit_release), departing, revision))
 	if(QDELETED(src))
 		return FALSE
-	if(problem || !first.relocate(first.flight_berth, CALLBACK(src, PROC_REF(commit_boarding_release), departing, revision)))
-		if(QDELETED(src))
-			return FALSE
+	if(problem)
 		closing = FALSE
 		release_helm = null
 		release_at = null
-		if(collar)
-			collar.busy = FALSE
-		announce_release("Расстыковка прервана: [problem || "проверьте тягу, стоянку и шлюзы"]. Захваты удерживаются.")
+		announce_release("Расстыковка прервана: [problem]. Захваты удерживаются.")
 		return FALSE
 	announce_release("Абордажные захваты разомкнуты.")
 	qdel(src)
 	return TRUE
-
-/datum/stationtrauma_ship_docking/boarding/proc/commit_boarding_release(datum/stationtrauma_overmap/space/departing, revision)
-	return closing && releasable(departing, revision) && (!collar || collar.clear_for_release())
 
 /// A boarded pair sweeps both footprints to the same fraction of its shared displacement.
 /datum/stationtrauma_overmap_sector/proc/drift_pair(datum/stationtrauma_ship_docking/boarding/pair, timestamp, list/effects)

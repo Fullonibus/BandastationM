@@ -397,7 +397,7 @@
 		return "габариты корпуса или положение причала изменились"
 	var/datum/stationtrauma_overmap/space/navigation = arriving.overmap_ship?.navigation
 	var/datum/stationtrauma_overmap_site/space/site = navigation?.selected_docking_site()
-	if(QDELETED(site) || site.berth != slot || site.docking_owner != navigation || navigation.control_revision != order_revision || !arriving.permits_docking(site))
+	if(QDELETED(site) || site.berth != slot || site.berth_reservation?.ship != navigation || navigation.control_revision != order_revision || !arriving.permits_docking(site))
 		return "условия захода на причал изменились"
 	var/list/hull = slot.project_hull(arriving, get_turf(src), dir)
 	if(!length(hull))

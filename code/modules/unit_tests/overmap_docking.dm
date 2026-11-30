@@ -168,7 +168,7 @@
 	var/datum/stationtrauma_overmap_site/space/taken = ruin.pads[1]
 	var/datum/stationtrauma_overmap_site/space/free = ruin.pads[2]
 	// Another hull already holds the first pad.
-	taken.docking_owner = allocate(/datum)
+	var/datum/overmap/berth_reservation/taken_claim = taken.reserve_berth(src)
 	navigation.selected_destination = ruin.id
 	navigation.prepared_site = ruin
 	TEST_ASSERT_EQUAL(navigation.selected_docking_site(), free, "The ruin must offer its free corner pad, not the taken one or the seam")
@@ -176,11 +176,11 @@
 	TEST_ASSERT_EQUAL(navigation.docked, free, "The hull must be docked at the pad it took")
 	var/obj/docking_port/stationary/stationtrauma_space_station/standard/ruin_pad/free_slot = free.berth
 	TEST_ASSERT(free_slot.active_berth && ship.get_docked() == free_slot.active_berth, "The hull must physically stand on the pad")
-	TEST_ASSERT_NULL(ruin.docking_owner, "Mooring at a pad must leave the ruin free for another hull")
+	TEST_ASSERT_NULL(ruin.berth_reservation, "Mooring at a pad must leave the ruin free for another hull")
 	var/obj/machinery/computer/stationtrauma_space_navigation/console = allocate(/obj/machinery/computer/stationtrauma_space_navigation, get_turf(ship))
 	console.vessel = ship
 	TEST_ASSERT_EQUAL(console.ui_data(null)["docked"], ruin.id, "The helm must read a pad mooring as docked at the ruin")
-	taken.docking_owner = null
+	taken_claim.release(src)
 
 /// An emergency engine stop during native relocation keeps the committed arrival and blocks racing helm orders.
 /datum/unit_test/overmap_docking/engine_stop
@@ -197,14 +197,14 @@
 	TEST_ASSERT(!ship.engines_running, "Emergency engine shutdown must remain effective during relocation")
 	TEST_ASSERT_EQUAL(ship.get_docked(), bay, "Native docking must actually move the hull into the bay")
 	TEST_ASSERT_EQUAL(navigation.docked, site, "A committed physical arrival must retain its dock state despite a newer helm revision")
-	TEST_ASSERT_EQUAL(site.docking_owner, navigation, "The physically occupied site must remain owned")
+	TEST_ASSERT_EQUAL(site.berth_reservation?.ship, navigation, "The physically occupied site must remain owned")
 	TEST_ASSERT(result, "Committed docking must report success")
 	TEST_ASSERT_EQUAL(navigation.control_revision, revision_after_stop, "Arrival must not overwrite the stop action with another helm order")
 	TEST_ASSERT(navigation.set_engines_running(TRUE), "The engine must be restartable after docking")
 	TEST_ASSERT(navigation.depart(instant = TRUE), "Departure after the interrupted arrival must remain possible")
 	TEST_ASSERT_EQUAL(ship.get_docked(), navigation.flight_berth, "Departure must physically return the hull to flight space")
 	TEST_ASSERT_NULL(navigation.docked, "Departure must clear the virtual dock")
-	TEST_ASSERT_NULL(site.docking_owner, "Departure must release site ownership")
+	TEST_ASSERT_NULL(site.berth_reservation, "Departure must release site ownership")
 
 /** Stop the engines and try racing orders while native relocation is suspended. */
 /datum/unit_test/overmap_docking/engine_stop/proc/stop_during_preflight()
@@ -215,6 +215,45 @@
 	TEST_ASSERT(!navigation.dock(), "A repeated dock request cannot start another relocation")
 	TEST_ASSERT(!navigation.sail(), "Departure cannot race an unfinished native relocation")
 	TEST_ASSERT(!navigation.select_site("missing"), "Selection cannot change during native relocation")
+
+/// Losing a fixed port during native runway cleanup must leave the physically arrived hull able to depart.
+/datum/unit_test/overmap_docking/lost_occupied_berth
+	var/saw_native_commit = FALSE
+
+/datum/unit_test/overmap_docking/lost_occupied_berth/Destroy()
+	UnregisterSignal(ship, COMSIG_ATOM_AFTER_SHUTTLE_MOVE)
+	return ..()
+
+/datum/unit_test/overmap_docking/lost_occupied_berth/Run()
+	var/datum/stationtrauma_overmap_sector/space/sector = allocate(__IMPLIED_TYPE__)
+	navigation.sites -= site.id
+	TEST_ASSERT(sector.register(ship.shuttle_id, navigation), "The test hull must enter its sector")
+	sector.sites[site.id] = site
+	TEST_ASSERT(sector.register_docking_berth(site, "traffic:test_installation", "Test installation"), "The fixed receiver must publish its real bay")
+	var/datum/overmap/docking_service/service = site.docking_target.docking_service
+	TEST_ASSERT(navigation.select_site(service.target.id) && navigation.request_station_docking(service.target.id), "The pilot must request this installation through its chart target")
+	var/datum/overmap/docking_request/request = navigation.get_station_docking_request()
+	TEST_ASSERT(service.respond(ship.shuttle_id, request.token, TRUE, site.id), "The receiver must approve the real physical berth")
+	var/datum/overmap/berth_reservation/claim = request.reservation
+	var/turf/destination = get_turf(bay)
+	var/turf/origin = get_turf(ship)
+	TEST_ASSERT(navigation.set_engines_running(TRUE), "The hull must be able to depart under its own power")
+	RegisterSignal(ship, COMSIG_ATOM_AFTER_SHUTTLE_MOVE, PROC_REF(delete_arrival_port))
+	var/arrived = navigation.dock(instant = TRUE)
+	TEST_ASSERT(saw_native_commit && QDELETED(bay), "The receiving port must disappear during the committed native move")
+	TEST_ASSERT_EQUAL(get_turf(ship), destination, "The native shuttle moved its hull onto the receiving berth")
+	TEST_ASSERT(arrived && navigation.docked == site, "A physically arrived hull must retain the orphaned site for departure")
+	TEST_ASSERT(site.failed && !site.berth && !sector.sites[site.id], "A lost port must immediately withdraw its chart entry")
+	TEST_ASSERT(site.berth_reservation == claim && claim.phase == "occupied", "The original committed claim must reach occupancy")
+	TEST_ASSERT(navigation.depart(instant = TRUE), "The moored hull must still be able to return to its flight berth")
+	TEST_ASSERT(get_turf(ship) == origin && ship.get_docked() == navigation.flight_berth, "Departure must physically return the shuttle to its original anchor")
+	TEST_ASSERT(!navigation.docked && QDELETED(site) && QDELETED(claim), "Departure must retire the orphan and its exact claim")
+
+/datum/unit_test/overmap_docking/lost_occupied_berth/proc/delete_arrival_port(obj/docking_port/mobile/source)
+	SIGNAL_HANDLER
+	UnregisterSignal(source, COMSIG_ATOM_AFTER_SHUTTLE_MOVE)
+	saw_native_commit = site.berth_reservation?.phase == "committed" && !navigation.docked && get_turf(source) == get_turf(bay)
+	qdel(bay, force = TRUE)
 
 /// A berth occupied during the yielding preflight rejects the arrival without moving the occupant.
 /datum/unit_test/overmap_docking/blocked_preflight
@@ -228,7 +267,7 @@
 	TEST_ASSERT(!result, "A destination occupied during yielding preflight must reject the arrival")
 	TEST_ASSERT_EQUAL(ship.get_docked(), navigation.flight_berth, "Rejected arrival must leave the physical hull at its old berth")
 	TEST_ASSERT_NULL(navigation.docked, "Rejected arrival cannot publish a dock")
-	TEST_ASSERT_NULL(site.docking_owner, "Rejected arrival must release its reservation")
+	TEST_ASSERT_NULL(site.berth_reservation, "Rejected arrival must release its reservation")
 	TEST_ASSERT_EQUAL(get_turf(blocker), get_turf(bay), "The late blocker must not be moved or crushed")
 
 /** Occupy the bay while native preflight is suspended. */
@@ -261,7 +300,7 @@
 	TEST_ASSERT_EQUAL(data["throttle"], 100, "The pilot must see the automatic descent thrust")
 	TEST_ASSERT(!landed, "A landing without thrust must not commit")
 	TEST_ASSERT_EQUAL(ship.get_docked(), navigation.flight_berth, "An interrupted descent must leave the hull in flight space")
-	TEST_ASSERT_NULL(site.docking_owner, "An interrupted descent must release its surface reservation")
+	TEST_ASSERT_NULL(site.berth_reservation, "An interrupted descent must release its surface reservation")
 	TEST_ASSERT_EQUAL(navigation.commanded_thrust(), 0, "Cancelled automatic thrust must not remain latched")
 
 /** Exercise the real asynchronous landing, including its waiting and final revalidation. */
@@ -313,7 +352,7 @@
 	TEST_ASSERT(opening_distance, "The ship must physically open overmap distance while the remaining departure still locks the helm")
 	TEST_ASSERT(moving_parallax, "Only the released hull's flight phase starts the moving parallax")
 	TEST_ASSERT_NULL(navigation.docked, "The old virtual dock must stay released")
-	TEST_ASSERT_NULL(site.docking_owner, "Another ship must be able to reserve the freed berth")
+	TEST_ASSERT_NULL(site.berth_reservation, "Another ship must be able to reserve the freed berth")
 	TEST_ASSERT_EQUAL(ship.get_docked(), navigation.flight_berth, "Neither completion nor engine failure may return the hull to the old berth")
 	TEST_ASSERT(!navigation.approach_started && !navigation.preparing, "Completion must release the manoeuvre lock")
 	TEST_ASSERT_EQUAL(departed, !planetary, "The powered departure completes; the ascent interrupted in space does not")
@@ -383,7 +422,7 @@
 	TEST_ASSERT_EQUAL(ship.get_docked(), navigation.flight_berth, "Service departure must move the hull to its retained flight berth")
 	TEST_ASSERT_EQUAL(world.maxz, old_maxz, "An available berth on the existing flight level must not allocate another z-level")
 	TEST_ASSERT_NULL(navigation.docked, "Service departure must release the virtual dock")
-	TEST_ASSERT_NULL(site.docking_owner, "Service departure must release site ownership")
+	TEST_ASSERT_NULL(site.berth_reservation, "Service departure must release site ownership")
 	TEST_ASSERT_NULL(navigation.selected_destination, "Service departure must clear the old arrival order")
 	TEST_ASSERT(!QDELETED(eva) && get_turf(eva) == old_flight_anchor && eva.health == old_health, "The stranded EVA occupant must remain alive and unmoved")
 	TEST_ASSERT(!QDELETED(blocker) && get_turf(blocker) == old_flight_anchor, "The item left outside must remain intact and unmoved")
@@ -408,7 +447,7 @@
 	TEST_ASSERT(!navigation.relocating && !navigation.preparing, "An exhausted search must release its preparation lock")
 	TEST_ASSERT_EQUAL(home.get_docked(), ship, "With no safe destination the expedition hull must stay at the bay")
 	TEST_ASSERT_EQUAL(get_turf(navigation.flight_berth), original_position, "An exhausted search must restore the old flight marker")
-	TEST_ASSERT_EQUAL(site.docking_owner, navigation, "A failed departure cannot release the occupied site")
+	TEST_ASSERT_EQUAL(site.berth_reservation?.ship, navigation, "A failed departure cannot release the occupied site")
 	TEST_ASSERT_EQUAL(world.maxz, old_maxz, "An exhausted search must not grow world.maxz on retries")
 	for(var/obj/item/blocker as anything in blockers)
 		TEST_ASSERT(!QDELETED(blocker) && get_turf(blocker) == blockers[blocker], "Searching for a berth must preserve every blocking object")
@@ -434,7 +473,7 @@
 	TEST_ASSERT_EQUAL(home.get_docked(), ship, "A late blocker must keep the hull at the original bay")
 	TEST_ASSERT_EQUAL(get_turf(navigation.flight_berth), original_position, "Failed physical relocation must restore the old flight marker")
 	TEST_ASSERT_EQUAL(navigation.docked, site, "A failed service departure must retain its dock state")
-	TEST_ASSERT_EQUAL(site.docking_owner, navigation, "A failed service departure must retain ownership")
+	TEST_ASSERT_EQUAL(site.berth_reservation?.ship, navigation, "A failed service departure must retain ownership")
 	TEST_ASSERT(!QDELETED(late_blocker) && get_turf(late_blocker) == rejected_position, "Late occupants must not be crushed or moved")
 
 /** Occupy the alternative berth and retry evacuation while the service departure is suspended. */

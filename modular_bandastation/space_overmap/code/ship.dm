@@ -18,6 +18,7 @@
 	port.overmap_ship = src
 
 /datum/overmap/ship/Destroy()
+	QDEL_NULL(berth_request)
 	if(port?.overmap_ship == src)
 		port.overmap_ship = null
 	QDEL_NULL(navigation)
@@ -39,6 +40,7 @@
 /// Hide this hull before returning it to its flight berth during a rollback.
 /datum/overmap/ship/proc/withdraw()
 	registration_locked = TRUE
+	QDEL_NULL(berth_request)
 	if(navigation)
 		navigation.sector?.withdraw_navigation(port.shuttle_id, navigation)
 
@@ -166,9 +168,11 @@
 		port.current_engine_power = 0
 	port.linkup(null)
 	if(construction)
+		var/datum/overmap/berth_reservation/claim = construction.reserve_berth(navigation, navigation)
+		if(!claim?.occupy(navigation))
+			return FALSE
 		navigation.flight_berth.forceMove(flight_position)
 		navigation.docked = construction
-		construction.docking_owner = navigation
 	navigation.zones = sector.zones
 	var/unplaced = !port.overmap_x && !port.overmap_y
 	sector.place_ship(navigation, unplaced ? sector.entry_x : port.overmap_x, unplaced ? sector.entry_y : port.overmap_y, port.overmap_course)

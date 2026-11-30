@@ -323,7 +323,7 @@
 
 /obj/machinery/computer/stationtrauma_dock_controller/proc/check_layout(datum/tgui/ui, obj/docking_port/stationary/stationtrauma_space_station/standard/runtime/slot, list/turf/problem_tiles)
 	var/datum/stationtrauma_overmap_site/space/site = slot?.published_site
-	if(slot && (slot.active_berth || site?.docking_owner || site?.shuttle_order))
+	if(slot && (slot.active_berth || site?.berth_reservation))
 		send_layout_report(ui, dock_status(slot))
 		return
 	var/turf/anchor = slot ? get_turf(slot) : proposed_anchor()
@@ -377,7 +377,7 @@
 	var/obj/docking_port/mobile/moored = slot.active_berth?.get_docked()
 	if(moored)
 		return "[slot.station_name] занят кораблём «[moored.name]».[retirement]"
-	if(site?.docking_owner || site?.shuttle_order || slot.active_berth)
+	if(site?.berth_reservation || slot.active_berth)
 		return "[slot.station_name] зарезервирован.[retirement]"
 	return "[slot.station_name] свободен.[retirement]"
 
@@ -452,11 +452,12 @@
 		site.pos_y = overmap_y
 		site.berth = slot
 		sector.sites[id] = site
-		if(outpost_name)
-			sector.register_docking_berth(site, "traffic:outpost:[z]", outpost_name)
-		else if(!private_site)
+		if(outpost_name || !private_site)
 			var/datum/stationtrauma_overmap_site/space/docking_target/station = sector.sites["traffic:station"]
-			sector.register_docking_berth(site, "traffic:station", station?.name || "Станция")
+			var/target_id = outpost_name ? "traffic:outpost:[z]" : "traffic:station"
+			if(!sector.register_docking_berth(site, target_id, outpost_name || station?.name || "Станция"))
+				qdel(slot, force = TRUE)
+				return "Не удалось привязать причал к диспетчерской."
 	owned_slot = slot
 	layout_revision++
 	return null
@@ -638,7 +639,13 @@
 		sector?.unregister_docking_berth(published_site)
 		if(sector && sector.sites[site_id] == published_site)
 			sector.sites -= site_id
-		QDEL_NULL(published_site)
+		if(published_site)
+			published_site.failed = TRUE
+			published_site.berth = null
+			published_site.revoke_berth()
+			if(!published_site.berth_reservation)
+				qdel(published_site)
+			published_site = null
 		published_sector = null
 		var/obj/machinery/computer/stationtrauma_dock_controller/controller = controller_ref?.resolve()
 		if(controller?.owned_slot == src)
@@ -682,8 +689,8 @@
 /** Stop accepting arrivals while retaining the marker and site for any present ship. */
 /obj/docking_port/stationary/stationtrauma_space_station/standard/runtime/proc/retire()
 	retiring = TRUE
-	var/datum/stationtrauma_overmap_sector/space/sector = host?.sector || published_sector
-	sector?.clear_station_docking_site(published_site)
+	published_site?.docking_target?.docking_service?.cancel_berth_requests(published_site)
+	published_site?.revoke_berth()
 	check_retired()
 
 /obj/docking_port/stationary/stationtrauma_space_station/standard/runtime/proc/check_retired()
@@ -691,7 +698,7 @@
 	retire_timer = null
 	if(active_berth)
 		return
-	if(published_site?.docking_owner)
+	if(published_site?.berth_reservation)
 		retire_timer = addtimer(CALLBACK(src, PROC_REF(check_retired)), 5 SECONDS, TIMER_STOPPABLE)
 		return
 	qdel(src, force = TRUE)

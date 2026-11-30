@@ -54,13 +54,13 @@
 		var/obj/docking_port/stationary/stationtrauma_space_station/standard/slot = site.berth
 		var/is_standard = istype(slot)
 		var/obj/docking_port/mobile/moored = is_standard ? slot.active_berth?.get_docked() : site.berth.get_docked()
-		var/datum/stationtrauma_shuttle_order/order = site.shuttle_order
+		var/datum/stationtrauma_shuttle_order/order = site.berth_order()
 		var/list/dock = list(
 			"id" = dock_id,
 			"name" = site.name,
 			"dock_class" = is_standard ? (slot.hangar ? "M" : slot.dock_class) : null,
 			"status" = site.shuttle_order_dock_status(),
-			"ship" = moored?.name || order?.offer["name"] || site.docking_owner?.vessel?.name,
+			"ship" = moored?.name || order?.offer["name"] || site.berth_reservation?.ship?.vessel?.name,
 			"seconds_left" = order ? ceil(max(0, order.delivery_at - world.time) / (1 SECONDS)) : null,
 			"compatible_offers" = compatible_offers,
 		)

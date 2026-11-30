@@ -207,12 +207,12 @@
 	if(sector?.sites[site.id] == site)
 		sector.sites -= site.id
 	site.failed = TRUE
-	if(istype(site, /datum/stationtrauma_overmap_site/space/distress/casualty) && site.docking_owner)
-		site.docking_owner.rescue_bearing = null
+	if(istype(site, /datum/stationtrauma_overmap_site/space/distress/casualty) && site.berth_reservation?.ship)
+		site.berth_reservation?.ship.rescue_bearing = null
 	// Departure releases an orphaned dock after dismantling its real passage.
-	if(!site.docking_owner)
+	if(!site.berth_reservation?.ship)
 		qdel(site)
-	else if(site.docking_owner.docked != site)
+	else if(site.berth_reservation?.ship.docked != site)
 		INVOKE_ASYNC(site, TYPE_PROC_REF(/datum/stationtrauma_overmap_site/space/distress, finish_cancelled_docking))
 
 /** Chart an approach to this particular person. A beacon elsewhere must retain its own berth. */
@@ -224,7 +224,7 @@
 		return null
 	var/datum/stationtrauma_overmap_site/space/distress/casualty/site = casualties[person]
 	if(!QDELETED(site))
-		if(site.berth && !site.docking_owner && site.entrance != get_turf(person))
+		if(site.berth && !site.berth_reservation?.ship && site.entrance != get_turf(person))
 			qdel(site.berth, force = TRUE)
 			site.berth = null
 			site.map_loader = CALLBACK(src, PROC_REF(place_rescue_berth), site)
@@ -243,14 +243,14 @@
 
 /** Whether anyone still needs this level: a fresh loss, the living, a transmitting beacon or a rescue in progress. */
 /datum/stationtrauma_lost_space/proc/busy()
-	if(!level || world.time - last_loss < ST_LOST_SHARED_TIME || signal?.docking_owner)
+	if(!level || world.time - last_loss < ST_LOST_SHARED_TIME || signal?.berth_reservation?.ship)
 		return TRUE
 	for(var/mob/living/carbon/human/person as anything in casualties)
 		if(has_casualty(person))
 			return TRUE
 		remove_casualty(person)
 	for(var/datum/stationtrauma_overmap_site/space/distress/casualty/site as anything in rescue_sites)
-		if(site.docking_owner)
+		if(site.berth_reservation?.ship)
 			return TRUE
 		if(site.failed)
 			qdel(site)
@@ -365,7 +365,7 @@
 		signal.pos_y = pos_y
 		signal.map_loader = CALLBACK(src, PROC_REF(place_rescue_berth), signal)
 		sector.sites[signal.id] = signal
-	else if(!transmitting && signal && !signal.docking_owner)
+	else if(!transmitting && signal && !signal.berth_reservation?.ship)
 		drop_signal()
 
 /** Withdraw the distress destination and its berth. */
@@ -398,8 +398,8 @@
 
 /// A target can leave while the docking code still owns its berth and is dismantling a partial passage.
 /datum/stationtrauma_overmap_site/space/distress/proc/finish_cancelled_docking()
-	UNTIL(QDELETED(src) || QDELETED(docking_owner) || docking_owner.docked == src)
-	if(!QDELETED(src) && QDELETED(docking_owner))
+	UNTIL(QDELETED(src) || QDELETED(berth_reservation?.ship) || berth_reservation?.ship.docked == src)
+	if(!QDELETED(src) && QDELETED(berth_reservation?.ship))
 		qdel(src)
 
 /datum/stationtrauma_overmap_site/space/distress/Destroy()

@@ -10,7 +10,7 @@
 /datum/stationtrauma_overmap_site/space/docking_target/proc/combat_berth(datum/stationtrauma_overmap_sector/space/sector)
 	if(QDELETED(sector) || sector.sites[id] != src || host || failed)
 		return null
-	for(var/datum/stationtrauma_overmap_site/space/site as anything in berths)
+	for(var/datum/stationtrauma_overmap_site/space/site as anything in docking_service.berths)
 		if(sector.is_station_berth(site) && site.docking_target == src && !site.failed)
 			return site
 	return null

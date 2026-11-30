@@ -74,3 +74,36 @@
 /datum/unit_test/overmap_passage/empty_tangential_window
 	window_direction = NORTH
 	occupied = FALSE
+
+/// Replacing the far port during final validation must leave only the new seam traversable.
+/datum/unit_test/overmap_standard_dock/seam_endpoint
+	var/obj/docking_port/stationary/first_port
+	var/obj/docking_port/stationary/replacement_port
+	var/replacement_open = FALSE
+
+/datum/unit_test/overmap_standard_dock/seam_endpoint/Destroy()
+	if(first_port)
+		qdel(first_port, force = TRUE)
+	if(replacement_port)
+		qdel(replacement_port, force = TRUE)
+	first_port = replacement_port = null
+	return ..()
+
+/datum/unit_test/overmap_standard_dock/seam_endpoint/Run()
+	var/centre_x = round(world.maxx / 2)
+	var/centre_y = round(world.maxy / 2)
+	first_port = allocate(/obj/docking_port/stationary, locate(centre_x, centre_y, bay.z))
+	replacement_port = allocate(/obj/docking_port/stationary, locate(centre_x + 4, centre_y, bay.z))
+	navigation.connection.direction = EAST
+	TEST_ASSERT(!navigation.connection.connect(first_port, arrival_check = CALLBACK(src, PROC_REF(replace_endpoint)), link_borders = FALSE, ship_clearance = 20, site_clearance = 2), "The retired attempt cannot publish gates")
+	TEST_ASSERT(replacement_open && navigation.connection.active, "Cleanup of an older attempt must preserve the replacement opening")
+	var/datum/component/stationtrauma_map_passage/gate = navigation.connection.passages[1]
+	var/obj/item/crowbar/cargo = allocate(/obj/item/crowbar, gate.parent)
+	TEST_ASSERT(gate.cross(cargo) && cargo.loc == gate.landing, "A real item must traverse the replacement seam")
+	qdel(replacement_port, force = TRUE)
+	TEST_ASSERT(!navigation.connection.active && !length(navigation.connection.passages) && QDELETED(gate), "Removing the far port must close both directions")
+
+/datum/unit_test/overmap_standard_dock/seam_endpoint/proc/replace_endpoint()
+	qdel(first_port, force = TRUE)
+	replacement_open = navigation.connection.connect(replacement_port, link_borders = FALSE, ship_clearance = 20, site_clearance = 2)
+	return TRUE

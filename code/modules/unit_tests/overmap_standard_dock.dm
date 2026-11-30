@@ -1,3 +1,63 @@
+/// Purchase and fail deliveries at an isolated station berth using the real dispatch budget and timer checks.
+/datum/unit_test/overmap_shuttle_order_reservation
+	var/obj/docking_port/stationary/stationtrauma_space_station/bay
+	var/datum/stationtrauma_overmap_site/space/site
+	var/datum/bank_account/department/account
+	var/test_advance = 0
+
+/datum/unit_test/overmap_shuttle_order_reservation/Run()
+	var/list/levels = SSmapping.levels_by_trait(ZTRAIT_STATION)
+	TEST_ASSERT(length(levels), "The dispatch fixture needs a real station level.")
+	var/datum/stationtrauma_overmap_sector/space/sector = allocate(__IMPLIED_TYPE__)
+	sector.ready = TRUE
+	bay = allocate(__IMPLIED_TYPE__, locate(16, 16, levels[1]))
+	bay.width = 35
+	bay.height = 45
+	bay.dwidth = 12
+	bay.dheight = 15
+	site = allocate(__IMPLIED_TYPE__)
+	site.id = "unit_test_dispatch"
+	site.physical_docking = TRUE
+	site.berth = bay
+	sector.sites[site.id] = site
+	var/datum/first_holder = allocate(/datum)
+	var/datum/overmap/berth_reservation/obsolete = site.reserve_berth(first_holder)
+	qdel(first_holder)
+	TEST_ASSERT(!site.berth_reservation && QDELETED(obsolete), "Deleting an unfinished holder must immediately free only its own berth claim.")
+	var/mob/living/carbon/human/consistent/operator = allocate(__IMPLIED_TYPE__, run_loc_floor_bottom_left)
+	account = SSeconomy.get_dep_account(ACCOUNT_CAR)
+	TEST_ASSERT_NOTNULL(account, "The station cargo budget must be available.")
+	var/list/offers = sector.shuttle_offers()
+	var/price = sector.shuttle_price("cargo", offers["cargo"])
+	test_advance = max(0, price - account.account_balance)
+	if(test_advance)
+		account.adjust_money(test_advance, "Unit test shuttle dispatch")
+	var/balance = account.account_balance
+	TEST_ASSERT_NULL(sector.order_shuttle(operator, "cargo", site.id, price), "Purchasing a cargo shuttle must reserve the berth.")
+	var/datum/stationtrauma_shuttle_order/order = site.berth_order()
+	TEST_ASSERT(order && order.reservation == site.berth_reservation && !order.reservation.ship, "The order must own the berth before a physical ship exists.")
+	TEST_ASSERT_EQUAL(account.account_balance, balance - price, "The paid order must debit cargo exactly once.")
+	TEST_ASSERT_NOTNULL(sector.order_shuttle(operator, "raven", site.id, 0), "A second delivery must not displace the first claim.")
+	site.revoke_berth()
+	TEST_ASSERT(QDELETED(order) && !site.berth_reservation && account.account_balance == balance, "Withdrawing the berth must release the order and refund the exact payment.")
+	TEST_ASSERT_NULL(sector.order_shuttle(operator, "raven", site.id, 0), "The freed berth must accept a new free dispatch.")
+	order = site.berth_order()
+	TEST_ASSERT(order && !sector.free_raven_dispatch, "The order must hold the free Raven entitlement.")
+	site.failed = TRUE
+	TEST_ASSERT(!order.deliver(), "A failed destination must abort before loading the ship.")
+	TEST_ASSERT(!site.berth_reservation && sector.free_raven_dispatch && account.account_balance == balance, "The failed free delivery must release the berth and restore the entitlement once.")
+
+/datum/unit_test/overmap_shuttle_order_reservation/Destroy()
+	qdel(site?.berth_order())
+	if(test_advance)
+		account.adjust_money(-test_advance, "Unit test shuttle dispatch")
+	if(bay)
+		qdel(bay, force = TRUE)
+	account = null
+	site = null
+	bay = null
+	return ..()
+
 /// Station floor for the dock fixture without replacing a map's registered area.
 /area/stationtrauma_space_site/unit_test_standard_dock
 	area_flags_mapping = NONE
@@ -268,7 +328,7 @@
 	TEST_ASSERT(!departed, "A late obstruction at the flight berth must stop departure")
 	TEST_ASSERT_EQUAL(ship.get_docked(), moored_berth, "A failed departure must leave the hull physically docked")
 	TEST_ASSERT_EQUAL(navigation.docked, site, "A failed departure must preserve the selected dock")
-	TEST_ASSERT_EQUAL(site.docking_owner, navigation, "A failed departure must preserve the dock reservation")
+	TEST_ASSERT_EQUAL(site.berth_reservation?.ship, navigation, "A failed departure must preserve the dock reservation")
 	TEST_ASSERT_EQUAL(get_turf(late_flight_blocker), flight_anchor, "The late obstruction must remain untouched")
 	TEST_ASSERT(isfloorturf(bridge), "A failed departure must leave a floor under the traveller")
 	TEST_ASSERT_NULL(bridge_retraction_time, "A failed departure must not replace the bridge with vacuum")
@@ -285,7 +345,7 @@
 	TEST_ASSERT_NOTNULL(bridge_retraction_time, "The animated departure must fold the bridge before the rejection")
 	TEST_ASSERT(bridge_vacuum_at_preflight, "The bridge must already be vacuum when animated departure reaches preflight")
 	TEST_ASSERT_EQUAL(ship.get_docked(), moored_berth, "Rejected animated departure must leave the hull physically docked")
-	TEST_ASSERT_EQUAL(site.docking_owner, navigation, "Rejected animated departure must keep ownership of the dock")
+	TEST_ASSERT_EQUAL(site.berth_reservation?.ship, navigation, "Rejected animated departure must keep ownership of the dock")
 	bridge = TURF_FROM_COORDS_LIST(bridge_coordinates)
 	TEST_ASSERT(istype(bridge, /turf/open/floor/plating/stationtrauma_dock_gangway), "Rejected animated departure must restore the bridge on its original tile")
 	TEST_ASSERT_EQUAL(get_turf(traveller), bridge, "The restored bridge must still hold the traveller")
@@ -368,7 +428,7 @@
 	TEST_ASSERT_EQUAL(get_turf(ship), departure, "The ship must remain at its departure point when the bridge is blocked")
 	TEST_ASSERT_EQUAL(get_turf(blocker), gap, "A failed approach must leave the obstruction intact")
 	TEST_ASSERT(isspaceturf(gap), "The failed approach must leave the gap as vacuum")
-	TEST_ASSERT_NULL(site.docking_owner, "The aborted approach must release the site's reservation")
+	TEST_ASSERT_NULL(site.berth_reservation, "The aborted approach must release the site's reservation")
 
 /// A ready ship must get a dock-side reason when its only aligned wall section is missing or reversed.
 /datum/unit_test/overmap_standard_dock/damaged_wall/Run()
@@ -393,7 +453,7 @@
 	TEST_ASSERT(!navigation.dock(instant = TRUE), "A missing wall cannot connect")
 	TEST_ASSERT(findtext(navigation.status, "нет секции стыковочной стены"), "The helm must identify the missing wall section: [navigation.status]")
 	TEST_ASSERT_NULL(bay.active_berth, "A failed approach must release the physical berth")
-	TEST_ASSERT_NULL(site.docking_owner, "A failed approach must release the overmap site")
+	TEST_ASSERT_NULL(site.berth_reservation, "A failed approach must release the overmap site")
 
 /// Record the balloon request without requiring a connected DreamSeeker client.
 /obj/machinery/door/airlock/stationtrauma_docking/ship/unit_test_feedback
@@ -454,7 +514,7 @@
 	TEST_ASSERT_EQUAL(get_turf(ship), departure, "Rejection during preflight must leave the hull at departure")
 	TEST_ASSERT_EQUAL(get_turf(late_blocker), gap, "The last-minute obstruction must remain in place")
 	TEST_ASSERT(isspaceturf(gap), "The obstructed gap must remain vacuum")
-	TEST_ASSERT_NULL(site.docking_owner, "Rejection during preflight must release the site's reservation")
+	TEST_ASSERT_NULL(site.berth_reservation, "Rejection during preflight must release the site's reservation")
 
 /datum/unit_test/overmap_standard_dock/late_blocked_passage/proc/block_passage(turf/gap)
 	late_blocker = allocate(/obj/structure/girder, gap)
@@ -514,7 +574,7 @@
 	var/turf/flight_position = get_turf(ship)
 	TEST_ASSERT(!navigation.dock(instant = TRUE), "Station docking must refuse an uncleared pilot even with the approach timer skipped")
 	TEST_ASSERT_EQUAL(get_turf(ship), flight_position, "An uncleared request must leave the hull on its flight level")
-	TEST_ASSERT_NULL(site.docking_owner, "An uncleared pilot must not reserve the berth")
+	TEST_ASSERT_NULL(site.berth_reservation, "An uncleared pilot must not reserve the berth")
 	var/obj/machinery/computer/stationtrauma_space_navigation/helm = allocate(/obj/machinery/computer/stationtrauma_space_navigation, flight_position)
 	helm.vessel = ship
 	var/turf/corridor = locate(bay.x + 9, bay.y + 3, bay.z)
@@ -526,9 +586,9 @@
 	TEST_ASSERT(!helm.navigation_command("request_station_dock", site.id), "A stale pilot command must reject a private berth ID")
 	TEST_ASSERT(helm.navigation_command("request_station_dock", target_id), "The pilot must be able to request the selected station")
 	TEST_ASSERT(!helm.navigation_command("request_station_dock", target_id), "A duplicate request must not replace a pending request")
-	var/datum/stationtrauma_station_docking_request/request = home.station_docking_requests[ship.shuttle_id]
+	var/datum/overmap/docking_request/request = navigation.get_station_docking_request()
 	TEST_ASSERT_NOTNULL(request, "The station must see the request from the pilot")
-	TEST_ASSERT_NULL(site.docking_owner, "A pending request must not reserve the berth")
+	TEST_ASSERT_NULL(site.berth_reservation, "A pending request must not reserve the berth")
 	var/stale_token = request.token
 	TEST_ASSERT(!traffic.respond_to_request(operator, ship.shuttle_id, stale_token, TRUE, site.id), "An operator without command access must not approve a request")
 	var/obj/item/card/id/advanced/command_card = allocate(/obj/item/card/id/advanced)
@@ -561,7 +621,7 @@
 	TEST_ASSERT(!is_station_level(remote_berth.z), "The foreign berth must be outside the station levels")
 	TEST_ASSERT(navigation.select_site(remote_target_id), "The pilot must be able to select a berth at the other installation")
 	TEST_ASSERT(helm.navigation_command("request_station_dock", remote_target_id), "The pilot must be able to request the foreign berth")
-	var/datum/stationtrauma_station_docking_request/remote_request = home.station_docking_requests[ship.shuttle_id]
+	var/datum/overmap/docking_request/remote_request = navigation.get_station_docking_request()
 	TEST_ASSERT(remote_request?.is_current(), "The foreign request must be valid even though this console cannot manage it")
 	var/list/local_data = traffic.ui_data(operator)
 	var/foreign_denied = traffic.respond_to_request(operator, ship.shuttle_id, remote_request.token, FALSE)
@@ -571,24 +631,24 @@
 	TEST_ASSERT(helm.navigation_command("cancel_station_dock", remote_target_id), "The pilot must still be able to cancel the foreign request")
 	TEST_ASSERT(navigation.select_site(target_id), "The pilot must be able to target the station again")
 	TEST_ASSERT(helm.navigation_command("request_station_dock", target_id), "The pilot can send a new request after denial")
-	request = home.station_docking_requests[ship.shuttle_id]
+	request = navigation.get_station_docking_request()
 	TEST_ASSERT(!traffic.respond_to_request(operator, ship.shuttle_id, stale_token, TRUE, site.id), "A stale dispatcher action must not approve a replacement")
 	TEST_ASSERT(!traffic.respond_to_request(operator, ship.shuttle_id, request.token, TRUE, remote_site.id), "The station console must reject a berth from another installation")
 	TEST_ASSERT(traffic.respond_to_request(operator, ship.shuttle_id, request.token, TRUE, alternate_site.id), "The dispatcher must be able to assign either compatible berth")
 	TEST_ASSERT_EQUAL(navigation.selected_docking_site(), alternate_site, "The assigned M berth must resolve as the pilot's docking site")
-	TEST_ASSERT_NULL(site.docking_owner, "The other berth must stay free")
+	TEST_ASSERT_NULL(site.berth_reservation, "The other berth must stay free")
 	TEST_ASSERT(helm.navigation_command("cancel_station_dock", target_id), "The pilot must be able to release the alternate assignment")
-	TEST_ASSERT_NULL(alternate_site.docking_owner, "Cancellation must release the exact assigned berth")
+	TEST_ASSERT_NULL(alternate_site.berth_reservation, "Cancellation must release the exact assigned berth")
 	TEST_ASSERT(helm.navigation_command("request_station_dock", target_id), "The pilot must be able to request again after releasing the assignment")
-	request = home.station_docking_requests[ship.shuttle_id]
+	request = navigation.get_station_docking_request()
 	TEST_ASSERT(traffic.respond_to_request(operator, ship.shuttle_id, request.token, TRUE, site.id), "The dispatcher must be able to assign the S berth to the new request")
-	TEST_ASSERT_EQUAL(site.docking_owner, navigation, "Approval must reserve the selected berth for that ship")
-	ship.preflight_action = CALLBACK(home, TYPE_PROC_REF(/datum/stationtrauma_overmap_sector/space/home, respond_station_docking), ship.shuttle_id, request.token, FALSE)
+	TEST_ASSERT_EQUAL(site.berth_reservation?.ship, navigation, "Approval must reserve the selected berth for that ship")
+	ship.preflight_action = CALLBACK(site.docking_target.docking_service, TYPE_PROC_REF(/datum/overmap/docking_service, respond), ship.shuttle_id, request.token, FALSE)
 	TEST_ASSERT(!navigation.dock(instant = TRUE), "Revocation during native preflight must cancel the physical approach")
 	TEST_ASSERT_EQUAL(get_turf(ship), flight_position, "A revoked ship must remain on its flight level")
-	TEST_ASSERT_NULL(site.docking_owner, "Revocation must release the reservation")
+	TEST_ASSERT_NULL(site.berth_reservation, "Revocation must release the reservation")
 	TEST_ASSERT(helm.navigation_command("request_station_dock", target_id), "The pilot can request again after revocation")
-	request = home.station_docking_requests[ship.shuttle_id]
+	request = navigation.get_station_docking_request()
 	TEST_ASSERT(traffic.respond_to_request(operator, ship.shuttle_id, request.token, TRUE, site.id), "The dispatcher must be able to issue a fresh grant")
 	TEST_ASSERT(helm.navigation_command("dock", target_id), "The pilot must be able to begin the timed approach")
 	var/cancel_deadline = world.time + 5 SECONDS
@@ -597,17 +657,21 @@
 	TEST_ASSERT(helm.navigation_command("cancel_station_dock", target_id), "The pilot must be able to relinquish clearance during the approach")
 	UNTIL(!navigation.preparing || world.time >= cancel_deadline)
 	TEST_ASSERT(!navigation.preparing && !navigation.docked, "The cancelled approach must stop without waiting out the approach timer")
-	TEST_ASSERT_NULL(site.docking_owner, "Pilot cancellation must release the reservation")
+	TEST_ASSERT_NULL(site.berth_reservation, "Pilot cancellation must release the reservation")
 	TEST_ASSERT(helm.navigation_command("request_station_dock", target_id), "The pilot can request again after cancelling")
-	request = home.station_docking_requests[ship.shuttle_id]
+	request = navigation.get_station_docking_request()
 	TEST_ASSERT(traffic.respond_to_request(operator, ship.shuttle_id, request.token, TRUE, site.id), "The dispatcher must be able to grant clearance after the pilot cancels")
+	var/datum/overmap/berth_reservation/approval = site.berth_reservation
+	TEST_ASSERT(approval && approval.holder == request, "The dispatcher must initially own the exact physical berth claim.")
 	TEST_ASSERT(helm.navigation_command("dock", target_id), "The pilot must be able to start the approved maneuver")
 	var/deadline = world.time + 30 SECONDS
 	UNTIL(navigation.docked == site || world.time >= deadline)
 	TEST_ASSERT_EQUAL(navigation.docked, site, "The approved pilot command must complete the native docking maneuver")
 	TEST_ASSERT_EQUAL(get_turf(ship), get_turf(bay), "The ship must physically arrive at the requested berth")
-	TEST_ASSERT_NULL(home.station_docking_requests[ship.shuttle_id], "Successful docking must consume the clearance")
-	TEST_ASSERT_EQUAL(site.docking_owner, navigation, "Physical occupancy must keep the berth reserved")
+	TEST_ASSERT_NULL(navigation.get_station_docking_request(), "Successful docking must consume the clearance")
+	TEST_ASSERT_EQUAL(site.berth_reservation?.ship, navigation, "Physical occupancy must keep the berth reserved")
+	TEST_ASSERT(site.berth_reservation == approval && approval.holder == navigation && approval.phase == "occupied", "Physical commit must transfer the original claim to the moored ship.")
+	TEST_ASSERT(!approval.release(request) && site.berth_reservation == approval, "A late cleanup by the former dispatcher must leave the mooring intact.")
 
 /// A hostile approach to a fixed chart contact must claim exactly one real berth and use its native gangway.
 /datum/unit_test/overmap_standard_dock/fixed_site_boarding/Run()
@@ -631,11 +695,11 @@
 	TEST_ASSERT(!helm.navigation_command("board_site", target_id), "Boarding cannot bring a distant ship to the installation")
 	navigation.motion.pos_x = site.pos_x
 	TEST_ASSERT(helm.navigation_command("board_site", target_id), "Start a boarding countdown on the selected installation")
-	TEST_ASSERT_EQUAL(site.docking_owner, navigation, "Traffic must see the claimed berth during the countdown")
+	TEST_ASSERT_EQUAL(site.berth_reservation?.ship, navigation, "Traffic must see the claimed berth during the countdown")
 	TEST_ASSERT(!helm.navigation_command("request_station_dock", target_id), "An active capture cannot acquire a second clearance")
 	TEST_ASSERT(!helm.navigation_command("dock", target_id), "Ordinary docking cannot skip the hostile countdown")
 	TEST_ASSERT(helm.navigation_command("cancel_boarding"), "The pilot can cancel before the native approach")
-	TEST_ASSERT_NULL(site.docking_owner, "Cancellation must release the traffic reservation")
+	TEST_ASSERT_NULL(site.berth_reservation, "Cancellation must release the traffic reservation")
 	TEST_ASSERT_EQUAL(get_turf(ship), origin, "Cancellation must leave the hull at its original berth")
 
 	TEST_ASSERT(helm.navigation_command("board_site", target_id), "Retry after releasing the reservation")
@@ -644,14 +708,14 @@
 	TEST_ASSERT_EQUAL(navigation.docked, site, "The capture must moor at the physical berth without dispatch clearance: [navigation.status]")
 	TEST_ASSERT_EQUAL(ship.get_docked(), bay.active_berth, "The native hull must arrive at the technical berth")
 	TEST_ASSERT_EQUAL(length(bay.active_berth?.gangways), 1, "A real gangway must connect the two maps")
-	TEST_ASSERT_EQUAL(site.docking_owner, navigation, "The occupied berth remains reserved until the hull leaves")
+	TEST_ASSERT_EQUAL(site.berth_reservation?.ship, navigation, "The occupied berth remains reserved until the hull leaves")
 	// Docking starts the gangway's airlock cycle asynchronously; retraction needs that same interlock.
 	var/datum/stationtrauma_dock_gangway/gangway = bay.active_berth.gangways[1]
 	UNTIL(!gangway.busy || world.time >= deadline)
 	TEST_ASSERT(!gangway.busy, "The arrival airlock cycle must finish before the bridge can retract")
 	TEST_ASSERT(navigation.depart(), "Release the captured berth via the pilot's timed departure: [navigation.status]")
 	TEST_ASSERT_EQUAL(get_turf(ship), origin, "Undocking must restore the original physical hull position")
-	TEST_ASSERT_NULL(site.docking_owner, "Regular traffic can use the berth after departure")
+	TEST_ASSERT_NULL(site.berth_reservation, "Regular traffic can use the berth after departure")
 
 /// A public dock answers after a delay and preserves one reservation at a time.
 /datum/unit_test/overmap_standard_dock/automatic_clearance
@@ -718,16 +782,32 @@
 	TEST_ASSERT(!navigation.has_station_clearance(site), "A public dock must wait before granting clearance")
 	TEST_ASSERT(helm.navigation_command("cancel_station_dock", target_id), "The first pilot must be able to cancel during the delay")
 	TEST_ASSERT(second_helm.navigation_command("request_station_dock", target_id), "The second pilot must be able to request a free dock")
+	var/datum/overmap/docking_request/small_request = second_navigation.get_station_docking_request()
+	var/pending_revision = small_request.timer_revision
 	var/deadline = world.time + 8 SECONDS
 	UNTIL(second_navigation.has_station_clearance(site) || world.time >= deadline)
 	TEST_ASSERT(second_navigation.has_station_clearance(site), "The automatic response must prefer the free S berth to the earlier registered M berth")
+	small_request.respond_automatically(pending_revision)
+	small_request.expire(pending_revision)
+	TEST_ASSERT(second_navigation.has_station_clearance(site), "Callbacks from the pending phase must leave the renewed S clearance intact")
 	TEST_ASSERT_NULL(navigation.get_station_docking_request(), "A cancelled request must not be restored by its timer")
 
 	TEST_ASSERT(helm.navigation_command("request_station_dock", target_id), "A request can be submitted while another pilot holds clearance")
 	deadline = world.time + 8 SECONDS
 	UNTIL(navigation.has_station_clearance(medium_site) || world.time >= deadline)
-	TEST_ASSERT_EQUAL(medium_site.docking_owner, navigation, "Automatic assignment must fall back to M when S is reserved")
-	TEST_ASSERT_EQUAL(site.docking_owner, second_navigation, "The competing request must leave the existing S reservation intact")
+	TEST_ASSERT_EQUAL(medium_site.berth_reservation?.ship, navigation, "Automatic assignment must fall back to M when S is reserved")
+	TEST_ASSERT_EQUAL(site.berth_reservation?.ship, second_navigation, "The competing request must leave the existing S reservation intact")
+	var/datum/overmap/berth_reservation/small_assignment = site.berth_reservation
+	var/datum/overmap/docking_service/service = site.docking_target.docking_service
+	home.unregister_docking_berth(medium_site)
+	TEST_ASSERT(!navigation.get_station_docking_request() && !medium_site.berth_reservation, "Removing the M slot must withdraw its exact assignment")
+	TEST_ASSERT(site.berth_reservation == small_assignment && second_navigation.has_station_clearance(site), "The independent S clearance must survive removal of its sibling")
+	TEST_ASSERT(home.register_docking_berth(medium_site, target_id, "Test trading post"), "The outpost must be able to publish the M slot again")
+	TEST_ASSERT_EQUAL(medium_site.docking_target.docking_service, service, "Recommissioning one slot must retain the outpost's existing service")
+	TEST_ASSERT(helm.navigation_command("request_station_dock", target_id), "The first pilot must be able to request the reopened slot")
+	deadline = world.time + 8 SECONDS
+	UNTIL(navigation.has_station_clearance(medium_site) || world.time >= deadline)
+	TEST_ASSERT(navigation.has_station_clearance(medium_site), "The newly published M slot must accept a fresh assignment")
 	TEST_ASSERT(helm.navigation_command("cancel_station_dock", target_id), "The first pilot must be able to release the M assignment")
 	TEST_ASSERT(second_helm.navigation_command("cancel_station_dock", target_id), "The second pilot must be able to release the S assignment")
 
@@ -739,13 +819,13 @@
 	TEST_ASSERT(world.time >= requested_at + 3 SECONDS, "The automatic response must wait at least three seconds")
 	TEST_ASSERT(navigation.dock(instant = TRUE), "Automatic clearance must permit the real docking maneuver")
 	// Reserve the other berth for an approach to exercise the no-capacity response.
-	medium_site.docking_owner = navigation
+	var/datum/overmap/berth_reservation/medium_claim = medium_site.reserve_berth(src, navigation)
 	TEST_ASSERT(second_helm.navigation_command("request_station_dock", target_id), "A request can be submitted while both berths are taken")
 	deadline = world.time + 8 SECONDS
 	UNTIL(!second_navigation.get_station_docking_request() || world.time >= deadline)
 	TEST_ASSERT_NULL(second_navigation.get_station_docking_request(), "Automatic clearance must refuse when neither berth is free")
-	medium_site.docking_owner = null
-	TEST_ASSERT_EQUAL(site.docking_owner, navigation, "A refused request must leave the moored hull in control")
+	medium_claim.release(src)
+	TEST_ASSERT_EQUAL(site.berth_reservation?.ship, navigation, "A refused request must leave the moored hull in control")
 
 /// A newly built controller must publish a real slot without claiming another controller's envelope.
 /datum/unit_test/overmap_standard_dock/runtime_controller
@@ -1047,7 +1127,7 @@
 	TEST_ASSERT_EQUAL(length(cargo_slot.active_berth.gangways), 1, "The cargo ship must have a gangway to the station")
 	var/datum/stationtrauma_overmap_site/space/industrial = home.sites["trade_industrial_m"]
 	TEST_ASSERT_NOTNULL(industrial, "The converted trade controller must publish the previous berth ID")
-	TEST_ASSERT(industrial.docking_target?.automatic, "The trade outpost must still handle docking requests automatically")
+	TEST_ASSERT(industrial.docking_target?.docking_service?.automatic, "The trade outpost must still handle docking requests automatically")
 	TEST_ASSERT_EQUAL(industrial.pos_x, -1300, "The trade outpost must retain its chart position")
 	TEST_ASSERT(berth.controller_valid(), "The mapped station controller must be ready for arrivals")
 	var/obj/docking_port/stationary/stationtrauma_space_station/standard/runtime/trade_berth = industrial.berth
@@ -1130,9 +1210,9 @@
 	navigation.motion.pos_x = station_dock.pos_x
 	navigation.motion.pos_y = station_dock.pos_y
 	var/datum/stationtrauma_overmap_site/space/other_berth = navigation.sector.sites["cyberiadm2"]
-	TEST_ASSERT(other_berth?.docking_target == station_dock.docking_target && !other_berth.docking_owner, "Cyberiad must have a second available arrivals berth")
+	TEST_ASSERT(other_berth?.docking_target == station_dock.docking_target && !other_berth.berth_reservation, "Cyberiad must have a second available arrivals berth")
 	reserved_arrivals_berth = other_berth
-	reserved_arrivals_berth.docking_owner = cargo
+	reserved_arrivals_berth.reserve_berth(src, cargo)
 	if(!exercise_drop_pod(navigation, station_dock))
 		return
 	clear_station_occupancy()
@@ -1194,7 +1274,7 @@
 	var/entered_obstruction = navigation.dock()
 	obstruction.ChangeTurf(vacuum_type)
 	TEST_ASSERT(!entered_obstruction && shershen.get_docked() == navigation.flight_berth, "The outer approach must reject any station floor in the landing footprint")
-	TEST_ASSERT_NULL(eva_site.docking_owner, "A blocked approach must release the fallback reservation")
+	TEST_ASSERT_NULL(eva_site.berth_reservation, "A blocked approach must release the fallback reservation")
 	TEST_ASSERT(navigation.dock(), "An occupied M berth must permit a normal EVA approach. [navigation.status]")
 	TEST_ASSERT(navigation.docked == eva_site && shershen.get_docked() == eva_berth && shershen.z == station_dock.berth.z, "The actual hull must move from flight to Cyberiad's level")
 	TEST_ASSERT(!navigation.connection?.active && station_slot.active_berth == occupied_berth && occupied_berth.get_docked() == berth_occupant, "EVA arrival must leave M occupied and build no remote passage")
@@ -1229,7 +1309,7 @@
 	TEST_ASSERT(navigation.propulsion_available(), "Propulsion must resume after the airlock cycle. [engine_status()]")
 	TEST_ASSERT(leave_berth(navigation), "The original hull must sail back to its native flight berth. [navigation.status]")
 	TEST_ASSERT_NULL(eva_berth.get_docked(), "Departure must release the EVA berth")
-	TEST_ASSERT_NULL(eva_site.docking_owner, "Departure must clear the EVA site's reservation")
+	TEST_ASSERT_NULL(eva_site.berth_reservation, "Departure must clear the EVA site's reservation")
 	for(var/turf/tile as anything in eva_berth.return_turfs())
 		TEST_ASSERT(isspaceturf(tile), "Departure must restore the station's open space beneath the hull")
 	TEST_ASSERT(station_slot.active_berth == occupied_berth && occupied_berth.get_docked() == berth_occupant, "Returning to flight must leave the other hull on M")
@@ -1394,7 +1474,7 @@
 /datum/unit_test/overmap_nukeops/proc/discard_shershen()
 	clear_station_occupancy()
 	if(reserved_arrivals_berth)
-		reserved_arrivals_berth.docking_owner = null
+		reserved_arrivals_berth.berth_reservation?.release(src)
 		reserved_arrivals_berth = null
 	if(QDELETED(shershen))
 		return

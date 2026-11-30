@@ -10,8 +10,10 @@
 	var/active = FALSE
 	/// Geometry invalidation interrupts paused preparation.
 	var/revision = 0
-	/// Geometry revision captured before building the inactive connection.
-	var/prepared_revision = 0
+	/// Revision at which the current set of gates was reserved.
+	var/opening_revision = 0
+	/// Physical destination shared by both directions until the seam closes.
+	var/obj/docking_port/stationary/receiving_berth
 	/// Owned gates; real actors never belong to this list.
 	var/list/passages = list()
 	/// Environment adapters specialize eligibility.
@@ -51,9 +53,16 @@
 	return ..()
 
 /** Release the connection when its physical hull is deleted. */
-/datum/stationtrauma_map_connection/proc/owner_deleted()
+/datum/stationtrauma_map_connection/proc/owner_deleted(datum/source, force)
 	SIGNAL_HANDLER
-	qdel(src)
+	if(force)
+		qdel(src)
+
+/// Invalidate preparation or close an open seam as soon as its far endpoint is removed.
+/datum/stationtrauma_map_connection/proc/berth_deleted(datum/source, force)
+	SIGNAL_HANDLER
+	if(force)
+		disconnect()
 
 /** Remove a deleted gate and invalidate pending preparation. */
 /datum/stationtrauma_map_connection/proc/member_deleted(datum/source)
@@ -67,22 +76,27 @@
 /datum/stationtrauma_map_connection/proc/is_loading()
 	return SSatoms.initialized == INITIALIZATION_INNEW_MAPLOAD
 
-/** Delete owned passages. */
-/datum/stationtrauma_map_connection/proc/disconnect()
+/// Retire one opening before destroying its gates, which can yield during normal departure.
+/datum/stationtrauma_map_connection/proc/detach_passages()
 	active = FALSE
 	revision++
+	opening_revision = 0
+	if(receiving_berth)
+		UnregisterSignal(receiving_berth, COMSIG_QDELETING)
+		receiving_berth = null
 	unlink_edges()
 	var/list/old_passages = passages
 	passages = list()
+	return old_passages
+
+/** Delete owned passages. */
+/datum/stationtrauma_map_connection/proc/disconnect()
+	var/list/old_passages = detach_passages()
 	QDEL_LIST(old_passages)
 
 /** Close every gate immediately, then spread subscription destruction over server ticks. */
 /datum/stationtrauma_map_connection/proc/disconnect_cooperatively(datum/stationtrauma_work_budget/budget)
-	active = FALSE
-	revision++
-	unlink_edges()
-	var/list/old_passages = passages
-	passages = list()
+	var/list/old_passages = detach_passages()
 	for(var/datum/component/stationtrauma_map_passage/passage as anything in old_passages)
 		budget.yield()
 		if(!QDELETED(passage))
@@ -98,20 +112,22 @@
 	return TRUE
 
 /** Prepare inactive gates cooperatively; publish only a complete corridor. */
-/datum/stationtrauma_map_connection/proc/connect(obj/docking_port/stationary/berth, datum/stationtrauma_work_budget/budget, activate = TRUE, ship_clearance = 0, site_clearance = 0)
-	if(QDELETED(vessel) || !berth || berth.z == vessel.z || is_loading() || passages.len)
+/datum/stationtrauma_map_connection/proc/connect(obj/docking_port/stationary/berth, datum/stationtrauma_work_budget/budget, datum/callback/arrival_check, link_borders = TRUE, ship_clearance = 0, site_clearance = 0)
+	if(QDELETED(src) || QDELETED(vessel) || QDELETED(berth) || berth.z == vessel.z || is_loading() || receiving_berth)
 		return FALSE
 	budget ||= new
-	prepared_revision = revision
+	var/expected = ++revision
+	opening_revision = expected
+	receiving_berth = berth
+	RegisterSignal(berth, COMSIG_QDELETING, PROC_REF(berth_deleted))
 	var/ready = FALSE
 	try
-		ready = prepare(berth, budget, ship_clearance, site_clearance)
-		if(ready && activate)
-			ready = activate(budget)
+		ready = prepare(berth, budget, ship_clearance, site_clearance, expected) && activate(budget, arrival_check, link_borders, expected)
 	catch(var/exception/failure)
-		disconnect_cooperatively(budget)
+		if(opening_revision == expected)
+			disconnect_cooperatively(budget)
 		throw failure
-	if(!ready)
+	if(!ready && opening_revision == expected)
 		disconnect_cooperatively(budget)
 	return ready
 
@@ -128,7 +144,7 @@
 	return edge
 
 /** Build inactive passages cooperatively. */
-/datum/stationtrauma_map_connection/proc/prepare(obj/docking_port/stationary/berth, datum/stationtrauma_work_budget/budget, ship_clearance, site_clearance)
+/datum/stationtrauma_map_connection/proc/prepare(obj/docking_port/stationary/berth, datum/stationtrauma_work_budget/budget, ship_clearance, site_clearance, expected)
 	var/clearance = max(30, maxviewdist())
 	ship_clearance ||= clearance
 	site_clearance ||= clearance
@@ -152,7 +168,7 @@
 			if(column <= TRANSITIONEDGE + 1 || column >= extent - TRANSITIONEDGE)
 				continue
 			budget.yield()
-			if(QDELETED(src) || QDELETED(vessel) || QDELETED(berth) || prepared_revision != revision)
+			if(expected != revision)
 				return FALSE
 			var/turf/open/ship_gate = locate(horizontal ? ship_edge : column, horizontal ? column : ship_edge, vessel.z + deck)
 			var/turf/open/site_gate = locate(horizontal ? site_edge : column, horizontal ? column : site_edge, berth.z + deck)
@@ -167,16 +183,16 @@
 	return TRUE
 
 /** Recheck live gates, then open both directions in one non-yielding publication. */
-/datum/stationtrauma_map_connection/proc/activate(datum/stationtrauma_work_budget/budget, datum/callback/arrival_check, link_borders = TRUE)
-	if(QDELETED(src) || QDELETED(vessel) || !passages.len || prepared_revision != revision)
+/datum/stationtrauma_map_connection/proc/activate(datum/stationtrauma_work_budget/budget, datum/callback/arrival_check, link_borders, expected)
+	if(expected != revision || !passages.len)
 		return FALSE
 	for(var/datum/component/stationtrauma_map_passage/passage as anything in passages)
 		budget?.yield()
-		if(QDELETED(src) || QDELETED(vessel) || QDELETED(passage) || !gate_available(passage.parent, TRUE) || !gate_available(passage.landing, TRUE))
+		if(expected != revision || QDELETED(passage) || !gate_available(passage.parent, TRUE) || !gate_available(passage.landing, TRUE))
 			return FALSE
-	if(prepared_revision != revision)
-		return FALSE
 	if(arrival_check && !arrival_check.Invoke())
+		return FALSE
+	if(expected != revision)
 		return FALSE
 	active = TRUE
 	for(var/datum/component/stationtrauma_map_passage/passage as anything in passages)

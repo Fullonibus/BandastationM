@@ -132,7 +132,7 @@
 	var/datum/stationtrauma_work_budget/budget = new
 	for(var/turf/candidate as anything in candidates)
 		budget.yield()
-		if(QDELETED(src) || !is_operational() || QDELETED(site) || QDELETED(berth) || QDELETED(exterior) || QDELETED(connection) || flight_berth != berth || docked != site || site.docking_owner != src || vessel.get_docked() != site.berth)
+		if(QDELETED(src) || !is_operational() || QDELETED(site) || QDELETED(berth) || QDELETED(exterior) || QDELETED(connection) || flight_berth != berth || docked != site || site.berth_reservation?.ship != src || vessel.get_docked() != site.berth)
 			return FALSE
 		// Native ordered lists collapse off-map null turfs, so reject incomplete bounds before pairing them.
 		var/list/bounds = vessel.return_coords(candidate.x, candidate.y, berth.dir)
@@ -160,9 +160,9 @@
 	return FALSE
 
 /** Relocate the hull and its latejoin turfs through native shuttle movement. */
-/datum/stationtrauma_overmap/space/proc/relocate(obj/docking_port/stationary/target, datum/callback/before_takeoff)
+/datum/stationtrauma_overmap/space/proc/relocate(obj/docking_port/stationary/target, datum/callback/before_takeoff, datum/overmap/berth_reservation/claim)
 	if(length(carrier_docks))
-		. = relocate_carrier(target, before_takeoff)
+		. = relocate_carrier(target, before_takeoff, claim)
 		if(.)
 			planet_flight?.moved(target)
 		return
@@ -174,6 +174,8 @@
 		return FALSE
 	var/was_preparing = preparing
 	var/original_direction = vessel.dir
+	var/turf/target_anchor = get_turf(target)
+	var/target_heading = target.dir
 	clear_encounters()
 	preparing = TRUE
 	relocating = TRUE
@@ -193,7 +195,8 @@
 		throw failure
 	relocating = FALSE
 	preparing = was_preparing
-	if(QDELETED(src) || QDELETED(vessel) || QDELETED(target) || result != DOCKING_SUCCESS || vessel.get_docked() != target)
+	if(QDELETED(src) || QDELETED(vessel) || result != DOCKING_SUCCESS \
+		|| ((QDELETED(target) || vessel.get_docked() != target) && !claim?.reached_deleted_berth(src, target, target_anchor, target_heading)))
 		status = "Манёвр не выполнен: корабль остался у прежней стоянки"
 		return FALSE
 	vessel.preferred_direction = turn(vessel.preferred_direction, dir2angle(original_direction) - dir2angle(vessel.dir))
@@ -281,12 +284,11 @@
  *
  * The planetary sequence waits in orbit for the loaded map and its pictures, then runs through atmospheric entry.
  */
-/datum/stationtrauma_overmap/space/proc/approach(datum/stationtrauma_overmap_site/space/site, revision)
+/datum/stationtrauma_overmap/space/proc/approach(datum/stationtrauma_overmap_site/space/site, revision, datum/overmap/berth_reservation/claim)
 	var/hostile_eva = istype(site, /datum/stationtrauma_overmap_site/space/nukeops_berth/eva)
 	// Check the footprint before alerting the station; native docking checks it again before moving.
 	if(hostile_eva && !vessel.check_dock(site.berth, TRUE))
 		return FALSE
-	var/controlled = station_clearance_required(site)
 	// An open-space rescue stops alongside immediately; the approach clock needs a non-zero duration.
 	var/rescue = istype(site, /datum/stationtrauma_overmap_site/space/distress/casualty) || length(site.distress_callsigns())
 	var/duration = rescue ? 1 SECONDS : site.landing ? ST_SPACE_LANDING_TIME : site.physical_docking ? ST_SPACE_MOORING_TIME : ST_SPACE_APPROACH_TIME
@@ -309,11 +311,11 @@
 			break
 		if(illuminate_pad && world.time - approach_started >= approach_duration - 2 SECONDS)
 			illuminate_pad = FALSE
-			if(!QDELETED(slot) && !QDELETED(slot.active_berth) && can_dock(site, revision) && vessel.check_dock(slot.active_berth, TRUE))
+			if(!QDELETED(slot) && !QDELETED(slot.active_berth) && can_dock(site, revision, claim) && vessel.check_dock(slot.active_berth, TRUE))
 				slot.show_hangar_glow()
 		shake_crew()
 		sleep(1 SECONDS)
-		if(QDELETED(src) || QDELETED(site) || (controlled && site.docking_owner != src))
+		if(QDELETED(src) || QDELETED(site) || site.berth_reservation != claim)
 			return FALSE
 		if(site.landing && (!is_operational() || !vessel.engines_running || engine_fraction() <= 0))
 			status = "Посадка прервана: нет тяги"
@@ -321,7 +323,7 @@
 	if(site.failed)
 		status = site.landing ? "Посадка отменена: поверхность не картографирована" : "Стыковка отменена: объект не обнаружен"
 		return FALSE
-	return can_dock(site, revision)
+	return can_dock(site, revision, claim)
 
 
 /** Play the shutters at the pad and let the approaching crew hear them across Z-levels. */

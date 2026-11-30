@@ -154,7 +154,7 @@
  * Placement can yield between candidates. The caller revalidates the approach and relocation rechecks the berth.
  */
 /datum/stationtrauma_overmap/space/proc/flush_berth(datum/stationtrauma_overmap/space/host, list/matched_hatches)
-	if(QDELETED(host?.exterior))
+	if(QDELETED(vessel) || QDELETED(host?.vessel) || QDELETED(host.exterior))
 		return null
 	var/list/hull = vessel.return_ordered_turfs(vessel.x, vessel.y, vessel.z, vessel.dir)
 	var/datum/stationtrauma_work_budget/budget = new
@@ -181,7 +181,7 @@
 				if(!port_turf)
 					continue
 				budget.yield()
-				if(QDELETED(src) || QDELETED(host) || QDELETED(host.exterior))
+				if(QDELETED(src) || QDELETED(vessel) || QDELETED(host) || QDELETED(host.vessel) || QDELETED(host.exterior))
 					return null
 				var/list/bounds = vessel.return_coords(port_turf.x, port_turf.y, facing)
 				if(min(bounds[1], bounds[3]) <= TRANSITIONEDGE + 1 || max(bounds[1], bounds[3]) >= world.maxx - TRANSITIONEDGE || min(bounds[2], bounds[4]) <= TRANSITIONEDGE + 1 || max(bounds[2], bounds[4]) >= world.maxy - TRANSITIONEDGE)
@@ -245,6 +245,8 @@
 	var/obj/docking_port/stationary/anchor
 	/// Set once native relocation has committed.
 	var/flush = FALSE
+	/// The arriving worker owns cleanup of its native berth until relocation returns.
+	var/joining = FALSE
 	/// Physical position captured before yielding connection preparation.
 	var/turf/first_origin
 	/// Peer physical position captured before yielding connection preparation.
@@ -276,6 +278,7 @@
 
 /datum/stationtrauma_ship_docking/Destroy()
 	QDEL_NULL(collar)
+	var/return_guest = !QDELETED(first) && first.ship_docking == src && !QDELETED(first.vessel) && !QDELETED(anchor) && first.vessel.get_docked() == anchor
 	for(var/datum/stationtrauma_overmap/space/map as anything in list(first, second))
 		if(!QDELETED(map) && map.ship_docking == src)
 			if(closing && map.approach_departing)
@@ -285,19 +288,43 @@
 			map.status = closing ? "Соединение разомкнуто" : "Стыковка прервана"
 			map.refresh_engine_audio()
 	// An interrupted flush pair must not strand the first hull on its peer's level.
-	if(flush && !QDELETED(first) && !QDELETED(first.vessel) && first.vessel.z != first.flight_berth?.z)
-		INVOKE_ASYNC(first, TYPE_PROC_REF(/datum/stationtrauma_overmap/space, relocate), first.flight_berth)
-	if(anchor)
-		qdel(anchor, force = TRUE)
-		anchor = null
+	if(anchor && !joining)
+		if(return_guest)
+			INVOKE_ASYNC(first, TYPE_PROC_REF(/datum/stationtrauma_overmap/space, recover_pair_berth), anchor)
+		else
+			qdel(anchor, force = TRUE)
+	anchor = null
 	first = second = null
 	first_origin = second_origin = null
 	return ..()
 
+/// Recover a guest whose peer disappeared. An obstructed home berth leaves an ordinary, retryable departure.
+/datum/stationtrauma_overmap/space/proc/recover_pair_berth(obj/docking_port/stationary/berth)
+	UNTIL(QDELETED(src) || !relocating)
+	if(!QDELETED(src) && !QDELETED(vessel) && !ship_docking && !docked && !QDELETED(berth) && vessel.get_docked() == berth)
+		preparing = FALSE
+		if(!relocate(flight_berth) && !QDELETED(src) && !QDELETED(vessel) && !ship_docking && !docked && vessel.get_docked() == berth)
+			var/datum/stationtrauma_overmap_site/space/mooring = new
+			mooring.id = "disconnected:[vessel.shuttle_id]"
+			mooring.name = "Место расстыковки"
+			mooring.physical_docking = TRUE
+			mooring.pos_x = motion.pos_x
+			mooring.pos_y = motion.pos_y
+			mooring.reserve_berth(src, src).occupy(src)
+			mooring.failed = TRUE
+			docked = mooring
+			navigation_notice("Связь с другим кораблём потеряна. Освободите полётную стоянку и повторите расстыковку.")
+	if(!QDELETED(berth))
+		qdel(berth, force = TRUE)
+
+/// The operation must still own both live hulls on the same chart after any wait.
+/datum/stationtrauma_ship_docking/proc/holds_pair()
+	return !QDELETED(src) && !QDELETED(first) && !QDELETED(second) && first.is_operational() && second.is_operational() \
+		&& first.ship_docking == src && second.ship_docking == src && !QDELETED(first.sector) && first.sector == second.sector
+
 /** Revalidate both reservations, native locations and pilot orders before committing the physical rendezvous. */
 /datum/stationtrauma_ship_docking/proc/current()
-	return !closing && !QDELETED(first) && !QDELETED(second) && first.is_operational() && second.is_operational() \
-		&& first.ship_docking == src && second.ship_docking == src && first.sector == second.sector \
+	return !closing && holds_pair() \
 		&& first.control_revision == first_revision && second.control_revision == second_revision \
 		&& get_turf(first.vessel) == first_origin && get_turf(second.vessel) == second_origin
 
@@ -337,7 +364,7 @@
 	return TRUE
 
 /datum/stationtrauma_ship_docking/proc/can_join_hatches(obj/machinery/door/airlock/guest, obj/machinery/door/airlock/host, outward)
-	if(!current() || !guest?.density || !host?.density || guest.operating || host.operating || !first.vessel.shuttle_areas[get_area(guest)] || !second.vessel.shuttle_areas[get_area(host)])
+	if(!current() || QDELETED(anchor) || QDELETED(guest) || QDELETED(host) || !guest.density || !host.density || guest.operating || host.operating || !first.vessel.shuttle_areas[get_area(guest)] || !second.vessel.shuttle_areas[get_area(host)])
 		return FALSE
 	var/turf/gap = get_step(host, outward)
 	var/turf/meeting = get_step(gap, outward)
@@ -346,9 +373,28 @@
 		&& anchor.x + offset[1] == meeting.x && anchor.y + offset[2] == meeting.y
 
 /datum/stationtrauma_ship_docking/proc/join_hatches(obj/machinery/door/airlock/guest, obj/machinery/door/airlock/host, outward)
-	flush = first.relocate(anchor, CALLBACK(src, PROC_REF(can_join_hatches), guest, host, outward))
+	var/datum/stationtrauma_overmap/space/arriving = first
+	var/obj/docking_port/stationary/berth = anchor
+	joining = TRUE
+	try
+		flush = arriving.relocate(berth, CALLBACK(src, PROC_REF(can_join_hatches), guest, host, outward))
+	catch(var/exception/failure)
+		joining = FALSE
+		if(!QDELETED(src))
+			qdel(src)
+		else if(!QDELETED(berth))
+			qdel(berth, force = TRUE)
+		throw failure
+	joining = FALSE
 	if(QDELETED(src))
-		return
+		// The peer may have disappeared after native takeoff, while the hull was still relocating.
+		if(!QDELETED(arriving))
+			if(!arriving.ship_docking)
+				arriving.preparing = FALSE
+			arriving.recover_pair_berth(berth)
+		else if(!QDELETED(berth))
+			qdel(berth, force = TRUE)
+		return FALSE
 	if(!flush)
 		first.navigation_notice("[maneuver_name]: место у шлюза занято.")
 		second.navigation_notice("[maneuver_name]: место у шлюза занято.")
@@ -398,7 +444,7 @@
  * * instant - Skip casting off, for admin repositioning
  */
 /datum/stationtrauma_ship_docking/proc/release(datum/stationtrauma_overmap/space/departing, instant = FALSE)
-	if(closing || !(departing in list(first, second)) || QDELETED(first) || QDELETED(second) || !flush || collar?.busy || first.preparing || second.preparing || !departing.is_operational() || !departing.vessel.engines_running || departing.engine_fraction() <= 0)
+	if(closing || !holds_pair() || !(departing in list(first, second)) || !flush || collar?.busy || first.preparing || second.preparing || !departing.vessel.engines_running || departing.engine_fraction() <= 0)
 		return FALSE
 	closing = TRUE
 	first.preparing = second.preparing = TRUE
@@ -410,35 +456,27 @@
 	if(!instant && !hold(CALLBACK(src, PROC_REF(releasable), departing, revision), ST_SPACE_DEPARTURE_DELAY))
 		if(QDELETED(src))
 			return FALSE
+		if(!holds_pair())
+			qdel(src)
+			return FALSE
 		closing = FALSE
 		departing.end_approach()
 		first.preparing = second.preparing = FALSE
 		first.status = second.status = "Расстыковка прервана"
 		return FALSE
-	var/problem = collar?.seal_for_release()
+	var/problem = release_to_flight(departing, revision, CALLBACK(src, PROC_REF(commit_release), departing, revision, instant))
 	if(QDELETED(src))
 		return FALSE
-	if(problem || !first.relocate(first.flight_berth, CALLBACK(src, PROC_REF(commit_release), departing, revision, instant)))
-		if(QDELETED(src))
-			return FALSE
-		if(!problem)
-			if(!releasable(departing, revision))
-				problem = "утрачена тяга или отменён приказ"
-			else if(collar && !collar.clear_for_release())
-				problem = "стыковочный шлюз не закрыт или занят"
-			else
-				problem = "стоянка корабля перекрыта"
+	if(!holds_pair())
+		qdel(src)
+		return FALSE
+	if(problem)
 		closing = FALSE
-		if(collar)
-			collar.busy = FALSE
 		departing.end_approach()
 		first.preparing = second.preparing = FALSE
 		first.status = second.status = "Расстыковка прервана: [problem]."
 		departing.navigation_notice(departing.status)
 		return FALSE
-	if(QDELETED(src))
-		return FALSE
-	QDEL_NULL(collar)
 	var/ready = releasable(departing, revision)
 	if(ready && !instant)
 		ready = departing.departure_flight(revision)
@@ -447,9 +485,33 @@
 	qdel(src)
 	return ready
 
+/// Keep the collar in place until the native move commits. A failed release can be retried by either crew.
+/datum/stationtrauma_ship_docking/proc/release_to_flight(datum/stationtrauma_overmap/space/departing, revision, datum/callback/before_takeoff)
+	var/problem = collar?.seal_for_release()
+	if(!holds_pair())
+		return "стыковочное соединение утрачено"
+	if(!problem && first.relocate(first.flight_berth, before_takeoff))
+		if(!QDELETED(src))
+			QDEL_NULL(collar)
+		return null
+	if(!problem)
+		if(!releasable(departing, revision))
+			problem = "утрачена тяга или отменён приказ"
+		else if(collar && !collar.clear_for_release())
+			problem = "стыковочный шлюз не закрыт или занят"
+		else
+			problem = "стоянка корабля перекрыта"
+	if(collar)
+		collar.busy = FALSE
+	return problem
+
+/// Both voluntary release and boarding revalidate the same occupied link immediately before takeoff.
+/datum/stationtrauma_ship_docking/proc/can_commit_release(datum/stationtrauma_overmap/space/departing, revision)
+	return closing && releasable(departing, revision) && !QDELETED(anchor) && first.vessel.get_docked() == anchor && (!collar || collar.clear_for_release())
+
 /** Play the release after preflight revalidation and immediately before the hull moves. */
 /datum/stationtrauma_ship_docking/proc/commit_release(datum/stationtrauma_overmap/space/departing, revision, instant)
-	if(QDELETED(src) || !closing || !releasable(departing, revision) || (collar && !collar.clear_for_release()))
+	if(!can_commit_release(departing, revision))
 		return FALSE
 	departing.status = "Расстыковка: отдача захватов"
 	if(!instant)
@@ -458,4 +520,4 @@
 
 /** Whether the departing hull may still fly away under the order that started the release. */
 /datum/stationtrauma_ship_docking/proc/releasable(datum/stationtrauma_overmap/space/departing, revision)
-	return !QDELETED(departing) && departing.is_operational() && departing.control_revision == revision && departing.vessel.engines_running && departing.engine_fraction() > 0
+	return holds_pair() && (departing == first || departing == second) && departing.control_revision == revision && departing.vessel.engines_running && departing.engine_fraction() > 0

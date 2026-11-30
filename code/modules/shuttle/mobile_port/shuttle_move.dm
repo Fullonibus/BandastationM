@@ -30,7 +30,8 @@
 		The bitflags can be found in __DEFINES/shuttles.dm
 	*/
 	var/list/old_turfs = return_ordered_turfs(x, y, z, dir)
-	var/list/new_turfs = return_ordered_turfs(new_dock.x, new_dock.y, new_dock.z, new_dock.dir)
+	var/arrival_direction = new_dock.dir
+	var/list/new_turfs = return_ordered_turfs(new_dock.x, new_dock.y, new_dock.z, arrival_direction)
 	CHECK_TICK
 	/**************************************************************************************************************/
 
@@ -41,8 +42,8 @@
 		fallback_area = new fallback_area_type(null)
 
 	var/rotation = 0
-	if(new_dock.dir != dir) //Even when the dirs are the same rotation is coming out as not 0 for some reason
-		rotation = dir2angle(new_dock.dir)-dir2angle(dir)
+	if(arrival_direction != dir) //Even when the dirs are the same rotation is coming out as not 0 for some reason
+		rotation = dir2angle(arrival_direction)-dir2angle(dir)
 		if ((rotation % 90) != 0)
 			rotation += (rotation % 90) //diagonal rotations not allowed, round up
 		rotation = SIMPLIFY_DEGREES(rotation)
@@ -103,8 +104,9 @@
 	/****************************************************************************************************************/
 
 	check_poddoors()
-	new_dock.last_dock_time = world.time
-	setDir(new_dock.dir)
+	if(!QDELETED(new_dock))
+		new_dock.last_dock_time = world.time
+	setDir(arrival_direction)
 
 	// remove any stragglers just in case, and clear the list
 	remove_ripples()

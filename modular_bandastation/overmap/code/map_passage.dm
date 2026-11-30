@@ -7,6 +7,8 @@
 	var/direction
 	/// Null for standalone seams; a travelling vessel opens all its prepared links together.
 	var/datum/stationtrauma_map_connection/connection
+	/// Identifies this gate while an older set is being dismantled cooperatively.
+	var/opening_revision
 
 /datum/component/stationtrauma_map_passage/Initialize(turf/open/destination, facing, datum/stationtrauma_map_connection/owner)
 	if(!isspaceturf(parent) || !isspaceturf(destination) || !(facing in GLOB.cardinals))
@@ -14,6 +16,11 @@
 	landing = destination
 	direction = facing
 	connection = owner
+	opening_revision = owner?.opening_revision
+
+/// Standalone gates open immediately. A ship's gates open and close together.
+/datum/component/stationtrauma_map_passage/proc/is_open()
+	return !QDELETED(src) && (!connection || (!QDELETED(connection) && connection.active && connection.opening_revision == opening_revision))
 
 /datum/component/stationtrauma_map_passage/RegisterWithParent()
 	RegisterSignals(parent, list(COMSIG_ATOM_ENTERED, COMSIG_ATOM_AFTER_SUCCESSFUL_INITIALIZED_ON), PROC_REF(on_entered))
@@ -27,7 +34,7 @@
 /** Observers move abstractly and never trigger Entered; carry them across an open seam as well. */
 /datum/component/stationtrauma_map_passage/proc/on_abstract_entered(datum/source, atom/movable/arrived)
 	SIGNAL_HANDLER
-	if(!isobserver(arrived) || (connection && (QDELETED(connection) || !connection.active)) || QDELETED(landing))
+	if(!isobserver(arrived) || !is_open() || QDELETED(landing))
 		return
 	arrived.abstract_move(landing)
 
@@ -35,11 +42,9 @@
 /datum/component/stationtrauma_map_passage/proc/show_mirage()
 	parent.AddElement(/datum/element/mirage_border, landing, direction, (maxviewdist() - 1) / 2)
 
-/** Invalidate the owner connection before deleting a replaced seam tile. */
+/** The connection observes this gate's deletion and invalidates pending preparation. */
 /datum/component/stationtrauma_map_passage/proc/remove_passage()
 	SIGNAL_HANDLER
-	if(connection)
-		connection.revision++
 	qdel(src)
 
 /** Defer actor traversal or subscribe a projectile to its native movement step. */
@@ -55,7 +60,7 @@
 
 /** Recheck the live exit instead of using space transit's search for another landing inside the map. */
 /datum/component/stationtrauma_map_passage/proc/cross(atom/movable/arrived)
-	if((connection && (QDELETED(connection) || !connection.active)) || QDELETED(src) || QDELETED(arrived) || arrived.loc != parent || arrived.anchored || arrived.currently_z_moving || arrived.pulledby)
+	if(!is_open() || QDELETED(arrived) || arrived.loc != parent || arrived.anchored || arrived.currently_z_moving || arrived.pulledby)
 		return FALSE
 	if(istype(arrived, /atom/movable/mirage_holder) || istype(arrived, /obj/effect/overlay) || istype(arrived, /atom/movable/lighting_object) || istype(arrived, /obj/effect/abstract/z_holder))
 		return FALSE
@@ -70,9 +75,7 @@
 /datum/component/stationtrauma_map_passage/proc/cross_projectile(obj/projectile/shot)
 	SIGNAL_HANDLER
 	UnregisterSignal(shot, list(COMSIG_PROJECTILE_MOVE_PROCESS_STEP, COMSIG_PROJECTILE_FIRE))
-	if(QDELETED(src) || QDELETED(shot) || shot.loc != parent || !shot.fired || shot.deletion_queued || !shot.movement_vector)
-		return FALSE
-	if(connection && (QDELETED(connection) || !connection.active))
+	if(!is_open() || QDELETED(shot) || shot.loc != parent || !shot.fired || shot.deletion_queued || !shot.movement_vector)
 		return FALSE
 	if(SSatoms.initialized == INITIALIZATION_INNEW_MAPLOAD || !landing_available())
 		return FALSE

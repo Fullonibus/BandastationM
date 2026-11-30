@@ -35,11 +35,11 @@
 	QDEL_NULL(planet_ascent)
 	QDEL_NULL(planet_hover)
 	release_carrier_docks()
-	if(docked?.docking_owner == src)
+	if(docked?.berth_reservation?.ship == src)
 		var/obj/docking_port/stationary/stationtrauma_space_station/standard/slot = docked.berth
 		if(istype(slot) && !QDELETED(slot))
 			slot.clear_berth()
-		docked.docking_owner = null
+		docked.berth_reservation?.release(src)
 		if(docked.failed && sites[docked.id] != docked)
 			qdel(docked)
 	docking_request = null
@@ -55,11 +55,11 @@
 	zones = null
 	for(var/id in sites)
 		var/datum/stationtrauma_overmap_site/space/site = sites[id]
-		if(site.docking_owner == src)
+		if(site.berth_reservation?.ship == src)
 			if(istype(site.berth, /obj/docking_port/stationary/stationtrauma_space_station/standard))
 				var/obj/docking_port/stationary/stationtrauma_space_station/standard/slot = site.berth
 				slot.clear_berth()
-			site.docking_owner = null
+			site.berth_reservation?.release(src)
 	QDEL_NULL(connection)
 	if(flight_berth)
 		qdel(flight_berth, force = TRUE)
@@ -317,6 +317,7 @@
 		throttle = 50
 		return sail()
 	var/datum/stationtrauma_overmap_site/space/old_dock = docked
+	var/datum/overmap/berth_reservation/departing_claim = old_dock?.berth_reservation
 	var/datum/stationtrauma_overmap/space/owner = carrier_host()
 	if(!old_dock || approach_started || !propulsion_available() || arrival_pending || relocating || (owner && (owner.preparing || owner.relocating || owner.jump_target)))
 		return FALSE
@@ -391,13 +392,12 @@
 	connection.disconnect_cooperatively(new /datum/stationtrauma_work_budget)
 	if(QDELETED(src))
 		return FALSE
-	if(old_dock.docking_owner == src)
-		old_dock.docking_owner = null
+	departing_claim?.release(src)
 	docked = null
 	update_parallax()
 	var/datum/stationtrauma_overmap_site/space/selected = sites[selected_destination]
 	var/left_selected_dock = selected == old_dock || (selected && (selected == old_dock.docking_target || selected == old_dock.pad_parent))
-	var/orphaned_dock = old_dock.failed && !old_dock.host && sites[old_dock.id] != old_dock && !old_dock.docking_owner
+	var/orphaned_dock = old_dock.failed && !old_dock.host && sites[old_dock.id] != old_dock && !old_dock.berth_reservation?.ship
 	// Casting off must not become a new arrival order while the automatic flight opens the distance.
 	if(left_selected_dock)
 		selected_destination = null
@@ -444,7 +444,7 @@
 
 /** The approach must still own the berth and have propulsion at each commit point. */
 /datum/stationtrauma_overmap/space/proc/departure_gangway_valid(datum/stationtrauma_overmap_site/space/site, obj/docking_port/stationary/stationtrauma_space_station/standard/slot, obj/docking_port/stationary/stationtrauma_space_site/standard/berth, revision)
-	if(QDELETED(site) || docked != site || site.docking_owner != src || site.berth != slot || QDELETED(slot) || slot.active_berth != berth || QDELETED(berth) || !length(berth.gangways))
+	if(QDELETED(site) || docked != site || site.berth_reservation?.ship != src || site.berth != slot || QDELETED(slot) || slot.active_berth != berth || QDELETED(berth) || !length(berth.gangways))
 		return FALSE
 	return control_revision == revision && !QDELETED(vessel) && vessel.engines_running && engine_fraction() > 0
 
@@ -463,13 +463,13 @@
 		if(istype(capture) && capture.committing && capture.reserved_berth?.docking_target == site)
 			return capture.reserved_berth
 		return assigned_station_berth(site)
-	if(site?.docking_owner == src)
+	if(site?.berth_reservation?.ship == src)
 		return site
 	// A surveyed planet takes the pad the pilot chose on its chart, and only that one.
 	var/datum/stationtrauma_overmap_site/space/planet/planet = site
 	if(istype(planet))
 		for(var/datum/stationtrauma_overmap_site/space/pad as anything in planet.pads)
-			if(pad.docking_owner == src)
+			if(pad.berth_reservation?.ship == src)
 				return pad
 		var/datum/stationtrauma_overmap_site/space/chosen = planet_pad_site(planet, LAZYACCESS(chosen_pads, planet.id))
 		return chosen && pad_available(chosen) ? chosen : null
@@ -480,7 +480,7 @@
 	if(!site?.landing && length(site?.pads) && min(vessel.width, vessel.height) <= ST_STANDARD_M_WIDTH \
 		&& max(vessel.width, vessel.height) <= ST_STANDARD_M_HEIGHT && vessel.permits_docking(site.pads[1]))
 		return null
-	if(site?.landing && (site.docking_owner || site.berth?.get_docked()))
+	if(site?.landing && (site.berth_reservation || site.berth?.get_docked()))
 		return null
 	return site
 
@@ -489,17 +489,19 @@
 	if(!length(site?.pads) || !vessel.permits_docking(site.pads[1]))
 		return null
 	for(var/datum/stationtrauma_overmap_site/space/pad as anything in site.pads)
-		if(pad.docking_owner == src)
+		if(pad.berth_reservation?.ship == src)
 			return pad
 	for(var/datum/stationtrauma_overmap_site/space/pad as anything in site.pads)
-		if(pad.docking_owner || pad.failed)
+		if(pad.berth_reservation || pad.failed)
 			continue
 		if(pad.awaits_map() || pad_available(pad))
 			return pad
 	return null
 
 /** Revalidate the selected site, berth ownership, proximity and helm order revision. */
-/datum/stationtrauma_overmap/space/proc/can_dock(datum/stationtrauma_overmap_site/space/site, revision)
+/datum/stationtrauma_overmap/space/proc/can_dock(datum/stationtrauma_overmap_site/space/site, revision, datum/overmap/berth_reservation/claim)
+	if(claim && site?.berth_reservation != claim)
+		return FALSE
 	var/datum/stationtrauma_overmap_site/space/selected = sites[selected_destination]
 	if(!selected || (site != selected && site?.docking_target != selected && site?.pad_parent != selected) || !carrier_arrival_ready(site) || carrier_busy())
 		return FALSE
@@ -511,7 +513,7 @@
 		return FALSE
 	if(site?.host && sqrt((site.pos_x - motion.pos_x) ** 2 + (site.pos_y - motion.pos_y) ** 2) > ST_SPACE_DOCK_RANGE)
 		return FALSE
-	if(!is_operational() || ship_docking || !knows_site(site) || (QDELETED(site.berth) && !site.awaits_map()) || site.failed || !vessel.permits_docking(site) || site.shuttle_order || (site.docking_owner && site.docking_owner != src) || revision != control_revision || helm_engaged || distance_to(site) > ST_SPACE_DOCK_RANGE)
+	if(!is_operational() || ship_docking || !knows_site(site) || (QDELETED(site.berth) && !site.awaits_map()) || site.failed || !vessel.permits_docking(site) || (site.berth_reservation && site.berth_reservation.ship != src) || revision != control_revision || helm_engaged || distance_to(site) > ST_SPACE_DOCK_RANGE)
 		return FALSE
 	// Loaded berths are sized for the prototype hull; the approach revalidates them once they exist.
 	if(site.awaits_map())
@@ -540,8 +542,10 @@
 		return FALSE
 	if(!controlled || station_authorized)
 		cancel_station_docking()
-	// Reserve before native movement or seam construction can yield to another ship.
-	site.docking_owner = src
+	// The dispatcher may still revoke the exact assignment until native preflight commits.
+	var/datum/overmap/berth_reservation/claim = site.berth_reservation || site.reserve_berth(src, src)
+	if(!claim || claim.ship != src || ((!controlled || station_authorized) && claim.holder != src))
+		return FALSE
 	clear_encounters()
 	var/obj/docking_port/stationary/stationtrauma_space_station/standard/slot
 	if(istype(site.berth, /obj/docking_port/stationary/stationtrauma_space_station/standard))
@@ -553,18 +557,22 @@
 	var/datum/stationtrauma_work_budget/budget = new
 	var/list/diagnostic = list()
 	var/ready = FALSE
+	var/passage_revision
 	var/physical_docking = site.landing || site.physical_docking
 	var/datum/stationtrauma_overmap_site/space/distress/casualty/rescue = site
 	var/obj/docking_port/stationary/target_berth = site.berth
 	var/datum/callback/before_takeoff
 	if(controlled || hangar)
-		before_takeoff = CALLBACK(src, PROC_REF(commit_physical_arrival), site, revision, controlled, station_authorized)
+		before_takeoff = CALLBACK(src, PROC_REF(commit_physical_arrival), site, revision, controlled, station_authorized, claim)
+	else
+		// Ordinary native bays can finish moving after a helm stop; a revoked claim still aborts.
+		before_takeoff = CALLBACK(claim, TYPE_PROC_REF(/datum/overmap/berth_reservation, commit), src)
 	var/obj/docking_port/stationary/stationtrauma_space_site/standard/standard_berth
 	try
 		if(slot)
 			standard_berth = slot.prepare_berth(vessel, diagnostic)
 			target_berth = standard_berth
-		var/approached = (!slot || target_berth) && ((site.physical_docking && instant) || approach(site, revision))
+		var/approached = (!slot || target_berth) && ((site.physical_docking && instant) || approach(site, revision, claim))
 		if(!slot && !QDELETED(site))
 			target_berth = site.berth
 			// The planet's clearing only becomes available once its first approach loads it.
@@ -582,33 +590,37 @@
 			if(istype(rescue))
 				connection.direction = rescue.passage_direction(rescue.rescue_turf(), get_turf(target_berth))
 			if(physical_docking)
-				ready = relocate(target_berth, before_takeoff)
+				ready = relocate(target_berth, before_takeoff, claim)
 				if(!ready)
 					diagnostic["reason"] = standard_berth?.preflight_problem || "перемещение к месту стыковки не выполнено"
 			else
 				// Castaways can drift all the way to the last tile. Keep the borders of their shared rescue level traversable.
 				var/link_borders = !istype(site, /datum/stationtrauma_overmap_site/space/distress)
-				ready = connection.connect(target_berth, budget, FALSE, 1, 1) && connection.activate(budget, CALLBACK(src, PROC_REF(can_dock), site, revision), link_borders)
+				ready = connection.connect(target_berth, budget, CALLBACK(src, PROC_REF(can_dock), site, revision, claim), link_borders, 1, 1)
+				if(ready)
+					passage_revision = connection.opening_revision
 	catch(var/exception/failure)
 		diagnostic["reason"] = "ошибка при выполнении манёвра"
 		stack_trace("Space prototype docking failed: [failure]")
 	if(QDELETED(src))
 		return FALSE
+	// Relocation has already verified this exact destination. Publish occupation before ending its visual effects.
+	ready = ready && (physical_docking || can_dock(site, revision, claim)) && claim?.occupy(src)
 	end_approach()
-	// Native relocation has committed the hull; an engine stop cannot roll that movement back.
-	ready = ready && (physical_docking ? vessel.get_docked() == target_berth : can_dock(site, revision))
-	var/clearance_lost = controlled && !station_authorized && (QDELETED(site) || site.docking_owner != src)
+	var/clearance_lost = controlled && !station_authorized && site?.berth_reservation != claim
 	if(!ready)
-		if(controlled)
+		if(controlled && !QDELETED(claim) && claim.holder == get_station_docking_request() && site?.berth_reservation == claim)
 			cancel_station_docking()
 		if(standard_berth && slot?.active_berth == standard_berth)
 			slot.clear_berth()
-		connection.disconnect_cooperatively(budget)
-		if(site.docking_owner == src)
-			site.docking_owner = null
+		if(passage_revision && connection?.opening_revision == passage_revision)
+			connection.disconnect_cooperatively(budget)
+		claim?.release(src)
+		if(!QDELETED(site) && site.failed && !site.berth && !site.berth_reservation && sites[site.id] != site)
+			qdel(site)
 	preparing = FALSE
 	if(!ready)
-		if(revision == control_revision && !site.failed)
+		if(revision == control_revision && !QDELETED(site) && !site.failed)
 			if(clearance_lost)
 				status = hangar ? "Посадка отменена: нет действующего разрешения" : "Стыковка отменена: нет действующего разрешения"
 			else if(hangar)
@@ -658,10 +670,12 @@
 	return TRUE
 
 /** Verify the approach after native preflight before consuming clearance and opening hangar shutters. */
-/datum/stationtrauma_overmap/space/proc/commit_physical_arrival(datum/stationtrauma_overmap_site/space/site, revision, controlled, station_authorized)
-	if(QDELETED(src) || QDELETED(site) || site.docking_owner != src || !can_dock(site, revision))
+/datum/stationtrauma_overmap/space/proc/commit_physical_arrival(datum/stationtrauma_overmap_site/space/site, revision, controlled, station_authorized, datum/overmap/berth_reservation/claim)
+	if(QDELETED(src) || QDELETED(site) || !can_dock(site, revision, claim) || site.berth_reservation != claim)
 		return FALSE
-	if(controlled && (!station_clearance_required(site) || (!station_authorized && !consume_station_clearance(site))))
+	if(controlled && (!station_clearance_required(site) || (!station_authorized && !consume_station_clearance(site, claim))))
+		return FALSE
+	if(!claim.commit(src))
 		return FALSE
 	var/obj/docking_port/stationary/stationtrauma_space_station/standard/slot = site.berth
 	if(istype(slot) && slot.hangar)

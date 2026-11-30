@@ -57,8 +57,6 @@
 	for(var/datum/stationtrauma_space_worm/worm as anything in space_worms.Copy())
 		qdel(worm)
 	fixed_combat_sites.Cut()
-	for(var/ship_id in station_docking_requests.Copy())
-		qdel(station_docking_requests[ship_id])
 	. = ..()
 	ship_charts.Cut()
 	QDEL_LIST(zones)
@@ -264,12 +262,20 @@
 			site.berth = port
 			sites[site.id] = site
 			var/outpost_name = trade_outpost_names["[port.z]"]
+			var/target_id
+			var/target_name
 			if(outpost_name)
-				register_docking_berth(site, "traffic:outpost:[port.z]", outpost_name)
+				target_id = "traffic:outpost:[port.z]"
+				target_name = outpost_name
 			else if(is_station_level(port.z))
-				register_docking_berth(site, "traffic:station", main_berth?.station_name || "Станция")
+				target_id = "traffic:station"
+				target_name = main_berth?.station_name || "Станция"
 			else
-				register_docking_berth(site, "traffic:site:[port.site_id]", site.name)
+				target_id = "traffic:site:[port.site_id]"
+				target_name = site.name
+			if(!register_docking_berth(site, target_id, target_name))
+				log_mapping("Couldn't publish overmap berth [site.id] for [target_id] at [COORD(port)]")
+				return FALSE
 			taken_positions += list(list(site.pos_x, site.pos_y))
 		for(var/list/body as anything in celestial_bodies)
 			taken_positions += list(list(body["x"], body["y"]))
