@@ -320,7 +320,7 @@
 /datum/overmap/navigation/space/proc/can_request_station_docking(datum/overmap/site/space/docking_target/target)
 	var/datum/overmap/sector/space/home = sector
 	if(!istype(target) || !istype(home) || target.docking_service?.sector != home || !knows_site(target) || target.failed || QDELETED(vessel) || vessel.get_navigation() != src \
-		|| home.ships[vessel.shuttle_id] != src || target.id != selected_site_id || docked || preparing || relocating || ship_docking || jump_target \
+		|| home.ships[vessel.shuttle_id] != src || target.id != selected_site_id || docked || preparing || relocating || ship_docking || jump \
 		|| istype(boarding_attempt, /datum/overmap/boarding_attempt/station))
 		return FALSE
 	if(target.host && (target.host in carrier_tree()))

@@ -402,7 +402,7 @@
 			host = carrier.get_navigation()
 			if(!host)
 				return "Дождитесь регистрации корабля."
-	if(host && (host.preparing || host.relocating || host.approach_started || host.jump_target || host.ship_docking || host.carrier_busy()))
+	if(host && (host.preparing || host.relocating || host.berth_operation || host.jump || host.ship_docking || host.carrier_busy()))
 		return "Дождитесь завершения манёвра носителя."
 	var/datum/overmap/station/installation
 	if(!host && !initializing && !private_site)

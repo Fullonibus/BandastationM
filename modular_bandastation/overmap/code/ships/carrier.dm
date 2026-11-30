@@ -47,7 +47,7 @@
 /datum/overmap/navigation/space/proc/carrier_busy()
 	for(var/datum/overmap/navigation/space/member as anything in carrier_tree())
 		var/shared_move = carrier_relocation && member.carrier_relocation == carrier_relocation
-		if(member != src && !shared_move && (member.preparing || member.relocating || member.approach_started || member.jump_target || member.ship_docking))
+		if(member != src && !shared_move && (member.preparing || member.relocating || member.berth_operation || member.jump || member.ship_docking))
 			return TRUE
 		for(var/obj/docking_port/stationary/overmap_berth/slot as anything in member.carrier_docks)
 			var/datum/overmap/navigation/space/claimant = slot.carrier_site?.berth_reservation?.ship
@@ -107,6 +107,7 @@
 /** Unpublish without deleting the site: a runtime marker or a departing guest may still own it. */
 /obj/docking_port/stationary/overmap_berth/proc/unregister_carrier_dock()
 	var/datum/overmap/site/space/site = carrier_site
+	var/datum/overmap/navigation/space/guest = site?.berth_reservation?.ship
 	var/datum/overmap/sector/space/old_sector = host?.sector
 	host?.carrier_docks.Remove(src)
 	old_sector?.unregister_docking_berth(site)
@@ -116,6 +117,9 @@
 		site.host = null
 	host = null
 	carrier_site = null
+	if(!QDELETED(guest) && guest.docked == site)
+		guest.update_parallax()
+		guest.sync_carrier()
 	return site
 
 /obj/docking_port/stationary/overmap_berth/Destroy(force)
@@ -159,7 +163,6 @@
 		guest.encounter_x = state.sector_x
 		guest.encounter_y = state.sector_y
 		guest.requested_heading = heading
-		guest.jump_phase = host.jump_phase
 		if(update_displays)
 			guest.update_parallax()
 		sync_carrier(guest, update_displays)
@@ -205,7 +208,7 @@
 	var/datum/overmap/navigation/space/owner = site?.host
 	if(!owner)
 		return TRUE
-	if(!can_use_carrier_site(site) || owner == src || (owner in carrier_tree()) || owner.preparing || owner.relocating || owner.jump_target || owner.ship_docking || owner.approach_started || owner.helm_engaged || owner.motion.speed > OVERMAP_NAV_STOPPED_SPEED)
+	if(!can_use_carrier_site(site) || owner == src || (owner in carrier_tree()) || owner.preparing || owner.relocating || owner.jump || owner.ship_docking || owner.berth_operation || owner.helm_engaged || owner.motion.speed > OVERMAP_NAV_STOPPED_SPEED)
 		return FALSE
 	return owner.is_operational()
 
@@ -230,9 +233,6 @@
 		if(site)
 			site.failed = TRUE
 			site.revoke_berth()
-			var/datum/overmap/navigation/space/guest = site.berth_reservation?.ship
-			if(guest)
-				guest.jump_phase = NONE
 			if(!site.berth_reservation)
 				qdel(site)
 	carrier_docks.Cut()
@@ -262,21 +262,25 @@
 	return TRUE
 
 /// Complete the initiator's current order against resident sectors after both have simulated up to departure.
-/datum/controller/subsystem/overmap/proc/transfer_ships(datum/overmap/navigation/space/leader, datum/overmap/sector/space/target, revision)
-	var/datum/overmap/sector/space/origin = leader.sector
-	if(QDELETED(origin) || QDELETED(target) || leader.jump_target != target || leader.jump_revision != revision)
+/datum/controller/subsystem/overmap/proc/transfer_ships(datum/overmap/operation/jump/jump)
+	if(QDELETED(jump))
+		return FALSE
+	var/datum/overmap/navigation/space/leader = jump.leader
+	var/datum/overmap/sector/space/origin = jump.origin
+	var/datum/overmap/sector/space/target = jump.target
+	if(QDELETED(leader) || QDELETED(origin) || QDELETED(target) || leader.jump != jump || leader.sector != origin || leader.control_revision != jump.revision)
 		return FALSE
 	origin.advance_to(world.time)
 	if(QDELETED(target))
 		return FALSE
 	target.advance_to(world.time)
-	if(QDELETED(leader) || QDELETED(origin) || QDELETED(target) || !leader.is_operational() || leader.sector != origin || leader.jump_revision != revision || leader.control_revision != revision)
+	if(QDELETED(jump) || QDELETED(leader) || QDELETED(origin) || QDELETED(target) || !leader.is_operational() || leader.sector != origin || leader.jump != jump || leader.control_revision != jump.revision)
 		return FALSE
 	var/list/assembly = leader.carrier_tree()
 	var/list/moving_sites = list()
 	if(!leader.can_jump(target.id, TRUE, assembly, moving_sites))
 		return FALSE
-	if(length(assembly) != length(leader.jump_members) || length(assembly - leader.jump_members))
+	if(length(assembly) != length(jump.members) || length(assembly - jump.members))
 		return FALSE
 	var/list/arrival = target.arrival_point(origin) || list(target.entry_x, target.entry_y)
 	var/obj/machinery/overmap_bluespace_drive/drive = leader.jump_drive()

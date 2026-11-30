@@ -36,7 +36,7 @@
 
 /** The helm uses the normal engine and manoeuvre interlocks for a sonar approach. */
 /datum/overmap/navigation/space/proc/can_approach_biosignature()
-	return is_operational() && !relocating && !planning && !arrival_pending && !approach_started && !jump_target && throttle > 0 && propulsion_available() && !carrier_busy()
+	return is_operational() && !relocating && !planning && !arrival_pending && !berth_operation && !jump && throttle > 0 && propulsion_available() && !carrier_busy()
 
 /** Resolve a crew-local sensor fix, then fly to the animal or the real rescue berth. */
 /datum/overmap/navigation/space/proc/approach_biosignature(number)
@@ -122,7 +122,7 @@
 
 /** A lost contact can still be checked at its occupied berth until the crew leaves or selects another target. */
 /datum/overmap/navigation/space/proc/local_rescue_site()
-	if(approach_departing || jump_target)
+	if(berth_operation?.departing || jump)
 		return null
 	var/datum/overmap/site/space/distress/casualty/rescue = docked || flight_destination()
 	if(!istype(rescue) || (selected_site_id && selected_site_id != rescue.id))

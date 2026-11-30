@@ -4,13 +4,11 @@
 
 /// Bridges the visual sequences to the native move. The ship can still land or leave if a picture cannot be built.
 /datum/overmap/planet_flight
-	var/datum/overmap/navigation/space/navigation
-	var/datum/overmap/site/space/site
+	var/datum/overmap/operation/berth/operation
 	var/datum/overmap/site/space/planet/planet
 	var/obj/docking_port/stationary/berth
 	var/datum/landing_animation/descent
 	var/datum/launch_animation/launch
-	var/departing
 	var/failed = FALSE
 	var/next_zoom = 0
 	/// Nominal time for the orbital zoom. Readiness still determines the actual descent.
@@ -19,37 +17,41 @@
 	var/launch_rotation
 	var/completed = FALSE
 
-/datum/overmap/planet_flight/New(datum/overmap/navigation/space/navigation, datum/overmap/site/space/site, datum/overmap/site/space/planet/planet, departing)
-	src.navigation = navigation
-	src.site = site
+/datum/overmap/planet_flight/New(datum/overmap/operation/berth/operation, datum/overmap/site/space/planet/planet)
+	src.operation = operation
 	src.planet = planet
-	src.departing = departing
+	var/datum/overmap/site/space/site = operation.site
 	orbit_duration = (site.loading_map || planet.loading_map || site.awaits_map()) ? OVERMAP_SPACE_LANDING_TIME : OVERMAP_PLANET_APPROACH_LOADED
 	return ..()
 
 /datum/overmap/planet_flight/Destroy()
-	if(!departing && !descent?.touchdown_time)
+	var/datum/overmap/navigation/space/navigation = operation?.navigation
+	var/current = navigation && navigation.berth_operation == operation
+	if(current && !operation.departing && !descent?.touchdown_time)
 		navigation?.planet_hover?.settle_after_approach()
 	if(descent)
 		descent.cancel()
 		descent = null
 	QDEL_NULL(launch)
 	launch_pairs = null
-	if(departing && !completed)
+	if(current && operation.departing && !completed)
 		QDEL_NULL(navigation.planet_ascent)
-	navigation = null
-	site = null
+	operation = null
 	planet = null
 	berth = null
 	return ..()
 
 /// Keep the orbital disk moving until the map and all its ground pictures are ready.
 /datum/overmap/planet_flight/proc/update()
+	if(!operation?.is_current())
+		return TRUE
+	var/datum/overmap/navigation/space/navigation = operation.navigation
+	var/datum/overmap/site/space/site = operation.site
 	var/obj/docking_port/mobile/overmap_ship/ship = navigation?.vessel
 	if(QDELETED(planet) || QDELETED(site) || QDELETED(ship) || site.failed || planet.failed)
 		failed = TRUE
 		return TRUE
-	if(departing)
+	if(operation.departing)
 		if(!berth)
 			berth = ship.get_docked()
 			var/list/hull_turfs = landing_hull_turfs(ship)
@@ -62,16 +64,19 @@
 		return !navigation.planet_ascent?.ground_jobs
 	if(descent?.touchdown_time)
 		return world.time >= descent.touchdown_time
-	var/elapsed = world.time - navigation.approach_started
+	var/elapsed = operation.elapsed()
 	if(world.time >= next_zoom)
 		next_zoom = world.time + OVERMAP_PLANET_ZOOM_STEP
 		navigation.update_planet_hover()
 		// the zoom settles by the earliest the descent can start
-		navigation.planet_hover?.plan_approach(navigation.approach_started, OVERMAP_PLANET_APPROACH_MIN)
+		navigation.planet_hover?.plan_approach(operation.started, OVERMAP_PLANET_APPROACH_MIN)
 	if(!descent && !site.loading_map && !planet.loading_map && !site.awaits_map())
 		var/obj/docking_port/stationary/overmap_berth/standard/slot = site.berth
 		if(istype(slot))
-			var/obj/docking_port/stationary/overmap_site/standard/port = slot.active_berth || slot.prepare_berth(ship)
+			var/datum/overmap/operation/berth/approach/approach = operation
+			var/obj/docking_port/stationary/overmap_site/standard/port = slot.active_berth || approach.fit(slot)
+			if(!operation?.is_current())
+				return TRUE
 			if(port?.ship == ship)
 				berth = port
 		else
@@ -81,15 +86,18 @@
 			return TRUE
 		descent = new(navigation, planet, berth)
 	if(!descent || descent.inside_view.ground_jobs || elapsed < OVERMAP_PLANET_APPROACH_MIN)
-		navigation.approach_duration = max(navigation.approach_duration, elapsed + OVERMAP_PLANET_APPROACH_MIN + OVERMAP_PLANET_DESCENT_TIME)
+		operation.duration = max(operation.duration, elapsed + OVERMAP_PLANET_APPROACH_MIN + OVERMAP_PLANET_DESCENT_TIME)
 		return FALSE
-	navigation.approach_duration = elapsed + OVERMAP_PLANET_DESCENT_TIME
+	operation.duration = elapsed + OVERMAP_PLANET_DESCENT_TIME
 	descent.start(OVERMAP_PLANET_DESCENT_TIME, navigation.take_planet_hover())
 	return FALSE
 
 /// The native preflight has committed. Remove the descent picture from the crew's view or photograph their hull before it leaves.
 /datum/overmap/planet_flight/proc/before_move(obj/docking_port/stationary/target)
-	if(!departing)
+	if(!operation?.is_current())
+		return
+	var/datum/overmap/navigation/space/navigation = operation.navigation
+	if(!operation.departing)
 		if(target == berth)
 			descent?.freeze()
 		return
@@ -101,8 +109,11 @@
 
 /// The real ship has moved and the planet turfs it stood on are now exposed.
 /datum/overmap/planet_flight/proc/moved(obj/docking_port/stationary/target)
+	if(!operation?.is_current())
+		return
+	var/datum/overmap/navigation/space/navigation = operation.navigation
 	var/obj/docking_port/mobile/overmap_ship/ship = navigation.vessel
-	if(!departing)
+	if(!operation.departing)
 		if(target != berth || !descent)
 			return
 		var/list/arrived_hull = landing_hull_turfs(ship)
@@ -113,7 +124,7 @@
 	if(completed || target != navigation.flight_berth || !navigation.planet_ascent || !launch_pairs)
 		return
 	completed = TRUE
-	navigation.approach_duration = world.time - navigation.approach_started + OVERMAP_PLANET_ASCENT_LENGTH
+	operation.duration = operation.elapsed() + OVERMAP_PLANET_ASCENT_LENGTH
 	navigation.planet_ascent.lift_off(launch_pairs[2], launch_pairs[1], launch_rotation)
 	launch?.lift_off(launch_pairs[2], launch_pairs[1], navigation.planet_ascent)
 	launch = null
@@ -138,7 +149,7 @@
 	return istype(planet) ? planet : null
 
 /datum/overmap/navigation/space/proc/update_planet_hover(arriving = TRUE)
-	if(!planet_ascent?.liftoff && !planet_flight?.descent?.touchdown_time)
+	if(!planet_ascent?.liftoff && !berth_operation?.planet_flight?.descent?.touchdown_time)
 		var/datum/overmap/site/space/planet/planet = planet_hover_site()
 		if(planet && planet_hover?.site == planet && get_turf(vessel) == planet_hover.port_turf)
 			return

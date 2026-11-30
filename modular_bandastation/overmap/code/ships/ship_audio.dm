@@ -88,7 +88,7 @@
 	var/idle_target = lit ? 0.4 + 0.6 * available : 0
 	var/thrust_target = lit ? map.commanded_thrust() * available : 0
 	var/entry_target = map.entry_heat()
-	var/jump_target = map.jump_phase == HYPERSPACE_LAUNCH ? 1 : 0
+	var/jump_target = map.current_jump()?.phase == HYPERSPACE_LAUNCH ? 1 : 0
 	var/step = OVERMAP_ENGINE_SOUND_GLIDE * seconds_per_tick
 	idle_level += clamp(idle_target - idle_level, -step, step)
 	thrust_level += clamp(thrust_target - thrust_level, -step, step)
@@ -305,10 +305,10 @@
 /** Main-engine demand from the pilot or the automatic landing, ascent and docking manoeuvre, from 0 to 1. */
 /datum/overmap/navigation/space/proc/commanded_thrust()
 	var/limit = quiet_running.quiet_throttle_limit() / 100
-	if(approach_started)
-		if(approach_departing)
-			return min(limit, (approach_site?.landing ? 1 : 0.5) * clamp((world.time - approach_started) / OVERMAP_SPACE_DEPARTURE_DELAY, 0, 1))
-		return min(limit, approach_site?.landing ? 1 : 0.15)
+	if(!isnull(berth_operation?.started))
+		if(berth_operation.departing)
+			return min(limit, (berth_operation.site?.landing ? 1 : 0.5) * clamp(berth_operation.elapsed() / OVERMAP_SPACE_DEPARTURE_DELAY, 0, 1))
+		return min(limit, berth_operation.site?.landing ? 1 : 0.15)
 	if(!helm_engaged || docked)
 		return 0
 	return min(limit, max(abs(throttle) / 100, !!braking, !!maneuver_direction))

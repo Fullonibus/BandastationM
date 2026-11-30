@@ -102,13 +102,13 @@ ADMIN_VERB(overmap_jump, R_DEBUG, "Overmap - Переместить корабл
 	return TRUE
 
 ADMIN_VERB(overmap_skip_wait, R_DEBUG, "Overmap - Завершить прыжок или вызов", "Мгновенно завершить идущий блюспейс-прыжок или вызов корабля к причалу.", ADMIN_CATEGORY_DEBUG)
-	// The dialog sleeps, so resolve the selected ship or exact order again after it.
+	// The dialog sleeps, so resolve the selected operation again after it.
 	var/list/choices = list()
 	for(var/datum/overmap/sector/space/listed_sector as anything in SSovermap.get_sectors())
 		for(var/id in listed_sector.ships)
 			var/datum/overmap/navigation/space/listed = listed_sector.ships[id]
-			if(listed.jump_timer)
-				choices["[listed.vessel.name] ([id]): прыжок"] = list("sector" = listed_sector.id, "ship" = id)
+			if(listed.jump?.completion_timer)
+				choices["[listed.vessel.name] ([id]): прыжок"] = list("jump" = WEAKREF(listed.jump))
 		for(var/id in listed_sector.sites)
 			var/datum/overmap/site/space/site = listed_sector.sites[id]
 			var/datum/overmap/shuttle_order/order = site.berth_order()
@@ -131,18 +131,11 @@ ADMIN_VERB(overmap_skip_wait, R_DEBUG, "Overmap - Завершить прыжо�
 		var/done = order.deliver()
 		to_chat(user, done ? span_notice("Корабль доставлен.") : span_warning("Доставка не состоялась."), confidential = TRUE)
 		return
-	var/datum/overmap/sector/space/sector = SSovermap.get_sector(selection["sector"])
-	var/datum/overmap/navigation/space/navigation = sector?.ships[selection["ship"]]
-	if(QDELETED(navigation) || !navigation.jump_timer)
+	var/datum/weakref/jump_ref = selection["jump"]
+	var/datum/overmap/operation/jump/jump = jump_ref?.resolve()
+	var/datum/overmap/navigation/space/navigation = jump?.leader
+	if(!jump?.completion_timer || QDELETED(navigation) || navigation.jump != jump)
 		return
 	log_admin("[key_name(user)] skipped the jump wait of [navigation.vessel.shuttle_id]")
-	var/done = navigation.debug_skip_wait()
+	var/done = jump.finish()
 	to_chat(user, done ? span_notice("Ожидание завершено.") : span_warning("Не завершено: [navigation?.status]"), confidential = TRUE)
-
-/** Debug: complete a pending jump at once through its normal completion checks. */
-/datum/overmap/navigation/space/proc/debug_skip_wait()
-	if(!jump_timer)
-		return FALSE
-	deltimer(jump_timer)
-	jump_timer = null
-	return finish_jump(jump_target?.id, jump_revision)

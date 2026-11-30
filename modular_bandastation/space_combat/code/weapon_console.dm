@@ -35,7 +35,7 @@
 	if(length(sector?.kinetic_shots) || length(sector?.kinetic_impacts) || map.observer.active_radar_enabled || map.observer.next_scan > world.time)
 		return TRUE
 	if(map.helm_engaged || map.motion.speed > OVERMAP_NAV_STOPPED_SPEED || map.preparing || map.relocating \
-		|| map.approach_started || map.jump_target || map.ship_docking)
+		|| map.berth_operation || map.jump || map.ship_docking)
 		return TRUE
 	for(var/obj/machinery/overmap_autocannon/gun as anything in hull.ship_autocannons)
 		if(gun.firing_burst || COOLDOWN_TIMELEFT(gun, burst_cooldown) > 0)
@@ -166,4 +166,4 @@
 
 /** A ship still in sector space can be tracked while it prepares to dock or land. */
 /datum/overmap/navigation/space/sensor_observable()
-	return !jump_phase && !jump_target && (..() || kinetic_exposed())
+	return !current_jump() && (..() || kinetic_exposed())

@@ -5,7 +5,7 @@
 /** Reuse the voluntary docking footprint checks while retaining both pilots' normal controls. */
 /datum/overmap/navigation/space/proc/boarding_problem(datum/overmap/navigation/space/defender, datum/overmap/boarding_attempt/attempt)
 	if(QDELETED(defender) || defender == src || sector != defender.sector || !available_for_ship_docking(attempt) || !defender.available_for_ship_docking(attempt) \
-		|| jump_target || defender.jump_target || approach_started || defender.approach_started)
+		|| jump || defender.jump || berth_operation || defender.berth_operation)
 		return "один из кораблей вышел из свободного полёта"
 	if(defender.motion.speed > OVERMAP_BOARDING_SPEED)
 		return "цель разогналась выше [OVERMAP_BOARDING_SPEED] км/с"
@@ -52,7 +52,7 @@
 /** Choose a compatible berth at the selected fixed installation, or revalidate the exact berth already claimed. */
 /datum/overmap/navigation/space/proc/station_boarding_berth(datum/overmap/site/space/docking_target/target, datum/overmap/boarding_attempt/station/attempt)
 	if(!istype(target) || target.host || target.failed || !knows_site(target) || selected_site_id != target.id || !available_for_ship_docking(attempt) \
-		|| jump_target || approach_started || motion.speed > OVERMAP_BOARDING_SPEED || distance_to(target) > OVERMAP_SPACE_DOCK_RANGE || get_station_docking_request() || carrier_busy())
+		|| jump || berth_operation || motion.speed > OVERMAP_BOARDING_SPEED || distance_to(target) > OVERMAP_SPACE_DOCK_RANGE || get_station_docking_request() || carrier_busy())
 		return null
 	if(attempt)
 		var/datum/overmap/site/space/held = attempt.reserved_berth

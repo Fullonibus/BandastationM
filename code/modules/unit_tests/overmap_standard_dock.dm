@@ -511,6 +511,19 @@
 	deadline = world.time + 5 SECONDS
 	UNTIL((!hatch.density && !hatch.operating && !wall.density && !wall.operating) || world.time >= deadline)
 	TEST_ASSERT(!hatch.density && !hatch.operating && !wall.density && !wall.operating, "The restored bridge must reopen both doors")
+	var/exception/injected = EXCEPTION("Unit test departure preflight")
+	ship.preflight_action = CALLBACK(src, PROC_REF(interrupt_preflight), injected)
+	var/exception/caught
+	try
+		navigation.depart(instant = TRUE)
+	catch(var/exception/failure)
+		caught = failure
+	TEST_ASSERT_EQUAL(caught, injected, "The native departure must propagate the original preflight exception")
+	TEST_ASSERT(!navigation.berth_operation && !navigation.relocating && !bay.active_berth.retraction_prepared, "An exception before takeoff must release the operation and its passage interlocks")
+	TEST_ASSERT_EQUAL(ship.get_docked(), moored_berth, "A failed preflight must preserve the occupied physical berth")
+	deadline = world.time + 5 SECONDS
+	UNTIL((!hatch.density && !hatch.operating && !wall.density && !wall.operating) || world.time >= deadline)
+	TEST_ASSERT(!hatch.density && !wall.density, "The passage must reopen before the next departure")
 	bridge_retraction_time = null
 	var/turf/first_hull_turf = get_turf(ship)
 	RegisterSignal(first_hull_turf, COMSIG_TURF_ON_SHUTTLE_MOVE, PROC_REF(check_bridge_at_takeoff))
@@ -538,6 +551,9 @@
 	TEST_ASSERT_EQUAL(get_turf(loose_item), restored_vacuum, "The loose item must remain in place when the bridge becomes vacuum")
 	TEST_ASSERT(hatch.density && wall.density, "Both endpoints must be closed after departure")
 	TEST_ASSERT_EQUAL(get_turf(fan), get_turf(hatch), "The installed fan must remain on the hatch tile when the hull departs")
+
+/datum/unit_test/overmap_standard_dock/preserve_orientation/proc/interrupt_preflight(exception/failure)
+	throw failure
 
 /** Obstruct the return berth after native docking has begun its departure preflight. */
 /datum/unit_test/overmap_standard_dock/preserve_orientation/proc/block_flight_during_preflight(turf/flight_anchor)
@@ -811,8 +827,8 @@
 	TEST_ASSERT(traffic.respond_to_request(operator, ship.shuttle_id, request.token, TRUE, site.id), "The dispatcher must be able to issue a fresh grant")
 	TEST_ASSERT(helm.navigation_command("dock", target_id), "The pilot must be able to begin the timed approach")
 	var/cancel_deadline = world.time + 5 SECONDS
-	UNTIL(navigation.approach_started || world.time >= cancel_deadline)
-	TEST_ASSERT(navigation.approach_started, "The pilot must be in the timed approach before cancelling")
+	UNTIL(!isnull(navigation.berth_operation?.started) || world.time >= cancel_deadline)
+	TEST_ASSERT(!isnull(navigation.berth_operation?.started), "The pilot must be in the timed approach before cancelling")
 	TEST_ASSERT(helm.navigation_command("cancel_station_dock", target_id), "The pilot must be able to relinquish clearance during the approach")
 	UNTIL(!navigation.preparing || world.time >= cancel_deadline)
 	TEST_ASSERT(!navigation.preparing && !navigation.docked, "The cancelled approach must stop without waiting out the approach timer")
@@ -831,6 +847,46 @@
 	TEST_ASSERT_EQUAL(site.berth_reservation?.ship, navigation, "Physical occupancy must keep the berth reserved")
 	TEST_ASSERT(site.berth_reservation == approval && approval.holder == navigation && approval.phase == "occupied", "Physical commit must transfer the original claim to the moored ship.")
 	TEST_ASSERT(!approval.release(request) && site.berth_reservation == approval, "A late cleanup by the former dispatcher must leave the mooring intact.")
+
+/// Losing an assigned helm mid-approach must also retire the temporary port fitted to that hull.
+/datum/unit_test/overmap_standard_dock/deleted_approach_fit
+	standalone_fixture_berth = TRUE
+	var/finished = FALSE
+	var/arrived = FALSE
+
+/datum/unit_test/overmap_standard_dock/deleted_approach_fit/proc/approach()
+	arrived = navigation.dock()
+	finished = TRUE
+
+/datum/unit_test/overmap_standard_dock/deleted_approach_fit/Run()
+	var/datum/overmap/sector/space/chart = navigation.sector
+	var/area/space/overmap_flight/exterior = navigation.exterior
+	var/target_id = "traffic:lost_approach"
+	TEST_ASSERT(chart.register_docking_berth(site, target_id, "Test station"), "The fixture must publish a standard berth")
+	TEST_ASSERT(navigation.select_site(target_id) && navigation.request_station_docking(target_id), "The pilot must request a real assigned berth")
+	var/datum/overmap/docking_request/request = navigation.get_station_docking_request()
+	var/datum/overmap/docking_service/service = site.docking_target.docking_service
+	TEST_ASSERT(service.respond(ship.shuttle_id, request.token, TRUE, site.id), "The dispatcher must reserve the exact slot for this pilot")
+	var/datum/overmap/berth_reservation/claim = site.berth_reservation
+	INVOKE_ASYNC(src, PROC_REF(approach))
+	var/deadline = world.time + 5 SECONDS
+	UNTIL(bay.active_berth || finished || world.time >= deadline)
+	var/obj/docking_port/stationary/overmap_site/standard/fit = bay.active_berth
+	TEST_ASSERT(fit && fit.ship == ship && claim.holder == request, "The assigned port must have been fitted before physical takeoff")
+	QDEL_NULL(navigation)
+	TEST_ASSERT(QDELETED(fit) && !bay.active_berth && QDELETED(request) && QDELETED(claim) && !site.berth_reservation, "Removing the assigned navigator must free both the temporary port and the reservation")
+	var/datum/overmap/ship/entity = ship.get_overmap_ship()
+	entity.navigation = allocate(/datum/overmap/navigation/space, ship)
+	navigation = entity.navigation
+	navigation.exterior = exterior
+	navigation.preparing = FALSE
+	TEST_ASSERT(chart.register(ship.shuttle_id, navigation) && navigation.select_site(target_id), "The replacement helm must join the same chart")
+	TEST_ASSERT(navigation.request_station_docking(target_id), "A new request must reach the same dispatcher")
+	request = navigation.get_station_docking_request()
+	TEST_ASSERT(service.respond(ship.shuttle_id, request.token, TRUE, site.id), "The slot must accept a new clearance")
+	TEST_ASSERT(navigation.dock(instant = TRUE), "The replacement must physically dock at the same slot")
+	UNTIL(finished || world.time >= deadline)
+	TEST_ASSERT(finished && !arrived && bay.active_berth && ship.get_docked() == bay.active_berth && site.berth_reservation?.phase == "occupied", "The old approach must leave the new port and its occupant intact")
 
 /// A hostile approach to a fixed chart contact must claim exactly one real berth and use its native gangway.
 /datum/unit_test/overmap_standard_dock/fixed_site_boarding
@@ -1653,8 +1709,8 @@
 	if(!navigation.sail())
 		return FALSE
 	var/departure_deadline = world.time + 40 SECONDS
-	UNTIL((!navigation.docked && !navigation.approach_started) || world.time >= departure_deadline)
-	return !navigation.docked && !navigation.approach_started && shershen.get_docked() == navigation.flight_berth
+	UNTIL((!navigation.docked && !navigation.berth_operation) || world.time >= departure_deadline)
+	return !navigation.docked && !navigation.berth_operation && shershen.get_docked() == navigation.flight_berth
 
 /datum/unit_test/overmap_nukeops/proc/engine_status()
 	var/list/nozzle_status = list()

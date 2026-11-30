@@ -168,7 +168,7 @@
 	return passive_radar_range() > 0 && !!radar_power_source()
 
 /datum/overmap/navigation/space/radar_power_source()
-	if(!is_operational() || jump_target || jump_phase)
+	if(!is_operational() || current_jump())
 		return null
 	for(var/obj/machinery/computer/overmap_navigation/device as anything in vessel.radar_consoles)
 		if(!QDELETED(device) && device.anchored && !device.panel_open && device.is_operational && vessel.shuttle_areas[get_area(device)])
@@ -193,14 +193,14 @@
 /// Stopping the request remains possible when the equipment has lost power.
 /datum/overmap/observer/ship/can_toggle_active_radar()
 	var/datum/overmap/navigation/space/ship = navigation
-	return active_radar_enabled || (!ship.quiet_running.phase && !ship.preparing && !ship.relocating && !ship.approach_started && !!radar_power_source())
+	return active_radar_enabled || (!ship.quiet_running.phase && !ship.preparing && !ship.relocating && !ship.berth_operation && !!radar_power_source())
 
 /datum/overmap/observer/ship/radar_can_emit()
 	var/datum/overmap/navigation/space/ship = navigation
 	var/datum/overmap/sector/space/space_sector = ship.sector
 	if(istype(space_sector) && space_sector.zone_kind_at(ship.motion.sector_x, ship.motion.sector_y) == "nebula")
 		return FALSE
-	return !ship.quiet_running.phase && !ship.preparing && !ship.relocating && !ship.approach_started && ..()
+	return !ship.quiet_running.phase && !ship.preparing && !ship.relocating && !ship.berth_operation && ..()
 
 /datum/overmap/navigation/space/proc/lock_radar_contact(number)
 	if(!isnum(number))

@@ -376,29 +376,42 @@
 	var/list/terminal_data = guest_terminal.ui_data()
 	TEST_ASSERT_EQUAL(terminal_data["target"], destination_sector.id, "The guest's bluespace terminal must follow its carrier's destination")
 	TEST_ASSERT(!isnull(terminal_data["progress"]) && terminal_data["jump_eta"] > 0 && !terminal_data["can_cancel"], "The guest's terminal must report time and progress without granting drive control")
-	host_navigation.set_jump_phase(HYPERSPACE_LAUNCH, destination_sector.id, host_navigation.control_revision)
+	var/datum/overmap/operation/jump/original = host_navigation.jump
+	TEST_ASSERT_EQUAL(navigation.current_jump(), original, "The moored guest must observe the exact carrier operation.")
+	TEST_ASSERT(original.set_phase(HYPERSPACE_LAUNCH), "The current operation must start its native launch effects.")
 	terminal_data = guest_terminal.ui_data()
 	TEST_ASSERT(terminal_data["jump_status"] == host_navigation.status && terminal_data["jump_status"] != guest_data["status"], "The guest must see the drive change from warmup to flight")
-	var/first_revision = host_navigation.control_revision
+	var/datum/callback/stale_effect = CALLBACK(original, TYPE_PROC_REF(/datum/overmap/operation/jump, set_phase), HYPERSPACE_END)
+	var/datum/callback/stale_completion = CALLBACK(original, TYPE_PROC_REF(/datum/overmap/operation/jump, finish))
 	host_navigation.request_brake()
-	TEST_ASSERT(!host_navigation.jump_target && !navigation.jump_phase, "Cancelling at the carrier must end the guest's warmup")
+	TEST_ASSERT(!host_navigation.jump && !navigation.current_jump(), "Cancelling at the carrier must end the guest's warmup")
 	TEST_ASSERT_EQUAL(drive.charges, 1, "Cancellation must leave the charge in the physical drive")
 	TEST_ASSERT(host_navigation.request_jump(destination_sector.id), "The same destination must be selectable after cancellation")
-	var/next_timer = host_navigation.jump_timer
-	TEST_ASSERT(!host_navigation.finish_jump(destination_sector.id, first_revision), "A superseded timer must not finish a new order to the same destination")
-	TEST_ASSERT(host_navigation.jump_timer == next_timer && host_navigation.preparing && navigation.jump_phase, "The new carrier and guest warmup must outlast the stale callback")
+	var/datum/overmap/operation/jump/replacement = host_navigation.jump
+	var/next_timer = replacement.completion_timer
+	TEST_ASSERT(!stale_effect.Invoke() && !stale_completion.Invoke(), "Callbacks from the cancelled jump cannot change a new order to the same destination.")
+	TEST_ASSERT(host_navigation.jump == replacement && replacement.completion_timer == next_timer && host_navigation.preparing && navigation.current_jump()?.phase == HYPERSPACE_WARMUP, "The replacement keeps its own timer, phase and passengers after the stale callbacks.")
 
 	// Another registration claims just the child's ID while the drive is warming up.
 	var/list/guest_chart = navigation.discovered_sites
 	guest_chart |= "departure discovery"
 	destination_sector.pending_ship_levels[ship.shuttle_id] = list(relocation_level.z_value)
-	TEST_ASSERT(!host_navigation.finish_jump(destination_sector.id, host_navigation.control_revision), "A late reservation for the guest must reject the entire assembly")
+	TEST_ASSERT(!replacement.finish(), "A late reservation for the guest must reject the entire assembly")
 	TEST_ASSERT_EQUAL(carrier_sector.get_ship(host_ship.shuttle_id), host_ship.overmap_ship, "Rejected transfer must retain the origin carrier")
 	TEST_ASSERT_EQUAL(carrier_sector.get_ship(ship.shuttle_id), ship.overmap_ship, "Rejected transfer must retain the origin guest")
 	TEST_ASSERT(carrier_sector.sites[site.id] == site && carrier_sector.sites[origin_target.id] == origin_target && site.berth_reservation?.ship == navigation, "Rejected transfer must retain the origin bay, destination and mooring")
 	TEST_ASSERT(!length(destination_sector.ships) && !length(destination_sector.sites) && !length(destination_sector.ship_charts), "A rejected assembly must not create even a transient destination chart")
 	TEST_ASSERT(navigation.discovered_sites == guest_chart && drive.charges == 1, "The rejected guest must keep its discoveries and the drive its charge")
 	destination_sector.pending_ship_levels -= ship.shuttle_id
+	var/datum/overmap/sector/space/retired = allocate(__IMPLIED_TYPE__)
+	retired.id = "unit_test_retired_jump_destination"
+	retired.ready = TRUE
+	TEST_ASSERT(SSovermap.register_sector(retired), "Register a temporary jump destination.")
+	carrier_sector.jump_routes += retired.id
+	TEST_ASSERT(host_navigation.request_jump(retired.id), "Start the genuine timer before the destination is withdrawn.")
+	qdel(retired)
+	TEST_ASSERT(!host_navigation.jump && !navigation.current_jump() && !host_navigation.preparing, "Deleting the destination must release the fleet and its timers.")
+	TEST_ASSERT_EQUAL(drive.charges, 1, "The drive keeps its charge when the selected system disappears.")
 	var/list/remembered_chart = list("destination discovery")
 	destination_sector.ship_charts[ship.shuttle_id] = list(remembered_chart, list(), list())
 	TEST_ASSERT(host_navigation.request_jump(destination_sector.id), "Releasing the conflicting reservation must allow a complete retry")
@@ -410,9 +423,8 @@
 	LAZYADD(host_helm.open_uis, host_chart_window)
 	LAZYADD(guest_helm.open_uis, guest_chart_window)
 	// The four-minute timer is unchanged; invoke its real validated completion without delaying the regression suite.
-	deltimer(host_navigation.jump_timer)
-	TEST_ASSERT(host_navigation.finish_jump(destination_sector.id, host_navigation.control_revision), "The genuine jump completion must transfer the moored assembly")
-	TEST_ASSERT_NULL(host_navigation.jump_target, "Completed transfer must cancel the owned jump state")
+	TEST_ASSERT(host_navigation.jump.finish(), "The genuine jump completion must transfer the moored assembly")
+	TEST_ASSERT_NULL(host_navigation.jump, "Completed transfer must cancel the owned jump state")
 	TEST_ASSERT_EQUAL(host_navigation.sector, destination_sector, "The carrier must enter the destination's actual registry")
 	TEST_ASSERT_EQUAL(navigation.sector, destination_sector, "The moored guest must enter the same destination registry")
 	TEST_ASSERT_NULL(carrier_sector.ships[host_ship.shuttle_id], "The old sector must release the carrier")

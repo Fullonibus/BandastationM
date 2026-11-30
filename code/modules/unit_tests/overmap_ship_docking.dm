@@ -241,7 +241,7 @@
 	var/thrust_increased = navigation.commanded_thrust() > early_thrust && early_thrust > 0
 	var/deadline = started + 12 SECONDS
 	UNTIL(ship.get_docked() == navigation.flight_berth || finished || world.time >= deadline)
-	var/in_flight = !finished && navigation.preparing && navigation.approach_departing && ship.get_docked() == navigation.flight_berth
+	var/in_flight = !finished && navigation.preparing && navigation.berth_operation?.departing && ship.get_docked() == navigation.flight_berth
 	var/list/data = console.ui_data(null)
 	var/flight_x = navigation.motion.sector_x
 	var/flight_y = navigation.motion.sector_y
@@ -258,7 +258,7 @@
 	TEST_ASSERT(world.time - started >= 20 SECONDS, "Early physical release must not shorten the complete departure")
 	TEST_ASSERT_NULL(navigation.ship_docking, "Completion must clear the departing hull's pair")
 	TEST_ASSERT_NULL(host_navigation.ship_docking, "Completion must clear the peer's pair")
-	TEST_ASSERT(!navigation.preparing && !navigation.approach_started, "Completion must unlock the helm")
+	TEST_ASSERT(!navigation.preparing && !navigation.berth_operation, "Completion must unlock the helm")
 
 /** Exercise the player departure path, including the shared link's timed release and final helm handover. */
 /datum/unit_test/overmap_docking/ship_release_flight/proc/cast_off()

@@ -70,12 +70,12 @@
 /** A vessel remains exposed during approach preparation and jump warmup. */
 /datum/overmap/navigation/space/proc/kinetic_exposed()
 	return !QDELETED(vessel) && !QDELETED(sector) && !QDELETED(flight_berth) && sector.ships[vessel.shuttle_id] == src \
-		&& !relocating && !docked && jump_phase < HYPERSPACE_LAUNCH && !connection?.active \
+		&& !relocating && !docked && current_jump()?.phase < HYPERSPACE_LAUNCH && !connection?.active \
 		&& vessel.z == flight_berth.z
 
 /** Launch only while the firing hull is in free flight. */
 /datum/overmap/navigation/space/proc/kinetic_flight_ready()
-	return kinetic_exposed() && !preparing && !ship_docking && !jump_target
+	return kinetic_exposed() && !preparing && !ship_docking && !jump
 
 /** Distance from the fired-on chart origin to the start of a shell's sector path. */
 /datum/overmap/navigation/space/proc/kinetic_launch_offset()

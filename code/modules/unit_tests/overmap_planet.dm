@@ -376,7 +376,7 @@
 	carrier.melee_attack(victim, ignore_cooldown = TRUE)
 	TEST_ASSERT_NOTNULL(victim.get_organ_slot(ORGAN_SLOT_ZOMBIE), "A successful unprotected bite did not insert the native zombie infection.")
 
-/// Orbital artwork follows proximity and manoeuvre state without replacing the moving native space field.
+/// The orbital view follows the chart while native drift remains independent of the camera.
 /datum/unit_test/overmap_docking/orbital_parallax
 
 /datum/unit_test/overmap_docking/orbital_parallax/Run()
@@ -396,8 +396,11 @@
 	planet.failed = FALSE
 	navigation.sector.set_ship_velocity(navigation, 1, 0)
 	navigation.update_parallax()
-	TEST_ASSERT_EQUAL(hull_area.space_parallax_planet, planet.parallax_layer, "The ship must publish its nearby world to the viewers' area")
-	TEST_ASSERT_EQUAL(hull_area.parallax_movedir, ship.preferred_direction, "The ordinary space layers must keep scrolling beside a fixed planet")
+	TEST_ASSERT_EQUAL(ship.get_docked(), navigation.flight_berth, "The real hull must be at its flight berth for an orbital view")
+	TEST_ASSERT_EQUAL(navigation.planet_hover?.site, planet, "The ship must show the nearby world to viewers aboard")
+	TEST_ASSERT_NULL(hull_area.space_parallax_planet, "The orbital scene must not be duplicated by a fixed background planet")
+	TEST_ASSERT_EQUAL(hull_area.parallax_movedir, NONE, "The orbital view keeps the camera's native stars still")
+	TEST_ASSERT_EQUAL(navigation.parallax_direction, ship.preferred_direction, "Suppressing camera scroll must preserve the direction of physical drift")
 	TEST_ASSERT_EQUAL(navigation.parallax_background(), /atom/movable/screen/parallax_layer/layer_3, "An orbital world must not replace the native star field")
 	var/datum/overmap/site/space/planet/frozen/ice = allocate(/datum/overmap/site/space/planet/frozen)
 	ice.id = "unit_test_ice"
@@ -405,35 +408,42 @@
 	ice.sector_y = navigation.motion.sector_y
 	navigation.sites[ice.id] = ice
 	navigation.update_parallax()
-	TEST_ASSERT_EQUAL(hull_area.space_parallax_planet, ice.parallax_layer, "A different nearest biome must update even when motion and star field stay the same")
+	TEST_ASSERT_EQUAL(navigation.planet_hover?.site, ice, "A different nearest biome must update even when motion and star field stay the same")
 	ice.failed = TRUE
-	navigation.jump_phase = HYPERSPACE_LAUNCH
-	navigation.update_parallax()
-	TEST_ASSERT_NULL(hull_area.space_parallax_planet, "A departing bluespace jump must remove the orbital world")
-	navigation.jump_phase = NONE
-	navigation.update_parallax()
-	TEST_ASSERT_EQUAL(hull_area.space_parallax_planet, planet.parallax_layer, "Cancelling or finishing a jump near the world must restore its image")
+	var/datum/overmap/sector/space/destination = allocate(__IMPLIED_TYPE__)
+	navigation.jump = allocate(/datum/overmap/operation/jump, navigation, destination)
+	navigation.jump.set_phase(HYPERSPACE_LAUNCH)
+	TEST_ASSERT_NULL(navigation.planet_hover, "A departing bluespace jump must remove the orbital world")
+	navigation.cancel_jump()
+	TEST_ASSERT_EQUAL(navigation.planet_hover?.site, planet, "Cancelling a jump near the world must restore its image")
 	planet.sector_x = navigation.motion.sector_x + 500
-	navigation.approach_site = planet
-	navigation.approach_started = world.time
+	var/datum/overmap/operation/berth/approach/approach = new(navigation, planet)
+	planet.loading_map = TRUE
+	TEST_ASSERT(approach.begin() && approach.start_clock(2 MINUTES), "The distant planet must become the approach destination")
 	TEST_ASSERT_EQUAL(navigation.parallax_planet(), planet.parallax_layer, "The current descent keeps its world throughout the approach")
 	planet.berth = bay
 	TEST_ASSERT_NULL(navigation.parallax_planet(), "The world must disappear when the hull reaches its physical surface level")
-	navigation.approach_departing = TRUE
+	approach.finish()
+	var/datum/overmap/operation/berth/departure/departure = new(navigation, planet)
+	TEST_ASSERT(departure.begin() && departure.start_clock(1 MINUTES), "The planetary departure must take ownership after the descent")
 	TEST_ASSERT_EQUAL(navigation.parallax_planet(), planet.parallax_layer, "Ascent must restore the fixed world while space scrolls")
-	navigation.approach_site = null
-	navigation.approach_started = 0
-	navigation.approach_departing = FALSE
+	departure.finish()
+	planet.loading_map = FALSE
 	navigation.docked = planet
 	TEST_ASSERT_NULL(navigation.parallax_planet(), "A landed hull must not see its entire world in the sky")
 	planet.berth = null
 	planet.sector_x = navigation.motion.sector_x + 100
+	TEST_ASSERT(navigation.relocate(bay), "The fixture hull must reach its native station berth")
 	navigation.docked = site
-	TEST_ASSERT_NULL(navigation.parallax_planet(), "A physical station berth must retain its own background")
-	navigation.docked = null
 	navigation.update_parallax()
-	TEST_ASSERT_EQUAL(hull_area.space_parallax_planet, planet.parallax_layer, "Leaving the physical berth restores a nearby world")
+	TEST_ASSERT_NULL(navigation.parallax_planet(), "A physical station berth must retain its own background")
+	TEST_ASSERT_NULL(navigation.planet_hover, "A hull physically moored away from its flight berth must lose the orbital view")
+	navigation.docked = null
+	TEST_ASSERT(navigation.relocate(navigation.flight_berth), "The fixture hull must return to its flight level")
+	navigation.update_parallax()
+	TEST_ASSERT_EQUAL(navigation.planet_hover?.site, planet, "Leaving the physical berth restores a nearby world")
 	planet.sector_x = navigation.motion.sector_x + 500
 	navigation.update_parallax()
-	TEST_ASSERT_NULL(hull_area.space_parallax_planet, "Leaving orbital range must clear the cached world")
+	TEST_ASSERT_NULL(navigation.planet_hover, "Leaving orbital range must retire the crew's orbital view")
+	TEST_ASSERT_EQUAL(hull_area.parallax_movedir, ship.preferred_direction, "Outside the orbital view the native stars must scroll again")
 	TEST_ASSERT_NULL(exterior.space_parallax_planet, "The empty flight level must clear the same orbital profile")

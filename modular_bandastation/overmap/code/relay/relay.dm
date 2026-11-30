@@ -213,7 +213,7 @@
 	var/datum/overmap/sector/space/sector = unit.sector_ref?.resolve()
 	if(sector)
 		var/datum/overmap/navigation/space/navigation = ship?.get_navigation()
-		return navigation?.sector == sector && !navigation.jump_target
+		return navigation?.sector == sector && !navigation.jump
 	return z == unit.z
 
 /// A body on this hull stays in local contact as the hull changes sectors.

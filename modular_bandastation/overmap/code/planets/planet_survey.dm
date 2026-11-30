@@ -336,7 +336,7 @@ GLOBAL_LIST_INIT(overmap_survey_samples, overmap_survey_samples())
  * The planet this ship can survey now: the nearest charted one within landing range, with the ship stopped and not busy.
  */
 /datum/overmap/navigation/space/proc/survey_target()
-	if(docked || approach_started || relocating || preparing || jump_target || motion.speed > OVERMAP_NAV_STOPPED_SPEED || !is_operational())
+	if(docked || berth_operation || relocating || preparing || jump || motion.speed > OVERMAP_NAV_STOPPED_SPEED || !is_operational())
 		return null
 	var/datum/overmap/site/space/planet/nearest
 	var/nearest_distance = OVERMAP_SPACE_DOCK_RANGE
@@ -400,7 +400,7 @@ GLOBAL_LIST_INIT(overmap_survey_samples, overmap_survey_samples())
 /** Choose the landing pad [number] of the planet selected on the helm chart. */
 /datum/overmap/navigation/space/proc/choose_landing_pad(number)
 	var/datum/overmap/site/space/planet/planet = sites[selected_site_id]
-	if(!istype(planet) || !surveyed(planet) || docked || approach_started || preparing)
+	if(!istype(planet) || !surveyed(planet) || docked || berth_operation || preparing)
 		return FALSE
 	var/datum/overmap/site/space/site = planet.landing_pad(number)
 	if(!site || !site.pad_available_to(vessel))
@@ -494,7 +494,7 @@ ADMIN_VERB(overmap_survey_timer, R_ADMIN, "Overmap - Таймер картогр
 			data["standby"] = "offline"
 		else if(map.docked)
 			data["standby"] = "landed"
-		else if(map.approach_started || map.relocating || map.preparing || map.jump_target || map.motion.speed > OVERMAP_NAV_STOPPED_SPEED)
+		else if(map.berth_operation || map.relocating || map.preparing || map.jump || map.motion.speed > OVERMAP_NAV_STOPPED_SPEED)
 			data["standby"] = "unstable"
 		else
 			data["standby"] = "range"

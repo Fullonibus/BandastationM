@@ -165,8 +165,8 @@ GLOBAL_LIST_INIT(overmap_galaxy, load_overmap_galaxy())
 	if(!map)
 		return list()
 	var/datum/overmap/sector/space/here = map.sector
-	var/datum/overmap/navigation/space/jump_owner = map.jump_owner()
-	var/datum/overmap/sector/space/target = jump_owner?.jump_target
+	var/datum/overmap/operation/jump/jump = map.current_jump()
+	var/datum/overmap/sector/space/target = jump?.target
 	// every charted system on the galaxy map; those a jump from here can be flown to
 	var/list/systems = list()
 	for(var/datum/overmap/sector/space/system as anything in SSovermap.get_sectors())
@@ -180,7 +180,7 @@ GLOBAL_LIST_INIT(overmap_galaxy, load_overmap_galaxy())
 			"size" = istype(system, /datum/overmap/sector/space/home) ? null : system.size_name,
 			"planets" = istype(system, /datum/overmap/sector/space/home) ? null : system.planet_count,
 			"route" = (system.id in here?.jump_routes),
-			"available" = !jump_owner && map.jump_ready(system.id),
+			"available" = !jump && map.jump_ready(system.id),
 		))
 	return list(
 		"vessel_name" = map.vessel.name,
@@ -189,10 +189,10 @@ GLOBAL_LIST_INIT(overmap_galaxy, load_overmap_galaxy())
 		"systems" = systems,
 		"target" = target?.id,
 		"target_name" = target?.name,
-		"progress" = jump_owner?.jump_progress(),
-		"jump_status" = jump_owner?.status,
-		"jump_eta" = jump_owner?.jump_seconds_left(),
-		"can_cancel" = jump_owner == map,
+		"progress" = jump?.progress(),
+		"jump_status" = jump?.leader?.status,
+		"jump_eta" = jump?.seconds_left(),
+		"can_cancel" = !!map.jump,
 		"drive" = !!map.jump_drive(),
 		"at_jump_point" = map.at_jump_point(),
 	)
@@ -210,13 +210,13 @@ GLOBAL_LIST_INIT(overmap_galaxy, load_overmap_galaxy())
 		return
 	switch(action)
 		if("cancel")
-			if(!map.jump_target)
+			if(!map.jump)
 				return
 			map.request_brake()
 			return TRUE
 		if("jump")
 			var/id = params["id"]
-			if(!istext(id) || map.jump_target)
+			if(!istext(id) || map.jump)
 				return
 			if(!map.request_jump(id))
 				to_chat(ui.user, span_warning(map.jump_drive() ? "Переход недоступен. Освободите причал и дождитесь завершения текущего манёвра." : "Переход недоступен: блюспейс-привод не заряжен или обесточен."))

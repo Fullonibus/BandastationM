@@ -1,15 +1,65 @@
 /datum/overmap/navigation/space
-	/// Stoppable completion timer for the current bluespace jump.
-	var/jump_timer
-	/// Exact resident system selected when the drive began warming up.
-	var/datum/overmap/sector/space/jump_target
-	/// Helm order and moored hulls whose radar returns were withdrawn at warmup.
-	var/jump_revision
-	var/list/jump_members
-	/// Native hyperspace effect phase, or NONE outside a jump.
-	var/jump_phase = NONE
-	/// Owned stoppable timers for intermediate hyperspace effects.
-	var/list/jump_effect_timers = list()
+	/// Only the initiating helm can cancel this operation. Guests read it through their actual moorings.
+	var/datum/overmap/operation/jump/jump
+
+/// One intersector manoeuvre retains the exact order, fleet and destination that began its warmup.
+/datum/overmap/operation/jump
+	var/datum/overmap/navigation/space/leader
+	var/datum/overmap/sector/space/origin
+	var/datum/overmap/sector/space/target
+	var/revision
+	var/list/members
+	var/phase = NONE
+	var/completion_timer
+	var/list/effect_timers = list()
+	var/finishing = FALSE
+
+/datum/overmap/operation/jump/New(datum/overmap/navigation/space/initiator, datum/overmap/sector/space/destination)
+	leader = initiator
+	origin = initiator.sector
+	target = destination
+	revision = initiator.control_revision
+	members = initiator.carrier_tree()
+	RegisterSignal(origin, COMSIG_QDELETING, PROC_REF(on_dependency_deleted))
+	RegisterSignal(target, COMSIG_QDELETING, PROC_REF(on_dependency_deleted))
+	for(var/datum/overmap/navigation/space/member as anything in members)
+		if(member != leader)
+			RegisterSignal(member, COMSIG_QDELETING, PROC_REF(on_dependency_deleted))
+
+/datum/overmap/operation/jump/proc/on_dependency_deleted(datum/source)
+	SIGNAL_HANDLER
+	if(!QDELETED(leader) && leader.jump == src)
+		leader.stop("Блюспейс-прыжок отменён")
+	else
+		qdel(src)
+
+/datum/overmap/operation/jump/Destroy()
+	if(completion_timer)
+		deltimer(completion_timer)
+		completion_timer = null
+	for(var/timer in effect_timers)
+		deltimer(timer)
+	effect_timers.Cut()
+	UnregisterSignal(origin, COMSIG_QDELETING)
+	UnregisterSignal(target, COMSIG_QDELETING)
+	for(var/datum/overmap/navigation/space/member as anything in members)
+		if(member != leader)
+			UnregisterSignal(member, COMSIG_QDELETING)
+	if(leader.jump == src)
+		leader.jump = null
+		leader.preparing = FALSE
+		if(phase)
+			if(phase == HYPERSPACE_LAUNCH && leader.is_operational())
+				leader.vessel.hyperspace_sound(HYPERSPACE_END, leader.vessel.shuttle_areas)
+			leader.vessel?.remove_ripples()
+		if(leader.is_operational())
+			leader.update_parallax()
+			leader.sync_carrier()
+	phase = NONE
+	leader = null
+	origin = target = null
+	members = null
+	return ..()
 
 /** Only charted links between resident sectors can be used; a physical dock must first be released. */
 /datum/overmap/navigation/space/proc/can_jump(id, completing = FALSE, list/assembly, list/moving_sites)
@@ -21,8 +71,8 @@
 	var/datum/overmap/sector/space/target = SSovermap.get_sector(id)
 	return istype(origin) && !QDELETED(target) && target != origin && origin.ready && target.ready \
 		&& SSovermap.get_sector(origin.id) == origin && (id in origin.jump_routes) \
-		&& is_operational() && (completing ? preparing && jump_target == target : !preparing && !jump_target) \
-		&& !relocating && !docked && !ship_docking && !connection.active && !carrier_busy() \
+		&& is_operational() && (completing ? preparing && jump?.target == target : !preparing && !jump) \
+		&& !relocating && !docked && !ship_docking && !berth_operation && !connection.active && !carrier_busy() \
 		&& SSovermap.can_transfer_ships(origin, target, assembly || carrier_tree(), moving_sites) \
 		&& !QDELETED(flight_berth) && vessel.z == flight_berth.z && jump_drive()
 
@@ -38,46 +88,53 @@
 
 /** Reserve a valid inter-sector jump and start its stoppable hyperspace effect sequence. */
 /datum/overmap/navigation/space/proc/request_jump(id)
+	advance()
 	if(!jump_ready(id))
 		return FALSE
 	command_course(requested_heading)
 	braking = FALSE
 	arrival_pending = FALSE
 	preparing = TRUE
-	jump_target = SSovermap.get_sector(id)
-	jump_revision = control_revision
-	jump_members = carrier_tree()
-	set_jump_phase(HYPERSPACE_WARMUP, id, control_revision)
-	for(var/datum/overmap/navigation/space/member as anything in jump_members)
-		sector.purge_sensor_traces(member.vessel.shuttle_id, member)
-	start_bluespace_ambience()
-	jump_effect_timers += addtimer(CALLBACK(src, PROC_REF(set_jump_phase), HYPERSPACE_LAUNCH, id, control_revision), OVERMAP_SPACE_JUMP_WARMUP, TIMER_STOPPABLE)
-	jump_effect_timers += addtimer(CALLBACK(src, PROC_REF(set_jump_phase), HYPERSPACE_END, id, control_revision), OVERMAP_SPACE_JUMP_TIME - HYPERSPACE_END_TIME, TIMER_STOPPABLE)
-	jump_timer = addtimer(CALLBACK(src, PROC_REF(finish_jump), id, control_revision), OVERMAP_SPACE_JUMP_TIME, TIMER_STOPPABLE)
+	jump = new(src, SSovermap.get_sector(id))
+	if(jump.begin())
+		return TRUE
+	cancel_jump()
+	return FALSE
+
+/datum/overmap/operation/jump/proc/begin()
+	if(!set_phase(HYPERSPACE_WARMUP))
+		return FALSE
+	for(var/datum/overmap/navigation/space/member as anything in members)
+		origin.purge_sensor_traces(member.vessel.shuttle_id, member)
+	leader.start_bluespace_ambience()
+	effect_timers += addtimer(CALLBACK(src, PROC_REF(set_phase), HYPERSPACE_LAUNCH), OVERMAP_SPACE_JUMP_WARMUP, TIMER_STOPPABLE)
+	effect_timers += addtimer(CALLBACK(src, PROC_REF(set_phase), HYPERSPACE_END), OVERMAP_SPACE_JUMP_TIME - HYPERSPACE_END_TIME, TIMER_STOPPABLE)
+	completion_timer = addtimer(CALLBACK(src, PROC_REF(finish)), OVERMAP_SPACE_JUMP_TIME, TIMER_STOPPABLE)
 	return TRUE
 
 /** Reuse native shuttle audio, ripples and acceleration feedback on the current hull only. */
-/datum/overmap/navigation/space/proc/set_jump_phase(phase, id, revision)
-	if(jump_target?.id != id || revision != control_revision || !is_operational())
+/datum/overmap/operation/jump/proc/set_phase(next_phase)
+	if(QDELETED(src) || QDELETED(leader) || leader.jump != src || revision != leader.control_revision || !leader.is_operational() || next_phase <= phase)
 		return FALSE
-	jump_phase = phase
+	phase = next_phase
 	switch(phase)
 		if(HYPERSPACE_WARMUP)
-			status = "Зарядка блюспейс-привода"
+			leader.status = "Зарядка блюспейс-привода"
 		if(HYPERSPACE_LAUNCH)
-			status = "Полёт в блюспейсе"
+			leader.status = "Полёт в блюспейсе"
 		if(HYPERSPACE_END)
-			status = "Выход из блюспейса"
+			leader.status = "Выход из блюспейса"
+	var/obj/docking_port/mobile/overmap_ship/vessel = leader.vessel
 	vessel.remove_ripples()
 	if(phase != HYPERSPACE_LAUNCH)
-		vessel.create_ripples(flight_berth, phase == HYPERSPACE_WARMUP ? OVERMAP_SPACE_JUMP_WARMUP : HYPERSPACE_END_TIME)
+		vessel.create_ripples(leader.flight_berth, phase == HYPERSPACE_WARMUP ? OVERMAP_SPACE_JUMP_WARMUP : HYPERSPACE_END_TIME)
 	vessel.hyperspace_sound(phase, vessel.shuttle_areas)
 	if(phase != HYPERSPACE_WARMUP)
 		for(var/mob/crew as anything in SSmobs.clients_by_zlevel[vessel.z])
 			if(vessel.is_in_shuttle_bounds(crew))
 				shake_camera(crew, 1 SECONDS, 1)
-	update_parallax()
-	sync_carrier()
+	leader.update_parallax()
+	leader.sync_carrier()
 	return TRUE
 
 /**
@@ -100,46 +157,29 @@
 
 /** Cancel owned jump timers and restore the current hull visual state. */
 /datum/overmap/navigation/space/proc/cancel_jump()
-	if(!jump_target && isnull(jump_revision))
-		return
-	if(jump_timer)
-		deltimer(jump_timer)
-		jump_timer = null
-	for(var/timer in jump_effect_timers)
-		deltimer(timer)
-	jump_effect_timers.Cut()
-	if(jump_phase)
-		if(jump_phase == HYPERSPACE_LAUNCH && is_operational())
-			vessel.hyperspace_sound(HYPERSPACE_END, vessel.shuttle_areas)
-		vessel?.remove_ripples()
-		jump_phase = NONE
-	jump_target = null
-	jump_revision = null
-	jump_members = null
-	preparing = FALSE
-	if(is_operational())
-		update_parallax()
-		sync_carrier()
+	if(jump)
+		qdel(jump)
 
-/// A stopped or superseded timer cannot finish a newer order to the same system.
-/datum/overmap/navigation/space/proc/finish_jump(id, revision)
-	if(isnull(jump_revision) || jump_revision != revision || (jump_target && jump_target.id != id))
+/// Timer and administrator completion must still own the exact live order.
+/datum/overmap/operation/jump/proc/finish()
+	if(QDELETED(src) || QDELETED(leader) || leader.jump != src || finishing)
 		return FALSE
-	if(!QDELETED(jump_target) && SSovermap.transfer_ships(src, jump_target, revision))
+	finishing = TRUE
+	if(SSovermap.transfer_ships(src))
 		return TRUE
-	if(jump_revision == revision)
-		stop("Блюспейс-прыжок отменён")
+	if(!QDELETED(leader) && leader.jump == src)
+		leader.stop("Блюспейс-прыжок отменён")
 	return FALSE
 
 /// Only an initiator owns timers. A moored helm follows its physical carrier chain for telemetry.
-/datum/overmap/navigation/space/proc/jump_owner()
-	RETURN_TYPE(/datum/overmap/navigation/space)
-	if(!jump_phase)
-		return null
-	var/datum/overmap/navigation/space/owner = src
-	while(owner && !owner.jump_target)
+/datum/overmap/navigation/space/proc/current_jump()
+	RETURN_TYPE(/datum/overmap/operation/jump)
+	if(jump || !docked?.host)
+		return jump
+	var/datum/overmap/navigation/space/owner = carrier_host()
+	while(owner && !owner.jump)
 		owner = owner.carrier_host()
-	return owner
+	return owner?.jump
 
 /** Powered, charged bluespace drive aboard the hull, or null. */
 /datum/overmap/navigation/space/proc/jump_drive()
@@ -228,10 +268,10 @@
 	update_appearance(UPDATE_ICON_STATE)
 
 /// How far the current jump has got, 0-1, or null outside one
-/datum/overmap/navigation/space/proc/jump_progress()
-	var/left = jump_timer ? timeleft(jump_timer) : null
+/datum/overmap/operation/jump/proc/progress()
+	var/left = completion_timer ? timeleft(completion_timer) : null
 	return isnull(left) ? null : clamp(1 - left / OVERMAP_SPACE_JUMP_TIME, 0, 1)
 
 /// Console countdowns use seconds, while the native drive timer measures deciseconds.
-/datum/overmap/navigation/space/proc/jump_seconds_left()
-	return jump_timer ? max(0, timeleft(jump_timer)) / (1 SECONDS) : null
+/datum/overmap/operation/jump/proc/seconds_left()
+	return completion_timer ? max(0, timeleft(completion_timer)) / (1 SECONDS) : null

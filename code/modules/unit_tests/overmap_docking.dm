@@ -9,7 +9,7 @@
 
 /obj/docking_port/mobile/overmap_ship/unit_test_docking/cleanup_runway(obj/docking_port/stationary/new_dock, list/old_turfs, list/new_turfs, list/areas_to_move, list/underlying_areas, list/moved_atoms, rotation, movement_direction, area/fallback_area, list/shuttle_depths)
 	var/datum/overmap/navigation/space/navigation = get_navigation()
-	if(navigation?.planet_flight?.departing)
+	if(navigation?.berth_operation?.departing)
 		launched_before_cleanup = !!navigation.planet_ascent?.liftoff
 	return ..()
 
@@ -236,6 +236,40 @@
 	TEST_ASSERT(!navigation.sail(), "Departure cannot race an unfinished native relocation")
 	TEST_ASSERT(!navigation.select_site("missing"), "Selection cannot change during native relocation")
 
+/// A rejected native approach releases its own claim; its callback cannot affect the next attempt.
+/datum/unit_test/overmap_docking/berth_operation_ownership
+	var/datum/callback/stale_commit
+	var/interrupted = FALSE
+	var/retried = FALSE
+
+/datum/unit_test/overmap_docking/berth_operation_ownership/Run()
+	ship.preflight_action = CALLBACK(src, PROC_REF(cancel_first))
+	TEST_ASSERT(!navigation.dock(instant = TRUE) && interrupted, "Cancelling before takeoff must reject the first approach")
+	TEST_ASSERT(!navigation.berth_operation && !navigation.preparing && !site.berth_reservation, "The cancelled worker must release its helm and claim")
+	TEST_ASSERT_EQUAL(ship.get_docked(), navigation.flight_berth, "A cancelled approach must leave the native hull at its original berth")
+	ship.preflight_action = CALLBACK(src, PROC_REF(check_retry))
+	TEST_ASSERT(navigation.dock(instant = TRUE) && retried, "A fresh approach to the same site must succeed")
+	TEST_ASSERT_EQUAL(ship.get_docked(), bay, "Only the new operation may move the hull")
+	TEST_ASSERT_EQUAL(site.berth_reservation?.phase, "occupied", "The new exact claim must own the physical berth")
+	TEST_ASSERT_NULL(navigation.berth_operation, "A completed approach must detach from the helm")
+	stale_commit = null
+
+/datum/unit_test/overmap_docking/berth_operation_ownership/proc/cancel_first()
+	var/datum/overmap/operation/berth/approach/first = navigation.berth_operation
+	TEST_ASSERT(istype(first) && first.claim == site.berth_reservation, "Even an instant approach must own its native preflight")
+	stale_commit = CALLBACK(first, TYPE_PROC_REF(/datum/overmap/operation/berth/approach, commit_ordinary_berth))
+	first.finish()
+	TEST_ASSERT_EQUAL(navigation.berth_operation, first, "A cancelled native worker must retain its helm until it unwinds")
+	TEST_ASSERT(!navigation.dock(instant = TRUE), "Another attempt must wait until the native preflight returns")
+	interrupted = TRUE
+
+/datum/unit_test/overmap_docking/berth_operation_ownership/proc/check_retry()
+	var/datum/overmap/operation/berth/approach/current = navigation.berth_operation
+	TEST_ASSERT(istype(current) && current.is_current(), "The retry must own this hull")
+	TEST_ASSERT(!stale_commit.Invoke(), "The old callback cannot commit a retried berth")
+	TEST_ASSERT(current.claim == site.berth_reservation && current.claim.phase == "reserved", "The retry's reservation must remain available to its own native callback")
+	retried = TRUE
+
 /// Losing a fixed port during native runway cleanup must leave the physically arrived hull able to depart.
 /datum/unit_test/overmap_docking/lost_occupied_berth
 	standalone_fixture_berth = TRUE
@@ -305,7 +339,7 @@
 	TEST_ASSERT(navigation.set_engines_running(TRUE), "The landing fixture needs its real engine")
 	INVOKE_ASYNC(src, PROC_REF(land))
 	var/deadline = world.time + 5 SECONDS
-	UNTIL(navigation.approach_started || finished || world.time >= deadline)
+	UNTIL(!isnull(navigation.berth_operation?.started) || finished || world.time >= deadline)
 	var/thrust = navigation.commanded_thrust()
 	var/obj/machinery/computer/overmap_navigation/console = allocate(/obj/machinery/computer/overmap_navigation, get_turf(ship))
 	console.vessel = ship
@@ -345,13 +379,13 @@
 	var/deadline = world.time + 12 SECONDS
 	UNTIL(isnull(navigation.docked) || finished || world.time >= deadline)
 	var/left_early = isnull(navigation.docked) && ship.get_docked() == navigation.flight_berth
-	var/in_flight = left_early && navigation.approach_started && !finished
+	var/in_flight = left_early && !isnull(navigation.berth_operation?.started) && !finished
 	var/thrust = navigation.commanded_thrust()
 	var/locked = navigation.preparing && !navigation.sail()
 	var/moving_parallax = hull_area.parallax_movedir == ship.preferred_direction
 	var/departure_x = navigation.motion.sector_x
 	var/departure_y = navigation.motion.sector_y
-	var/duration = navigation.approach_duration
+	var/duration = navigation.berth_operation?.duration
 	sleep(2 SECONDS)
 	var/opening_distance = navigation.motion.sector_x != departure_x || navigation.motion.sector_y != departure_y
 	if(planetary || !left_early)
@@ -362,13 +396,13 @@
 	TEST_ASSERT(left_early, "The native hull must already be in flight space before the departure timer ends")
 	TEST_ASSERT(in_flight && locked, "Automatic flight must continue after the berth is freed, without allowing racing helm orders")
 	TEST_ASSERT_EQUAL(thrust, planetary ? 1 : 0.5, "Automatic thrust must continue after docked is cleared")
-	TEST_ASSERT_EQUAL(duration, planetary ? 1 MINUTES : 20 SECONDS, "The full manoeuvre must retain its agreed duration")
+	TEST_ASSERT_EQUAL(duration, planetary ? 14 SECONDS : 20 SECONDS, "The full manoeuvre must retain its agreed duration")
 	TEST_ASSERT(opening_distance, "The ship must physically open overmap distance while the remaining departure still locks the helm")
 	TEST_ASSERT(moving_parallax, "Only the released hull's flight phase starts the moving parallax")
 	TEST_ASSERT_NULL(navigation.docked, "The old virtual dock must stay released")
 	TEST_ASSERT_NULL(site.berth_reservation, "Another ship must be able to reserve the freed berth")
 	TEST_ASSERT_EQUAL(ship.get_docked(), navigation.flight_berth, "Neither completion nor engine failure may return the hull to the old berth")
-	TEST_ASSERT(!navigation.approach_started && !navigation.preparing, "Completion must release the manoeuvre lock")
+	TEST_ASSERT(!navigation.berth_operation && !navigation.preparing, "Completion must release the manoeuvre lock")
 	TEST_ASSERT_EQUAL(departed, !planetary, "The powered departure completes; the ascent interrupted in space does not")
 
 /** Run the normal departure rather than bypassing the timing with the admin instant path. */
@@ -402,7 +436,7 @@
 	TEST_ASSERT(interrupted, "The stop must run during real relocation")
 	TEST_ASSERT_EQUAL(ship.get_docked(), navigation.flight_berth, "The stop must retain the already committed physical departure")
 	TEST_ASSERT_NULL(navigation.docked, "The physically vacated berth must stay released")
-	TEST_ASSERT(!navigation.helm_engaged && !navigation.preparing && !navigation.approach_started, "Automatic flight must not relaunch a stopped hull")
+	TEST_ASSERT(!navigation.helm_engaged && !navigation.preparing && !navigation.berth_operation, "Automatic flight must not relaunch a stopped hull")
 	TEST_ASSERT_EQUAL(navigation.motion.sector_x, origin_x, "The old departure must not move the stopped hull east or west")
 	TEST_ASSERT_EQUAL(navigation.motion.sector_y, origin_y, "The old departure must not move the stopped hull north or south")
 	TEST_ASSERT_EQUAL(hull_area.parallax_movedir, NONE, "The stopped hull must retain stationary parallax")
@@ -613,24 +647,22 @@
 	navigation.sector.set_ship_velocity(navigation, 1, 0)
 	navigation.update_parallax()
 	TEST_ASSERT_EQUAL(hull_area.parallax_movedir, ship.preferred_direction, "Ordinary movement must scroll the stars")
-	var/destination = "unit_test_jump"
-	var/revision = navigation.control_revision
 	var/datum/overmap/sector/space/target = allocate(__IMPLIED_TYPE__)
-	target.id = destination
-	navigation.jump_target = target
-	TEST_ASSERT(navigation.set_jump_phase(HYPERSPACE_WARMUP, destination, revision), "The drive must start warming up")
+	target.id = "unit_test_jump"
+	navigation.jump = allocate(/datum/overmap/operation/jump, navigation, target)
+	TEST_ASSERT(navigation.jump.set_phase(HYPERSPACE_WARMUP), "The drive must start warming up")
 	TEST_ASSERT_EQUAL(hull_area.parallax_movedir, NONE, "The tunnel must not inherit the star scroll")
 	TEST_ASSERT_EQUAL(exterior.space_bluespace_stage, HYPERSPACE_WARMUP, "An outside viewer must share the jump phase")
 	TEST_ASSERT_EQUAL(hull_area.space_bluespace_heading, EAST, "Streaks must follow the direction of travel")
 	hull_area.space_bluespace_at -= hull_area.space_bluespace_duration / 2
 	var/mid_warmup = hull_area.space_bluespace_opacity()
 	TEST_ASSERT(mid_warmup > 0 && mid_warmup < hull_area.space_bluespace_target, "The tunnel must fade in gradually during warmup")
-	TEST_ASSERT(navigation.set_jump_phase(HYPERSPACE_LAUNCH, destination, revision), "The warmed drive must enter bluespace")
+	TEST_ASSERT(navigation.jump.set_phase(HYPERSPACE_LAUNCH), "The warmed drive must enter bluespace")
 	TEST_ASSERT_EQUAL(hull_area.space_bluespace_from, mid_warmup, "Launch must blend continuously from the current opacity")
 	TEST_ASSERT_EQUAL(hull_area.space_bluespace_target, 255, "Flight must cover the normal stars")
 	hull_area.space_bluespace_at -= hull_area.space_bluespace_duration
 	var/launch_at = hull_area.space_bluespace_at
-	TEST_ASSERT(navigation.set_jump_phase(HYPERSPACE_END, destination, revision), "The drive must begin its final effects")
+	TEST_ASSERT(navigation.jump.set_phase(HYPERSPACE_END), "The drive must begin its final effects")
 	TEST_ASSERT_EQUAL(hull_area.space_bluespace_at, launch_at, "The exit audio must not restart the tunnel")
 	navigation.cancel_jump()
 	TEST_ASSERT_EQUAL(exterior.space_bluespace_heading, EAST, "Fading streaks must retain their last heading")
@@ -645,6 +677,12 @@
 /datum/unit_test/overmap_docking/planet_flight_picture
 	standalone_fixture_berth = TRUE
 	var/obj/docking_port/stationary/planet_berth
+	var/landing_finished = FALSE
+	var/landed = FALSE
+
+/datum/unit_test/overmap_docking/planet_flight_picture/proc/land()
+	landed = navigation.dock()
+	landing_finished = TRUE
 
 /datum/unit_test/overmap_docking/planet_flight_picture/Destroy()
 	qdel(planet_berth, force = TRUE)
@@ -694,8 +732,9 @@
 	clearing.height = 7
 	site.berth = null
 	site.loading_map = TRUE
-	navigation.begin_approach(site, 2 MINUTES)
-	var/datum/overmap/planet_flight/flight = navigation.planet_flight
+	var/datum/overmap/operation/berth/approach/approach = new(navigation, site)
+	TEST_ASSERT(approach.begin() && approach.start_clock(2 MINUTES), "The approach must own its planetary view")
+	var/datum/overmap/planet_flight/flight = approach.planet_flight
 	TEST_ASSERT_NOTNULL(navigation.planet_hover, "The disk must already be visible when the map is still loading")
 	TEST_ASSERT(!flight.descent && !navigation.entry_heat(), "Atmospheric entry must wait for the terrain")
 	// the orbital zoom is planned once: it grows, then barely creeps on while the descent waits to take over
@@ -706,7 +745,7 @@
 	var/later = zoom.at(world.time + 50 SECONDS)
 	TEST_ASSERT(later > settled, "The ship must not hang still while the descent waits for its ground")
 	TEST_ASSERT((later - settled) / 30 < 0.02, "The planet must close in too slowly for the descent's handover to jerk")
-	navigation.approach_started -= 2 MINUTES
+	approach.started -= 2 MINUTES
 	flight.next_zoom = 0
 	TEST_ASSERT(!flight.update(), "Passing the estimated load time cannot start atmosphere against an unbuilt planet")
 	site.berth = clearing
@@ -714,12 +753,13 @@
 	flight.update()
 	TEST_ASSERT_NOTNULL(clearing.active_berth, "The first approach must fit the real ship into the generated clearing")
 	TEST_ASSERT_EQUAL(flight.berth, clearing.active_berth, "The picture must use the physical port under the ship")
-	navigation.end_approach()
+	approach.finish()
 	clearing.clear_berth()
 	site.berth = bay
 
-	navigation.begin_approach(site, 2 MINUTES)
-	var/datum/landing_animation/descent = navigation.planet_flight?.descent
+	approach = new(navigation, site)
+	TEST_ASSERT(approach.begin() && approach.start_clock(2 MINUTES), "The loaded landing must have its own scene")
+	var/datum/landing_animation/descent = approach.planet_flight?.descent
 	TEST_ASSERT_NOTNULL(descent?.inside_view, "A planetary descent must use the full inside view")
 	TEST_ASSERT_EQUAL(descent.inside_view.palette.heat, "#ff8a3c", "A lava planet must use the imported volcanic palette")
 	descent.start(12 SECONDS, navigation.take_planet_hover())
@@ -730,36 +770,43 @@
 	TEST_ASSERT_NOTNULL(descent.shadow, "A descent must cast a blurred shadow on the berth")
 	TEST_ASSERT(!cancelled.density && cancelled.mouse_opacity == MOUSE_OPACITY_TRANSPARENT, "The picture cannot obstruct or intercept gameplay")
 	var/datum/landing_view/descent/cancelled_view = descent.inside_view
-	navigation.end_approach()
+	approach.finish()
 	TEST_ASSERT(QDELETED(cancelled) && cancelled_view.ended, "Cancelling must clear the ground picture and fade the crew's view")
 	var/deadline = world.time + 3 SECONDS
 	UNTIL(QDELETED(cancelled_view) || world.time >= deadline)
 	TEST_ASSERT(QDELETED(cancelled_view), "A cancelled descent must release its view after fading")
 
-	navigation.begin_approach(site, 2 MINUTES)
-	descent = navigation.planet_flight?.descent
+	INVOKE_ASYNC(src, PROC_REF(land))
+	deadline = world.time + 5 SECONDS
+	UNTIL(navigation.berth_operation?.planet_flight?.descent || landing_finished || world.time >= deadline)
+	approach = navigation.berth_operation
+	descent = approach?.planet_flight?.descent
 	TEST_ASSERT_NOTNULL(descent, "A second approach needs its own scene")
 	// The ground pictures are built in a tenth of each tick beside the game: about 25 seconds on a test runner, not a contract.
 	var/picture_wait = 60 SECONDS
 	deadline = world.time + picture_wait
 	UNTIL(!descent.inside_view.ground_jobs || world.time >= deadline)
 	TEST_ASSERT(!descent.inside_view.ground_jobs, "Atmospheric entry must have its complete view ready")
-	navigation.approach_started -= 14 SECONDS
-	TEST_ASSERT(!navigation.planet_flight.update() && descent.touchdown_time > world.time, "Readiness must start the atmospheric sequence before allowing the move")
+	approach.started -= 14 SECONDS
+	TEST_ASSERT(!approach.planet_flight.update() && descent.touchdown_time > world.time, "Readiness must start the atmospheric sequence before allowing the move")
 	TEST_ASSERT(!navigation.entry_heat(), "The hull must stay calm before the entry sparks")
 	var/touchdown = descent.touchdown_time
 	descent.touchdown_time = world.time + 12 SECONDS
 	TEST_ASSERT(navigation.entry_heat() > 0, "The hull shakes in the donor's entry interval")
 	descent.touchdown_time = touchdown
 	descent.show_proxies()
-	TEST_ASSERT(navigation.dock(instant = TRUE), "The pictures must permit the same native landing")
+	TEST_ASSERT(!navigation.dock(instant = TRUE), "A second order cannot take over an active planetary approach")
+	deadline = touchdown + 15 SECONDS
+	UNTIL(landing_finished || world.time >= deadline)
+	TEST_ASSERT(landed, "The pictured approach must complete its own native landing")
 	TEST_ASSERT_EQUAL(ship.get_docked(), bay, "The real hull must land at the photographed berth")
 	TEST_ASSERT(descent.frozen && descent.landed && QDELETED(descent.inside_view), "Touchdown must hand the view over to the real world")
 	deadline = world.time + 4 SECONDS
 	UNTIL(QDELETED(descent) || world.time >= deadline)
 	TEST_ASSERT(QDELETED(descent), "The landing proxy must finish fading after touchdown")
 
-	navigation.begin_approach(site, 1 MINUTES, departing = TRUE)
+	var/datum/overmap/operation/berth/departure/departure = new(navigation, site, site.berth_reservation)
+	TEST_ASSERT(departure.begin() && departure.start_clock(1 MINUTES), "Ascent must own the launch picture")
 	var/datum/landing_view/ascent/ascent = navigation.planet_ascent
 	TEST_ASSERT_NOTNULL(ascent, "Ascent must prepare the real terrain beside the hull")
 	var/turf/covered = ascent.berth_turfs[1]
@@ -780,8 +827,8 @@
 			if(tile_picture.color == ground_tint)
 				found_under_hull = TRUE
 	TEST_ASSERT(found_under_hull, "The close-up picture must contain the exact tile that the hull concealed")
-	navigation.end_approach()
-	TEST_ASSERT(!QDELETED(ascent) && isnull(navigation.planet_flight), "Completing the manoeuvre must allow the ascent to finish playing")
+	departure.finish()
+	TEST_ASSERT(!QDELETED(ascent) && !navigation.berth_operation, "Completing the manoeuvre must allow the ascent to finish playing")
 	ascent.finish()
 	deadline = world.time + 3 SECONDS
 	UNTIL(QDELETED(ascent) || world.time >= deadline)

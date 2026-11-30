@@ -257,6 +257,8 @@
 	var/second_revision
 	/// Whether a safe cooperative disconnect has started.
 	var/closing = FALSE
+	/// Voluntary cast-off owns one flight operation, including the native relocation.
+	var/datum/overmap/operation/berth/departure/departure
 
 /datum/overmap/ship_docking/New(datum/overmap/navigation/space/a, datum/overmap/navigation/space/b)
 	first = a
@@ -277,12 +279,12 @@
 	return ..()
 
 /datum/overmap/ship_docking/Destroy()
+	departure?.finish()
+	departure = null
 	QDEL_NULL(collar)
 	var/return_guest = !QDELETED(first) && first.ship_docking == src && !QDELETED(first.vessel) && !QDELETED(anchor) && first.vessel.get_docked() == anchor
 	for(var/datum/overmap/navigation/space/map as anything in list(first, second))
 		if(!QDELETED(map) && map.ship_docking == src)
-			if(closing && map.approach_departing)
-				map.end_approach()
 			map.ship_docking = null
 			map.preparing = FALSE
 			map.status = closing ? "Соединение разомкнуто" : "Стыковка прервана"
@@ -446,12 +448,17 @@
 /datum/overmap/ship_docking/proc/release(datum/overmap/navigation/space/departing, instant = FALSE)
 	if(closing || !holds_pair() || !(departing in list(first, second)) || !flush || collar?.busy || first.preparing || second.preparing || !departing.vessel.engines_running || departing.engine_fraction() <= 0)
 		return FALSE
+	var/datum/overmap/operation/berth/departure/operation = new(departing)
+	if(!operation.begin())
+		qdel(operation)
+		return FALSE
+	departure = operation
 	closing = TRUE
 	first.preparing = second.preparing = TRUE
-	var/revision = departing.control_revision
+	var/revision = operation.revision
 	var/datum/overmap/navigation/space/peer = departing == first ? second : first
 	if(!instant)
-		departing.begin_approach(null, OVERMAP_SPACE_MOORING_TIME, departing = TRUE)
+		operation.start_clock(OVERMAP_SPACE_MOORING_TIME)
 	departing.status = peer.status = "Расстыковка: набор тяги"
 	if(!instant && !hold(CALLBACK(src, PROC_REF(releasable), departing, revision), OVERMAP_SPACE_DEPARTURE_DELAY))
 		if(QDELETED(src))
@@ -460,7 +467,8 @@
 			qdel(src)
 			return FALSE
 		closing = FALSE
-		departing.end_approach()
+		operation.finish()
+		departure = null
 		first.preparing = second.preparing = FALSE
 		first.status = second.status = "Расстыковка прервана"
 		return FALSE
@@ -472,14 +480,15 @@
 		return FALSE
 	if(problem)
 		closing = FALSE
-		departing.end_approach()
+		operation.finish()
+		departure = null
 		first.preparing = second.preparing = FALSE
 		first.status = second.status = "Расстыковка прервана: [problem]."
 		departing.navigation_notice(departing.status)
 		return FALSE
 	var/ready = releasable(departing, revision)
 	if(ready && !instant)
-		ready = departing.departure_flight(revision)
+		ready = operation.fly_clear()
 		if(QDELETED(src))
 			return FALSE
 	qdel(src)
@@ -490,11 +499,19 @@
 	var/problem = collar?.seal_for_release()
 	if(!holds_pair())
 		return "стыковочное соединение утрачено"
-	if(!problem && first.relocate(first.flight_berth, before_takeoff))
-		if(!QDELETED(src))
-			QDEL_NULL(collar)
-		return null
 	if(!problem)
+		var/moved
+		try
+			moved = first.relocate(first.flight_berth, before_takeoff)
+		catch(var/exception/failure)
+			// Release both helms and recover the physical guest through the pair teardown.
+			if(!QDELETED(src))
+				qdel(src)
+			throw failure
+		if(moved)
+			if(!QDELETED(src))
+				QDEL_NULL(collar)
+			return null
 		if(!releasable(departing, revision))
 			problem = "утрачена тяга или отменён приказ"
 		else if(collar && !collar.clear_for_release())
@@ -520,4 +537,4 @@
 
 /** Whether the departing hull may still fly away under the order that started the release. */
 /datum/overmap/ship_docking/proc/releasable(datum/overmap/navigation/space/departing, revision)
-	return holds_pair() && (departing == first || departing == second) && departing.control_revision == revision && departing.vessel.engines_running && departing.engine_fraction() > 0
+	return holds_pair() && (departing == first || departing == second) && (!departure || departure == departing.berth_operation) && departing.control_revision == revision && departing.vessel.engines_running && departing.engine_fraction() > 0

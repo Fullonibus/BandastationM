@@ -109,7 +109,7 @@
 	if(moored)
 		status = "occupied"
 		ship_name = moored.name
-	else if(approval && site.berth_reservation?.holder == approval && !(is_standard && slot.active_berth) && approval.requester.approach_site != site)
+	else if(approval && site.berth_reservation?.holder == approval && !(is_standard && slot.active_berth) && approval.requester.berth_operation?.site != site)
 		status = "approved"
 		ship_name = approval.requester.vessel.name
 	else if(site.berth_reservation || (is_standard && slot.active_berth))

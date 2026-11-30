@@ -35,7 +35,7 @@
 	signature = null
 	clear_biosignature_course()
 	chosen_pads = null
-	QDEL_NULL(planet_flight)
+	berth_operation?.finish()
 	QDEL_NULL(planet_ascent)
 	QDEL_NULL(planet_hover)
 	release_carrier_docks()
@@ -47,7 +47,6 @@
 		if(docked.failed && sites[docked.id] != docked)
 			qdel(docked)
 	docking_request = null
-	approach_site = null
 	QDEL_NULL(boarding_attempt)
 	QDEL_NULL(ship_docking)
 	QDEL_NULL(interior_audio)
@@ -115,7 +114,7 @@
 	if(quiet_running.phase)
 		quiet_running.process_quiet_running()
 	if(!carrier_host())
-		if(helm_engaged && !vessel.engines_running && !arrival_pending && !jump_target && motion.speed <= OVERMAP_NAV_STOPPED_SPEED)
+		if(helm_engaged && !vessel.engines_running && !arrival_pending && !jump && motion.speed <= OVERMAP_NAV_STOPPED_SPEED)
 			stop("Дрейф погашен")
 		process_encounters()
 	refresh_engine_audio(seconds_per_tick)
@@ -161,7 +160,7 @@
 	return !preparing && !ship_docking && vessel.engines_running && engine_fraction() > 0
 
 /datum/overmap/navigation/space/get_target_speed()
-	var/demand = approach_departing ? commanded_thrust() : throttle / 100
+	var/demand = berth_operation?.departing ? commanded_thrust() : throttle / 100
 	if(quiet_running.phase)
 		var/limit = quiet_running.quiet_throttle_limit() / 100
 		demand = clamp(demand, -limit, limit)
@@ -250,7 +249,7 @@
 /** Forecast 20/40/60 seconds under the present thrust order; do not advance time or reveal terrain. */
 /datum/overmap/navigation/space/proc/predict_trajectory()
 	var/list/points = list()
-	if(!helm_engaged || docked || ship_docking || relocating || jump_target)
+	if(!helm_engaged || docked || ship_docking || relocating || jump)
 		return points
 	var/x = motion.sector_x
 	var/y = motion.sector_y
@@ -292,10 +291,10 @@
 /** Casting off takes time, so a moored hull departs asynchronously and engages the helm once clear. */
 /datum/overmap/navigation/space/sail()
 	var/datum/overmap/navigation/space/owner = carrier_host()
-	if(QDELETED(sector) || (owner && (owner.preparing || owner.relocating || owner.jump_target)) || carrier_busy())
+	if(QDELETED(sector) || (owner && (owner.preparing || owner.relocating || owner.jump || owner.berth_operation)) || carrier_busy())
 		return FALSE
 	if(docked || ship_docking)
-		if(approach_started || preparing || relocating || arrival_pending || !vessel.engines_running || engine_fraction() <= 0)
+		if(berth_operation || preparing || relocating || arrival_pending || !vessel.engines_running || engine_fraction() <= 0)
 			return FALSE
 		INVOKE_ASYNC(src, PROC_REF(depart))
 		return TRUE
@@ -321,137 +320,16 @@
 		throttle = 50
 		return sail()
 	var/datum/overmap/site/space/old_dock = docked
-	var/datum/overmap/berth_reservation/departing_claim = old_dock?.berth_reservation
 	var/datum/overmap/navigation/space/owner = carrier_host()
-	if(!old_dock || approach_started || !propulsion_available() || arrival_pending || relocating || (owner && (owner.preparing || owner.relocating || owner.jump_target)))
+	if(!old_dock || berth_operation || !propulsion_available() || arrival_pending || relocating || (owner && (owner.preparing || owner.relocating || owner.berth_operation || owner.jump)))
 		return FALSE
-	var/obj/docking_port/stationary/overmap_berth/standard/slot
-	if(istype(old_dock.berth, /obj/docking_port/stationary/overmap_berth/standard))
-		slot = old_dock.berth
-	var/launching = old_dock.landing || slot?.hangar
-	var/revision = control_revision
-	if(!instant)
-		var/duration = old_dock.landing ? OVERMAP_SPACE_DEPARTURE_DELAY + OVERMAP_PLANET_ASCENT_LENGTH : OVERMAP_SPACE_MOORING_TIME
-		var/delay = OVERMAP_SPACE_DEPARTURE_DELAY
-		if(length(slot?.active_berth?.gangways))
-			delay -= OVERMAP_STANDARD_DOCK_RETRACTION_LEAD
-		begin_approach(old_dock, duration, departing = TRUE)
-		status = launching ? "Взлёт: [old_dock.name]" : "Расстыковка: [old_dock.name]"
-		while(world.time - approach_started < delay || planet_ascent?.ground_jobs)
-			sleep(1 SECONDS)
-			if(QDELETED(src))
-				return FALSE
-			if(QDELETED(old_dock) || docked != old_dock || revision != control_revision || !propulsion_available())
-				end_approach()
-				stop(launching ? "Взлёт прерван" : "Расстыковка прервана")
-				return FALSE
-	// The manoeuvre lasts until the helm takes over, so the hull keeps moving through gangway retraction, relocation and seam teardown.
-	var/obj/docking_port/stationary/overmap_site/standard/standard_berth = slot?.active_berth
-	var/has_gangways = length(standard_berth?.gangways)
-	var/datum/callback/before_takeoff
-	if(has_gangways)
-		if(!vessel.check_dock(flight_berth, TRUE))
-			end_approach()
-			stop("Расстыковка прервана: орбитальная стоянка перекрыта")
-			return FALSE
-		preparing = TRUE
-		var/retraction_failure = standard_berth.prepare_retraction(instant)
-		if(QDELETED(src))
-			return FALSE
-		if(retraction_failure)
-			preparing = FALSE
-			end_approach()
-			stop("Расстыковка прервана: [retraction_failure]")
-			return FALSE
-		var/ready_to_move = TRUE
-		if(!instant)
-			ready_to_move = departure_gangway_valid(old_dock, slot, standard_berth, revision) && vessel.check_dock(flight_berth, TRUE) && standard_berth.fold_for_departure()
-			if(ready_to_move)
-				sleep(1 SECONDS)
-				if(QDELETED(src))
-					return FALSE
-		preparing = FALSE
-		if(!ready_to_move || !departure_gangway_valid(old_dock, slot, standard_berth, revision))
-			if(!QDELETED(standard_berth))
-				standard_berth.cancel_retraction()
-			end_approach()
-			stop("Расстыковка прервана")
-			return FALSE
-	before_takeoff = CALLBACK(src, PROC_REF(commit_departure), old_dock, slot, has_gangways ? standard_berth : null, revision, instant)
-	if((old_dock.landing || old_dock.physical_docking) && !relocate(flight_berth, before_takeoff))
-		if(has_gangways && !QDELETED(standard_berth))
-			standard_berth.cancel_retraction()
-		end_approach()
-		stop(status)
-		return FALSE
-	if(!old_dock.landing && !old_dock.physical_docking && !before_takeoff.Invoke())
-		end_approach()
-		stop("Расстыковка прервана")
-		return FALSE
-	vessel.on_departure()
-	if(!QDELETED(slot) && slot.hangar)
-		slot.show_hangar_glow()
-	slot?.clear_berth()
-	preparing = TRUE
-	connection.disconnect_cooperatively(new /datum/overmap/work_budget)
-	if(QDELETED(src))
-		return FALSE
-	advance()
-	departing_claim?.release(src)
-	docked = null
-	update_parallax()
-	var/datum/overmap/site/space/selected = sites[selected_site_id]
-	var/left_selected_dock = selected == old_dock || (selected && (selected == old_dock.docking_target || selected == old_dock.pad_parent))
-	var/orphaned_dock = old_dock.failed && !old_dock.host && sites[old_dock.id] != old_dock && !old_dock.berth_reservation?.ship
-	// Casting off must not become a new arrival order while the automatic flight opens the distance.
-	if(left_selected_dock)
-		selected_site_id = null
-		prepared_site = null
-	var/ready = TRUE
-	if(!instant)
-		ready = departure_flight(revision)
-		if(QDELETED(src))
-			return FALSE
-	clear_construction_site()
-	if(orphaned_dock)
-		qdel(old_dock)
-	preparing = FALSE
-	refresh_engine_audio()
-	update_parallax()
-	if(QDELETED(src))
-		return FALSE
-	if(!ready || revision != control_revision)
-		end_approach()
-		if(revision == control_revision)
-			stop("Отлёт прерван: нет тяги")
-		return FALSE
-	throttle = 50
-	. = sail()
-	if(instant && .)
-		status = launching ? "Взлёт завершён" : "Расстыковка завершена"
-	end_approach()
-
-/** Release the passages and jolt the hull only after native preflight accepts the move. */
-/datum/overmap/navigation/space/proc/commit_departure(datum/overmap/site/space/site, obj/docking_port/stationary/overmap_berth/standard/slot, obj/docking_port/stationary/overmap_site/standard/berth, revision, instant)
-	if(QDELETED(site) || docked != site || revision != control_revision || !is_operational() || !vessel.engines_running || engine_fraction() <= 0)
-		return FALSE
-	if(berth && (!departure_gangway_valid(site, slot, berth, revision) || !berth.finish_retraction()))
-		return FALSE
-	if(!instant)
-		play_departure_effects(site.landing)
-	if(!QDELETED(slot) && slot.hangar)
-		slot.play_hangar_shutters()
-	return TRUE
+	var/datum/overmap/operation/berth/departure/operation = new(src, old_dock, old_dock.berth_reservation)
+	return operation.execute(instant)
 
 /// Called after a successful departure from a berth.
 /obj/docking_port/mobile/overmap_ship/proc/on_departure()
 	return
 
-/** The approach must still own the berth and have propulsion at each commit point. */
-/datum/overmap/navigation/space/proc/departure_gangway_valid(datum/overmap/site/space/site, obj/docking_port/stationary/overmap_berth/standard/slot, obj/docking_port/stationary/overmap_site/standard/berth, revision)
-	if(QDELETED(site) || docked != site || site.berth_reservation?.ship != src || site.berth != slot || QDELETED(slot) || slot.active_berth != berth || QDELETED(berth) || !length(berth.gangways))
-		return FALSE
-	return control_revision == revision && !QDELETED(vessel) && vessel.engines_running && engine_fraction() > 0
 
 /** Stop the autopilot at its destination; manual flight remains unrestricted. */
 /datum/overmap/navigation/space/arrive(datum/overmap/site/site)
@@ -539,171 +417,28 @@
  * * station_authorized - Trusted round-start placement or station-initiated delivery.
  */
 /datum/overmap/navigation/space/proc/dock(instant = FALSE, station_authorized = FALSE)
-	var/datum/overmap/sector/chart = sector
 	var/datum/overmap/site/space/site = selected_docking_site()
-	if(preparing || docked || helm_engaged || motion.speed > OVERMAP_NAV_STOPPED_SPEED || !can_dock(site, control_revision))
+	if(berth_operation || preparing || docked || helm_engaged || motion.speed > OVERMAP_NAV_STOPPED_SPEED || !can_dock(site, control_revision))
 		return FALSE
-	var/controlled = station_clearance_required(site)
-	if(controlled && !station_authorized && !has_station_clearance(site))
-		return FALSE
-	if(!controlled || station_authorized)
-		cancel_station_docking()
-	// The dispatcher may still revoke the exact assignment until native preflight commits.
-	var/datum/overmap/berth_reservation/claim = site.berth_reservation || site.reserve_berth(src, src)
-	if(!claim || claim.ship != src || ((!controlled || station_authorized) && claim.holder != src))
-		return FALSE
-	clear_encounters()
-	var/obj/docking_port/stationary/overmap_berth/standard/slot
-	if(istype(site.berth, /obj/docking_port/stationary/overmap_berth/standard))
-		slot = site.berth
-	var/hangar = slot?.hangar
-	stop(hangar ? "Посадка: [site_label(site)]" : "Стыковка: [site_label(site)]")
-	var/revision = control_revision
-	preparing = TRUE
-	var/datum/overmap/work_budget/budget = new
-	var/list/diagnostic = list()
-	var/ready = FALSE
-	var/passage_revision
-	var/physical_docking = site.landing || site.physical_docking
-	var/datum/overmap/site/space/distress/casualty/rescue = site
-	var/obj/docking_port/stationary/target_berth = site.berth
-	var/datum/callback/before_takeoff
-	if(controlled || hangar)
-		before_takeoff = CALLBACK(src, PROC_REF(commit_physical_arrival), site, revision, controlled, station_authorized, claim)
-	else
-		// Ordinary native bays can finish moving after a helm stop; a revoked claim still aborts.
-		before_takeoff = CALLBACK(claim, TYPE_PROC_REF(/datum/overmap/berth_reservation, commit), src)
-	var/obj/docking_port/stationary/overmap_site/standard/standard_berth
-	try
-		if(slot)
-			standard_berth = slot.prepare_berth(vessel, diagnostic)
-			target_berth = standard_berth
-		var/approached = (!slot || target_berth) && ((site.physical_docking && instant) || approach(site, revision, claim))
-		if(!slot && !QDELETED(site))
-			target_berth = site.berth
-			// The planet's clearing only becomes available once its first approach loads it.
-			if(istype(target_berth, /obj/docking_port/stationary/overmap_berth/standard))
-				slot = target_berth
-				if(slot.active_berth?.ship == vessel)
-					standard_berth = slot.active_berth
-				else if(approached)
-					standard_berth = slot.prepare_berth(vessel, diagnostic)
-				target_berth = standard_berth
-		if(!approached && standard_berth && !QDELETED(slot) && !slot.accepts(vessel))
-			diagnostic["reason"] = "причал стал недоступен во время сближения"
-		if(approached && target_berth)
-			connection.direction = !physical_docking && site.ruin_id ? REVERSE_DIR(target_berth.dir) : WEST
-			if(istype(rescue))
-				connection.direction = rescue.passage_direction(rescue.rescue_turf(), get_turf(target_berth))
-			if(physical_docking)
-				ready = relocate(target_berth, before_takeoff, claim)
-				if(!ready)
-					diagnostic["reason"] = standard_berth?.preflight_problem || "перемещение к месту стыковки не выполнено"
-			else
-				// Castaways can drift all the way to the last tile. Keep the borders of their shared rescue level traversable.
-				var/link_borders = !istype(site, /datum/overmap/site/space/distress)
-				ready = connection.connect(target_berth, budget, CALLBACK(src, PROC_REF(can_dock), site, revision, claim), link_borders, 1, 1)
-				if(ready)
-					passage_revision = connection.opening_revision
-	catch(var/exception/failure)
-		diagnostic["reason"] = "ошибка при выполнении манёвра"
-		stack_trace("Space prototype docking failed: [failure]")
-	if(ready && !QDELETED(chart))
-		chart.advance_to(world.time)
-	if(QDELETED(src))
-		return FALSE
-	// Relocation has already verified this exact destination. Publish occupation before ending its visual effects.
-	ready = ready && !QDELETED(chart) && sector == chart && (physical_docking || can_dock(site, revision, claim)) && claim?.occupy(src)
-	end_approach()
-	var/clearance_lost = controlled && !station_authorized && site?.berth_reservation != claim
-	if(!ready)
-		if(controlled && !QDELETED(claim) && claim.holder == get_station_docking_request() && site?.berth_reservation == claim)
-			cancel_station_docking()
-		if(standard_berth && slot?.active_berth == standard_berth)
-			slot.clear_berth()
-		if(passage_revision && connection?.opening_revision == passage_revision)
-			connection.disconnect_cooperatively(budget)
-		claim?.release(src)
-		if(!QDELETED(site) && site.failed && !site.berth && !site.berth_reservation && sites[site.id] != site)
-			qdel(site)
-	preparing = FALSE
-	if(!ready)
-		if(revision == control_revision && !QDELETED(site) && !site.failed)
-			if(clearance_lost)
-				status = hangar ? "Посадка отменена: нет действующего разрешения" : "Стыковка отменена: нет действующего разрешения"
-			else if(hangar)
-				status = "Посадка в ангар отменена: площадка занята или перекрыта"
-			else if(site.landing && slot && !standard_berth)
-				status = "Посадка отменена: площадка перекрыта"
-			else if(site.landing)
-				status = "Посадка прервана"
-			else if(slot)
-				var/reason = diagnostic["reason"] || "сближение прервано"
-				status = "Стыковка [slot.dock_class] отменена: [reason]"
-			else if(istype(site, /datum/overmap/site/space/nukeops_berth/eva))
-				status = "Внешняя высадка отменена: площадка перекрыта или сближение прервано"
-			else
-				status = "Стыковка не выполнена: переход перекрыт"
-		return FALSE
-	docked = site
-	if(site.host)
-		carrier_heading_offset = WRAP(motion.heading - site.host.motion.heading, 0, 360)
-		site.host.sync_carrier()
-	else
-		chart.place_ship(src, site.sector_x, site.sector_y, motion.heading)
-	visited_sites[site.id] = TRUE
-	if(!QDELETED(site.docking_target))
-		visited_sites[site.docking_target.id] = TRUE
-	if(!QDELETED(site.pad_parent))
-		visited_sites[site.pad_parent.id] = TRUE
-	status = (site.landing || hangar) ? "Посадка: [site.name]" : "Стыковка: [site.name]"
-	report_rescue_bearing(site)
-	// the station hears which berth a hull has come to; ships set at their berths before the round are not news
-	if(slot && is_station_level(slot.z) && SSticker.HasRoundStarted())
-		minor_announce("Причал «[site.name]» — прибытие: [public_ship_label()].", "Диспетчерская станции")
-	if(hangar)
-		if(!QDELETED(slot))
-			slot.show_hangar_glow(src)
-	else
-		if(standard_berth)
-			var/deployed = standard_berth.deploy_gangways(diagnostic)
-			if(deployed < length(standard_berth.routes))
-				status = deployed ? "Корабль пришвартован, часть трапов не развёрнута" : "Корабль пришвартован, трапы не развёрнуты"
-				var/reason = diagnostic["reason"]
-				if(reason)
-					status += " — [reason]"
-		play_maneuver_audio(target_berth)
-	refresh_engine_audio()
-	update_parallax()
-	return TRUE
-
-/** Verify the approach after native preflight before consuming clearance and opening hangar shutters. */
-/datum/overmap/navigation/space/proc/commit_physical_arrival(datum/overmap/site/space/site, revision, controlled, station_authorized, datum/overmap/berth_reservation/claim)
-	if(QDELETED(src) || QDELETED(site) || !can_dock(site, revision, claim) || site.berth_reservation != claim)
-		return FALSE
-	if(controlled && (!station_clearance_required(site) || (!station_authorized && !consume_station_clearance(site, claim))))
-		return FALSE
-	if(!claim.commit(src))
-		return FALSE
-	var/obj/docking_port/stationary/overmap_berth/standard/slot = site.berth
-	if(istype(slot) && slot.hangar)
-		slot.play_hangar_shutters(vessel)
-	return TRUE
+	var/datum/overmap/operation/berth/approach/operation = new(src, site)
+	return operation.execute(instant, station_authorized)
 
 /datum/overmap/navigation/space/update_parallax()
 	var/background = parallax_background()
 	update_planet_hover()
 	var/planet = parallax_planet() == /atom/movable/screen/parallax_layer/expedition_planet/station ? /atom/movable/screen/parallax_layer/expedition_planet/station : null
 	var/moored = docked || (ship_docking && !helm_engaged)
-	if(!moored && (approach_site?.landing || approach_site?.physical_docking))
+	if(!moored && (berth_operation?.site?.landing || berth_operation?.site?.physical_docking))
 		var/obj/docking_port/stationary/physical_berth = vessel.get_docked()
 		moored = physical_berth && physical_berth != flight_berth
 	// Spooling up does not move the hull; departure flight starts only after the physical release.
-	var/moving = motion.speed > OVERMAP_NAV_STOPPED_SPEED || (approach_started && !approach_departing) || (helm_engaged && (approach_departing || throttle > 0)) || jump_phase >= HYPERSPACE_LAUNCH
+	var/jump_phase = current_jump()?.phase || NONE
+	var/approaching = !isnull(berth_operation?.started) && !berth_operation.departing
+	var/moving = motion.speed > OVERMAP_NAV_STOPPED_SPEED || approaching || (helm_engaged && (berth_operation?.departing || throttle > 0)) || jump_phase >= HYPERSPACE_LAUNCH
 	var/direction = !moored && moving ? vessel.preferred_direction : NONE
 	// Keep real drift independent of the camera effect shown during landings and jumps.
 	parallax_direction = direction
-	var/visual_direction = (jump_phase || planet_hover || planet_flight || planet_ascent) ? NONE : direction
+	var/visual_direction = (jump_phase || planet_hover || berth_operation?.planet_flight || planet_ascent) ? NONE : direction
 	var/bluespace_stage = min(jump_phase, HYPERSPACE_LAUNCH)
 	var/bluespace_heading = bluespace_stage ? vessel.preferred_direction : NONE
 	var/motion_changed = visual_direction != published_parallax_direction

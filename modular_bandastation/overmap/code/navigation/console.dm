@@ -90,7 +90,7 @@
 		return FALSE
 	var/datum/overmap/sector/space/sector = map.sector
 	return map.helm_engaged || map.autopilot || map.planning || map.preparing || map.relocating \
-		|| map.approach_started || map.arrival_pending || map.jump_phase || map.ship_docking \
+		|| map.berth_operation || map.arrival_pending || map.current_jump() || map.ship_docking \
 		|| map.motion.speed > OVERMAP_NAV_STOPPED_SPEED || map.observer.active_radar_enabled || map.observer.next_scan > world.time \
 		|| !!map.boarding_attempt || !!map.docked?.landing || !!map.quiet_running.phase \
 		|| length(sector?.kinetic_shots) || length(sector?.kinetic_impacts) || length(sector?.active_drop_pods)
@@ -168,18 +168,19 @@
 	var/datum/overmap/ship_docking/boarding/capture = map.ship_docking
 	if(!istype(capture))
 		capture = null
-	var/datum/overmap/navigation/space/jump_owner = map.jump_owner()
+	var/datum/overmap/operation/jump/jump = map.current_jump()
+	var/datum/overmap/operation/berth/manoeuvre = map.berth_operation
 	var/list/data = map.navigation_chart_data()
 	data["weapon_range"] = map.weapon_range_readout()
 	data["own_outline"] = vessel.radar_hull_outline()
 	data += list(
-		"status" = jump_owner?.status || map.status,
+		"status" = jump?.leader?.status || map.status,
 		"control_revision" = map.control_revision, "selected_biosignature" = map.selected_biosignature,
 		"rescue_bearing" = map.rescue_bearing_data(),
 		"can_approach_biosignature" = map.can_approach_biosignature(),
-		"jumping" = !!jump_owner, "can_cancel_jump" = !!map.jump_target,
+		"jumping" = !!jump, "can_cancel_jump" = !!map.jump,
 		"ordered_course" = map.requested_heading,
-		"speed" = map.motion.speed, "throttle" = map.approach_started ? round(100 * map.commanded_thrust()) * vessel.engines_running : map.throttle, "speed_scale" = OVERMAP_SPACE_MAX_SPEED,
+		"speed" = map.motion.speed, "throttle" = !isnull(manoeuvre?.started) ? round(100 * map.commanded_thrust()) * vessel.engines_running : map.throttle, "speed_scale" = OVERMAP_SPACE_MAX_SPEED,
 		"maneuver_direction" = map.maneuver_direction,
 		"braking" = map.braking, "braking_distance" = map.get_braking_distance(),
 		"emergency_braking" = map.emergency_braking && vessel.has_power(),
@@ -221,31 +222,31 @@
 	var/list/hull = vessel.compartment_report()
 	data["compartments"] = hull["rooms"]
 	data["hull"] = hull["rows"]
-	var/datum/overmap/site/space/approach_site = map.approach_site
+	var/datum/overmap/site/space/approach_site = manoeuvre?.site
 	var/datum/overmap/ship_docking/pair = map.ship_docking
 	var/datum/overmap/navigation/space/peer = pair ? (pair.first == map ? pair.second : pair.first) : null
-	if(map.approach_started && (!QDELETED(approach_site) || !QDELETED(peer)))
+	if(!isnull(manoeuvre?.started) && (!QDELETED(approach_site) || !QDELETED(peer)))
 		var/datum/overmap/site/space/planet/approach_planet = approach_site?.pad_parent || approach_site
 		data["approach"] = list(
-			"elapsed" = (world.time - map.approach_started) / (1 SECONDS),
-			"duration" = map.approach_duration / (1 SECONDS),
-			"departing" = map.approach_departing,
+			"elapsed" = manoeuvre.elapsed() / (1 SECONDS),
+			"duration" = manoeuvre.duration / (1 SECONDS),
+			"departing" = manoeuvre.departing,
 			"site" = !QDELETED(approach_site) ? map.site_label(approach_site) : peer.vessel?.name || "Корабль",
 			"scene" = istype(approach_planet) ? "planet" : approach_site?.approach_scene || "station",
 			"biome" = istype(approach_planet) ? approach_planet.ruin_biome : null,
 			"loading" = !!(approach_site?.loading_map || (istype(approach_planet) && approach_planet.loading_map)),
 		)
-		if(istype(approach_planet) && map.planet_flight)
-			var/touchdown = map.planet_flight.descent?.touchdown_time
+		if(istype(approach_planet) && manoeuvre.planet_flight)
+			var/touchdown = manoeuvre.planet_flight.descent?.touchdown_time
 			var/liftoff = map.planet_ascent?.liftoff
 			data["approach"]["planet_timing"] = list(
-				"orbit_duration" = map.planet_flight.orbit_duration / (1 SECONDS),
-				"descent_start" = touchdown ? (touchdown - OVERMAP_PLANET_DESCENT_TIME - map.approach_started) / (1 SECONDS) : null,
-				"entry_start" = touchdown ? (touchdown - LANDING_ENTRY_LEAD - map.approach_started) / (1 SECONDS) : null,
-				"entry_end" = touchdown ? (touchdown - LANDING_ENTRY_END - map.approach_started) / (1 SECONDS) : null,
-				"liftoff" = liftoff ? (liftoff - map.approach_started) / (1 SECONDS) : null,
-				"ascent_cloud" = liftoff ? (liftoff + OVERMAP_PLANET_ASCENT_CLOUD - map.approach_started) / (1 SECONDS) : null,
-				"ascent_orbit" = liftoff ? (liftoff + OVERMAP_PLANET_ASCENT_ORBIT - map.approach_started) / (1 SECONDS) : null,
+				"orbit_duration" = manoeuvre.planet_flight.orbit_duration / (1 SECONDS),
+				"descent_start" = touchdown ? (touchdown - OVERMAP_PLANET_DESCENT_TIME - manoeuvre.started) / (1 SECONDS) : null,
+				"entry_start" = touchdown ? (touchdown - LANDING_ENTRY_LEAD - manoeuvre.started) / (1 SECONDS) : null,
+				"entry_end" = touchdown ? (touchdown - LANDING_ENTRY_END - manoeuvre.started) / (1 SECONDS) : null,
+				"liftoff" = liftoff ? (liftoff - manoeuvre.started) / (1 SECONDS) : null,
+				"ascent_cloud" = liftoff ? (liftoff + OVERMAP_PLANET_ASCENT_CLOUD - manoeuvre.started) / (1 SECONDS) : null,
+				"ascent_orbit" = liftoff ? (liftoff + OVERMAP_PLANET_ASCENT_ORBIT - manoeuvre.started) / (1 SECONDS) : null,
 			)
 	// A planet is unknown ground until this ship's probes have covered it; its pads appear once it is mapped.
 	data["planet"] = null
@@ -271,8 +272,8 @@
 		var/list/facts = survey?.facts()
 		data["planet"] = length(facts) ? facts : null
 		data["planet_look"] = read_planet.orbit_look
-	data["jump_progress"] = jump_owner?.jump_progress()
-	data["jump_eta"] = jump_owner?.jump_seconds_left()
+	data["jump_progress"] = jump?.progress()
+	data["jump_eta"] = jump?.seconds_left()
 	return data
 
 /** Validate and dispatch a helm command. */
@@ -285,9 +286,9 @@
 		return istext(value) && value == map.selected_site_id && map.cancel_station_docking()
 	if(action == "scan")
 		return map.observer.toggle_active_radar()
-	if(map.relocating || map.approach_started)
+	if(map.relocating || map.berth_operation)
 		return FALSE
-	if(map.jump_phase && !(map.jump_target && action == "stop"))
+	if(map.current_jump() && !(map.jump && action == "stop"))
 		return FALSE
 	map.advance()
 	switch(action)

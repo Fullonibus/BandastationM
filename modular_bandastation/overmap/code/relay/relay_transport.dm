@@ -43,7 +43,7 @@
 	if(QDELETED(navigation) || !navigation.is_operational())
 		return null
 	for(var/datum/overmap/navigation/space/hull = navigation; hull; hull = hull.carrier_host())
-		if(hull.relocating || hull.approach_started || hull.jump_target || hull.ship_docking)
+		if(hull.relocating || hull.berth_operation || hull.jump || hull.ship_docking)
 			return null
 	var/datum/overmap/site/space/site = navigation.sector?.sites[site_id]
 	if(QDELETED(site) || site.failed || site.host || istype(site, /datum/overmap/site/space/docking_target) || istype(site, /datum/overmap/site/space/distress) \

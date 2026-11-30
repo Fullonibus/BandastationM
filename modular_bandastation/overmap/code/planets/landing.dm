@@ -3,16 +3,8 @@
 	var/obj/docking_port/stationary/overmap_flight/flight_berth
 	/// Native shuttle movement yields; navigation commands cannot interrupt a partially moved hull.
 	var/relocating = FALSE
-	/// world.time at which the current approach, descent, ascent or undocking began; zero outside one, which locks the helm.
-	var/approach_started = 0
-	/// Destination of the current approach, or the berth being left.
-	var/datum/overmap/site/space/approach_site
-	/// Length of the current approach.
-	var/approach_duration = 0
-	/// Whether the current approach leaves its site instead of arriving.
-	var/approach_departing = FALSE
-	/// Visuals owned by this planetary manoeuvre.
-	var/datum/overmap/planet_flight/planet_flight
+	/// Owns the current approach or departure, including the native move and cleanup.
+	var/datum/overmap/operation/berth/berth_operation
 
 /** Retained native berth marking the hull position on its stationary flight level. */
 /obj/docking_port/stationary/overmap_flight
@@ -161,10 +153,11 @@
 
 /** Relocate the hull and its latejoin turfs through native shuttle movement. */
 /datum/overmap/navigation/space/proc/relocate(obj/docking_port/stationary/target, datum/callback/before_takeoff, datum/overmap/berth_reservation/claim)
+	var/datum/overmap/planet_flight/flight = berth_operation?.planet_flight
 	if(length(carrier_docks))
 		. = relocate_carrier(target, before_takeoff, claim)
-		if(.)
-			planet_flight?.moved(target)
+		if(. && !QDELETED(flight))
+			flight.moved(target)
 		return
 	if(!QDELETED(vessel))
 		vessel.initialize_docking_layers()
@@ -203,69 +196,15 @@
 	for(var/turf/original as anything in crew_spawns)
 		SSjob.latejoin_trackers -= original
 		SSjob.latejoin_trackers |= crew_spawns[original]
-	planet_flight?.moved(target)
+	if(!QDELETED(flight))
+		flight.moved(target)
 	// The crew sees the new level's background at once, not after the seam teardown that may still yield.
 	update_parallax()
 	return TRUE
 
-/** Lock the helm and publish the manoeuvre timer for the pilot plot. */
-/datum/overmap/navigation/space/proc/begin_approach(datum/overmap/site/space/site, duration, departing = FALSE)
-	QDEL_NULL(planet_flight)
-	approach_started = world.time
-	approach_site = site
-	approach_duration = duration
-	approach_departing = departing
-	var/datum/overmap/site/space/planet/planet = site?.pad_parent || site
-	if(site?.landing && istype(planet))
-		planet_flight = new(src, site, planet, departing)
-		planet_flight.update()
-	update_parallax()
-	refresh_engine_audio()
-
-/** Unlock the helm after an approach or departure, whatever its outcome. */
-/datum/overmap/navigation/space/proc/end_approach()
-	QDEL_NULL(planet_flight)
-	approach_started = 0
-	approach_site = null
-	approach_duration = 0
-	approach_departing = FALSE
-	update_parallax()
-	refresh_engine_audio()
-
-/** Fly the remaining departure with normal physics after physical release, keeping manual orders locked until it finishes. */
-/datum/overmap/navigation/space/proc/departure_flight(revision)
-	advance()
-	if(revision != control_revision || !is_operational() || !vessel.engines_running || engine_fraction() <= 0)
-		return FALSE
-	// Public sail() refuses a preparing or coupled hull; this phase has already committed its physical release.
-	if(!sector?.start_motion_interval(src))
-		return FALSE
-	helm_engaged = TRUE
-	update_parallax()
-	while(world.time - approach_started < approach_duration)
-		shake_crew()
-		sleep(1 SECONDS)
-		if(QDELETED(src) || revision != control_revision || !is_operational() || !vessel.engines_running || engine_fraction() <= 0)
-			return FALSE
-		advance()
-	return revision == control_revision
-
-/** Strength of atmospheric flight from 0 to 1: it builds through the middle half of a descent or ascent and peaks halfway. */
+/** Atmospheric shaking follows the active berth manoeuvre. */
 /datum/overmap/navigation/space/proc/entry_heat()
-	if(!approach_started || !approach_site?.landing || approach_duration <= 0)
-		return 0
-	if(planet_flight)
-		var/touchdown = planet_flight.descent?.touchdown_time
-		if(!touchdown || approach_departing)
-			return 0
-		var/remaining = touchdown - world.time
-		if(remaining >= LANDING_ENTRY_LEAD || remaining <= LANDING_ENTRY_END)
-			return 0
-		return sin(180 * (LANDING_ENTRY_LEAD - remaining) / (LANDING_ENTRY_LEAD - LANDING_ENTRY_END))
-	var/progress = (world.time - approach_started) / approach_duration
-	if(progress <= 0.25 || progress >= 0.75)
-		return 0
-	return sin(180 * (progress - 0.25) / 0.5)
+	return berth_operation?.entry_heat() || 0
 
 /** Crew aboard feel atmospheric flight: the camera shakes and the hull groans; the shake is purely visual. */
 /datum/overmap/navigation/space/proc/shake_crew()
@@ -281,50 +220,6 @@
 		if(groan)
 			crew.playsound_local(get_turf(crew), SFX_HULL_CREAKING, 30 + 40 * heat, TRUE, pressure_affected = FALSE)
 
-/**
- * Hold the hull on its approach, loading an uncharted destination meanwhile; returns whether docking may proceed.
- *
- * The planetary sequence waits in orbit for the loaded map and its pictures, then runs through atmospheric entry.
- */
-/datum/overmap/navigation/space/proc/approach(datum/overmap/site/space/site, revision, datum/overmap/berth_reservation/claim)
-	var/hostile_eva = istype(site, /datum/overmap/site/space/nukeops_berth/eva)
-	// Check the footprint before alerting the station; native docking checks it again before moving.
-	if(hostile_eva && !vessel.check_dock(site.berth, TRUE))
-		return FALSE
-	// An open-space rescue stops alongside immediately; the approach clock needs a non-zero duration.
-	var/rescue = istype(site, /datum/overmap/site/space/distress/casualty) || length(site.distress_callsigns())
-	var/duration = rescue ? 1 SECONDS : site.landing ? OVERMAP_SPACE_LANDING_TIME : site.physical_docking ? OVERMAP_SPACE_MOORING_TIME : OVERMAP_SPACE_APPROACH_TIME
-	begin_approach(site, duration)
-	var/obj/docking_port/stationary/overmap_berth/standard/slot = site.berth
-	var/illuminate_pad = istype(slot) && slot.hangar
-	status = (site.landing || illuminate_pad) ? "Посадка: [site.name]" : "Сближение: [site_label(site)]"
-	if(hostile_eva && SSticker.HasRoundStarted())
-		overmap_announce_hostile_approach("Враждебный корабль начал сближение для внешней высадки. До прибытия [duration / (1 SECONDS)] с.")
-	site.request_map()
-	while(TRUE)
-		if(planet_flight)
-			if(planet_flight.update())
-				if(planet_flight.failed && !site.failed)
-					status = "Посадка отменена: площадка перекрыта"
-					return FALSE
-				break
-		else if(world.time - approach_started >= approach_duration && !site.loading_map)
-			break
-		if(illuminate_pad && world.time - approach_started >= approach_duration - 2 SECONDS)
-			illuminate_pad = FALSE
-			if(!QDELETED(slot) && !QDELETED(slot.active_berth) && can_dock(site, revision, claim) && vessel.check_dock(slot.active_berth, TRUE))
-				slot.show_hangar_glow()
-		shake_crew()
-		sleep(1 SECONDS)
-		if(QDELETED(src) || QDELETED(site) || site.berth_reservation != claim)
-			return FALSE
-		if(site.landing && (!is_operational() || !vessel.engines_running || engine_fraction() <= 0))
-			status = "Посадка прервана: нет тяги"
-			return FALSE
-	if(site.failed)
-		status = site.landing ? "Посадка отменена: поверхность не картографирована" : "Стыковка отменена: объект не обнаружен"
-		return FALSE
-	return can_dock(site, revision, claim)
 
 
 /** Play the shutters at the pad and let the approaching crew hear them across Z-levels. */

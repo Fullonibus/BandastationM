@@ -421,8 +421,9 @@
 	var/datum/overmap/carrier_movement/movement = navigation?.carrier_relocation
 	if(movement?.root.vessel == src)
 		movement.after_takeoff()
-	if(navigation?.planet_flight?.departing)
-		navigation.planet_flight.moved(layers?.target)
+	var/datum/overmap/operation/berth/manoeuvre = navigation?.berth_operation
+	if(manoeuvre?.departing)
+		manoeuvre.planet_flight?.moved(layers?.target)
 
 /** Retain one native move, independent ownership and the existing movement callback contract. */
 /datum/overmap/navigation/space/proc/relocate_carrier(obj/docking_port/stationary/target, datum/callback/before_takeoff, datum/overmap/berth_reservation/claim)

@@ -234,7 +234,7 @@
 
 /** This is called after the final non-sleeping movement callback and before the first native copy. */
 /datum/overmap/docking_layers/proc/capture()
-	root.overmap_ship?.navigation?.planet_flight?.before_move(target)
+	root.overmap_ship?.navigation?.berth_operation?.planet_flight?.before_move(target)
 	captured = TRUE
 	for(var/turf/source as anything in cells)
 		var/datum/overmap/docking_layer_cell/cell = cells[source]

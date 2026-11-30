@@ -340,11 +340,11 @@
 	return site ? /atom/movable/screen/parallax_layer/expedition_planet/station : null
 
 /datum/overmap/navigation/space/proc/parallax_site()
-	if(!vessel || jump_phase >= HYPERSPACE_LAUNCH)
+	if(!vessel || current_jump()?.phase >= HYPERSPACE_LAUNCH)
 		return null
-	var/datum/overmap/site/space/planet/approaching = approach_site?.pad_parent || approach_site
+	var/datum/overmap/site/space/planet/approaching = berth_operation?.site?.pad_parent || berth_operation?.site
 	if(istype(approaching) && !approaching.failed)
-		if(approach_departing || vessel.z != approaching.berth?.z)
+		if(berth_operation?.departing || vessel.z != approaching.berth?.z)
 			return approaching
 		return null
 	if(docked && vessel.z == docked.berth?.z && (docked.landing || docked.physical_docking))
