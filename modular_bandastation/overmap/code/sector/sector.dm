@@ -22,6 +22,8 @@
 	var/list/ship_charts = list()
 	/// Ship IDs and decks reserved until registration commits or its cleanup finishes.
 	var/list/pending_ship_levels = list()
+	/// Fixed installation ID to its persistent station and installed services.
+	var/list/stations = list()
 	/// Living space worms owned by this sector, independent of the ship registry.
 	var/list/datum/overmap/space_worm/space_worms = list()
 	/// Sector-owned encounter regions.
@@ -51,6 +53,8 @@
 
 /datum/overmap/sector/space/Destroy()
 	SSovermap.unregister_sector(src)
+	for(var/station_id in stations.Copy())
+		qdel(stations[station_id])
 	for(var/datum/overmap/kinetic_shot/shot as anything in kinetic_shots.Copy())
 		qdel(shot)
 	kinetic_shots.Cut()
@@ -89,17 +93,8 @@
 	)
 	/// Fixed native berth created from the station's controller during sector loading.
 	var/obj/docking_port/stationary/overmap_berth/configured_station_berth
-	/// Radar observations and the pulse cooldown shared by this station's consoles.
-	var/datum/overmap/observer/station/station_radar
-	/// Consoles supplying power to the shared radar in this sector.
-	var/list/station_radar_machines = list()
 
 /datum/overmap/sector/space/home/Destroy()
-	QDEL_NULL(shuttle_supply)
-	QDEL_NULL(station_radar)
-	for(var/obj/machinery/computer/overmap_station_radar/console as anything in station_radar_machines)
-		console.radar_network = null
-	station_radar_machines.Cut()
 	. = ..()
 	if(!QDELETED(configured_station_berth))
 		qdel(configured_station_berth, force = TRUE)
@@ -276,16 +271,19 @@
 			var/outpost_name = trade_outpost_names["[port.z]"]
 			var/target_id
 			var/target_name
+			var/station_type
 			if(outpost_name)
 				target_id = "traffic:outpost:[port.z]"
 				target_name = outpost_name
+				station_type = /datum/overmap/station
 			else if(is_station_level(port.z))
 				target_id = "traffic:station"
 				target_name = main_berth?.station_name || "Станция"
+				station_type = /datum/overmap/station/home
 			else
 				target_id = "traffic:site:[port.site_id]"
 				target_name = site.name
-			if(!register_docking_berth(site, target_id, target_name))
+			if(!register_docking_berth(site, target_id, target_name, station_type))
 				log_mapping("Couldn't publish overmap berth [site.id] for [target_id] at [COORD(port)]")
 				return FALSE
 			taken_positions += list(list(site.sector_x, site.sector_y))

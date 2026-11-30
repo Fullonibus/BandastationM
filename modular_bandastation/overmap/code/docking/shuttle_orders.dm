@@ -1,21 +1,14 @@
-/datum/overmap/sector/space/home
-	/// Dispatch consoles at the station share this catalog and the same round-start allowance.
-	var/datum/overmap/shuttle_supply/shuttle_supply
-
-/datum/overmap/sector/space/home/New()
-	. = ..()
-	shuttle_supply = new(src)
-
 /datum/overmap/shuttle_supply
-	var/datum/overmap/sector/space/home/sector
+	/// The station that accepts this service's orders and owns its allowance.
+	var/datum/overmap/station/station
 	/// One Raven dispatch is paid for at round start. Failed delivery restores it.
 	var/free_raven_dispatch = TRUE
 
-/datum/overmap/shuttle_supply/New(datum/overmap/sector/space/home/sector)
-	src.sector = sector
+/datum/overmap/shuttle_supply/New(datum/overmap/station/station)
+	src.station = station
 
 /datum/overmap/shuttle_supply/Destroy()
-	sector = null
+	station = null
 	return ..()
 
 /** Declared port profiles for the three purchasable maps. The native port still validates the loaded hull. */
@@ -32,10 +25,11 @@
 
 /** Dispatch is a station service. Outposts and moving carriers have their own berths. */
 /datum/overmap/shuttle_supply/proc/is_shuttle_order_dock(datum/overmap/site/space/site)
-	if(!sector?.ready || sector.shuttle_supply != src || !sector.is_station_berth(site) || site.host)
+	if(QDELETED(station) || !station.is_charted() || station.shuttle_supply != src || !station.sector.ready || !station.sector.is_station_berth(site) || site.host)
 		return FALSE
+	var/datum/overmap/docking_service/service = station.site?.docking_service
 	var/obj/docking_port/stationary/overmap_berth/port = site.berth
-	return !port.host_ship_id && is_station_level(port.z)
+	return !QDELETED(service) && service.sector == station.sector && site.docking_target == station.site && (site in service.berths) && !port.host_ship_id
 
 /** A standard slot may choose the orientation. A native bay fixes it at its port anchor. */
 /datum/overmap/site/space/proc/fits_shuttle_offer(list/offer)
@@ -70,7 +64,7 @@
 		return "Выберите корабль и причал заново."
 	var/list/offers = shuttle_offers()
 	var/list/offer = offers[offer_id]
-	var/datum/overmap/site/space/site = sector?.sites[dock_id]
+	var/datum/overmap/site/space/site = station?.sector?.sites[dock_id]
 	if(!offer || !is_shuttle_order_dock(site))
 		return "Корабль или причал недоступен. Выберите другой вариант."
 	if(!site.fits_shuttle_offer(offer))
@@ -135,6 +129,7 @@
 /datum/overmap/shuttle_order/Destroy()
 	UnregisterSignal(supply, COMSIG_QDELETING)
 	deltimer(delivery_timer)
+	delivery_timer = null
 	reservation?.release(src)
 	reservation = null
 	var/ship_name = offer["name"]
@@ -176,7 +171,7 @@
 	var/obj/docking_port/mobile/overmap_ship/vessel
 	if(can_deliver() && !site.shuttle_order_dock_problem())
 		try
-			vessel = SSovermap.create_ship_from_template(offer["map"], attach_to_sector = TRUE, place_ship = CALLBACK(src, PROC_REF(dock_ordered_ship)))
+			vessel = SSovermap.create_ship_from_template(offer["map"], attach_to_sector = TRUE, place_ship = CALLBACK(src, PROC_REF(dock_ordered_ship)), destination_sector_id = supply.station.sector.id)
 		catch(var/exception/failure)
 			stack_trace("Shuttle dispatch failed: [failure]")
 	if(QDELETED(src))
@@ -189,7 +184,7 @@
 /** Transfer the reserved berth to native navigation without yielding between owners. */
 /datum/overmap/shuttle_order/proc/dock_ordered_ship(obj/docking_port/mobile/overmap_ship/vessel)
 	var/datum/overmap/navigation/space/navigation = vessel.overmap_ship?.navigation
-	if(!can_deliver() || QDELETED(navigation) || navigation.sector != supply.sector || !navigation.select_site(site.id))
+	if(!can_deliver() || QDELETED(navigation) || navigation.sector != supply.station.sector || !navigation.select_site(site.id))
 		return FALSE
 	navigation.sector.place_ship(navigation, site.sector_x, site.sector_y, navigation.motion.heading)
 	navigation.encounter_x = navigation.motion.sector_x
@@ -200,5 +195,7 @@
 	if(!navigation.dock(instant = TRUE, station_authorized = TRUE))
 		claim?.release(navigation)
 		return FALSE
+	var/datum/overmap/sector/space/receiving_sector = supply?.station?.sector
 	return !QDELETED(src) && !QDELETED(site) && !site.failed && supply?.is_shuttle_order_dock(site) \
+		&& !QDELETED(receiving_sector) && navigation?.sector == receiving_sector && SSovermap.get_sector(receiving_sector.id) == receiving_sector \
 		&& site.berth_reservation == claim && claim?.holder == navigation && navigation.docked == site

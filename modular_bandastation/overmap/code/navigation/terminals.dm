@@ -20,8 +20,13 @@
 	var/site_id
 
 /obj/machinery/computer/overmap_dispatch/proc/can_operate(mob/user, allow_observer = FALSE)
-	return !QDELETED(src) && !QDELETED(user) && anchored && is_operational && !panel_open && is_station_level(z) \
-		&& !istype(get_area(src), /area/shuttle) && ((allow_observer && isobserver(user)) || (can_interact(user) && allowed(user)))
+	if(QDELETED(src) || QDELETED(user) || !anchored || !is_operational || panel_open)
+		return FALSE
+	return isobserver(user) ? allow_observer : (can_interact(user) && allowed(user))
+
+/obj/machinery/computer/overmap_dispatch/proc/supply_for(mob/user, allow_observer = FALSE)
+	RETURN_TYPE(/datum/overmap/shuttle_supply)
+	return can_operate(user, allow_observer) ? SSovermap.station_at(src)?.shuttle_supply : null
 
 /obj/machinery/computer/overmap_dispatch/ui_interact(mob/user, datum/tgui/ui)
 	. = ..()
@@ -30,22 +35,24 @@
 /obj/machinery/computer/overmap_dispatch/ui_status(mob/user, datum/ui_state/state)
 	if(!can_operate(user, allow_observer = TRUE))
 		return UI_CLOSE
+	// A terminal on an ordinary station map still opens its unavailable screen.
+	if(!SSovermap.station_at(src)?.shuttle_supply && (!is_station_level(z) || istype(get_area(src), /area/shuttle)))
+		return UI_CLOSE
 	return overmap_console_status(user, ..())
 
 /obj/machinery/computer/overmap_dispatch/ui_data(mob/user)
-	var/datum/overmap/sector/space/home/sector = SSovermap.get_sector("epsilon_eridani")
-	if(!can_operate(user, allow_observer = TRUE) || !istype(sector) || !sector.ready || !sector.shuttle_supply)
+	var/datum/overmap/shuttle_supply/supply = supply_for(user, allow_observer = TRUE)
+	if(!supply)
 		return list("available" = FALSE)
 	var/datum/bank_account/department/account = user.uses_patrol_budget() ? null : SSeconomy.get_dep_account(ACCOUNT_CAR)
-	var/list/catalog = sector.shuttle_supply.shuttle_offers()
+	var/list/catalog = supply.shuttle_offers()
 	var/list/offers = list()
 	for(var/offer_id in catalog)
 		var/list/offer = catalog[offer_id]
-		offers += list(list("id" = offer_id, "name" = offer["name"], "ship_class" = offer["class"] == OVERMAP_SHIP_SMALL ? "S" : "M", "price" = sector.shuttle_supply.shuttle_price(offer_id, offer)))
+		offers += list(list("id" = offer_id, "name" = offer["name"], "ship_class" = offer["class"] == OVERMAP_SHIP_SMALL ? "S" : "M", "price" = supply.shuttle_price(offer_id, offer)))
 	var/list/docks = list()
-	for(var/dock_id in sector.sites)
-		var/datum/overmap/site/space/site = sector.sites[dock_id]
-		if(!sector.shuttle_supply.is_shuttle_order_dock(site))
+	for(var/datum/overmap/site/space/site as anything in supply.station.site.docking_service.berths)
+		if(!supply.is_shuttle_order_dock(site))
 			continue
 		var/list/compatible_offers = list()
 		for(var/offer_id in catalog)
@@ -56,7 +63,7 @@
 		var/obj/docking_port/mobile/moored = is_standard ? slot.active_berth?.get_docked() : site.berth.get_docked()
 		var/datum/overmap/shuttle_order/order = site.berth_order()
 		var/list/dock = list(
-			"id" = dock_id,
+			"id" = site.id,
 			"name" = site.name,
 			"dock_class" = is_standard ? (slot.hangar ? "M" : slot.dock_class) : null,
 			"status" = site.shuttle_order_dock_status(),
@@ -64,7 +71,7 @@
 			"seconds_left" = order ? ceil(max(0, order.delivery_at - world.time) / (1 SECONDS)) : null,
 			"compatible_offers" = compatible_offers,
 		)
-		if(dock_id == site_id)
+		if(site.id == site_id)
 			docks.Insert(1, list(dock))
 		else
 			docks += list(dock)
@@ -74,12 +81,12 @@
 	. = ..()
 	if(.)
 		return
-	if(action != "order" || !can_operate(ui.user))
+	if(action != "order")
 		return FALSE
-	var/datum/overmap/sector/space/home/sector = SSovermap.get_sector("epsilon_eridani")
-	if(!istype(sector) || !sector.ready || !sector.shuttle_supply)
+	var/datum/overmap/shuttle_supply/supply = supply_for(ui.user)
+	if(!supply)
 		return FALSE
-	var/error = sector.shuttle_supply.order_shuttle(ui.user, params["offer_id"], params["dock_id"], params["expected_price"])
+	var/error = supply.order_shuttle(ui.user, params["offer_id"], params["dock_id"], params["expected_price"])
 	var/message = error || "Заказ принят. Причал зарезервирован до прибытия корабля."
 	to_chat(ui.user, error ? span_warning(message) : span_notice(message))
 	var/request_id = params["request_id"]

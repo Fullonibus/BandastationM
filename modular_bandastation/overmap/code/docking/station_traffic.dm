@@ -45,8 +45,13 @@
 	return ..()
 
 /// Both mapped and constructed slots join the chart through this publication point.
-/datum/overmap/sector/space/proc/register_docking_berth(datum/overmap/site/space/site, target_id, target_name)
+/datum/overmap/sector/space/proc/register_docking_berth(datum/overmap/site/space/site, target_id, target_name, station_type)
 	if(!is_station_berth(site))
+		return FALSE
+	var/datum/overmap/station/station = stations[target_id]
+	if(site.host && (station || station_type))
+		return FALSE
+	if(station_type && (!ispath(station_type, /datum/overmap/station) || (station && station.type != station_type)))
 		return FALSE
 	var/datum/overmap/site/space/docking_target/target = sites[target_id]
 	if(target && (!istype(target) || target.host != site.host || target.docking_service?.sector != src))
@@ -64,9 +69,14 @@
 		target.docking_service = new(target, src, port.auto_approve_docking)
 		sites[target_id] = target
 		if(!target.host)
-			target.territory = territory_at_port(port)
+			target.territory = station?.territory || territory_at_port(port)
 			fixed_combat_sites += target
 	target.docking_service.add_berth(site)
+	if(!station && station_type)
+		station = new station_type(src, target_id)
+		stations[target_id] = station
+	if(station)
+		station.set_site(target)
 	return TRUE
 
 /datum/overmap/docking_service/proc/add_berth(datum/overmap/site/space/site)

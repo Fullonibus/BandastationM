@@ -1,26 +1,37 @@
 /// Purchase and fail deliveries at an isolated station berth using the real dispatch budget and timer checks.
 /datum/unit_test/overmap_shuttle_order_reservation
-	var/obj/docking_port/stationary/overmap_berth/bay
-	var/obj/docking_port/stationary/overmap_berth/second_bay
-	var/datum/overmap/site/space/site
+	/// Test sites and their exact native ports, also cleaned up after an early assertion.
+	var/list/test_ports = list()
 	var/datum/bank_account/department/account
 	var/test_advance = 0
+
+/datum/unit_test/overmap_shuttle_order_reservation/proc/chart_berth(datum/overmap/sector/space/sector, turf/anchor, berth_id, station_id)
+	RETURN_TYPE(/datum/overmap/site/space)
+	var/obj/docking_port/stationary/overmap_berth/bay = allocate(__IMPLIED_TYPE__, anchor)
+	bay.width = 35
+	bay.height = 45
+	bay.dwidth = 12
+	bay.dheight = 15
+	var/datum/overmap/site/space/site = allocate(__IMPLIED_TYPE__)
+	test_ports[site] = bay
+	site.id = berth_id
+	site.physical_docking = TRUE
+	site.berth = bay
+	sector.sites[site.id] = site
+	if(sector.register_docking_berth(site, station_id, station_id, /datum/overmap/station/home))
+		return site
+	return null
 
 /datum/unit_test/overmap_shuttle_order_reservation/Run()
 	var/list/levels = SSmapping.levels_by_trait(ZTRAIT_STATION)
 	TEST_ASSERT(length(levels), "The dispatch fixture needs a real station level.")
 	var/datum/overmap/sector/space/home/sector = allocate(__IMPLIED_TYPE__)
 	sector.ready = TRUE
-	bay = allocate(__IMPLIED_TYPE__, locate(16, 16, levels[1]))
-	bay.width = 35
-	bay.height = 45
-	bay.dwidth = 12
-	bay.dheight = 15
-	site = allocate(__IMPLIED_TYPE__)
-	site.id = "unit_test_dispatch"
-	site.physical_docking = TRUE
-	site.berth = bay
-	sector.sites[site.id] = site
+	var/station_id = "unit_test_dispatch_station"
+	var/datum/overmap/site/space/site = chart_berth(sector, locate(16, 16, levels[1]), "unit_test_dispatch", station_id)
+	TEST_ASSERT_NOTNULL(site, "The receiving station must publish its own berth.")
+	var/datum/overmap/station/station = sector.stations[station_id]
+	var/datum/overmap/shuttle_supply/supply = station.shuttle_supply
 	var/datum/first_holder = allocate(/datum)
 	var/datum/overmap/berth_reservation/obsolete = site.reserve_berth(first_holder)
 	qdel(first_holder)
@@ -28,50 +39,121 @@
 	var/mob/living/carbon/human/consistent/operator = allocate(__IMPLIED_TYPE__, run_loc_floor_bottom_left)
 	account = SSeconomy.get_dep_account(ACCOUNT_CAR)
 	TEST_ASSERT_NOTNULL(account, "The station cargo budget must be available.")
-	var/list/offers = sector.shuttle_supply.shuttle_offers()
-	var/price = sector.shuttle_supply.shuttle_price("cargo", offers["cargo"])
+	var/list/offers = supply.shuttle_offers()
+	var/price = supply.shuttle_price("cargo", offers["cargo"])
 	test_advance = max(0, price - account.account_balance)
 	if(test_advance)
 		account.adjust_money(test_advance, "Unit test shuttle dispatch")
 	var/balance = account.account_balance
-	TEST_ASSERT_NULL(sector.shuttle_supply.order_shuttle(operator, "cargo", site.id, price), "Purchasing a cargo shuttle must reserve the berth.")
+	TEST_ASSERT_NULL(supply.order_shuttle(operator, "cargo", site.id, price), "Purchasing a cargo shuttle must reserve the berth.")
 	var/datum/overmap/shuttle_order/order = site.berth_order()
 	TEST_ASSERT(order && order.reservation == site.berth_reservation && !order.reservation.ship, "The order must own the berth before a physical ship exists.")
 	TEST_ASSERT_EQUAL(account.account_balance, balance - price, "The paid order must debit cargo exactly once.")
-	TEST_ASSERT_NOTNULL(sector.shuttle_supply.order_shuttle(operator, "raven", site.id, 0), "A second delivery must not displace the first claim.")
+	TEST_ASSERT_NOTNULL(supply.order_shuttle(operator, "raven", site.id, 0), "A second delivery must not displace the first claim.")
 	site.revoke_berth()
 	TEST_ASSERT(QDELETED(order) && !site.berth_reservation && account.account_balance == balance, "Withdrawing the berth must release the order and refund the exact payment.")
-	TEST_ASSERT_NULL(sector.shuttle_supply.order_shuttle(operator, "raven", site.id, 0), "The freed berth must accept a new free dispatch.")
+	TEST_ASSERT_NULL(supply.order_shuttle(operator, "raven", site.id, 0), "The freed berth must accept a new free dispatch.")
 	order = site.berth_order()
-	TEST_ASSERT(order && !sector.shuttle_supply.free_raven_dispatch, "The order must hold the free Raven entitlement.")
-	second_bay = allocate(__IMPLIED_TYPE__, locate(48, 16, levels[1]))
-	second_bay.width = bay.width
-	second_bay.height = bay.height
-	second_bay.dwidth = bay.dwidth
-	second_bay.dheight = bay.dheight
-	var/datum/overmap/site/space/second = allocate(__IMPLIED_TYPE__)
-	second.id = "unit_test_dispatch_second"
-	second.physical_docking = TRUE
-	second.berth = second_bay
-	sector.sites[second.id] = second
+	TEST_ASSERT(order && !supply.free_raven_dispatch, "The order must hold the free Raven entitlement.")
+	var/datum/overmap/site/space/second = chart_berth(sector, locate(48, 16, levels[1]), "unit_test_dispatch_second", station_id)
+	TEST_ASSERT_NOTNULL(second, "The same station must own its second berth.")
 	TEST_ASSERT(second.shuttle_order_dock_status() == "free" && second.fits_shuttle_offer(offers["raven"]), "The second operator must have an independently free compatible dock.")
-	TEST_ASSERT_NOTNULL(sector.shuttle_supply.order_shuttle(operator, "raven", second.id, 0), "The second free quote cannot claim the same Raven at a different dock.")
+	TEST_ASSERT_NOTNULL(supply.order_shuttle(operator, "raven", second.id, 0), "The second free quote cannot claim the same Raven at a different dock.")
 	TEST_ASSERT(!second.berth_reservation && site.berth_order() == order && account.account_balance == balance, "The stale free quote must neither debit cargo nor start another delivery.")
 	site.failed = TRUE
 	TEST_ASSERT(!order.deliver(), "A failed destination must abort before loading the ship.")
-	TEST_ASSERT(!site.berth_reservation && sector.shuttle_supply.free_raven_dispatch && account.account_balance == balance, "The failed free delivery must release the berth and restore the entitlement once.")
+	TEST_ASSERT(!site.berth_reservation && supply.free_raven_dispatch && account.account_balance == balance, "The failed free delivery must release the berth and restore the entitlement once.")
 
 /datum/unit_test/overmap_shuttle_order_reservation/Destroy()
-	qdel(site?.berth_order())
+	for(var/datum/overmap/site/space/site as anything in test_ports)
+		qdel(site?.berth_order())
+		qdel(test_ports[site], force = TRUE)
+	test_ports.Cut()
 	if(test_advance)
 		account.adjust_money(-test_advance, "Unit test shuttle dispatch")
-	if(bay)
-		qdel(bay, force = TRUE)
-	qdel(second_bay, force = TRUE)
 	account = null
-	site = null
-	bay = null
 	return ..()
+
+/// One physical terminal changes station with its floor. Orders close against the station that sold them.
+/datum/unit_test/overmap_shuttle_order_station_ownership
+	parent_type = /datum/unit_test/overmap_shuttle_order_reservation
+	var/datum/overmap/sector/space/sector
+	var/list/original_areas = list()
+
+/datum/unit_test/overmap_shuttle_order_station_ownership/Destroy()
+	SSovermap.unregister_sector(sector)
+	for(var/turf/tile as anything in original_areas)
+		tile.change_area(get_area(tile), original_areas[tile])
+	return ..()
+
+/datum/unit_test/overmap_shuttle_order_station_ownership/Run()
+	sector = allocate(__IMPLIED_TYPE__)
+	sector.id = "unit_test_supply_owners"
+	sector.ready = TRUE
+	TEST_ASSERT(SSovermap.register_sector(sector), "The two independent receivers must be reachable through the physical station index.")
+	var/turf/first_floor = run_loc_floor_bottom_left
+	var/turf/second_floor = run_loc_floor_top_right
+	for(var/turf/tile as anything in list(first_floor, second_floor))
+		original_areas[tile] = get_area(tile)
+		var/area/overmap_site/unit_test_standard_dock/deck = new
+		allocated += deck
+		tile.change_area(get_area(tile), deck)
+	var/datum/overmap/site/space/first = chart_berth(sector, first_floor, "first_berth", "first_station")
+	var/datum/overmap/site/space/second = chart_berth(sector, second_floor, "second_berth", "second_station")
+	TEST_ASSERT(first && second, "Each station needs a physical berth on its own deck.")
+	var/datum/overmap/station/first_station = sector.stations["first_station"]
+	var/datum/overmap/station/second_station = sector.stations["second_station"]
+	var/datum/overmap/shuttle_supply/first_supply = first_station.shuttle_supply
+	var/datum/overmap/shuttle_supply/second_supply = second_station.shuttle_supply
+	TEST_ASSERT(first_supply != second_supply && first_supply.station == first_station && second_supply.station == second_station, "The two stations must own independent services.")
+	var/mob/living/carbon/human/consistent/operator = allocate(__IMPLIED_TYPE__, first_floor)
+	var/obj/item/clothing/under/color/grey/uniform = allocate(__IMPLIED_TYPE__)
+	var/obj/item/card/id/advanced/card = allocate(__IMPLIED_TYPE__)
+	card.set_access(list(ACCESS_COMMAND), FORCE_ADD_ALL)
+	TEST_ASSERT(operator.equip_to_slot_if_possible(uniform, ITEM_SLOT_ICLOTHING) && operator.equip_to_slot_if_possible(card, ITEM_SLOT_ID), "A dispatch operator must wear real credentials.")
+	var/obj/machinery/computer/overmap_dispatch/terminal = allocate(__IMPLIED_TYPE__, first_floor)
+	terminal.set_machine_stat(terminal.machine_stat & ~NOPOWER)
+	var/list/data = terminal.ui_data(operator)
+	var/list/docks = data["docks"]
+	TEST_ASSERT(data["available"] && length(docks) == 1 && docks[1]["id"] == first.id, "The dispatch terminal must show only its own station's berth.")
+	var/datum/tgui/ui = allocate(__IMPLIED_TYPE__, operator, terminal, "StationShuttleDispatch")
+	ui.status = UI_INTERACTIVE
+	var/list/offers = first_supply.shuttle_offers()
+	var/price = first_supply.shuttle_price("cargo", offers["cargo"])
+	account = SSeconomy.get_dep_account(ACCOUNT_CAR)
+	test_advance = max(0, price - account.account_balance)
+	if(test_advance)
+		account.adjust_money(test_advance, "Unit test shuttle dispatch")
+	var/balance = account.account_balance
+	var/list/params = list("offer_id" = "cargo", "dock_id" = second.id, "expected_price" = price)
+	terminal.ui_act("order", params, ui, ui.state)
+	TEST_ASSERT(!second.berth_reservation && account.account_balance == balance, "A foreign berth ID must not bill cargo or reserve the other receiver's dock.")
+	params["dock_id"] = first.id
+	TEST_ASSERT(terminal.ui_act("order", params, ui, ui.state), "The authorized terminal must accept an order for its published berth.")
+	var/datum/overmap/shuttle_order/paid = first.berth_order()
+	TEST_ASSERT(paid && account.account_balance == balance - price, "The first station must own a paid order before its teardown.")
+	var/timer = paid.delivery_timer
+	TEST_ASSERT(timeleft(timer) > 0, "The pending delivery must have a live native timer.")
+	terminal.forceMove(second_floor)
+	operator.forceMove(second_floor)
+	data = terminal.ui_data(operator)
+	docks = data["docks"]
+	TEST_ASSERT(data["available"] && length(docks) == 1 && docks[1]["id"] == second.id, "Moving the same terminal must replace its catalog of physical berths.")
+	params = list("offer_id" = "raven", "dock_id" = second.id, "expected_price" = 0)
+	TEST_ASSERT(terminal.ui_act("order", params, ui, ui.state), "The moved console must order from its current station.")
+	var/datum/overmap/shuttle_order/free = second.berth_order()
+	TEST_ASSERT(free && free.supply == second_supply && !second_supply.free_raven_dispatch && first_supply.free_raven_dispatch, "Only the station that sold the Raven may hold the allowance.")
+	qdel(first_station)
+	TEST_ASSERT(QDELETED(first_supply) && QDELETED(paid) && !first.berth_reservation && isnull(timeleft(timer)), "Deleting the station must cancel the pending timer and release its exact berth.")
+	TEST_ASSERT_EQUAL(account.account_balance, balance, "Destruction must refund the paid order to the original account.")
+	first.revoke_berth()
+	TEST_ASSERT(account.account_balance == balance && second.berth_order() == free && timeleft(free.delivery_timer) > 0 && !second_supply.free_raven_dispatch, "A second cleanup must preserve the other order, its allowance and the refunded balance.")
+	terminal.forceMove(first_floor)
+	operator.forceMove(first_floor)
+	data = terminal.ui_data(operator)
+	TEST_ASSERT(!data["available"] && !terminal.ui_act("order", params, ui, ui.state), "A stale interactive window on the retired station must lose both the read and write service.")
+	second.revoke_berth()
+	TEST_ASSERT(QDELETED(free) && second_supply.free_raven_dispatch && !second.berth_reservation, "Cancelling the surviving order must restore only its own station's allowance.")
 
 /// Load an ordered cargo hull from its DMM, then reject physical arrival at an obstructed station berth.
 /datum/unit_test/overmap_shuttle_order_paid_rollback
@@ -85,6 +167,7 @@
 
 /datum/unit_test/overmap_shuttle_order_paid_rollback/Destroy()
 	if(home_sector?.sites[site?.id] == site && site)
+		home_sector.unregister_docking_berth(site)
 		home_sector.sites -= site.id
 	qdel(site?.berth_order())
 	qdel(bay, force = TRUE)
@@ -113,16 +196,19 @@
 	site.physical_docking = TRUE
 	site.berth = bay
 	home_sector.sites[site.id] = site
+	var/datum/overmap/station/station = home_sector.stations["traffic:station"]
+	TEST_ASSERT_NOTNULL(station?.shuttle_supply, "The mapped station must own the shuttle dispatch service.")
+	TEST_ASSERT(home_sector.register_docking_berth(site, station.site.id, station.site.name, /datum/overmap/station/home), "The delivery needs a berth belonging to the mapped station.")
 	account = SSeconomy.get_dep_account(ACCOUNT_CAR)
-	var/list/offers = home_sector.shuttle_supply.shuttle_offers()
-	var/price = home_sector.shuttle_supply.shuttle_price("cargo", offers["cargo"])
+	var/list/offers = station.shuttle_supply.shuttle_offers()
+	var/price = station.shuttle_supply.shuttle_price("cargo", offers["cargo"])
 	advance = max(0, price - account.account_balance)
 	if(advance)
 		account.adjust_money(advance, "Unit test shuttle dispatch")
 	var/balance = account.account_balance
 	var/fleet = length(SSovermap.get_ships())
 	var/mob/living/carbon/human/consistent/operator = allocate(__IMPLIED_TYPE__, run_loc_floor_bottom_left)
-	TEST_ASSERT_NULL(home_sector.shuttle_supply.order_shuttle(operator, "cargo", site.id, price), "The payable cargo dispatch must reserve the physical berth.")
+	TEST_ASSERT_NULL(station.shuttle_supply.order_shuttle(operator, "cargo", site.id, price), "The payable cargo dispatch must reserve the physical berth.")
 	var/datum/overmap/shuttle_order/order = site.berth_order()
 	var/datum/overmap/berth_reservation/claim = site.berth_reservation
 	RegisterSignal(claim, COMSIG_QDELETING, PROC_REF(claim_released))
@@ -913,10 +999,13 @@
 	var/previous_station_cache
 	/// Temporary home sector when the running test map has no overmap of its own.
 	var/datum/overmap/sector/space/home/temporary_home
+	/// Initial native berth of the independent station used for the rebuild.
+	var/obj/docking_port/stationary/overmap_berth/seed_berth
 
 /datum/unit_test/overmap_standard_dock/runtime_controller/Destroy()
 	QDEL_NULL(first_controller)
 	QDEL_NULL(second_controller)
+	qdel(seed_berth, force = TRUE)
 	if(temporary_home)
 		SSovermap.unregister_sector(temporary_home)
 		QDEL_NULL(temporary_home)
@@ -1002,6 +1091,42 @@
 	TEST_ASSERT_EQUAL(home_sector.sites[second_id], second_site, "The sector must list the second destination")
 	QDEL_NULL(second_controller)
 	TEST_ASSERT_NULL(home_sector.sites[second_id], "Removing the second controller must also unpublish its destination")
+
+	// Reuse the certified envelope on the same permitted deck, now within another installation.
+	var/datum/overmap/sector/space/independent = allocate(__IMPLIED_TYPE__)
+	independent.id = "unit_test_independent_dock"
+	independent.ready = TRUE
+	TEST_ASSERT(SSovermap.register_sector(independent), "The independent receiver must occupy a different registered sector.")
+	var/datum/overmap/site_territory/deck = new(level, list(anchor_x, anchor_y, level, first_floor.x, anchor_y + 15, level), list((station_area) = TRUE))
+	independent.outpost_territories = list("[level]" = deck)
+	seed_berth = allocate(__IMPLIED_TYPE__, first_floor)
+	seed_berth.width = 1
+	seed_berth.height = 1
+	var/datum/overmap/site/space/seed = allocate(__IMPLIED_TYPE__)
+	seed.id = "unit_test_independent_seed"
+	seed.physical_docking = TRUE
+	seed.berth = seed_berth
+	independent.sites[seed.id] = seed
+	var/receiver_id = "traffic:independent"
+	TEST_ASSERT(independent.register_docking_berth(seed, receiver_id, "Independent receiver", /datum/overmap/station), "The existing installation needs a mapped berth and its own territory.")
+	var/datum/overmap/station/receiver = independent.stations[receiver_id]
+	first_controller = allocate(__IMPLIED_TYPE__, first_floor)
+	first_controller.setDir(NORTH)
+	TEST_ASSERT(SSovermap.station_at(first_controller) == receiver && receiver.territory == deck, "The construction floor must belong only to the independent installation.")
+	activation_error = first_controller.publish_slot()
+	TEST_ASSERT_NULL(activation_error, "Construction on the approved floor must still pass the physical layout checks.")
+	var/datum/overmap/site/space/built = first_controller.owned_slot?.published_site
+	TEST_ASSERT(built && built.docking_target == receiver.site && independent.sites[first_id] == built && !home_sector.sites[first_id], "The new berth must be published only under its physical station's traffic service and sector.")
+	qdel(seed_berth, force = TRUE)
+	seed_berth = null
+	QDEL_NULL(first_controller)
+	TEST_ASSERT(!receiver.site && !independent.sites[first_id] && SSovermap.station_at(first_floor, require_chart = FALSE) == receiver, "After the last port disappears, its floor must retain the exact station that can rebuild it.")
+	second_controller = allocate(__IMPLIED_TYPE__, first_floor)
+	second_controller.setDir(NORTH)
+	activation_error = second_controller.publish_slot()
+	TEST_ASSERT_NULL(activation_error, "A new controller must be able to rebuild the last berth.")
+	var/datum/overmap/site/space/rebuilt = second_controller.owned_slot?.published_site
+	TEST_ASSERT(rebuilt && rebuilt.docking_target == receiver.site && receiver.site?.id == receiver_id && independent.sites[first_id] == rebuilt && !home_sector.sites[first_id], "Recommissioning must restore the original station in its own sector without publishing the berth at the home station.")
 
 /** Permit real runtime publication on the private test deck. */
 /datum/unit_test/overmap_standard_dock/runtime_controller/proc/prepare_controller_sector(level)
@@ -1390,9 +1515,10 @@
 
 /// A real assault shuttle in range must give the station an echo without exposing its private destinations.
 /datum/unit_test/overmap_nukeops/proc/exercise_station_radar(datum/overmap/navigation/space/navigation)
-	var/datum/overmap/sector/space/home/home = navigation.sector
-	TEST_ASSERT(home.sample_station_radar(active = TRUE), "The station's initial radar pulse must start")
-	var/list/chart = home.station_radar_data()
+	var/datum/overmap/sector/space/sector = navigation.sector
+	var/datum/overmap/station/station = sector.stations["traffic:station"]
+	TEST_ASSERT(station?.radar?.sample(active = TRUE), "The station's initial radar pulse must start")
+	var/list/chart = station.radar.chart_data()
 	TEST_ASSERT(length(chart["ship_contacts"]), "A nearby Shershen must produce an echo")
 	var/found_shershen = FALSE
 	for(var/list/contact as anything in chart["ship_contacts"])
@@ -1403,7 +1529,7 @@
 		TEST_ASSERT(!(site["id"] in list("nukeops_base", "nukeops_eva")), "The station chart must never disclose private destinations")
 	var/list/radar = chart["radar"]
 	TEST_ASSERT(chart["scan_ready"], "The crew must be able to switch radar mode between pulses")
-	TEST_ASSERT(radar["cooldown"] > 0 && !home.sample_station_radar(active = TRUE), "Consecutive pulses must share the station cooldown")
+	TEST_ASSERT(radar["cooldown"] > 0 && !station.radar.sample(active = TRUE), "Consecutive pulses must share the station cooldown")
 	return TRUE
 
 /// Use the mapped launcher, payload, and station while physical boarding has no compatible slot.

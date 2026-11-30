@@ -328,7 +328,8 @@
 		return
 	var/turf/anchor = slot ? get_turf(slot) : proposed_anchor()
 	var/datum/overmap/navigation/space/host = overmap_carrier_at(src)
-	var/datum/overmap/sector/space/sector = host?.sector || SSovermap.get_sector("epsilon_eridani")
+	var/datum/overmap/station/installation = host ? null : SSovermap.station_at(src, require_chart = FALSE)
+	var/datum/overmap/sector/space/sector = host?.sector || installation?.sector || SSovermap.get_sector("epsilon_eridani")
 	var/mapped_outpost = site_id && !host && sector?.trade_outpost_names?["[z]"]
 	var/problem = overmap_standard_dock_problem(anchor, slot?.dir || dir, slot?.width || slot_width, slot?.height || slot_height, slot, host, hangar = hangar, outpost = mapped_outpost, problem_tiles = problem_tiles)
 	var/ready_message = hangar ? "Посадочная площадка свободна." : "Площадка и коридор свободны, все секции стены на месте."
@@ -403,7 +404,10 @@
 				return "Дождитесь регистрации корабля."
 	if(host && (host.preparing || host.relocating || host.approach_started || host.jump_target || host.ship_docking || host.carrier_busy()))
 		return "Дождитесь завершения манёвра носителя."
-	var/datum/overmap/sector/space/sector = host ? host.sector : SSovermap.get_sector("epsilon_eridani")
+	var/datum/overmap/station/installation
+	if(!host && !initializing && !private_site)
+		installation = SSovermap.station_at(src, require_chart = FALSE)
+	var/datum/overmap/sector/space/sector = host?.sector || installation?.sector || SSovermap.get_sector("epsilon_eridani")
 	if(QDELETED(sector) || (!initializing && !sector.ready))
 		return "Сектор ещё не готов к регистрации причалов."
 	var/outpost_name = host || !site_id ? null : sector.trade_outpost_names?["[z]"]
@@ -453,9 +457,10 @@
 		site.berth = slot
 		sector.sites[id] = site
 		if(outpost_name || !private_site)
-			var/datum/overmap/site/space/docking_target/station = sector.sites["traffic:station"]
-			var/target_id = outpost_name ? "traffic:outpost:[z]" : "traffic:station"
-			if(!sector.register_docking_berth(site, target_id, outpost_name || station?.name || "Станция"))
+			var/target_id = installation?.id || (outpost_name ? "traffic:outpost:[z]" : "traffic:station")
+			var/datum/overmap/site/space/docking_target/target = sector.sites[target_id]
+			var/station_type = installation?.type || (outpost_name ? /datum/overmap/station : /datum/overmap/station/home)
+			if(!sector.register_docking_berth(site, target_id, installation?.name || target?.name || outpost_name || "Станция", station_type))
 				qdel(slot, force = TRUE)
 				return "Не удалось привязать причал к диспетчерской."
 	owned_slot = slot

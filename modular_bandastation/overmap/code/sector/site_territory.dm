@@ -58,6 +58,15 @@
 		areas[deck] = TRUE
 	return new /datum/overmap/site_territory(port.z, list(1, 1, port.z, world.maxx, world.maxy, port.z), areas)
 
+/// Physical decks that may contain this installation's equipment.
+/datum/overmap/site_territory/proc/get_levels()
+	if(!footprint)
+		return list(level)
+	var/list/levels = list()
+	for(var/z in footprint[MAP_MINZ] to footprint[MAP_MAXZ])
+		levels += z
+	return levels
+
 /datum/overmap/site_territory/proc/contains(turf/tile)
 	if(!tile || !footprint || tile.x < footprint[MAP_MINX] || tile.x > footprint[MAP_MAXX] || tile.y < footprint[MAP_MINY] \
 		|| tile.y > footprint[MAP_MAXY] || tile.z < footprint[MAP_MINZ] || tile.z > footprint[MAP_MAXZ])
@@ -102,6 +111,9 @@
 	return null
 
 /// Station areas span the native station levels. Its incoming projectiles use its primary deck.
+/datum/overmap/site_territory/station/get_levels()
+	return SSmapping.levels_by_trait(ZTRAIT_STATION)
+
 /datum/overmap/site_territory/station/contains(turf/tile)
 	if(!tile || !is_station_level(tile.z))
 		return FALSE

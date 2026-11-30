@@ -10,6 +10,8 @@ SUBSYSTEM_DEF(overmap)
 
 	/// Owned sector ID to resident sector instance mapping.
 	VAR_PRIVATE/list/sectors_by_id = list()
+	/// Physical deck to the charted stations with territory on that deck.
+	VAR_PRIVATE/list/stations_by_level
 	/// A replacement subsystem must observe preparation that has already yielded in its predecessor.
 	VAR_PRIVATE/static/loading_sectors = FALSE
 	/// Outcome of this round's single fleet initialization, shared across MC recovery.
@@ -19,6 +21,7 @@ SUBSYSTEM_DEF(overmap)
 /datum/controller/subsystem/overmap/Recover()
 	initialized = SSovermap.initialized
 	sectors_by_id = SSovermap.sectors_by_id
+	stations_by_level = SSovermap.stations_by_level
 	map_connections = SSovermap.map_connections
 	rescue_levels = SSovermap.rescue_levels
 	next_rescue_level_number = SSovermap.next_rescue_level_number
@@ -38,6 +41,31 @@ SUBSYSTEM_DEF(overmap)
 /** Return the resident sectors in registration order without exposing the registry to mutation. */
 /datum/controller/subsystem/overmap/proc/get_sectors()
 	return assoc_to_values(sectors_by_id)
+
+/// Return the station whose mapped territory contains the machine. A docked ship keeps its own equipment.
+/datum/controller/subsystem/overmap/proc/station_at(atom/location, require_chart = TRUE)
+	RETURN_TYPE(/datum/overmap/station)
+	var/turf/tile = get_turf(location)
+	if(!tile)
+		return null
+	var/datum/overmap/station/owner
+	for(var/datum/overmap/station/station as anything in stations_by_level?["[tile.z]"])
+		if(QDELETED(station) || !station.sector?.ready || (require_chart && !station.is_charted()) || !station.territory?.contains(tile))
+			continue
+		if(owner)
+			return null
+		owner = station
+	return owner
+
+/datum/controller/subsystem/overmap/proc/index_station(datum/overmap/station/station)
+	if(get_sector(station.sector.id) != station.sector || QDELETED(station.territory))
+		return
+	for(var/level in station.territory.get_levels())
+		LAZYORASSOCLIST(stations_by_level, "[level]", station)
+
+/datum/controller/subsystem/overmap/proc/unindex_station(datum/overmap/station/station)
+	for(var/level in stations_by_level?.Copy())
+		LAZYREMOVEASSOC(stations_by_level, level, station)
 
 /// Resolve a charted destination by identity. Site IDs are interpreted inside the owning sector.
 /datum/controller/subsystem/overmap/proc/sector_for_site(datum/overmap/site/space/site)
@@ -79,6 +107,8 @@ SUBSYSTEM_DEF(overmap)
 	if(QDELETED(sector) || !istext(sector.id) || !length(sector.id) || sectors_by_id[sector.id])
 		return FALSE
 	sectors_by_id[sector.id] = sector
+	for(var/id in sector.stations)
+		index_station(sector.stations[id])
 	return TRUE
 
 /** Remove only the instance that owns this ID. */
@@ -86,6 +116,8 @@ SUBSYSTEM_DEF(overmap)
 	if(!sector || sectors_by_id[sector.id] != sector)
 		return
 	sectors_by_id -= sector.id
+	for(var/id in sector.stations)
+		unindex_station(sector.stations[id])
 
 /** All small destinations are resident before any vessel can enter the sector network. */
 /datum/controller/subsystem/overmap/proc/load_sectors()

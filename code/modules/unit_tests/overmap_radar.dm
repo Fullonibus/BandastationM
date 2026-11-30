@@ -71,18 +71,10 @@
 
 /datum/unit_test/overmap_standard_dock/radar
 	standalone_fixture_berth = TRUE
-	var/turf/radar_tile
-	var/area/radar_original_area
-
-/datum/unit_test/overmap_standard_dock/radar/Destroy()
-	if(radar_tile)
-		radar_tile.change_area(get_area(radar_tile), radar_original_area)
-	radar_tile = null
-	radar_original_area = null
-	return ..()
 
 /datum/unit_test/overmap_standard_dock/radar/Run()
-	var/datum/overmap/sector/space/home/test_sector = allocate(/datum/overmap/sector/space/home)
+	var/datum/overmap/sector/space/test_sector = allocate(__IMPLIED_TYPE__)
+	test_sector.id = "unit_test_station_radar"
 	navigation.sites -= site.id
 	navigation.sector.unregister(navigation)
 	TEST_ASSERT(test_sector.register(ship.shuttle_id, navigation), "Observer must join the sector")
@@ -171,27 +163,24 @@
 	navigation.reset_radar_sector()
 	TEST_ASSERT(!length(navigation.observer.radar_emission_data()), "A sector transfer must discard anonymous fixes from the previous system")
 
-	var/list/station_levels = SSmapping.levels_by_trait(ZTRAIT_STATION)
-	TEST_ASSERT(length(station_levels), "The map must contain a station level")
-	radar_tile = locate(10, 10, station_levels[1])
-	radar_original_area = get_area(radar_tile)
-	var/area/overmap_site/unit_test_standard_dock/radar_room = new
-	allocated += radar_room
-	radar_tile.change_area(radar_original_area, radar_room)
+	var/turf/radar_tile = locate(bay.x + 9, bay.y, bay.z)
+	bay.forceMove(radar_tile)
+	test_sector.ready = TRUE
+	TEST_ASSERT(SSovermap.register_sector(test_sector), "The physical installation's sector must be registered.")
+	test_sector.sites[site.id] = site
+	TEST_ASSERT(test_sector.register_docking_berth(site, "traffic:radar_test", "Radar test station", /datum/overmap/station/home), "The station must own its chart entry and radar.")
+	var/datum/overmap/station/station = test_sector.stations["traffic:radar_test"]
+	var/datum/overmap/observer/station/station_radar = station.radar
 	var/obj/machinery/computer/overmap_station_radar/traffic = allocate(__IMPLIED_TYPE__, radar_tile)
 	var/obj/machinery/computer/overmap_station_radar/backup = allocate(__IMPLIED_TYPE__, radar_tile)
-	traffic.radar_network = test_sector
-	backup.radar_network = test_sector
-	test_sector.station_radar_machines |= list(traffic, backup)
-	test_sector.ready = TRUE
-	site.id = "traffic:station"
-	test_sector.sites[site.id] = site
-	TEST_ASSERT(test_sector.sample_station_radar(), "The station radar should sample with the console online")
-	var/datum/overmap/observer/station/station_radar = test_sector.station_radar
+	traffic.process(0)
+	backup.process(0)
+	TEST_ASSERT_EQUAL(traffic.radar_network, station_radar, "The computer must resolve its sensor from the mapped installation.")
+	TEST_ASSERT(station_radar.sample(), "The station radar should sample with the console online")
 	TEST_ASSERT(station_radar.radar_online(), "The station radar should come online with the console")
 	target.sector.place_ship(target, station_radar.position_x() + reach * 1.6, station_radar.position_y(), target.motion.heading)
 	station_radar.next_listen = world.time
-	test_sector.sample_station_radar()
+	station_radar.sample()
 	TEST_ASSERT(station_radar.ship_observations["private-shuttle-key"], "Station passive range should exceed ship active range")
 	target.test_visibility = OVERMAP_RADAR_VISUAL_ONLY
 	TEST_ASSERT(!station_radar.radar_sees(target, station_radar.passive_radar_range(), TRUE), "Station range must respect stealth")
@@ -199,9 +188,9 @@
 	target.sector.place_ship(target, station_radar.position_x() + 1800, target.motion.sector_y, target.motion.heading)
 	TEST_ASSERT(station_radar.toggle_active_radar(), "The station must enable automatic scanning")
 	station_radar.next_listen = world.time
-	TEST_ASSERT(test_sector.sample_station_radar(), "The shared station cycle should send an active pulse")
+	TEST_ASSERT(station_radar.sample(), "The shared station cycle should send an active pulse")
 	TEST_ASSERT_EQUAL(station_radar.ship_observations["private-shuttle-key"]["x"], target.motion.sector_x, "The active station pulse must find contacts outside passive reach")
-	TEST_ASSERT(!test_sector.sample_station_radar(active = TRUE), "The station pulse needs to recharge")
+	TEST_ASSERT(!station_radar.sample(active = TRUE), "The station pulse needs to recharge")
 	target.sector.place_ship(target, station_radar.position_x() + 2300, target.motion.sector_y, target.motion.heading)
 	TEST_ASSERT(!station_radar.radar_sees(target, station_radar.active_radar_range(), FALSE), "The station must leave contacts outside its active radius undetected")
 	var/datum/overmap/navigation/space/radar_test_target/unknown = allocate(__IMPLIED_TYPE__)
@@ -209,8 +198,8 @@
 	unknown.test_transponder = FALSE
 	unknown.sector.place_ship(unknown, station_radar.position_x() + 1100, station_radar.position_y(), unknown.motion.heading)
 	station_radar.next_listen = world.time
-	test_sector.sample_station_radar()
-	var/list/station_data = test_sector.station_radar_data()
+	station_radar.sample()
+	var/list/station_data = station_radar.chart_data()
 	TEST_ASSERT(station_data["unidentified_alert"], "A new unidentified contact should raise a warning in the shared console data")
 	TEST_ASSERT(!station_data["ship_contacts"][1]["identity"], "The warning must not identify the unknown ship")
 	station_radar.unidentified_alert_until = 0
@@ -227,13 +216,13 @@
 	var/list/observer_contact = station_radar.ship_observations[ship.shuttle_id]
 	TEST_ASSERT(observer_contact, "The station should have a measured contact for the observer")
 	navigation.observer.emit_radar_pulse()
-	station_data = test_sector.station_radar_data()
+	station_data = station_radar.chart_data()
 	TEST_ASSERT(length(station_data["emissions"]), "The station chart must publish the new pulse immediately")
 
 	var/obj/machinery/computer/overmap_stealth/admin/admin_cloak = allocate(/obj/machinery/computer/overmap_stealth/admin, get_turf(ship))
 	admin_cloak.connect_to_shuttle(FALSE, ship)
 	TEST_ASSERT(admin_cloak.enable_cloak(), "The administrator variant can engage")
-	station_data = test_sector.station_radar_data()
+	station_data = station_radar.chart_data()
 	TEST_ASSERT(!length(station_data["emissions"]), "Absolute masking must also erase the station's cached emission")
 	for(var/list/entry as anything in station_data["ship_contacts"])
 		TEST_ASSERT_NOTEQUAL(entry["id"], observer_contact["id"], "Absolute masking must withdraw the cached ship echo immediately")
@@ -242,13 +231,88 @@
 	backup.set_machine_stat(backup.machine_stat | NOPOWER)
 	TEST_ASSERT(!station_radar.radar_online(), "Power loss must shut down the station radar")
 	backup.set_machine_stat(backup.machine_stat & ~NOPOWER)
-	test_sector.sites -= site.id
+	test_sector.unregister_docking_berth(site)
 	navigation.observer.emit_radar_pulse()
 	TEST_ASSERT(!station_radar.radar_online() && !station_radar.emit_radar_pulse(), "Withdrawing the station reference disables both its receiver and its emitter.")
-	TEST_ASSERT_NULL(test_sector.station_radar_data(), "A withdrawn station cannot return its cached chart.")
-	test_sector.sites[site.id] = site
+	TEST_ASSERT_NULL(station_radar.chart_data(), "A withdrawn station cannot return its cached chart.")
+	TEST_ASSERT(station_radar.ship_observations["private-shuttle-key"], "A chartless station still holds its earlier measurement.")
+	test_sector.unregister(target)
+	TEST_ASSERT_NULL(station_radar.ship_observations["private-shuttle-key"], "A departing target must be removed even from a temporarily chartless station.")
+	site.sector_x += 50
+	TEST_ASSERT(test_sector.register_docking_berth(site, station.id, "Rebuilt radar test station", /datum/overmap/station/home), "The installation can rebuild its last berth.")
+	TEST_ASSERT_EQUAL(station.radar, station_radar, "Rebuilding the berth must preserve the station's sensor.")
+	station_data = station_radar.chart_data()
+	TEST_ASSERT_EQUAL(station_data["x"], site.sector_x, "The rebuilt station's chart must use its new position immediately.")
 	navigation.reveal_weapon_discharge()
 	TEST_ASSERT(admin_cloak.cloaked, "Discharge must not disable the administrator variant")
+
+/// Two fixed installations on one deck must keep distinct power sources, contacts and cooldowns.
+/datum/unit_test/overmap_standard_dock/station_radar_ownership
+	standalone_fixture_berth = TRUE
+	var/obj/docking_port/stationary/overmap_berth/standard/second_port
+
+/datum/unit_test/overmap_standard_dock/station_radar_ownership/Destroy()
+	if(second_port)
+		qdel(second_port, force = TRUE)
+	second_port = null
+	return ..()
+
+/datum/unit_test/overmap_standard_dock/station_radar_ownership/Run()
+	var/datum/overmap/sector/space/chart = navigation.sector
+	chart.id = "unit_test_independent_station_radars"
+	chart.ready = TRUE
+	TEST_ASSERT(SSovermap.register_sector(chart), "Register the chart containing both installations.")
+	var/turf/first_floor = locate(bay.x + 9, bay.y, bay.z)
+	var/turf/second_floor = get_step(first_floor, NORTH)
+	var/area/overmap_site/unit_test_standard_dock/second_room = new
+	allocated += second_room
+	second_floor.change_area(get_area(second_floor), second_room)
+	bay.forceMove(first_floor)
+	second_port = allocate(/obj/docking_port/stationary/overmap_berth/standard_s, second_floor)
+	var/datum/overmap/site/space/second_berth = chart_berth(navigation, second_port, "unit_radar_berth_two", "Second berth")
+	second_berth.sector_x = site.sector_x + 7000
+	TEST_ASSERT(chart.register_docking_berth(site, "traffic:radar_one", "First station", /datum/overmap/station/home), "Publish the first fixed station.")
+	TEST_ASSERT(chart.register_docking_berth(second_berth, "traffic:radar_two", "Second station", /datum/overmap/station/home), "Publish the second fixed station.")
+	var/datum/overmap/station/first = chart.stations["traffic:radar_one"]
+	var/datum/overmap/station/second = chart.stations["traffic:radar_two"]
+	var/obj/machinery/computer/overmap_station_radar/terminal = allocate(__IMPLIED_TYPE__, first_floor)
+	var/obj/machinery/computer/overmap_station_radar/other_terminal = allocate(__IMPLIED_TYPE__, second_floor)
+	terminal.process(0)
+	other_terminal.process(0)
+	TEST_ASSERT_EQUAL(terminal.radar_network, first.radar, "An installed terminal must resolve its own station.")
+	TEST_ASSERT_EQUAL(other_terminal.radar_network, second.radar, "A terminal on the same deck can belong to another station.")
+	var/list/observers = chart.get_observers()
+	TEST_ASSERT((first.radar in observers) && (second.radar in observers), "Both stations must receive sector sensor events.")
+	TEST_ASSERT(first.radar.sample(active = TRUE), "The first station must be able to transmit.")
+	TEST_ASSERT(first.radar.ship_observations[ship.shuttle_id] && !second.radar.ship_observations[ship.shuttle_id], "A distant station must not inherit the first station's observation.")
+	TEST_ASSERT(second.radar.sample(active = TRUE), "The second station must still have its own available pulse.")
+	var/mob/living/carbon/human/consistent/operator = allocate(__IMPLIED_TYPE__, first_floor)
+	var/datum/tgui/overmap_chart/moving_window = allocate(__IMPLIED_TYPE__, operator, terminal, "StationRadar")
+	LAZYADD(terminal.open_uis, moving_window)
+	terminal.forceMove(second_floor)
+	var/previous_radar_online = first.radar.radar_online()
+	terminal.process(0)
+	LAZYREMOVE(terminal.open_uis, moving_window)
+	TEST_ASSERT(!previous_radar_online, "A moved terminal cannot power its previous sensor before the machine tick.")
+	TEST_ASSERT_EQUAL(terminal.radar_network, second.radar, "The terminal must reconnect to the destination installation.")
+	var/list/moving_static = terminal.ui_static_data()
+	TEST_ASSERT(moving_window.chart_refresh_pending && moving_static["vessel_name"] == second.site.name, "An opening window must receive the new owner's static chart after its ready handshake.")
+	var/datum/tgui/overmap_chart/rebuilding_window = allocate(__IMPLIED_TYPE__, operator, other_terminal, "StationRadar")
+	LAZYADD(other_terminal.open_uis, rebuilding_window)
+	chart.unregister_docking_berth(second_berth)
+	var/rebuilt = chart.register_docking_berth(second_berth, second.id, "Rebuilt second station", /datum/overmap/station/home)
+	LAZYREMOVE(other_terminal.open_uis, rebuilding_window)
+	var/list/rebuilt_static = other_terminal.ui_static_data()
+	TEST_ASSERT(rebuilt && rebuilding_window.chart_refresh_pending && rebuilt_static["vessel_name"] == "Rebuilt second station", "Rebuilding the same installation must republish its new chart identity to an opening window.")
+	terminal.forceMove(get_turf(ship))
+	TEST_ASSERT_NULL(terminal.installed_radar(), "A console moved onto a ship cannot operate a fixed station radar.")
+	terminal.process(0)
+	terminal.forceMove(first_floor)
+	terminal.process(0)
+	qdel(second)
+	TEST_ASSERT_NULL(other_terminal.radar_network, "Destroying a radar owner must detach its installed terminals.")
+	TEST_ASSERT_EQUAL(terminal.radar_network, first.radar, "Deleting another owner must preserve a reconnected terminal.")
+	TEST_ASSERT(first.radar.radar_online(), "The surviving installation must still be operational.")
 
 /// The same sensor path serves class and thermal returns, and both bridge chart readers.
 /datum/unit_test/overmap_docking/radar_signature

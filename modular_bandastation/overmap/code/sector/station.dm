@@ -1,3 +1,60 @@
+/// A fixed installation keeps its services when its last public berth is withdrawn and later rebuilt.
+/datum/overmap/station
+	var/id
+	/// Display name used to republish the installation after repairs.
+	var/name
+	var/datum/overmap/sector/space/sector
+	/// Current chart position and receiving traffic service, shared with every berth of the installation.
+	var/datum/overmap/site/space/docking_target/site
+	/// The station still occupies its physical territory while all its berths are under repair.
+	var/datum/overmap/site_territory/territory
+	var/datum/overmap/observer/station/radar
+	var/datum/overmap/shuttle_supply/shuttle_supply
+
+/datum/overmap/station/New(datum/overmap/sector/space/sector, id)
+	src.sector = sector
+	src.id = id
+
+/// The crew station starts the round with radar and shuttle dispatch installed.
+/datum/overmap/station/home/New(datum/overmap/sector/space/sector, id)
+	..()
+	radar = new(src)
+	shuttle_supply = new(src)
+
+/datum/overmap/station/Destroy()
+	set_site(null)
+	SSovermap.unindex_station(src)
+	territory = null
+	QDEL_NULL(shuttle_supply)
+	QDEL_NULL(radar)
+	if(sector?.stations[id] == src)
+		sector.stations -= id
+	sector = null
+	return ..()
+
+/datum/overmap/station/proc/is_charted()
+	return !QDELETED(src) && !QDELETED(sector) && !QDELETED(site) && sector.stations[id] == src && sector.sites[id] == site
+
+/// Update the station's chart entry without losing the installation that can rebuild its berths.
+/datum/overmap/station/proc/set_site(datum/overmap/site/space/docking_target/target)
+	if(site == target)
+		return
+	if(site)
+		UnregisterSignal(site, COMSIG_QDELETING)
+	site = target
+	if(site)
+		name = site.name
+		RegisterSignal(site, COMSIG_QDELETING, PROC_REF(on_site_deleted))
+		if(territory != site.territory)
+			SSovermap.unindex_station(src)
+			territory = site.territory
+			SSovermap.index_station(src)
+	radar?.station_site_changed()
+
+/datum/overmap/station/proc/on_site_deleted(datum/source)
+	SIGNAL_HANDLER
+	set_site(null)
+
 /// A mapped native berth registered as a destination in the station's sector.
 /obj/docking_port/stationary/overmap_berth
 	shuttle_id = "overmap_station"

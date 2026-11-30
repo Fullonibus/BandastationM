@@ -297,8 +297,8 @@
 	loading_ship_template = FALSE
 
 /// Create a fresh hull for the starting fleet or for a delivery with its own reserved berth.
-/datum/controller/subsystem/overmap/proc/create_ship_from_template(map_path, attach_to_sector = FALSE, datum/callback/place_ship, list/pending_templates)
-	return run_ship_load(CALLBACK(src, PROC_REF(load_new_ship), map_path, attach_to_sector, place_ship, null, pending_templates))
+/datum/controller/subsystem/overmap/proc/create_ship_from_template(map_path, attach_to_sector = FALSE, datum/callback/place_ship, list/pending_templates, destination_sector_id)
+	return run_ship_load(CALLBACK(src, PROC_REF(load_new_ship), map_path, attach_to_sector, place_ship, null, pending_templates, 0, FALSE, destination_sector_id))
 
 /// A failed crew draw owns these deliveries and must finish rolling them back even if another load is running.
 /datum/controller/subsystem/overmap/proc/rollback_ship_templates(list/pending_templates)
@@ -327,7 +327,7 @@
 	pending_templates.Cut()
 
 /** Keep loading and optional midround sector attachment inside the same rejected-template cleanup boundary. */
-/datum/controller/subsystem/overmap/proc/load_new_ship(map_path, attach_to_sector = FALSE, datum/callback/place_ship, datum/callback/validate_ship, list/pending_templates, away_instance_slot = 0, spawn_in_flight = FALSE)
+/datum/controller/subsystem/overmap/proc/load_new_ship(map_path, attach_to_sector = FALSE, datum/callback/place_ship, datum/callback/validate_ship, list/pending_templates, away_instance_slot = 0, spawn_in_flight = FALSE, destination_sector_id)
 	PRIVATE_PROC(TRUE)
 	var/datum/map_template/overmap/ship/template = new(map_path, "Overmap ship")
 	template.reuse_dispatch_level = !!(place_ship || validate_ship)
@@ -343,9 +343,9 @@
 			if(away_instance_slot > 1)
 				vessel.spawn_sector_y += (away_instance_slot - 1) * OVERMAP_SPACE_DOCK_RANGE
 		if(vessel && attach_to_sector)
-			var/datum/overmap/sector/space/sector = get_sector(vessel.overmap_sector)
+			var/datum/overmap/sector/space/sector = get_sector(destination_sector_id || vessel.overmap_sector)
 			var/datum/callback/accept_ship = CALLBACK(src, PROC_REF(validate_template_ship), mission, validate_ship)
-			if(!sector?.ready || !register_ship(vessel, sector, defer_starting_dock = spawn_in_flight || !!place_ship, place_ship = place_ship, validate_ship = accept_ship, undo_placement = CALLBACK(src, PROC_REF(return_ship_to_flight_berth), list(template))))
+			if(QDELETED(sector) || !sector.ready || !register_ship(vessel, sector, defer_starting_dock = spawn_in_flight || !!place_ship, place_ship = place_ship, validate_ship = accept_ship, undo_placement = CALLBACK(src, PROC_REF(return_ship_to_flight_berth), list(template))))
 				log_mapping("Overmap ship [map_path] failed registration, placement or validation")
 				vessel = null
 		if(vessel && mission)
