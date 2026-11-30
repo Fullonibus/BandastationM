@@ -6,6 +6,26 @@
 	else
 		sectors_by_id -= sector_id
 
+/// A borrowed chart, an enumeration snapshot and an old ID holder cannot change sector membership.
+/datum/unit_test/overmap_ship_registry/Run()
+	var/datum/overmap/sector/chart = allocate(__IMPLIED_TYPE__)
+	var/datum/overmap/navigation/first = allocate(__IMPLIED_TYPE__)
+	var/datum/overmap/navigation/second = allocate(__IMPLIED_TYPE__)
+	TEST_ASSERT(chart.bind_geography(first), "A navigator must be able to borrow the chart before registration.")
+	TEST_ASSERT_NULL(chart.get_ship_navigation("first"), "Borrowing the chart must not publish the navigator.")
+	TEST_ASSERT(chart.register("first", first) && chart.register("second", second), "The sector must accept independent navigators under their own IDs.")
+	var/list/ids = chart.get_ship_ids()
+	var/list/navigators = chart.get_ship_navigations()
+	TEST_ASSERT(compare_list(ids, list("first", "second")) && compare_list(navigators, list(first, second)), "Both snapshots must preserve registration order.")
+	ids.Cut()
+	navigators.Cut()
+	TEST_ASSERT_EQUAL(chart.ship_count(), 2, "Clearing snapshots must leave both registrations intact.")
+	TEST_ASSERT(length(chart.get_ship_ids()) == 2 && length(chart.get_ship_navigations()) == 2, "Other callers must still enumerate both registrations.")
+	TEST_ASSERT(chart.has_ship_navigation("first", first) && chart.has_ship_navigation("second", second), "Each navigator must remain registered under its own ID.")
+	TEST_ASSERT(chart.unregister(first) && chart.unregister(second) && chart.register("first", second), "A released ID must accept its next owner.")
+	chart.withdraw_navigation("first", first)
+	TEST_ASSERT(!chart.has_ship_navigation("first", first) && chart.get_ship_navigation("first") == second, "A stale withdrawal must preserve the new owner of the ID.")
+
 /// A built frame registers through the matching core and makes its first ordinary departure.
 /datum/unit_test/overmap_ship_core
 	/// The core and declared ship class expected for this frame.

@@ -83,7 +83,7 @@ SUBSYSTEM_DEF(overmap)
 	. = list()
 	for(var/sector_id in sectors_by_id)
 		var/datum/overmap/sector/space/sector = sectors_by_id[sector_id]
-		for(var/ship_id in sector.ships)
+		for(var/ship_id in sector.get_ship_ids())
 			var/datum/overmap/ship/ship = sector.get_ship(ship_id)
 			if(ship)
 				. += ship

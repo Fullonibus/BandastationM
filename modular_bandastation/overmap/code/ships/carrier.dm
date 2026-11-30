@@ -244,7 +244,7 @@
 			return FALSE
 		var/id = member.vessel.shuttle_id
 		var/list/levels = length(member.flight_levels) ? member.flight_levels : list(member.flight_berth?.z)
-		if(origin.ships[id] != member || target.ships[id] || target.pending_ship_levels[id] || !target.can_reserve_ship_levels(levels))
+		if(!origin.has_ship_navigation(id, member) || target.get_ship_navigation(id) || target.pending_ship_levels[id] || !target.can_reserve_ship_levels(levels))
 			return FALSE
 		for(var/obj/docking_port/stationary/overmap_berth/slot as anything in member.carrier_docks)
 			var/datum/overmap/site/space/site = slot.carrier_site
@@ -317,11 +317,7 @@
 		destination.docking_service.sector = target
 	for(var/datum/overmap/navigation/space/member as anything in assembly)
 		var/id = member.vessel.shuttle_id
-		origin.ships -= id
-		target.ships[id] = member
-		member.sector = target
-		member.sites = target.sites
-		member.contacts = target.contacts
+		origin.transfer_ship_at_boundary(id, member, target)
 		target.bind_ship_chart(id, member, visiting = TRUE)
 		target.place_ship_at_boundary(member, arrival[1], arrival[2], member.motion.heading)
 		member.encounter_x = arrival[1]

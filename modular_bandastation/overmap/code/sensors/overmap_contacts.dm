@@ -165,8 +165,9 @@
 	if(!sector)
 		return 0
 	var/found = 0
-	for(var/id in sector.ships)
-		var/datum/overmap/navigation/other = sector.ships[id]
+	for(var/index in 1 to sector.ship_count())
+		var/id = sector.get_ship_id_at(index)
+		var/datum/overmap/navigation/other = sector.get_ship_navigation(id)
 		if(radar_sees(other, reach, passive))
 			found += record_ship_observation(id, other, passive ? "passive" : "active")
 	return found
@@ -178,7 +179,7 @@
 	if(record["fauna"])
 		return TRUE
 	var/datum/weakref/target_ref = record["target_ref"]
-	var/datum/overmap/navigation/target = get_sector()?.ships[id]
+	var/datum/overmap/navigation/target = get_sector()?.get_ship_navigation(id)
 	return !QDELETED(target) && target_ref?.resolve() == target && target.radar_visibility() != OVERMAP_RADAR_HIDDEN
 
 /** Last unexpired sensor fix. A radio packet alone cannot acquire or maintain a track. */
@@ -191,7 +192,7 @@
 /** Record a sensor or radio observation under its crew-local contact number. */
 /datum/overmap/observer/proc/record_ship_observation(id, datum/overmap/navigation/other, mode)
 	var/datum/overmap/sector/sector = get_sector()
-	if(QDELETED(other) || !sector || other == navigation || sector.ships[id] != other)
+	if(QDELETED(other) || !sector || other == navigation || !sector.has_ship_navigation(id, other))
 		return 0
 	var/visibility = other.radar_visibility()
 	if(visibility == OVERMAP_RADAR_HIDDEN)
@@ -267,7 +268,7 @@
 	if(!online || ship_observations[id]?["unknown_object"])
 		return null
 	var/list/sample = ship_sensor_observation(id)
-	var/datum/overmap/navigation/target = get_sector()?.ships[id]
+	var/datum/overmap/navigation/target = get_sector()?.get_ship_navigation(id)
 	if(!sample || world.time - sample["seen"] >= sample["fresh_for"] || !radar_target_available(target))
 		return null
 	if(sample["unknown_object"])
@@ -290,8 +291,8 @@
 /// All observer capabilities on this chart, in registered ship order.
 /datum/overmap/sector/proc/get_observers()
 	var/list/result = list()
-	for(var/id in ships)
-		var/datum/overmap/navigation/receiver = ships[id]
+	for(var/id in navigation_by_id)
+		var/datum/overmap/navigation/receiver = get_ship_navigation(id)
 		result += receiver.observer
 	return result
 

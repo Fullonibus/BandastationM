@@ -180,8 +180,7 @@
 
 /// Independent hulls need distinct flight decks, including registrations whose placement is still running.
 /datum/overmap/sector/space/proc/can_reserve_ship_levels(list/levels)
-	for(var/ship_id in ships)
-		var/datum/overmap/navigation/space/other = ships[ship_id]
+	for(var/datum/overmap/navigation/space/other as anything in get_ship_navigations())
 		var/list/used_levels = length(other.flight_levels) ? other.flight_levels : list(other.flight_berth?.z)
 		if(length(levels & used_levels))
 			return FALSE

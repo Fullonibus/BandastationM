@@ -9,7 +9,7 @@
 	if(SSmapping.current_map.overmap?["station_id"] != "cyberiad")
 		return
 	var/datum/overmap/sector/space/home/home = SSovermap.get_sector("epsilon_eridani")
-	var/datum/overmap/navigation/space/source = home.ships["overmap_cargo_s"]
+	var/datum/overmap/navigation/space/source = home.get_ship_navigation("overmap_cargo_s")
 	var/datum/overmap/site/space/docking_target/station = home.sites["traffic:station"]
 	TEST_ASSERT_NOTNULL(source, "The mapped cargo shuttle must have a chart.")
 	TEST_ASSERT_NOTNULL(station, "The main station must be present.")

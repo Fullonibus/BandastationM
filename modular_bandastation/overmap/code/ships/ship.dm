@@ -39,7 +39,7 @@
 
 /// The sector index is authoritative even after a jump or removal of the native port.
 /datum/overmap/ship/proc/is_registered()
-	return !registration_locked && !QDELETED(port) && !QDELETED(navigation) && navigation.sector?.ships[port.shuttle_id] == navigation
+	return !registration_locked && !QDELETED(port) && !QDELETED(navigation) && navigation.sector?.has_ship_navigation(port.shuttle_id, navigation)
 
 /// Hide this hull before returning it to its flight berth during a rollback.
 /datum/overmap/ship/proc/withdraw()
@@ -58,7 +58,7 @@
 /// Resolve the native instance ID within this sector.
 /datum/overmap/sector/space/proc/get_ship(ship_id)
 	RETURN_TYPE(/datum/overmap/ship)
-	var/datum/overmap/navigation/space/navigation = ships[ship_id]
+	var/datum/overmap/navigation/space/navigation = get_ship_navigation(ship_id)
 	var/datum/overmap/ship/ship = navigation?.vessel?.overmap_ship
 	return !QDELETED(ship) && ship.navigation == navigation && !ship.registration_locked ? ship : null
 
@@ -91,7 +91,7 @@
 	if(registered_here)
 		vessel.register()
 	var/ship_id = vessel.shuttle_id
-	if(sector.ships[ship_id] || sector.pending_ship_levels[ship_id])
+	if(sector.get_ship_navigation(ship_id) || sector.pending_ship_levels[ship_id])
 		if(registered_here)
 			vessel.unregister()
 			vessel.shuttle_id = original_id

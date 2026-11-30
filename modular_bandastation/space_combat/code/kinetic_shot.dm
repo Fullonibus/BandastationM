@@ -69,7 +69,7 @@
 
 /** A vessel remains exposed during approach preparation and jump warmup. */
 /datum/overmap/navigation/space/proc/kinetic_exposed()
-	return !QDELETED(vessel) && !QDELETED(sector) && !QDELETED(flight_berth) && sector.ships[vessel.shuttle_id] == src \
+	return !QDELETED(vessel) && !QDELETED(sector) && !QDELETED(flight_berth) && sector.has_ship_navigation(vessel.shuttle_id, src) \
 		&& !relocating && !docked && current_jump()?.phase < HYPERSPACE_LAUNCH && !connection?.active \
 		&& vessel.z == flight_berth.z
 
@@ -114,9 +114,11 @@
 	return length(kinetic_shots)
 
 /// Hulls have committed their endpoints. Move fauna on the same clock before sweeping any shot.
-/datum/overmap/sector/space/step_kinetics(from_time, to_time, list/ship_starts)
-	if(to_time <= from_time || (!length(kinetic_shots) && (!length(space_worms) || !length(ships))))
+/datum/overmap/sector/space/step_kinetics(from_time, to_time, list/ship_starts, list/members)
+	if(to_time <= from_time || (!length(kinetic_shots) && (!length(space_worms) || !ship_count())))
 		return
+	if(isnull(members) && length(space_worms))
+		members = get_ship_navigations()
 	var/list/worm_starts
 	if(length(kinetic_shots))
 		worm_starts = list()
@@ -125,7 +127,7 @@
 			continue
 		if(worm_starts)
 			worm_starts[worm] = list(worm.sector_x, worm.sector_y)
-		worm.advance_in_sector((to_time - from_time) / (1 SECONDS), to_time)
+		worm.advance_in_sector((to_time - from_time) / (1 SECONDS), to_time, members)
 	if(!length(kinetic_shots))
 		return
 	var/list/impacts = list()

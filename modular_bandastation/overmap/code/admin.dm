@@ -4,8 +4,8 @@ ADMIN_VERB(spawn_overmap_space_worm, R_ADMIN, "Overmap - Создать косм
 	for(var/datum/overmap/sector/space/listed_sector as anything in SSovermap.get_sectors())
 		if(QDELETED(listed_sector) || !listed_sector.ready)
 			continue
-		for(var/ship_id in listed_sector.ships)
-			var/datum/overmap/navigation/space/listed_ship = listed_sector.ships[ship_id]
+		for(var/ship_id in listed_sector.get_ship_ids())
+			var/datum/overmap/navigation/space/listed_ship = listed_sector.get_ship_navigation(ship_id)
 			if(!QDELETED(listed_ship) && listed_ship.is_operational())
 				choices["У корабля [listed_ship.vessel.name] ([ship_id], [listed_sector.name])"] = WEAKREF(listed_ship)
 		choices["Случайная точка — [listed_sector.name] ([listed_sector.id])"] = WEAKREF(listed_sector)
@@ -43,15 +43,15 @@ ADMIN_VERB(overmap_jump, R_DEBUG, "Overmap - Переместить корабл
 	// Dialogs sleep, so only IDs survive them; the ship and site are looked up again after each one.
 	var/list/ships = list()
 	for(var/datum/overmap/sector/space/listed_sector as anything in SSovermap.get_sectors())
-		for(var/id in listed_sector.ships)
-			var/datum/overmap/navigation/space/listed = listed_sector.ships[id]
+		for(var/id in listed_sector.get_ship_ids())
+			var/datum/overmap/navigation/space/listed = listed_sector.get_ship_navigation(id)
 			ships["[listed.vessel.name] ([id], [listed_sector.name])"] = list(listed_sector.id, id)
 	var/ship_choice = tgui_input_list(user, "Корабль", "Перемещение на овермапе", ships)
 	if(!ship_choice || !check_rights_for(user, R_DEBUG))
 		return
 	var/list/ship_ids = ships[ship_choice]
 	var/datum/overmap/sector/space/sector = SSovermap.get_sector(ship_ids[1])
-	var/datum/overmap/navigation/space/navigation = sector ? sector.ships[ship_ids[2]] : null
+	var/datum/overmap/navigation/space/navigation = sector?.get_ship_navigation(ship_ids[2])
 	if(QDELETED(navigation))
 		return
 	var/list/destinations = list()
@@ -66,7 +66,7 @@ ADMIN_VERB(overmap_jump, R_DEBUG, "Overmap - Переместить корабл
 	if(!choice || !check_rights_for(user, R_DEBUG))
 		return
 	sector = SSovermap.get_sector(ship_ids[1])
-	navigation = sector ? sector.ships[ship_ids[2]] : null
+	navigation = sector?.get_ship_navigation(ship_ids[2])
 	var/datum/overmap/site/space/site = navigation ? navigation.sites[destinations[choice]] : null
 	if(QDELETED(navigation) || QDELETED(site))
 		return
@@ -105,8 +105,8 @@ ADMIN_VERB(overmap_skip_wait, R_DEBUG, "Overmap - Завершить прыжо�
 	// The dialog sleeps, so resolve the selected operation again after it.
 	var/list/choices = list()
 	for(var/datum/overmap/sector/space/listed_sector as anything in SSovermap.get_sectors())
-		for(var/id in listed_sector.ships)
-			var/datum/overmap/navigation/space/listed = listed_sector.ships[id]
+		for(var/id in listed_sector.get_ship_ids())
+			var/datum/overmap/navigation/space/listed = listed_sector.get_ship_navigation(id)
 			if(listed.jump?.completion_timer)
 				choices["[listed.vessel.name] ([id]): прыжок"] = list("jump" = WEAKREF(listed.jump))
 		for(var/id in listed_sector.sites)

@@ -1377,7 +1377,7 @@
 	var/datum/overmap/site/space/cargo_site = home.sites["cyberiad_cargo_s_dock_2"]
 	var/obj/docking_port/stationary/overmap_berth/standard/runtime/cargo_slot = cargo_site?.berth
 	TEST_ASSERT(istype(cargo_slot) && cargo_slot.active_berth, "Cargo S #2 must have a native berth for the starting ship")
-	var/datum/overmap/navigation/space/cargo = home.ships["overmap_cargo_s"]
+	var/datum/overmap/navigation/space/cargo = home.get_ship_navigation("overmap_cargo_s")
 	TEST_ASSERT_EQUAL(cargo?.docked, cargo_site, "The cargo ship must start docked at Cargo S #2")
 	TEST_ASSERT_EQUAL(cargo.vessel.get_docked(), cargo_slot.active_berth, "The cargo ship must be physically at Cargo S #2")
 	TEST_ASSERT_EQUAL(length(cargo_slot.active_berth.gangways), 1, "The cargo ship must have a gangway to the station")
@@ -1430,7 +1430,7 @@
 	var/obj/docking_port/stationary/overmap_site/standard/start_berth = shershen.get_docked()
 	TEST_ASSERT(istype(start_berth) && length(start_berth.gangways), "Operatives need a real passage from the base to the ship")
 	TEST_ASSERT(is_infiltrator_docked_at_syndiebase(nuke_team), "The result check must recognize the ship physically at the base")
-	var/datum/overmap/navigation/space/cargo = navigation.sector.ships["overmap_cargo_s"]
+	var/datum/overmap/navigation/space/cargo = navigation.sector.get_ship_navigation("overmap_cargo_s")
 	TEST_ASSERT(cargo && !cargo.knows_site(base_dock) && !cargo.select_site(base_dock.id), "The private route must not appear in an ordinary ship's helm")
 
 	var/obj/machinery/portable_atmospherics/canister/tritium/fuel

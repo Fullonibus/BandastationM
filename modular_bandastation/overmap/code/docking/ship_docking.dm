@@ -14,7 +14,7 @@
 
 /** Whether this free hull may reserve or accept a voluntary ship connection. */
 /datum/overmap/navigation/space/proc/available_for_ship_docking(datum/overmap/boarding_attempt/allowed_boarding)
-	return !QDELETED(src) && is_operational() && !vessel.orbital_only && sector?.ships[vessel.shuttle_id] == src && !preparing && (allowed_boarding || !planning) && !relocating && !arrival_pending && !docked && !ship_docking && boarding_attempt == allowed_boarding && !connection.active && vessel.z == flight_berth.z
+	return !QDELETED(src) && is_operational() && !vessel.orbital_only && sector?.has_ship_navigation(vessel.shuttle_id, src) && !preparing && (allowed_boarding || !planning) && !relocating && !arrival_pending && !docked && !ship_docking && boarding_attempt == allowed_boarding && !connection.active && vessel.z == flight_berth.z
 
 /** Check two available hulls for common sector, proximity and low relative speed. */
 /datum/overmap/navigation/space/proc/can_join_ship(datum/overmap/navigation/space/other)
@@ -29,7 +29,7 @@
 		return numbers
 	for(var/id in observer.ship_observations)
 		var/list/contact = observer.ship_observations[id]
-		if(world.time - contact["seen"] < OVERMAP_NAV_SHIP_MEMORY && can_join_ship(sector.ships[id]))
+		if(world.time - contact["seen"] < OVERMAP_NAV_SHIP_MEMORY && can_join_ship(sector.get_ship_navigation(id)))
 			numbers += contact["id"]
 	return numbers
 
@@ -60,7 +60,7 @@
 	for(var/id in observer.ship_observations)
 		var/list/contact = observer.ship_observations[id]
 		if(contact["id"] == number && world.time - contact["seen"] < OVERMAP_NAV_SHIP_MEMORY)
-			other = sector.ships[id]
+			other = sector.get_ship_navigation(id)
 			break
 	if(!istype(other))
 		return FALSE

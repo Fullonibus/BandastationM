@@ -75,14 +75,14 @@
 		START_PROCESSING(SSfastprocess, src)
 
 /datum/overmap/sector/proc/has_spatial_activity()
-	return length(ships)
+	return ship_count()
 
 /datum/overmap/sector/process(seconds_per_tick)
 	if(!has_spatial_activity())
 		return PROCESS_KILL
 	advance_to(world.time)
-	for(var/id in ships)
-		var/datum/overmap/navigation/ship = ships[id]
+	for(var/id in navigation_by_id)
+		var/datum/overmap/navigation/ship = get_ship_navigation(id)
 		if(!QDELETED(ship) && ship.is_operational())
 			ship.update_instruments(seconds_per_tick)
 
@@ -92,7 +92,7 @@
 		return
 	var/start = simulated_until
 	simulated_until = timestamp
-	var/list/members = assoc_to_values(ships)
+	var/list/members = get_ship_navigations()
 	var/list/ship_starts
 	if(needs_motion_segments())
 		ship_starts = list()
@@ -106,7 +106,7 @@
 	for(var/datum/overmap/navigation/ship as anything in members)
 		if(!QDELETED(ship) && ship.sector == src)
 			ship.sync_passengers()
-	step_kinetics(start, timestamp, ship_starts)
+	step_kinetics(start, timestamp, ship_starts, members)
 	for(var/datum/callback/effect as anything in effects)
 		effect.InvokeAsync()
 	for(var/datum/overmap/navigation/ship as anything in members)
@@ -116,7 +116,7 @@
 /datum/overmap/sector/proc/needs_motion_segments()
 	return FALSE
 
-/datum/overmap/sector/proc/step_kinetics(from_time, to_time, list/ship_starts)
+/datum/overmap/sector/proc/step_kinetics(from_time, to_time, list/ship_starts, list/members)
 	return
 
 /// Ships supply orders and available thrust. The sector applies their displacement against its terrain.

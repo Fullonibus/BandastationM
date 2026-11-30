@@ -131,8 +131,7 @@ ADMIN_VERB(inspect_expedition_planets, R_DEBUG, "Overmap - Планеты сис
 	for(var/datum/overmap/site/space/pad as anything in planet.pads)
 		if(pad.berth_reservation?.ship || pad.loading_map)
 			return FALSE
-	for(var/ship_id in ships)
-		var/datum/overmap/navigation/space/navigation = ships[ship_id]
+	for(var/datum/overmap/navigation/space/navigation as anything in get_ship_navigations())
 		if(navigation.docked == planet || navigation.berth_operation?.site == planet || navigation.docked?.pad_parent == planet || navigation.berth_operation?.site?.pad_parent == planet \
 			|| (navigation.selected_site_id == planet.id && (navigation.helm_engaged || navigation.planning || navigation.preparing || navigation.relocating || navigation.arrival_pending)))
 			return FALSE
@@ -161,8 +160,7 @@ ADMIN_VERB(inspect_expedition_planets, R_DEBUG, "Overmap - Планеты сис
 	remove_pads(previous)
 	sites[planet.id] = planet
 	add_pads(planet, OVERMAP_PLANET_EXTRA_PADS)
-	for(var/ship_id in ships)
-		var/datum/overmap/navigation/space/navigation = ships[ship_id]
+	for(var/datum/overmap/navigation/space/navigation as anything in get_ship_navigations())
 		if(navigation.prepared_site == previous)
 			navigation.prepared_site = planet
 		navigation.update_parallax()

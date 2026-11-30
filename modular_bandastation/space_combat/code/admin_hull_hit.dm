@@ -2,8 +2,8 @@ ADMIN_VERB(overmap_hull_hit, R_FUN, "Overmap - Удар по кораблю", "�
 	// Dialogs sleep, so only IDs survive them; the hull is looked up again afterwards.
 	var/list/ships = list()
 	for(var/datum/overmap/sector/space/sector as anything in SSovermap.get_sectors())
-		for(var/id in sector.ships)
-			var/datum/overmap/navigation/space/listed = sector.ships[id]
+		for(var/id in sector.get_ship_ids())
+			var/datum/overmap/navigation/space/listed = sector.get_ship_navigation(id)
 			ships["[listed.vessel.name] ([id], [sector.name])"] = list(sector.id, id)
 	var/ship_choice = tgui_input_list(user, "Корабль", "Удар по кораблю", ships)
 	if(!ship_choice)
@@ -24,7 +24,7 @@ ADMIN_VERB(overmap_hull_hit, R_FUN, "Overmap - Удар по кораблю", "�
 		return
 	var/list/ship_ids = ships[ship_choice]
 	var/datum/overmap/sector/space/target_sector = SSovermap.get_sector(ship_ids[1])
-	var/datum/overmap/navigation/space/navigation = target_sector ? target_sector.ships[ship_ids[2]] : null
+	var/datum/overmap/navigation/space/navigation = target_sector?.get_ship_navigation(ship_ids[2])
 	if(QDELETED(navigation) || QDELETED(navigation.vessel))
 		to_chat(user, span_warning("Корабль больше не на овермапе."), confidential = TRUE)
 		return

@@ -21,7 +21,7 @@
 		return
 	for(var/id in observer.ship_observations)
 		var/list/contact = observer.ship_sensor_observation(id)
-		if(contact && !boarding_problem(sector.ships[id]))
+		if(contact && !boarding_problem(sector.get_ship_navigation(id)))
 			. += contact["id"]
 
 /datum/overmap/navigation/space/proc/request_boarding(number)
@@ -31,7 +31,7 @@
 	for(var/id in observer.ship_observations)
 		var/list/contact = observer.ship_sensor_observation(id)
 		if(contact && contact["id"] == number)
-			defender = sector.ships[id]
+			defender = sector.get_ship_navigation(id)
 			break
 	if(QDELETED(defender))
 		return FALSE

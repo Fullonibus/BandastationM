@@ -55,12 +55,11 @@
 	SEND_SIGNAL(src, COMSIG_SPACE_WORM_DEATH)
 
 /** Follow the nearest powered hull on the sector clock, keeping clear of its plating. */
-/datum/overmap/space_worm/proc/advance_in_sector(seconds_per_tick, to_time)
+/datum/overmap/space_worm/proc/advance_in_sector(seconds_per_tick, to_time, list/members)
 	var/datum/overmap/navigation/space/target
 	var/closest_squared = INFINITY
-	for(var/id in sector.ships)
-		var/datum/overmap/navigation/space/ship = sector.ships[id]
-		if(!ship.kinetic_exposed() || !ship.vessel.engines_running)
+	for(var/datum/overmap/navigation/space/ship as anything in members)
+		if(QDELETED(ship) || ship.sector != sector || !ship.kinetic_exposed() || !ship.vessel.engines_running)
 			continue
 		var/distance_squared = (ship.motion.sector_x - sector_x) ** 2 + (ship.motion.sector_y - sector_y) ** 2
 		if(distance_squared >= closest_squared || distance_squared > (ship.sensor_range * SPACE_WORM_DETECTION_MULTIPLIER) ** 2 || ship.engine_fraction() <= 0)

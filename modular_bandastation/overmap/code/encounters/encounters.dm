@@ -24,7 +24,7 @@
 /** Spawn on the usual orbital band, or inside the working sensors of a selected ship. */
 /datum/overmap/sector/space/proc/spawn_space_worm(datum/overmap/navigation/space/ship)
 	if(ship)
-		if(QDELETED(ship) || ship.sector != src || !ship.radar_online() || ships[ship.vessel.shuttle_id] != ship)
+		if(QDELETED(ship) || ship.sector != src || !ship.radar_online() || !has_ship_navigation(ship.vessel.shuttle_id, ship))
 			return null
 		var/active_available = ship.observer.radar_can_emit() && ship.observer.radar_active_fraction() >= OVERMAP_RADAR_MIN_ACTIVE_POWER
 		var/reach = active_available ? ship.sensor_range : ship.passive_radar_range() / 2

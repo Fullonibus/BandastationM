@@ -233,7 +233,7 @@
 	var/datum/overmap/site/space/site = assigned_berth()
 	return world.time < expires_at && !QDELETED(sector) && !QDELETED(target) && sector.sites[target.id] == target \
 		&& !QDELETED(requester) && !QDELETED(requester.vessel) && requester.vessel.get_navigation() == requester \
-		&& requester.vessel.shuttle_id == ship_id && requester.sector == sector && sector.ships[ship_id] == requester \
+		&& requester.vessel.shuttle_id == ship_id && requester.sector == sector && sector.has_ship_navigation(ship_id, requester) \
 		&& service.get_request(ship_id) == src && requester.vessel.overmap_ship.berth_request == src \
 		&& requester.selected_site_id == target.id && requester.knows_site(target) \
 		&& (!reservation || (!QDELETED(site) && !site.failed && site.docking_target == target && sector.is_station_berth(site) && site.berth_reservation == reservation && reservation.holder == src))
@@ -320,7 +320,7 @@
 /datum/overmap/navigation/space/proc/can_request_station_docking(datum/overmap/site/space/docking_target/target)
 	var/datum/overmap/sector/space/home = sector
 	if(!istype(target) || !istype(home) || target.docking_service?.sector != home || !knows_site(target) || target.failed || QDELETED(vessel) || vessel.get_navigation() != src \
-		|| home.ships[vessel.shuttle_id] != src || target.id != selected_site_id || docked || preparing || relocating || ship_docking || jump \
+		|| !home.has_ship_navigation(vessel.shuttle_id, src) || target.id != selected_site_id || docked || preparing || relocating || ship_docking || jump \
 		|| istype(boarding_attempt, /datum/overmap/boarding_attempt/station))
 		return FALSE
 	if(target.host && (target.host in carrier_tree()))

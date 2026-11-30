@@ -96,8 +96,7 @@
 	if(loss)
 		return get_sector(loss.sector_id)
 	for(var/datum/overmap/sector/space/sector as anything in get_sectors())
-		for(var/ship_id in sector.ships)
-			var/datum/overmap/navigation/space/navigation = sector.ships[ship_id]
+		for(var/datum/overmap/navigation/space/navigation as anything in sector.get_ship_navigations())
 			if(position.z in navigation.flight_levels)
 				return sector
 		for(var/site_id in sector.sites)

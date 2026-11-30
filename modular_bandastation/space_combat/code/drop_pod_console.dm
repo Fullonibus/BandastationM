@@ -152,7 +152,7 @@
 			var/list/fix = source.observer.radar_track(id)
 			if(!fix || (fix["x"] - source.motion.sector_x) ** 2 + (fix["y"] - source.motion.sector_y) ** 2 > OVERMAP_DROP_POD_RANGE ** 2)
 				return FALSE
-			target = here.ships[id]
+			target = here.get_ship_navigation(id)
 			contact_label = record["identity"]?["callsign"] || "Контакт [contact]"
 			break
 		if(QDELETED(target) || target == source || !target.kinetic_exposed())
