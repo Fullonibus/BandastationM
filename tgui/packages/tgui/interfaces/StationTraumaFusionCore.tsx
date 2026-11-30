@@ -15,6 +15,9 @@ import { Window } from '../layouts';
 
 type Data = {
   missing?: BooleanLike;
+  quiet_phase?: 'entering' | 'quiet' | 'recovering';
+  quiet_available?: BooleanLike;
+  quiet_seconds?: number;
   electric?: BooleanLike;
   leaking?: BooleanLike;
   active: BooleanLike;
@@ -26,7 +29,17 @@ type Data = {
   max_level: number;
   target: number;
   output: number;
-  heat: number;
+  thermal_status: string;
+  thrust_block_reason: string | null;
+  temperature: number;
+  working_temperature: number;
+  warning_temperature: number;
+  trip_temperature: number;
+  restart_temperature: number;
+  damage_temperature: number;
+  critical_temperature: number;
+  chamber_heat: number;
+  coolant_heat?: number;
   power: number;
   fuel_flow: number;
   injection_limit: number;
@@ -42,19 +55,14 @@ type Data = {
   exhaust_label?: string;
 };
 
-const heatRanges = {
-  good: [-Infinity, 0.5],
-  average: [0.5, 0.9],
-  bad: [0.9, Infinity],
-} as const;
-
 export const StationTraumaFusionCore = () => {
   const { data } = useBackend<Data>();
   if (data.missing) {
     return (
-      <Window width={560} height={140}>
+      <Window width={560} height={data.quiet_phase ? 200 : 140}>
         <Window.Content>
           <NoticeBox>Термоядерное ядро корабля не найдено</NoticeBox>
+          {!!data.quiet_phase && <QuietRunning />}
         </Window.Content>
       </Window>
     );
@@ -67,6 +75,7 @@ export const StationTraumaFusionCore = () => {
             <Reaction />
           </Stack.Item>
           <Stack.Item width="300px">
+            <QuietRunning />
             <Grid />
             <Safety />
           </Stack.Item>
@@ -75,6 +84,39 @@ export const StationTraumaFusionCore = () => {
     </Window>
   );
 };
+
+function QuietRunning() {
+  const { act, data } = useBackend<Data>();
+  const phase = data.quiet_phase;
+  const enabled = phase === 'entering' || phase === 'quiet';
+  const seconds = Math.ceil(data.quiet_seconds ?? 0);
+  const status = {
+    entering: 'Отключение оборудования',
+    quiet: 'Малый ход · работают критические системы',
+    recovering: 'Восстановление питания',
+  };
+  return (
+    <Section
+      title="Тихий режим"
+      buttons={
+        <Button
+          selected={enabled}
+          disabled={phase === 'recovering' || (!enabled && !data.quiet_available)}
+          onClick={() => act('quiet_running', { enabled: enabled ? 0 : 1 })}
+        >
+          {enabled ? 'Выйти' : 'Включить'}
+        </Button>
+      }
+    >
+      {phase
+        ? status[phase]
+        : data.quiet_available
+          ? 'Отключит свет, оборудование и боевые системы'
+          : 'Недоступен при текущем состоянии корабля'}
+      {seconds > 0 && ` · ${seconds} с`}
+    </Section>
+  );
+}
 
 function Reaction() {
   const { act, data } = useBackend<Data>();
@@ -88,26 +130,33 @@ function Reaction() {
           disabled={!!data.tripped}
           onClick={() => act('power')}
         >
-          {data.active ? 'Работает' : 'Остановлено'}
+          {data.active ? 'Остановить' : 'Запустить'}
         </Button>
       }
     >
       {!!data.tripped && (
         <NoticeBox danger>
-          Аварийная остановка по перегреву: пуск после остывания
+          Аварийная остановка. Повторный пуск при {data.restart_temperature} °C
+          или ниже.
         </NoticeBox>
       )}
       {!!data.overdrive && (
         <NoticeBox>
           {data.electric
             ? 'Форсаж с мостика: повышенный расход плазмы и электричества'
-            : 'Форсаж с мостика: двойной расход трития'}
+            : 'Форсаж с мостика: повышенный расход топлива'}
         </NoticeBox>
       )}
       {!!data.leaking && (
         <NoticeBox danger>Разгерметизация блока: утечка плазмы!</NoticeBox>
       )}
       <LabeledList>
+        <LabeledList.Item label="Состояние">
+          {data.thermal_status}
+        </LabeledList.Item>
+        <LabeledList.Item label="Допуск тяги">
+          {data.thrust_block_reason ?? 'Ядро готово'}
+        </LabeledList.Item>
         <LabeledList.Item label="Режим">
           <Button selected={data.auto} onClick={() => act('auto')}>
             Автоматический
@@ -146,9 +195,22 @@ function Reaction() {
             {data.output} %
           </ProgressBar>
         </LabeledList.Item>
-        <LabeledList.Item label={data.electric ? 'Нагрев блока' : 'Нагрев ядра'}>
-          <ProgressBar value={data.heat / 100} ranges={heatRanges}>
-            {data.heat} %
+        <LabeledList.Item label="Температура">
+          <ProgressBar
+            value={data.temperature / data.critical_temperature}
+            ranges={{
+              good: [
+                data.working_temperature / data.critical_temperature,
+                data.warning_temperature / data.critical_temperature,
+              ],
+              average: [
+                data.warning_temperature / data.critical_temperature,
+                data.trip_temperature / data.critical_temperature,
+              ],
+              bad: [data.trip_temperature / data.critical_temperature, Infinity],
+            }}
+          >
+            {data.temperature} °C
           </ProgressBar>
         </LabeledList.Item>
         <LabeledList.Item
@@ -243,6 +305,22 @@ function Safety() {
             {data.interlock ? 'Включена' : 'Отключена'}
           </Button.Confirm>
         </LabeledList.Item>
+        <LabeledList.Item label="Готовность / отсечка">
+          {data.working_temperature} / {data.trip_temperature} °C
+        </LabeledList.Item>
+        <LabeledList.Item label="Повреждение / разрыв">
+          {data.damage_temperature} / {data.critical_temperature} °C
+        </LabeledList.Item>
+        <LabeledList.Item label="Теплообмен с камерой">
+          {data.chamber_heat
+            ? `${Math.abs(data.chamber_heat)} кВт ${data.chamber_heat > 0 ? 'в камеру' : 'из камеры'}`
+            : '0 кВт'}
+        </LabeledList.Item>
+        {data.coolant_heat !== undefined && (
+          <LabeledList.Item label="Отвод тепла в контур">
+            {data.coolant_heat} кВт
+          </LabeledList.Item>
+        )}
         <LabeledList.Item label="Радиация">
           {data.radiation ? `до ${data.radiation} клеток` : 'нет'}
         </LabeledList.Item>

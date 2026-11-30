@@ -1,6 +1,7 @@
 import type { BooleanLike } from 'tgui-core/react';
 
 export type Position = { x: number; y: number };
+export type HullOutline = ([number, number] | null)[];
 export type Site = Position & {
   id: string;
   name: string;
@@ -15,17 +16,63 @@ export type Contact = Position & {
   id: number;
   age: number;
   mode: string;
+  trackable?: BooleanLike;
   vx?: number;
   vy?: number;
+  outline?: HullOutline | null;
+  heading?: number;
+  unknown_object?: BooleanLike;
   fauna?: { kind: string; name: string; dead: BooleanLike };
-  identity?: { callsign: string; faction: string };
+  identity?: {
+    callsign: string;
+    faction: string;
+    name?: string;
+    class?: string;
+    registration?: string;
+  } | null;
 };
+export type RadarEmission = Position & {
+  radius: number;
+  pulse?: number;
+  age?: number;
+  duration?: number;
+};
+export type RadarStatus = {
+  online: BooleanLike;
+  active_enabled?: BooleanLike;
+  active_powered?: BooleanLike;
+  active_range: number;
+  cooldown: number;
+};
+
+export function radarStatusLabel(radar?: RadarStatus) {
+  const passive = radar?.online ? 'Пассивный работает' : 'Пассивный отключён';
+  if (!radar?.active_enabled) {
+    return `${passive} · Активный выключен`;
+  }
+  if (!radar.active_powered) {
+    return `${passive} · Активный приостановлен`;
+  }
+  const cooldown = Math.ceil(radar.cooldown);
+  return cooldown > 0
+    ? `${passive} · Следующий импульс через ${cooldown} с`
+    : `${passive} · Активный включён`;
+}
 
 export function contactName(contact: Contact, unknown = 'Неопознанное судно') {
   if (contact.fauna) {
     return `${contact.fauna.name} · ${contact.fauna.dead ? 'мёртв' : 'жив'}`;
   }
-  return contact.identity?.callsign || unknown;
+  if (contact.identity?.callsign) {
+    return contact.identity.callsign;
+  }
+  if (contact.unknown_object) {
+    return 'Неопознанный объект';
+  }
+  if (contact.outline?.length) {
+    return 'Неопознанный корабль';
+  }
+  return unknown;
 }
 
 export type CelestialBody = Position & {
@@ -82,8 +129,11 @@ export type NavigationData = Position & {
   sector: string;
   sector_name: string;
   jumping: BooleanLike;
+  can_cancel_jump?: BooleanLike;
   /** Share of the current bluespace jump flown, 0-1, or null outside one */
   jump_progress: number | null;
+  /** Seconds left in the current jump, or null outside one */
+  jump_eta?: number | null;
   /** How close the hull has to be to a jump point to start a jump */
   jump_point_range?: number;
   star: Position & { name: string | null; radius: number };
@@ -97,6 +147,7 @@ export type NavigationData = Position & {
   /** Full scale of the speedometer, shared by every hull. */
   speed_scale: number;
   throttle: number;
+  throttle_limit?: number;
   maneuver_direction: number;
   braking: BooleanLike;
   braking_distance: number | null;
@@ -155,6 +206,10 @@ export type NavigationData = Position & {
   /** Sensor noise from 0 to 1, as near the star. */
   interference: number;
   sensor_range: number;
+  radar?: RadarStatus;
+  emissions?: RadarEmission[];
+  target_lock?: Contact | null;
+  target_lost?: BooleanLike;
   dock_range: number;
   can_dock: BooleanLike;
   routes: Site[];
@@ -174,6 +229,7 @@ export type NavigationData = Position & {
     color?: string | null;
   })[];
   shield_up?: BooleanLike;
+  weapon_range?: { min: number; max: number } | null;
   drop_pods?: (Position & { id: number })[];
   impact_waves?: (
     | {
@@ -256,12 +312,16 @@ export type ChartData = Pick<
   | 'shield_up'
   | 'trajectory'
   | 'sensor_range'
+  | 'radar'
+  | 'emissions'
+  | 'target_lock'
+  | 'target_lost'
   | 'dock_range'
   | 'jump_point_range'
   | 'survey'
   | 'interference'
   | 'scan_age'
-> & { selected?: NavigationData['selected'] };
+> & { selected?: NavigationData['selected']; own_outline?: HullOutline | null };
 
 export type FiringSector = {
   heading: number;

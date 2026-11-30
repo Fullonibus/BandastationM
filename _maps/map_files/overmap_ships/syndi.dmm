@@ -10,27 +10,127 @@
 /turf/open/floor/engine/airless,
 /area/shuttle/stationtrauma_space/syndi/exterior)
 "ad" = (
-/obj/machinery/atmospherics/components/unary/ship_engine_heater,
-/turf/open/floor/engine/airless,
-/area/shuttle/stationtrauma_space/syndi/exterior)
+/obj/structure/cable/layer1,
+/obj/machinery/atmospherics/components/binary/stationtrauma_fusion_core,
+/turf/open/floor/engine,
+/area/shuttle/stationtrauma_space/syndi/engineering/reactor)
 "ae" = (
 /turf/closed/wall/mineral/plastitanium/wall_fill,
 /area/shuttle/stationtrauma_space/syndi/engineering)
+"af" = (
+/obj/machinery/nuclearbomb/syndicate/shershen,
+/obj/machinery/light/cold/directional/west,
+/turf/open/floor/mineral/plastitanium,
+/area/shuttle/stationtrauma_space/syndi)
+"ag" = (
+/obj/machinery/stationtrauma_drop_launcher/nukeops{
+	launcher_number = 5;
+	iron = 10
+	},
+/obj/effect/turf_decal/stripes/box,
+/obj/machinery/light/cold/directional/east,
+/turf/open/floor/mineral/plastitanium,
+/area/shuttle/stationtrauma_space/syndi)
+"ah" = (
+/obj/machinery/computer/stationtrauma_stealth/syndicate{
+	dir = 8
+	},
+/turf/open/floor/mineral/plastitanium,
+/area/shuttle/stationtrauma_space/syndi)
+"ai" = (
+/obj/structure/cable/layer1,
+/obj/structure/cable,
+/obj/machinery/atmospherics/pipe/smart/manifold4w/supply/hidden/layer4,
+/obj/machinery/atmospherics/pipe/smart/manifold4w/scrubbers/hidden/layer2,
+/obj/machinery/atmospherics/pipe/smart/manifold4w/dark/hidden,
+/turf/closed/wall/mineral/plastitanium/nodiagonal,
+/area/shuttle/stationtrauma_space/syndi/engineering)
+"aj" = (
+/obj/machinery/stationtrauma_autocannon_loader/compact,
+/obj/effect/turf_decal/stripes/box,
+/turf/open/floor/mineral/plastitanium/red,
+/area/shuttle/stationtrauma_space/syndi/medical)
+"ak" = (
+/obj/machinery/stationtrauma_autocannon_loader/compact,
+/obj/effect/turf_decal/stripes/box,
+/turf/open/floor/mineral/plastitanium/red,
+/area/shuttle/stationtrauma_space/syndi/crew)
+"am" = (
+/obj/effect/turf_decal/stripes/line{
+	dir = 10
+	},
+/turf/open/floor/engine,
+/area/shuttle/stationtrauma_space/syndi/engineering/reactor)
+"an" = (
+/obj/effect/turf_decal/stripes/line{
+	dir = 2
+	},
+/turf/open/floor/engine,
+/area/shuttle/stationtrauma_space/syndi/engineering/reactor)
+"ao" = (
+/obj/machinery/atmospherics/components/unary/vent_scrubber/on/layer2{
+	dir = 1
+	},
+/obj/effect/turf_decal/stripes/line{
+	dir = 6
+	},
+/turf/open/floor/engine,
+/area/shuttle/stationtrauma_space/syndi/engineering/reactor)
+"ap" = (
+/obj/machinery/atmospherics/components/unary/vent_pump/on/layer4{
+	dir = 1
+	},
+/obj/effect/turf_decal/stripes/line{
+	dir = 8
+	},
+/turf/open/floor/engine,
+/area/shuttle/stationtrauma_space/syndi/engineering/reactor)
+"ar" = (
+/obj/machinery/atmospherics/components/unary/heat_exchanger/nt_patrol_coolant{
+	dir = 4
+	},
+/obj/machinery/atmospherics/pipe/smart/manifold4w/scrubbers/hidden/layer2,
+/obj/effect/turf_decal/stripes/line{
+	dir = 4
+	},
+/turf/open/floor/engine,
+/area/shuttle/stationtrauma_space/syndi/engineering/reactor)
 "as" = (
 /turf/closed/wall/mineral/plastitanium/wall_fill,
 /area/shuttle/stationtrauma_space/syndi/armory)
-"ax" = (
-/obj/item/storage/medkit/tactical{
-	pixel_x = 3;
-	pixel_y = -3
+"at" = (
+/obj/machinery/atmospherics/pipe/smart/manifold4w/supply/hidden/layer4,
+/obj/effect/turf_decal/stripes/line{
+	dir = 8
 	},
-/obj/item/storage/medkit/tactical{
-	pixel_x = -3;
-	pixel_y = 3
+/turf/open/floor/engine,
+/area/shuttle/stationtrauma_space/syndi/engineering/reactor)
+"au" = (
+/obj/machinery/light/directional/east,
+/obj/machinery/atmospherics/pipe/smart/manifold4w/scrubbers/hidden/layer2,
+/obj/effect/turf_decal/stripes/line{
+	dir = 4
 	},
-/obj/structure/rack,
-/turf/open/floor/mineral/plastitanium,
-/area/shuttle/stationtrauma_space/syndi/armory)
+/turf/open/floor/engine,
+/area/shuttle/stationtrauma_space/syndi/engineering/reactor)
+"av" = (
+/obj/machinery/atmospherics/pipe/smart/manifold4w/supply/hidden/layer4,
+/obj/effect/turf_decal/stripes/line{
+	dir = 9
+	},
+/turf/open/floor/engine,
+/area/shuttle/stationtrauma_space/syndi/engineering/reactor)
+"aw" = (
+/obj/structure/cable,
+/obj/machinery/power/apc/auto_name/directional/north{
+	start_charge = 100
+	},
+/obj/effect/mapping_helpers/apc/syndicate_access,
+/obj/effect/turf_decal/stripes/line{
+	dir = 1
+	},
+/turf/open/floor/engine,
+/area/shuttle/stationtrauma_space/syndi/engineering/reactor)
 "ay" = (
 /obj/machinery/suit_storage_unit/syndicate,
 /obj/machinery/light/cold/directional/south,
@@ -43,15 +143,27 @@
 	},
 /turf/open/floor/mineral/plastitanium,
 /area/shuttle/stationtrauma_space/syndi/armory)
-"aC" = (
-/obj/machinery/power/smes/ship{
-	input_level = 80000;
-	output_level = 80000
+"aA" = (
+/obj/structure/cable/layer1,
+/obj/machinery/atmospherics/pipe/smart/manifold4w/dark/hidden,
+/obj/machinery/airalarm/directional/north,
+/obj/effect/mapping_helpers/airalarm/syndicate_access,
+/obj/effect/turf_decal/stripes/line{
+	dir = 1
 	},
-/obj/structure/cable,
-/obj/machinery/atmospherics/pipe/smart/manifold4w/cyan/hidden/layer5,
-/turf/open/floor/mineral/plastitanium,
-/area/shuttle/stationtrauma_space/syndi/engineering)
+/turf/open/floor/engine,
+/area/shuttle/stationtrauma_space/syndi/engineering/reactor)
+"aB" = (
+/obj/effect/turf_decal/stripes/line{
+	dir = 1
+	},
+/turf/open/floor/engine,
+/area/shuttle/stationtrauma_space/syndi/engineering/reactor)
+"aC" = (
+/obj/machinery/atmospherics/components/unary/ship_engine_heater,
+/obj/structure/window/reinforced/plasma/spawner/directional/north,
+/turf/open/floor/engine/airless,
+/area/shuttle/stationtrauma_space/syndi/exterior)
 "aD" = (
 /obj/structure/cable,
 /obj/machinery/atmospherics/components/tank/nitrogen/nt_patrol_coolant{
@@ -158,11 +270,55 @@
 /obj/machinery/atmospherics/pipe/smart/manifold4w/scrubbers/hidden/layer2,
 /turf/closed/wall/mineral/plastitanium/nodiagonal,
 /area/shuttle/stationtrauma_space/syndi)
+"aM" = (
+/obj/machinery/atmospherics/pipe/smart/manifold4w/scrubbers/hidden/layer2,
+/obj/effect/turf_decal/stripes/line{
+	dir = 5
+	},
+/obj/structure/window/reinforced/plasma/spawner/directional/east,
+/turf/open/floor/engine,
+/area/shuttle/stationtrauma_space/syndi/engineering/reactor)
+"aN" = (
+/obj/machinery/power/smes/ship{
+	input_level = 80000;
+	output_level = 80000
+	},
+/obj/structure/cable,
+/obj/machinery/atmospherics/pipe/smart/manifold4w/cyan/hidden/layer5,
+/obj/structure/window/reinforced/plasma/spawner/directional/west,
+/turf/open/floor/mineral/plastitanium,
+/area/shuttle/stationtrauma_space/syndi/engineering)
+"aO" = (
+/turf/closed/wall/mineral/plastitanium/wall_fill,
+/area/space)
+"aP" = (
+/obj/machinery/atmospherics/pipe/smart/manifold4w/orange/visible,
+/obj/structure/window/reinforced/plasma/spawner/directional/south,
+/turf/open/floor/engine,
+/area/shuttle/stationtrauma_space/syndi/engineering/reactor)
+"aQ" = (
+/obj/structure/table/optable,
+/obj/structure/cable,
+/obj/machinery/atmospherics/components/unary/vent_scrubber/on/layer2{
+	dir = 8
+	},
+/obj/machinery/power/apc/auto_name/directional/south{
+	start_charge = 100
+	},
+/obj/effect/mapping_helpers/apc/syndicate_access,
+/obj/machinery/light/cold/directional/east,
+/obj/item/storage/medkit/tactical{
+	pixel_x = 3;
+	pixel_y = -3
+	},
+/obj/item/storage/medkit/tactical{
+	pixel_x = -3;
+	pixel_y = 3
+	},
+/turf/open/floor/iron/white/smooth_large,
+/area/shuttle/stationtrauma_space/syndi/medical)
 "aV" = (
 /turf/closed/wall/mineral/plastitanium/wall_fill,
-/area/shuttle/stationtrauma_space/syndi)
-"aW" = (
-/turf/closed/wall/mineral/plastitanium/redpod,
 /area/shuttle/stationtrauma_space/syndi)
 "aX" = (
 /obj/machinery/door/airlock/highsecurity/syndicate{
@@ -355,32 +511,11 @@
 /obj/machinery/atmospherics/pipe/smart/manifold4w/scrubbers/hidden/layer2,
 /turf/open/floor/iron/white/smooth_large,
 /area/shuttle/stationtrauma_space/syndi/medical)
-"bx" = (
-/obj/structure/table/optable,
-/obj/structure/cable,
-/obj/machinery/atmospherics/components/unary/vent_scrubber/on/layer2{
-	dir = 8
-	},
-/obj/machinery/power/apc/auto_name/directional/south{
-	start_charge = 100
-	},
-/obj/effect/mapping_helpers/apc/syndicate_access,
-/obj/machinery/light/cold/directional/east,
-/turf/open/floor/iron/white/smooth_large,
-/area/shuttle/stationtrauma_space/syndi/medical)
-"bz" = (
-/obj/machinery/light/cold/directional/west,
-/turf/open/floor/mineral/plastitanium,
-/area/shuttle/stationtrauma_space/syndi)
 "bA" = (
 /obj/structure/cable,
 /obj/machinery/atmospherics/pipe/smart/manifold4w/supply/hidden/layer4,
 /obj/machinery/atmospherics/pipe/smart/manifold4w/scrubbers/hidden/layer2,
 /turf/open/floor/mineral/plastitanium/red,
-/area/shuttle/stationtrauma_space/syndi)
-"bB" = (
-/obj/machinery/light/cold/directional/east,
-/turf/open/floor/mineral/plastitanium,
 /area/shuttle/stationtrauma_space/syndi)
 "bD" = (
 /obj/structure/cable,
@@ -462,10 +597,6 @@
 /obj/effect/spawner/structure/window/survival_pod,
 /turf/open/floor/mineral/plastitanium,
 /area/shuttle/stationtrauma_space/syndi/crew)
-"bR" = (
-/obj/machinery/stationtrauma_autocannon_loader/compact,
-/turf/open/floor/mineral/plastitanium/red,
-/area/shuttle/stationtrauma_space/syndi/medical)
 "bS" = (
 /turf/closed/wall/mineral/plastitanium/wall_fill,
 /area/shuttle/stationtrauma_space/syndi/bridge)
@@ -478,10 +609,6 @@
 /obj/machinery/atmospherics/pipe/smart/manifold4w/scrubbers/hidden/layer2,
 /turf/open/floor/mineral/plastitanium/red,
 /area/shuttle/stationtrauma_space/syndi/bridge)
-"bV" = (
-/obj/machinery/stationtrauma_autocannon_loader/compact,
-/turf/open/floor/mineral/plastitanium/red,
-/area/shuttle/stationtrauma_space/syndi/crew)
 "bW" = (
 /turf/closed/wall/mineral/plastitanium/nodiagonal,
 /area/shuttle/stationtrauma_space/syndi/bridge)
@@ -606,11 +733,6 @@
 /obj/machinery/computer/stationtrauma_bluespace,
 /turf/open/floor/mineral/plastitanium/red,
 /area/shuttle/stationtrauma_space/syndi/bridge)
-"eL" = (
-/obj/machinery/atmospherics/pipe/smart/manifold4w/scrubbers/hidden/layer2,
-/obj/structure/window/reinforced/survival_pod/spawner/directional/east,
-/turf/open/floor/engine,
-/area/shuttle/stationtrauma_space/syndi/engineering/reactor)
 "fJ" = (
 /obj/machinery/atmospherics/pipe/smart/manifold4w/cyan/hidden/layer5,
 /turf/closed/wall/mineral/plastitanium/nodiagonal,
@@ -635,10 +757,6 @@
 "hM" = (
 /turf/open/floor/mineral/plastitanium,
 /area/shuttle/stationtrauma_space/syndi)
-"mV" = (
-/obj/machinery/atmospherics/pipe/smart/manifold4w/orange/hidden,
-/turf/closed/wall/mineral/plastitanium/survival,
-/area/shuttle/stationtrauma_space/syndi/engineering/reactor)
 "os" = (
 /obj/structure/cable,
 /obj/machinery/atmospherics/pipe/smart/manifold4w/cyan/hidden/layer5,
@@ -657,18 +775,6 @@
 /obj/machinery/atmospherics/pipe/smart/manifold4w/scrubbers/hidden/layer2,
 /obj/machinery/atmospherics/pipe/smart/manifold4w/dark/hidden,
 /turf/closed/wall/mineral/plastitanium/nodiagonal,
-/area/shuttle/stationtrauma_space/syndi/engineering/reactor)
-"qo" = (
-/obj/structure/cable/layer1,
-/obj/structure/cable,
-/obj/machinery/atmospherics/pipe/smart/manifold4w/supply/hidden/layer4,
-/obj/machinery/atmospherics/pipe/smart/manifold4w/scrubbers/hidden/layer2,
-/obj/machinery/atmospherics/pipe/smart/manifold4w/dark/hidden,
-/turf/closed/wall/mineral/plastitanium/wall_fill,
-/area/shuttle/stationtrauma_space/syndi/engineering)
-"rl" = (
-/obj/machinery/atmospherics/pipe/smart/manifold4w/supply/hidden/layer4,
-/turf/open/floor/engine,
 /area/shuttle/stationtrauma_space/syndi/engineering/reactor)
 "sa" = (
 /obj/machinery/atmospherics/pipe/smart/manifold4w/cyan/hidden/layer5,
@@ -722,19 +828,6 @@
 /obj/machinery/atmospherics/pipe/smart/manifold4w/supply/hidden/layer4,
 /turf/open/floor/mineral/plastitanium,
 /area/shuttle/stationtrauma_space/syndi/armory)
-"xO" = (
-/obj/machinery/atmospherics/components/unary/vent_scrubber/on/layer2{
-	dir = 1
-	},
-/turf/open/floor/engine,
-/area/shuttle/stationtrauma_space/syndi/engineering/reactor)
-"yn" = (
-/obj/machinery/atmospherics/components/unary/heat_exchanger/nt_patrol_coolant{
-	dir = 4
-	},
-/obj/machinery/atmospherics/pipe/smart/manifold4w/scrubbers/hidden/layer2,
-/turf/open/floor/engine,
-/area/shuttle/stationtrauma_space/syndi/engineering/reactor)
 "za" = (
 /obj/machinery/light/cold/directional/north,
 /obj/machinery/power/terminal{
@@ -763,19 +856,6 @@
 /obj/machinery/portable_atmospherics/canister/tritium,
 /turf/open/floor/mineral/plastitanium,
 /area/shuttle/stationtrauma_space/syndi/engineering)
-"zJ" = (
-/obj/machinery/atmospherics/components/unary/vent_pump/on/layer4{
-	dir = 1
-	},
-/turf/open/floor/engine,
-/area/shuttle/stationtrauma_space/syndi/engineering/reactor)
-"CG" = (
-/obj/structure/cable/layer1,
-/obj/machinery/atmospherics/pipe/smart/manifold4w/dark/hidden,
-/obj/machinery/airalarm/directional/north,
-/obj/effect/mapping_helpers/airalarm/syndicate_access,
-/turf/open/floor/engine,
-/area/shuttle/stationtrauma_space/syndi/engineering/reactor)
 "Et" = (
 /obj/structure/cable/layer1,
 /turf/open/floor/engine,
@@ -798,24 +878,11 @@
 /obj/machinery/atmospherics/pipe/smart/manifold4w/supply/hidden/layer4,
 /turf/closed/wall/mineral/plastitanium/wall_fill,
 /area/shuttle/stationtrauma_space/syndi)
-"Mb" = (
-/obj/structure/cable,
-/obj/machinery/power/apc/auto_name/directional/north{
-	start_charge = 100
-	},
-/obj/effect/mapping_helpers/apc/syndicate_access,
-/turf/open/floor/engine,
-/area/shuttle/stationtrauma_space/syndi/engineering/reactor)
 "MG" = (
 /obj/structure/cable,
 /obj/machinery/atmospherics/pipe/smart/manifold4w/supply/hidden/layer4,
 /obj/machinery/atmospherics/pipe/smart/manifold4w/scrubbers/hidden/layer2,
 /turf/closed/wall/mineral/plastitanium/wall_fill,
-/area/shuttle/stationtrauma_space/syndi/engineering/reactor)
-"PD" = (
-/obj/machinery/light/directional/east,
-/obj/machinery/atmospherics/pipe/smart/manifold4w/scrubbers/hidden/layer2,
-/turf/open/floor/engine,
 /area/shuttle/stationtrauma_space/syndi/engineering/reactor)
 "TY" = (
 /obj/machinery/atmospherics/components/tank/air/layer2{
@@ -828,30 +895,11 @@
 "Uc" = (
 /turf/closed/wall/mineral/plastitanium/nodiagonal,
 /area/shuttle/stationtrauma_space/syndi/engineering/reactor)
-"Uz" = (
-/obj/structure/cable/layer1,
-/obj/machinery/atmospherics/components/binary/stationtrauma_fusion_core,
-/turf/open/floor/engine,
-/area/shuttle/stationtrauma_space/syndi/engineering/reactor)
 "XR" = (
 /obj/machinery/atmospherics/pipe/smart/manifold4w/dark/hidden,
 /obj/machinery/atmospherics/pipe/smart/manifold4w/scrubbers/hidden/layer2,
 /turf/open/floor/mineral/plastitanium,
 /area/shuttle/stationtrauma_space/syndi/engineering)
-"af" = (
-/obj/machinery/nuclearbomb/syndicate/shershen,
-/obj/machinery/light/cold/directional/west,
-/turf/open/floor/mineral/plastitanium,
-/area/shuttle/stationtrauma_space/syndi)
-"ag" = (
-/obj/machinery/stationtrauma_drop_launcher/nukeops{
-	launcher_number = 5;
-	iron = 10
-	},
-/obj/effect/turf_decal/stripes/box,
-/obj/machinery/light/cold/directional/east,
-/turf/open/floor/mineral/plastitanium,
-/area/shuttle/stationtrauma_space/syndi)
 
 (1,1,1) = {"
 aa
@@ -877,15 +925,15 @@ aa
 (2,1,1) = {"
 aa
 aa
-aa
-aa
+aO
+aO
 bu
 bu
 bH
 bu
 aV
 bb
-aW
+bm
 tJ
 gI
 as
@@ -901,14 +949,14 @@ aa
 ci
 cb
 bH
-bR
+aj
 bI
 bv
 bm
 bc
 ca
 vN
-ax
+gI
 as
 aa
 aa
@@ -922,7 +970,7 @@ aa
 ci
 cb
 bH
-bR
+aj
 bJ
 bw
 bl
@@ -940,12 +988,12 @@ aa
 (5,1,1) = {"
 aa
 aa
-aa
-aa
+aO
+aO
 bu
 bu
 bK
-bx
+aQ
 bm
 be
 aX
@@ -1008,17 +1056,17 @@ cd
 bS
 bS
 aV
-aV
+bm
 bo
 bd
 hM
 sD
-rl
-rl
-zJ
-GH
-mV
-ad
+av
+at
+ap
+am
+aP
+aC
 ac
 "}
 (9,1,1) = {"
@@ -1032,14 +1080,14 @@ bL
 af
 bp
 bd
-bm
+ah
 MG
-Mb
+aw
 GH
 GH
-GH
-mV
-ad
+an
+aP
+aC
 ac
 "}
 (10,1,1) = {"
@@ -1055,12 +1103,12 @@ bq
 bd
 aL
 EZ
-CG
+aA
 Et
-Uz
-GH
-mV
 ad
+an
+aP
+aC
 ac
 "}
 (11,1,1) = {"
@@ -1076,12 +1124,12 @@ br
 bg
 bm
 pm
+aB
 GH
 GH
-GH
-GH
-mV
-ad
+an
+aP
+aC
 ac
 "}
 (12,1,1) = {"
@@ -1092,17 +1140,17 @@ ch
 bS
 bW
 aV
-aV
+bm
 bs
 bd
 bm
-qo
-eL
-PD
-yn
-xO
-mV
-ad
+ai
+aM
+au
+ar
+ao
+aP
+aC
 ac
 "}
 (13,1,1) = {"
@@ -1118,7 +1166,7 @@ bt
 bh
 bm
 za
-aC
+aN
 fJ
 fJ
 Uc
@@ -1150,8 +1198,8 @@ aa
 (15,1,1) = {"
 aa
 aa
-aa
-aa
+aO
+aO
 bG
 bG
 bN
@@ -1174,7 +1222,7 @@ aa
 ci
 cb
 bQ
-bV
+ak
 bO
 bE
 bl
@@ -1195,7 +1243,7 @@ aa
 ci
 cb
 bQ
-bV
+ak
 bP
 bF
 aV
@@ -1213,8 +1261,8 @@ aa
 (18,1,1) = {"
 aa
 aa
-aa
-aa
+aO
+aO
 bG
 bG
 bQ

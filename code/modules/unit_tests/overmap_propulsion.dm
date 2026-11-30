@@ -3,6 +3,8 @@
 	abstract_type = /datum/unit_test/overmap_standard_dock/nozzles
 	/// Standard nozzle size under test.
 	var/obj/machinery/power/shuttle_engine/nozzle_type = /obj/machinery/power/shuttle_engine/propulsion/standard
+	/// Core size and working fluid can vary while the nozzle and hull stay fixed.
+	var/obj/machinery/atmospherics/components/binary/stationtrauma_fusion_core/reactor_type = /obj/machinery/atmospherics/components/binary/stationtrauma_fusion_core
 	/// Actual nozzle, registered through the native construction hook.
 	var/obj/machinery/power/shuttle_engine/nozzle
 	/// Actual core producing helium for the fusion converter cases.
@@ -23,7 +25,7 @@
 	nozzle.on_construction()
 	nozzle.engine_state = initial(nozzle.engine_state)
 	nozzle.alter_engine_power(nozzle.engine_power)
-	reactor = allocate(/obj/machinery/atmospherics/components/binary/stationtrauma_fusion_core, locate(ship.x + 3, ship.y + 10, ship.z))
+	reactor = allocate(reactor_type, locate(ship.x + 3, ship.y + 10, ship.z))
 	STOP_PROCESSING(SSmachines, reactor)
 	inlet = allocate(/obj/machinery/atmospherics/pipe/smart, locate(reactor.x, reactor.y + 2, reactor.z))
 	outlet = allocate(/obj/machinery/atmospherics/pipe/smart, locate(reactor.x, reactor.y - 2, reactor.z))
@@ -44,13 +46,13 @@
 	return ..()
 
 /// Replace a real converter and rebuild its native pipenet, without assigning fake nodes or parents.
-/datum/unit_test/overmap_standard_dock/nozzles/proc/replace_feed(feed_type)
+/datum/unit_test/overmap_standard_dock/nozzles/proc/replace_feed(local_heat = FALSE)
 	if(feed)
 		qdel(feed)
 	var/datum/pipeline/old_network = outlet.return_pipenet()
 	if(old_network)
 		qdel(old_network)
-	feed = allocate(feed_type, locate(reactor.x, reactor.y - 3, reactor.z))
+	feed = allocate(/obj/machinery/atmospherics/components/unary/ship_engine_heater, locate(reactor.x, reactor.y - 3, reactor.z))
 	installation += feed
 	SSair.stop_processing_machine(feed)
 	// Runtime rebuilds may run across yields; finish node discovery before queuing the complete installation.
@@ -61,21 +63,19 @@
 	var/deadline = world.time + 5 SECONDS
 	UNTIL((reactor.parents[1] && reactor.parents[2] && feed.parents[1] && !reactor.parents[1].building && !reactor.parents[2].building && !feed.parents[1].building) || world.time >= deadline)
 	TEST_ASSERT(reactor.parents[1] && reactor.parents[2] && feed.parents[1], "The native runtime rebuild must connect the complete installation")
-	reactor.bind_converters()
-	ship.bind_plasma_heaters()
+	ship.central_propulsion = !local_heat
+	ship.fusion_core = local_heat ? null : WEAKREF(reactor)
+	if(local_heat)
+		ship.bind_local_converters()
+	else
+		reactor.bind_converters()
 
 /datum/unit_test/overmap_standard_dock/nozzles/Run()
 	TEST_ASSERT_EQUAL(navigation.engine_output(nozzle), 0, "An unfed standard nozzle must not provide free thrust")
-	var/list/converters = list(
-		/obj/machinery/atmospherics/components/unary/ship_engine_heater/plasma = 1,
-		/obj/machinery/atmospherics/components/unary/ship_engine_heater = 2,
-		/obj/machinery/atmospherics/components/unary/ship_engine_heater/large = 8,
-	)
-	for(var/feed_type in converters)
-		replace_feed(feed_type)
-		TEST_ASSERT_EQUAL(nozzle.combustion_feed?.resolve(), feed, "The real replacement converter did not bind to [nozzle.type]")
-		TEST_ASSERT(feed.parents[1] && feed.nodes[1], "The replacement converter needs a real pipe connection")
-		var/is_plasma = istype(feed, /obj/machinery/atmospherics/components/unary/ship_engine_heater/plasma)
+	for(var/is_plasma in list(TRUE, FALSE))
+		replace_feed(is_plasma)
+		TEST_ASSERT_EQUAL(nozzle.combustion_feed?.resolve(), feed, "The universal converter must bind to [nozzle.type]")
+		TEST_ASSERT(feed.parents[1] && feed.nodes[1], "The universal converter needs a real pipe connection")
 		for(var/datum/gas_mixture/parcel as anything in feed.parents[1].return_air())
 			var/datum/gas_mixture/discarded = parcel.remove(parcel.total_moles())
 			qdel(discarded)
@@ -87,15 +87,16 @@
 		else
 			reactor.active = TRUE
 			var/datum/gas_mixture/fuel = reactor.airs[1]
-			fuel.adjust_gas(/datum/gas/tritium, 10)
-			// Fill the native buffer before measuring a one-second exhaust pulse.
-			reactor.process(2)
+			fuel.adjust_gas(/datum/gas/tritium, 100)
+			// The converter cases need a working core and a primed gas buffer.
+			for(var/interval in 1 to 15)
+				reactor.process(2)
 			TEST_ASSERT(reactor.output > 0, "The fusion case needs an actual tritium reaction")
 		feed.parents[1].reconcile_air()
 		feed.process_atmos(1)
 		var/delivered_power = nozzle.engine_power * navigation.engine_output(nozzle)
-		TEST_ASSERT(delivered_power > 0, "[feed_type] did not deliver actual gas-powered thrust")
-		var/power_limit = min(converters[feed_type], nozzle.engine_power)
+		TEST_ASSERT(delivered_power > 0, "The universal converter did not deliver actual gas-powered thrust")
+		var/power_limit = min(is_plasma ? 1 : 8, nozzle.engine_power)
 		TEST_ASSERT(delivered_power <= power_limit, "A larger nozzle must not create power missing from its converter")
 		if(!is_plasma)
 			TEST_ASSERT_EQUAL(delivered_power, power_limit, "Adequate fusion supply must reach the lower of converter and nozzle ratings")
@@ -104,7 +105,7 @@
 			reactor.overdrive = FALSE
 		navigation.refresh_engine_exhaust()
 		TEST_ASSERT(nozzle.exhaust, "The fed nozzle must display an actual exhaust emitter")
-		TEST_ASSERT_EQUAL(nozzle.last_exhaust_gradient, feed.exhaust_gradient, "Changing the converter must change the same nozzle's plume palette")
+		TEST_ASSERT_EQUAL(nozzle.last_exhaust_gradient, feed.exhaust_gradient(), "Changing the converter must change the same nozzle's plume palette")
 		if(is_plasma)
 			var/area/hull_area = get_area(feed)
 			hull_area.requires_power = TRUE
@@ -157,7 +158,7 @@
 	welder.melee_attack_chain(builder, nozzle, list())
 	TEST_ASSERT_EQUAL(nozzle.connected_ship, ship, "The rebuilt nozzle must register on its actual hull")
 	TEST_ASSERT_EQUAL(navigation.engine_output(nozzle), 0, "Rebuilding a nozzle must not grant thrust without a converter")
-	replace_feed(/obj/machinery/atmospherics/components/unary/ship_engine_heater/plasma)
+	replace_feed(TRUE)
 	var/datum/gas_mixture/supply = feed.parents[1].air
 	supply.temperature = T20C
 	supply.adjust_gas(/datum/gas/plasma, 100)
@@ -170,20 +171,34 @@
 
 /// Protection and shutdown must leave time to recover from a deliberate nuclear-core safety bypass.
 /datum/unit_test/overmap_standard_dock/nozzles/fusion_safety/Run()
+	replace_feed()
 	var/datum/gas_mixture/fuel = reactor.airs[1]
 	fuel.adjust_gas(/datum/gas/tritium, 10000)
 	reactor.auto = FALSE
 	reactor.control("level", list("value" = 150))
 	reactor.control("power", list())
-	reactor.toggle_overdrive()
+	reactor.process(2)
+	feed.parents[1].reconcile_air()
+	feed.process_atmos(1)
+	TEST_ASSERT(!navigation.engine_output(nozzle), "A cold reactor must not allow thrust")
+	for(var/interval in 1 to 15)
+		if(!reactor.thrust_block_reason())
+			break
+		reactor.process(2)
+	TEST_ASSERT(reactor.toggle_overdrive(), "The warm reaction must enable afterburner")
 	reactor.process(200)
 	TEST_ASSERT(!QDELETED(reactor) && reactor.tripped && !reactor.active, "Working protection must trip safely even after a long processing interval")
 	TEST_ASSERT_EQUAL(reactor.meltdown_deadline, 0, "Working protection must not arm a catastrophic countdown")
-	reactor.process(300)
+	TEST_ASSERT(!reactor.control("power", list()), "The still-hot trip must refuse a restart")
+	for(var/interval in 1 to 90)
+		if(!reactor.tripped)
+			break
+		reactor.process(2)
 	reactor.control("interlock", list())
 	reactor.control("power", list())
-	reactor.toggle_overdrive()
 	reactor.heat = 199
+	reactor.process(2)
+	TEST_ASSERT(reactor.toggle_overdrive(), "A hot unprotected reaction can still enter overdrive")
 	reactor.process(2)
 	TEST_ASSERT(!QDELETED(reactor), "The first unprotected critical tick must warn rather than explode")
 	var/deadline = reactor.meltdown_deadline

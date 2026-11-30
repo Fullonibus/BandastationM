@@ -10,12 +10,13 @@ import {
   type ChartData,
   contactName,
   distanceLabel,
+  radarStatusLabel,
   speedLabel,
 } from './SpaceNavigation/types';
 
 type RadarData = ChartData & {
   scan_ready: BooleanLike;
-  scan_cooldown: number;
+  unidentified_alert: BooleanLike;
 };
 
 export function StationRadar() {
@@ -24,7 +25,7 @@ export function StationRadar() {
   return (
     <Window width={960} height={600}>
       <Window.Content>
-        {data.sector ? (
+        {data.sector && data.ship_contacts ? (
           <RadarDisplay key={data.sector} />
         ) : (
           <main className="SpaceNavigation StationRadar--offline">
@@ -53,12 +54,7 @@ function RadarDisplay() {
     setSelectedId((selected) => (selected === id ? null : id));
   };
   const range = distanceLabel(data.sensor_range, data.au_scale);
-  const cooldown = Math.ceil(data.scan_cooldown);
-  let scanLabel = 'Сканировать';
-  if (!data.scan_ready) {
-    scanLabel =
-      cooldown > 0 ? `Перезарядка · ${cooldown} с` : 'Скан недоступен';
-  }
+  const active = !!data.radar?.active_enabled;
 
   return (
     <main className="SpaceNavigation StationRadar">
@@ -83,15 +79,25 @@ function RadarDisplay() {
             onContact={selectContact}
           />
           <div className="SpaceNavigation__legend StationRadar__footer">
-            <span>Дальность импульса · {range}</span>
+            <span>Пассивный · {range}</span>
+            <span>
+              Импульс ·{' '}
+              {distanceLabel(
+                data.radar?.active_range ?? data.sensor_range,
+                data.au_scale,
+              )}
+            </span>
+            {!!data.emissions?.length && <span>Обнаружено излучение</span>}
             <button
               type="button"
               className="Button"
               disabled={!data.scan_ready}
+              aria-pressed={active}
+              title={radarStatusLabel(data.radar)}
               onClick={() => act('scan')}
             >
               <Icon name="satellite-dish" />
-              {scanLabel}
+              {active ? 'Активный вкл.' : 'Активный выкл.'}
             </button>
           </div>
         </section>
@@ -103,6 +109,11 @@ function RadarDisplay() {
             <span>КОНТАКТЫ</span>
             <span>{contacts.length}</span>
           </div>
+          {!!data.unidentified_alert && (
+            <p className="SpaceNavigation__help" role="status">
+              Обнаружено неопознанное судно
+            </p>
+          )}
           {contacts.length ? (
             <ul className="StationRadar__contacts">
               {contacts.map(({ contact, distance }) => (

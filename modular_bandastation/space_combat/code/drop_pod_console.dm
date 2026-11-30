@@ -20,9 +20,21 @@
 
 /obj/machinery/computer/stationtrauma_drop_pod_console/connect_to_shuttle(mapload, obj/docking_port/mobile/port, obj/docking_port/stationary/dock)
 	. = ..()
+	var/obj/docking_port/mobile/stationtrauma_space/old_vessel = vessel_ref?.resolve()
+	if(old_vessel)
+		old_vessel.overmap_consoles -= src
 	vessel_ref = null
-	if(istype(port, /obj/docking_port/mobile/stationtrauma_space) && port.is_in_shuttle_bounds(src))
-		vessel_ref = WEAKREF(port)
+	var/obj/docking_port/mobile/stationtrauma_space/ship = port
+	if(istype(ship) && ship.is_in_shuttle_bounds(src))
+		vessel_ref = WEAKREF(ship)
+		ship.overmap_consoles |= src
+
+/obj/machinery/computer/stationtrauma_drop_pod_console/Destroy()
+	var/obj/docking_port/mobile/stationtrauma_space/old_vessel = vessel_ref?.resolve()
+	if(old_vessel)
+		old_vessel.overmap_consoles -= src
+	vessel_ref = null
+	return ..()
 
 /obj/machinery/computer/stationtrauma_drop_pod_console/proc/current_vessel()
 	var/obj/docking_port/mobile/stationtrauma_space/vessel = vessel_ref?.resolve()
@@ -31,20 +43,41 @@
 
 /obj/machinery/computer/stationtrauma_drop_pod_console/ui_interact(mob/user, datum/tgui/ui)
 	. = ..()
-	open_overmap_console(user, ui, "ShipDropPods")
+	var/datum/tgui/window = open_overmap_console(user, ui, "ShipDropPods", window_type = /datum/tgui/overmap_chart)
+	if(window)
+		apply_overmap_console_refresh(window)
+
+/// Only a flying capsule, a running assembly or a live scan changes the console between actions.
+/obj/machinery/computer/stationtrauma_drop_pod_console/overmap_console_refreshing()
+	var/obj/docking_port/mobile/stationtrauma_space/vessel = current_vessel()
+	var/datum/stationtrauma_overmap/space/map = vessel?.overmap
+	if(QDELETED(map))
+		return FALSE
+	var/datum/stationtrauma_overmap_sector/space/sector = map.sector
+	if(map.active_radar_enabled || map.next_scan > world.time || length(sector?.active_drop_pods))
+		return TRUE
+	for(var/obj/machinery/stationtrauma_drop_launcher/launcher as anything in vessel.drop_launchers)
+		if(launcher.assembly_timer)
+			return TRUE
+	return FALSE
 
 /obj/machinery/computer/stationtrauma_drop_pod_console/ui_status(mob/user, datum/ui_state/state)
 	if(!current_vessel())
 		return UI_CLOSE
 	return overmap_console_status(user, ..())
 
+/obj/machinery/computer/stationtrauma_drop_pod_console/ui_static_data(mob/user)
+	var/obj/docking_port/mobile/stationtrauma_space/vessel = current_vessel()
+	var/datum/stationtrauma_overmap/space/map = vessel?.overmap
+	return QDELETED(map) ? list() : map.navigation_static_data()
+
 /obj/machinery/computer/stationtrauma_drop_pod_console/ui_data(mob/user)
 	var/obj/docking_port/mobile/stationtrauma_space/vessel = current_vessel()
 	var/datum/stationtrauma_overmap/space/map = vessel?.overmap
 	if(QDELETED(map))
 		return list()
-	var/list/data = map.navigation_chart_data()
-	data["launch_ready"] = map.kinetic_flight_ready()
+	var/list/data = map.navigation_chart_data(include_weapon_effects = FALSE)
+	data["launch_ready"] = map.kinetic_flight_ready() && !map.quiet_phase
 	data["launch_range"] = ST_DROP_POD_RANGE
 	var/list/drop_sites = list()
 	var/datum/stationtrauma_overmap_sector/space/sector = map.sector
@@ -52,7 +85,7 @@
 		if(map.knows_site(site) && site.combat_berth(sector))
 			drop_sites += site.id
 	data["drop_sites"] = drop_sites
-	data["scan_ready"] = map.kinetic_flight_ready() && world.time >= map.next_scan
+	data["scan_ready"] = map.can_toggle_active_radar() && (map.active_radar_enabled || map.kinetic_flight_ready())
 	data["iron_cost"] = ST_DROP_POD_IRON_COST
 	var/list/launchers = list()
 	for(var/obj/machinery/stationtrauma_drop_launcher/launcher as anything in vessel.drop_launchers)
@@ -93,10 +126,7 @@
 		return FALSE
 	switch(action)
 		if("scan")
-			map.advance()
-			if(map.kinetic_flight_ready() && map.scan_sector())
-				playsound(src, 'sound/machines/radar-ping.ogg', 50, FALSE)
-				return TRUE
+			return (map.active_radar_enabled || map.kinetic_flight_ready()) && map.toggle_active_radar()
 		if("assemble", "launch")
 			var/launcher_id = params["launcher"]
 			if(!istext(launcher_id))
@@ -124,6 +154,8 @@
 	return FALSE
 
 /obj/machinery/computer/stationtrauma_drop_pod_console/proc/launch_pod(datum/stationtrauma_overmap/space/source, obj/structure/closet/stationtrauma_drop_pod/pod, contact, section, mob/user)
+	if(source.quiet_phase)
+		return FALSE
 	var/datum/stationtrauma_overmap_sector/space/here = source.sector
 	var/datum/stationtrauma_overmap/space/target
 	var/datum/stationtrauma_overmap_site/space/docking_target/site
@@ -142,10 +174,13 @@
 			return FALSE
 		for(var/id in source.ship_observations)
 			var/list/record = source.ship_observations[id]
-			if(record["id"] == contact && source.ship_sensor_observation(id))
-				target = here.ships[id]
-				contact_label = record["identity"]?["callsign"] || "Контакт [contact]"
-				break
+			if(record["id"] != contact)
+				continue
+			if(!source.radar_track(id) || (record["x"] - source.pos_x) ** 2 + (record["y"] - source.pos_y) ** 2 > ST_DROP_POD_RANGE ** 2)
+				return FALSE
+			target = here.ships[id]
+			contact_label = record["identity"]?["callsign"] || "Контакт [contact]"
+			break
 		if(QDELETED(target) || target == source || !target.kinetic_exposed())
 			return FALSE
 		target_x = target.pos_x
@@ -158,8 +193,10 @@
 		return FALSE
 	playsound(get_turf(pod), 'sound/effects/bang.ogg', 55, TRUE)
 	pod.launched = TRUE
+	source.reveal_weapon_discharge(weapon = FALSE)
 	pod.resistance_flags |= INDESTRUCTIBLE
 	pod.flight = new(pod, source, target, contact_label, section, site)
+	source.invalidate_console_snapshot()
 	pod.forceMove(transit)
 	pod.refresh_passenger_views()
 	user.log_message("launched a drop pod at [contact_label] ([section])", LOG_GAME)

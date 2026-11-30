@@ -276,7 +276,8 @@
 		// Picks up converters and plasma heaters rebuilt during the round.
 		var/obj/machinery/atmospherics/components/binary/stationtrauma_fusion_core/reactor = vessel.fusion_core?.resolve()
 		reactor?.bind_converters()
-		vessel.bind_plasma_heaters()
+		if(!vessel.central_propulsion)
+			vessel.bind_local_converters()
 		if(engine_fraction() <= 0)
 			return FALSE
 	vessel.engines_running = enabled
@@ -286,6 +287,7 @@
 		braking = FALSE
 		maneuver_direction = NONE
 		helm_engaged = speed > ST_NAV_STOPPED_SPEED
+	update_stealth_field()
 	refresh_engine_audio()
 	return TRUE
 
@@ -301,22 +303,23 @@
 
 /** Main-engine demand from the pilot or the automatic landing, ascent and docking manoeuvre, from 0 to 1. */
 /datum/stationtrauma_overmap/space/proc/commanded_thrust()
+	var/limit = quiet_throttle_limit() / 100
 	if(approach_started)
 		if(approach_departing)
-			return (approach_site?.landing ? 1 : 0.5) * clamp((world.time - approach_started) / ST_SPACE_DEPARTURE_DELAY, 0, 1)
-		return approach_site?.landing ? 1 : 0.15
+			return min(limit, (approach_site?.landing ? 1 : 0.5) * clamp((world.time - approach_started) / ST_SPACE_DEPARTURE_DELAY, 0, 1))
+		return min(limit, approach_site?.landing ? 1 : 0.15)
 	if(!helm_engaged || docked)
 		return 0
-	return max(abs(throttle) / 100, !!braking, !!maneuver_direction)
+	return min(limit, max(abs(throttle) / 100, !!braking, !!maneuver_direction))
 
 /** Show each firing nozzle's actual converter palette and fusion overdrive state. */
 /datum/stationtrauma_overmap/space/proc/refresh_engine_exhaust()
-	var/thrust = vessel.engines_running ? commanded_thrust() : 0
+	var/thrust = vessel.engines_running ? commanded_thrust() * vessel.combat_engine_limit() : 0
 	var/obj/machinery/atmospherics/components/binary/stationtrauma_fusion_core/reactor = vessel.fusion_core?.resolve()
 	for(var/obj/machinery/power/shuttle_engine/engine as anything in vessel.engine_list)
 		var/obj/machinery/atmospherics/components/unary/ship_engine_heater/feed = engine.combustion_feed?.resolve()
 		var/boosted = reactor?.overdrive_active() && !reactor.is_electric && feed?.core?.resolve() == reactor
-		engine.set_exhaust(thrust ? thrust * engine_output(engine) : 0, boosted, feed?.exhaust_gradient)
+		engine.set_exhaust(thrust ? thrust * engine_output(engine, regulated = FALSE) : 0, boosted, feed?.exhaust_gradient())
 
 /** Docking latch; a remote seam also has listeners on the destination level, physical docking needs only one emission. */
 /datum/stationtrauma_overmap/space/proc/play_maneuver_audio(atom/remote)

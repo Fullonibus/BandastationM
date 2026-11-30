@@ -84,7 +84,7 @@
 	return FALSE
 
 /** Give the crew a local EVA fix from the crossing abreast of midships. The passage preserves the crossing row. */
-/datum/stationtrauma_overmap/space/proc/report_rescue_bearing(datum/stationtrauma_overmap_site/space/distress/casualty/rescue)
+/datum/stationtrauma_overmap/space/proc/report_rescue_bearing(datum/stationtrauma_overmap_site/space/distress/casualty/rescue, announce = TRUE)
 	if(!istype(rescue))
 		return
 	var/list/observation = ship_sensor_observation(rescue.person_ref)
@@ -94,7 +94,8 @@
 		var/message = "Пеленг потерян. Биосигнатура в зоне поиска не обнаружена."
 		if(rescue_bearing)
 			rescue_bearing["route"] = message
-		navigation_notice(message)
+		if(announce)
+			navigation_notice(message)
 		return
 
 	var/turf/landing = get_turf(rescue.berth) || rescue.berth_location(target)
@@ -104,7 +105,8 @@
 	var/dy = target.y - round((bounds[2] + bounds[4]) / 2)
 	if(docked == rescue && dx && exit_direction != rescue.passage_direction(target, landing))
 		rescue_bearing["route"] = "Цель сместилась. Отстыкуйтесь и повторите подлёт к биосигнатуре."
-		navigation_notice(rescue_bearing["route"])
+		if(announce)
+			navigation_notice(rescue_bearing["route"])
 		return
 	var/list/offsets = list()
 	if(dx)
@@ -115,7 +117,8 @@
 	rescue_bearing["exit"] = "Выход с середины [side] борта"
 	rescue_bearing["route"] = length(offsets) ? jointext(offsets, " и ") : "Цель у самого борта"
 	var/route_notice = length(offsets) ? "От точки выхода до цели [rescue_bearing["route"]]" : rescue_bearing["route"]
-	navigation_notice("Пеленг К[observation["id"]]. [rescue_bearing["exit"]]. [route_notice]. [docked == rescue ? "Для нового пеленга повторите сканирование." : "Для выхода выполните стыковку."]")
+	if(announce)
+		navigation_notice("Пеленг К[observation["id"]]. [rescue_bearing["exit"]]. [route_notice]. [docked == rescue ? "Следующий импульс обновит пеленг при включённом радаре." : "Для выхода выполните стыковку."]")
 
 /** A lost contact can still be checked at its occupied berth until the crew leaves or selects another target. */
 /datum/stationtrauma_overmap/space/proc/local_rescue_site()

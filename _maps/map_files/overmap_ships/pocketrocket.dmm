@@ -85,7 +85,7 @@
 	name = "Engine Access"
 	},
 /obj/structure/cable,
-/obj/machinery/atmospherics/components/unary/ship_engine_heater/plasma{
+/obj/machinery/atmospherics/components/unary/ship_engine_heater{
 	dir = 8
 	},
 /turf/open/floor/plating,

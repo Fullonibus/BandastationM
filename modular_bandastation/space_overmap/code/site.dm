@@ -120,31 +120,46 @@
 	var/static/list/structures = list("cargo" = "Груз", "asteroids" = "Астероиды", "sos" = "Сигнал бедствия")
 	return structures[site.approach_scene] || "???"
 
-/** A bounded metadata pulse, independent of loading and never exposing contacts outside detection range. */
-/datum/stationtrauma_overmap/space/proc/scan_sector()
-	if(relocating || preparing || !is_operational() || world.time < next_scan)
-		return FALSE
-	next_scan = world.time + 20 SECONDS
-	last_ping = world.time
+/** Chart fixed contacts only; moving carrier positions come from the observer's ship samples. */
+/datum/stationtrauma_overmap/proc/observe_radar_sites(reach)
+	var/datum/stationtrauma_overmap/space/ship = src
+	var/announce = istype(ship) && !ship.docked && !ship.ship_docking && !ship.relocating && !ship.preparing
 	var/found = 0
-	var/reach = sensor_range
+	var/reach_squared = reach ** 2
+	for(var/id in sites)
+		var/datum/stationtrauma_overmap_site/space/site = sites[id]
+		if(QDELETED(site) || site.host || site.pad_parent || site.failed || istype(site, /datum/stationtrauma_overmap_site/space/nukeops_berth) || istype(site, /datum/stationtrauma_overmap_site/space/distress/casualty) || knows_site(site))
+			continue
+		if((site.pos_x - pos_x) ** 2 + (site.pos_y - pos_y) ** 2 > reach_squared)
+			continue
+		discover_site(site)
+		if(announce && (!site.needs_scan || length(site.distress_callsigns())))
+			ship.navigation_notice("Обнаружен контакт — [ship.site_label(site)].")
+		found++
+	return found
+
+/** A bounded metadata pulse, independent of loading and never exposing contacts outside detection range. */
+/datum/stationtrauma_overmap/space/proc/scan_sector(automatic = FALSE)
+	if(!begin_radar_pulse())
+		return FALSE
+	var/found = 0
+	var/reach = active_radar_range()
 	found += observe_ships(reach)
 	found += observe_biosignatures(reach, "active")
-	for(var/id in sites)
-		var/datum/stationtrauma_overmap_site/site = sites[id]
-		if(istype(site, /datum/stationtrauma_overmap_site/space/nukeops_berth))
-			continue
-		if(!istype(site, /datum/stationtrauma_overmap_site/space/distress/casualty) && !knows_site(site) && !site.failed && distance_to(site) <= reach)
-			discover_site(site)
-			found++
+	emit_radar_pulse()
+	found += observe_radar_sites(reach)
 	for(var/datum/stationtrauma_overmap_zone/zone as anything in zones)
 		if(!charted_zones[zone] && (pos_x - zone.pos_x) ** 2 + (pos_y - zone.pos_y) ** 2 <= (reach + zone.radius) ** 2)
 			charted_zones[zone] = TRUE
 			found++
-	navigation_notice("Сканирование завершено: новых точек [found]. Дальность [reach * ST_SPACE_AU_SCALE] а.е.")
+	if(!automatic || found)
+		navigation_notice("Сканирование завершено: новых точек [found]. Дальность [reach * ST_SPACE_AU_SCALE] а.е.")
+	var/obj/machinery/device = radar_power_source()
+	if(device)
+		playsound(device, 'sound/machines/radar-ping.ogg', 50, FALSE)
 	var/datum/stationtrauma_overmap_site/space/distress/casualty/rescue = local_rescue_site()
 	if(rescue)
-		report_rescue_bearing(rescue)
+		report_rescue_bearing(rescue, announce = !automatic || found > 0)
 	return TRUE
 
 /**

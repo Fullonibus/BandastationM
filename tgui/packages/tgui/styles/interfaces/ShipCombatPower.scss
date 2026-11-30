@@ -1,6 +1,4 @@
 .ShipCombatPower {
-  height: auto;
-  min-height: 100%;
   gap: 9px;
 
   &.SpaceNavigation > header {
@@ -30,8 +28,11 @@
     }
   }
 
-  &__panel {
-    flex-shrink: 0;
+  &__layout {
+    display: grid;
+    grid-template-columns: minmax(0, 3fr) minmax(0, 2fr);
+    align-items: start;
+    gap: 8px;
   }
 
   &__circuits,
@@ -51,7 +52,7 @@
   }
 
   &__circuit-label {
-    flex: 0 0 7.5em;
+    flex: 0 0 6.5em;
     color: var(--nav-phosphor);
   }
 
@@ -109,10 +110,6 @@
     font-variant-numeric: tabular-nums;
   }
 
-  &__actions [data-invalid='true'] {
-    color: var(--nav-amber);
-  }
-
   &__presets,
   &__readout {
     display: flex;
@@ -131,7 +128,6 @@
   &__readouts {
     display: grid;
     gap: 8px;
-    grid-template-columns: repeat(2, minmax(0, 1fr));
   }
 
   &__thrust strong,
@@ -139,9 +135,4 @@
     color: var(--nav-phosphor);
   }
 
-  @media (max-width: 475px) {
-    &__readouts {
-      grid-template-columns: 1fr;
-    }
-  }
 }

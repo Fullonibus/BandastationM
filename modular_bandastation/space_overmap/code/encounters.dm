@@ -14,26 +14,24 @@
 	var/encounter_x = 0
 	/// Northing used as the start of the next swept encounter check.
 	var/encounter_y = 0
-	/// Earliest world.time for the next passive ship detection pass.
-	var/next_detection = 0
-	/// Earliest world.time for the next active sector scan.
-	var/next_scan = 0
-	/// Active detection reach in virtual sector units.
+	/// Baseline passive detection reach in virtual sector units.
 	var/sensor_range = 600
 	/// Current crew-facing navigation hazard status.
 	var/encounter_status = "Маршрут свободен"
 	/// Sensor noise from 0 to 1 the crew sees on the chart.
 	var/interference = 0
 
-/** Spawn on the usual orbital band, or inside a selected ship's active sonar envelope. */
+/** Spawn on the usual orbital band, or inside the working sensors of a selected ship. */
 /datum/stationtrauma_overmap_sector/space/proc/spawn_space_worm(datum/stationtrauma_overmap/space/ship)
 	if(ship)
-		if(QDELETED(ship) || !ship.is_operational() || ship.sector != src || ships[ship.vessel.shuttle_id] != ship)
+		if(QDELETED(ship) || ship.sector != src || !ship.radar_online() || ships[ship.vessel.shuttle_id] != ship)
 			return null
+		var/active_available = ship.radar_can_emit() && ship.radar_active_fraction() >= ST_RADAR_MIN_ACTIVE_POWER
+		var/reach = active_available ? ship.sensor_range : ship.passive_radar_range() / 2
 		var/clearance = ship.radius + /datum/stationtrauma_space_worm::radius
-		if(clearance >= ship.sensor_range)
+		if(clearance >= reach)
 			return null
-		var/distance = clearance + (ship.sensor_range - clearance) * rand(50, 75) / 100
+		var/distance = clearance + (reach - clearance) * rand(50, 75) / 100
 		var/bearing = rand(0, 359)
 		return new /datum/stationtrauma_space_worm(src, ship.pos_x + sin(bearing) * distance, ship.pos_y + cos(bearing) * distance)
 	var/list/point = random_position(700, 1400, 180, reserve = FALSE)
@@ -96,15 +94,6 @@
 	encounter_x = pos_x
 	encounter_y = pos_y
 	update_exterior_contacts()
-	if(world.time < next_detection)
-		return
-	next_detection = world.time + 1 SECONDS
-	for(var/id in sites)
-		var/datum/stationtrauma_overmap_site/space/site = sites[id]
-		// A distress beacon is picked up within sensor range without a scan.
-		if((!site.needs_scan || length(site.distress_callsigns())) && !knows_site(site) && distance_to(site) <= sensor_range)
-			discover_site(site)
-			navigation_notice("Обнаружен контакт — [site_label(site)].")
 
 /** Notify the crew. Optional shipboard alarms play in the vessel's own compartments. */
 /datum/stationtrauma_overmap/space/proc/navigation_notice(message, alarm_sound)

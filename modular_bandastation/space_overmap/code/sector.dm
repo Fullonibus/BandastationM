@@ -57,6 +57,16 @@
 	ship_charts.Cut()
 	QDEL_LIST(zones)
 
+/** Environment category affecting detection at a virtual point; nebulae outrank the scattered-object regions. */
+/datum/stationtrauma_overmap_sector/space/proc/zone_kind_at(px, py)
+	for(var/datum/stationtrauma_overmap_zone/zone as anything in zones)
+		if(zone.kind == "nebula" && (px - zone.pos_x) ** 2 + (py - zone.pos_y) ** 2 <= zone.radius ** 2)
+			return "nebula"
+	for(var/datum/stationtrauma_overmap_zone/zone as anything in zones)
+		if((zone.kind == "asteroids" || zone.kind == "meteors") && (px - zone.pos_x) ** 2 + (py - zone.pos_y) ** 2 <= zone.radius ** 2)
+			return zone.kind
+	return null
+
 /** Epsilon Eridani station sector, sharing the native station map rather than a copy. */
 /datum/stationtrauma_overmap_sector/space/home
 	id = "epsilon_eridani"
@@ -74,10 +84,15 @@
 	/// Fixed native berth created from the station's controller during sector loading.
 	var/obj/docking_port/stationary/stationtrauma_space_station/configured_station_berth
 	/// Radar observations and the pulse cooldown shared by this station's consoles.
-	var/datum/stationtrauma_overmap/station_radar
+	var/datum/stationtrauma_overmap/station_sensor/station_radar
+	/// Consoles supplying power to the shared radar in this sector.
+	var/list/station_radar_machines = list()
 
 /datum/stationtrauma_overmap_sector/space/home/Destroy()
 	QDEL_NULL(station_radar)
+	for(var/obj/machinery/computer/stationtrauma_station_radar/console as anything in station_radar_machines)
+		console.radar_network = null
+	station_radar_machines.Cut()
 	. = ..()
 	if(!QDELETED(configured_station_berth))
 		qdel(configured_station_berth, force = TRUE)
@@ -222,10 +237,6 @@
 			if(QDELETED(vessel) || QDELETED(navigation) || QDELETED(src))
 				return FALSE
 	navigation.exterior = exterior
-	for(var/area/ship_area as anything in vessel.shuttle_areas)
-		for(var/obj/machinery/computer/stationtrauma_space_navigation/console in ship_area)
-			if(vessel.is_in_shuttle_bounds(console))
-				console.vessel = vessel
 	navigation.encounter_x = navigation.pos_x
 	navigation.encounter_y = navigation.pos_y
 	navigation.preparing = FALSE

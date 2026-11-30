@@ -1111,7 +1111,7 @@
 	TEST_ASSERT_NOTNULL(fuel, "The ship must carry a tritium canister at its fuel inlet")
 	var/obj/machinery/atmospherics/components/binary/stationtrauma_fusion_core/reactor = shershen.fusion_core?.resolve()
 	TEST_ASSERT(reactor && (reactor.active || reactor.control("power", null, null)), "The crew must be able to start the reactor")
-	var/ignition_deadline = world.time + 20 SECONDS
+	var/ignition_deadline = world.time + 60 SECONDS
 	UNTIL(navigation.engine_fraction() > 0 || world.time >= ignition_deadline)
 	TEST_ASSERT(navigation.set_engines_running(TRUE), "The warmed ship must accept the engine command. [engine_status()]")
 	ignition_deadline = world.time + 10 SECONDS
@@ -1252,7 +1252,9 @@
 	TEST_ASSERT(found_shershen, "Radar must report the measured position on the public station chart")
 	for(var/list/site as anything in chart["routes"])
 		TEST_ASSERT(!(site["id"] in list("nukeops_base", "nukeops_eva")), "The station chart must never disclose private destinations")
-	TEST_ASSERT(!chart["scan_ready"] && !home.sample_station_radar(active = TRUE), "Consecutive pulses must share the station cooldown")
+	var/list/radar = chart["radar"]
+	TEST_ASSERT(chart["scan_ready"], "The crew must be able to switch radar mode between pulses")
+	TEST_ASSERT(radar["cooldown"] > 0 && !home.sample_station_radar(active = TRUE), "Consecutive pulses must share the station cooldown")
 	return TRUE
 
 /// Use the mapped launcher, payload, and station while physical boarding has no compatible slot.

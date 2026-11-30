@@ -10,6 +10,8 @@
 
 /** Only charted links between resident sectors can be used; a physical dock must first be released. */
 /datum/stationtrauma_overmap/space/proc/can_jump(id)
+	if(quiet_phase)
+		return FALSE
 	if(!istext(id))
 		return FALSE
 	var/datum/stationtrauma_overmap_sector/space/origin = sector
@@ -41,6 +43,8 @@
 	preparing = TRUE
 	jump_target = id
 	set_jump_phase(HYPERSPACE_WARMUP, id, control_revision)
+	for(var/datum/stationtrauma_overmap/space/member as anything in carrier_tree())
+		sector.purge_sensor_traces(member.vessel.shuttle_id, member)
 	start_bluespace_ambience()
 	jump_effect_timers += addtimer(CALLBACK(src, PROC_REF(set_jump_phase), HYPERSPACE_LAUNCH, id, control_revision), ST_SPACE_JUMP_WARMUP, TIMER_STOPPABLE)
 	jump_effect_timers += addtimer(CALLBACK(src, PROC_REF(set_jump_phase), HYPERSPACE_END, id, control_revision), ST_SPACE_JUMP_TIME - HYPERSPACE_END_TIME, TIMER_STOPPABLE)
@@ -121,13 +125,14 @@
 	drive?.spend_charge()
 	selected_destination = null
 	prepared_site = null
-	ship_observations.Cut()
-	last_ping = null
 	pos_x = encounter_x = arrival ? arrival[1] : target.entry_x
 	pos_y = encounter_y = arrival ? arrival[2] : target.entry_y
 	trip_distance = travelled = 0
 	stop("Блюспейс-переход завершён: [target.name]")
 	sync_carrier()
+	for(var/datum/stationtrauma_overmap/space/member as anything in carrier_tree())
+		for(var/obj/machinery/console as anything in member.vessel.overmap_consoles)
+			console.update_static_data_for_all_viewers()
 	navigation_notice("Прибытие в систему: [target.name].")
 	return TRUE
 

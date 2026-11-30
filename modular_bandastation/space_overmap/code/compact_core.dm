@@ -15,6 +15,8 @@
 #define ST_COMPACT_MAX_SHEETS 50
 /// Temperature of the plasma and helium leaving for the converters.
 #define ST_COMPACT_EXHAUST_TEMPERATURE 700
+/// Maximum heat passed into a connected direct cooling loop.
+#define ST_COMPACT_COOLANT_POWER (25 KILO WATTS)
 
 /**
  * Compact catalytic core: hydrogen fusion catalysed by sublimated plasma, the way muons catalyse fusion without a
@@ -37,6 +39,10 @@
 	bound_height = 32
 	port_reach = 1
 	max_integrity = 250
+	nominal_power = ST_COMPACT_POWER
+	converter_supply = 2
+	thermal_capacity = 3000
+	working_heat = 32
 	circuit = /obj/item/circuitboard/machine/stationtrauma_compact_core
 	soundloop_type = /datum/looping_sound/stationtrauma_fusion
 	overdrive_sound_type = /datum/looping_sound/stationtrauma_fusion/overdrive
@@ -45,6 +51,8 @@
 	var/sheets = 0
 	/// Sublimated plasma held in the reaction chamber, in moles.
 	var/plasma_moles = 0
+	/// Actual heat passed into the direct cooling loop during the last interval, in watts.
+	var/coolant_heat_watts = 0
 
 /obj/machinery/atmospherics/components/binary/stationtrauma_fusion_core/plasma/compact/setDir(newdir)
 	. = ..()
@@ -91,15 +99,6 @@
 		overdrive_sound.stop()
 	update_appearance()
 
-/** A generator follows both the helm and the batteries it charges. */
-/obj/machinery/atmospherics/components/binary/stationtrauma_fusion_core/plasma/compact/auto_level(obj/docking_port/mobile/stationtrauma_space/ship)
-	var/need = ship?.engines_running ? 100 * max(0.15, ship.overmap?.commanded_thrust()) : 0
-	var/charging = 0
-	for(var/obj/machinery/power/smes/battery as anything in grid_batteries())
-		if(battery.input_attempt && battery_fraction(battery) < 1)
-			charging += battery.input_level
-	return clamp(max(need, 100 * charging / ST_COMPACT_POWER), ST_CORE_IDLE_LEVEL, 100)
-
 /**
  * Burn hydrogen on the plasma catalyst: power to the cable, hot plasma and helium to the converter line.
  *
@@ -119,8 +118,7 @@
 	fuel_flow = hydrogen / seconds_per_tick
 	output = fuel_flow / fuel_per_output
 	var/obj/structure/cable/cable = locate() in loc
-	if(cable?.powernet)
-		cable.powernet.newavail += power_to_energy(ST_COMPACT_POWER * output)
+	cable?.add_avail(nominal_power * output * seconds_per_tick)
 	var/datum/gas_mixture/outlet = airs[2]
 	if(!parents[2] || !nodes[2] || outlet.return_pressure() >= ST_CORE_EXHAUST_PRESSURE)
 		update_parents()
@@ -137,6 +135,33 @@
 	outlet.merge(parcel)
 	update_parents()
 
+/// Casing heat from the catalytic reaction, including the cost of pushing extra plasma through it.
+/obj/machinery/atmospherics/components/binary/stationtrauma_fusion_core/plasma/compact/thermal_watts()
+	return nominal_power * (0.042 * min(1, output / (ST_CORE_IDLE_LEVEL / 100)) + 0.006 * output + 0.105 * max(0, output - 1) + (overdrive_active() ? 0.05 * output : 0))
+
+/// A lateral exchanger accepts heat from the casing without mixing the three gas circuits.
+/obj/machinery/atmospherics/components/binary/stationtrauma_fusion_core/plasma/compact/cool_casing(seconds_per_tick)
+	coolant_heat_watts = 0
+	var/available_heat = (heat - working_heat - 10) * thermal_capacity
+	if(available_heat <= 0)
+		return
+	for(var/side in list(turn(dir, 90), turn(dir, -90)))
+		for(var/obj/machinery/atmospherics/components/unary/heat_exchanger/exchanger in get_step(src, side))
+			var/datum/pipeline/loop = exchanger.parents[1]
+			if(!exchanger.anchored || exchanger.dir != side || exchanger.piping_layer != PIPING_LAYER_MAX || !exchanger.nodes[1] || !loop || (loop in parents))
+				continue
+			var/datum/gas_mixture/coolant = exchanger.airs[1]
+			var/capacity = coolant.heat_capacity()
+			var/delta = T20C + heat - coolant.temperature
+			if(capacity <= 0 || delta <= 0)
+				continue
+			var/transfer = min(available_heat, ST_COMPACT_COOLANT_POWER * seconds_per_tick, CALCULATE_CONDUCTION_ENERGY(delta, thermal_capacity, capacity))
+			heat -= transfer / thermal_capacity
+			coolant.temperature += transfer / capacity
+			coolant_heat_watts = transfer / seconds_per_tick
+			exchanger.update_parents()
+			return
+
 /** Turn one hopper sheet into gaseous plasma; FALSE when the hopper is empty. */
 /obj/machinery/atmospherics/components/binary/stationtrauma_fusion_core/plasma/compact/proc/sublimate_sheet()
 	if(sheets <= 0)
@@ -145,22 +170,13 @@
 	plasma_moles += ST_COMPACT_SHEET_MOLES
 	return TRUE
 
-/** Batteries charged from the core's own grid, found through their input terminals. */
-/obj/machinery/atmospherics/components/binary/stationtrauma_fusion_core/plasma/compact/grid_batteries()
-	. = list()
-	var/obj/structure/cable/cable = locate() in loc
-	for(var/obj/machinery/power/terminal/terminal in cable?.powernet?.nodes)
-		if(istype(terminal.master, /obj/machinery/power/smes))
-			. |= terminal.master
-
 /obj/machinery/atmospherics/components/binary/stationtrauma_fusion_core/plasma/compact/fuel_reserve()
 	. = stationtrauma_fuel_gauges(list(parents[1]), list(/datum/gas/hydrogen = "Водород"))
 	. += list(list("name" = "Твёрдая плазма", "amount" = sheets, "capacity" = ST_COMPACT_MAX_SHEETS, "unit" = "лист."))
 
 /obj/machinery/atmospherics/components/binary/stationtrauma_fusion_core/plasma/compact/ui_data(mob/user)
 	. = ..()
-	.["electric"] = FALSE
-	.["power"] = round(ST_COMPACT_POWER * output / (1 KILO WATTS), 0.1)
+	.["coolant_heat"] = round(coolant_heat_watts / (1 KILO WATTS), 0.01)
 	.["injection_max"] = ST_COMPACT_HYDROGEN_RATE * ST_COMPACT_OVERDRIVE_OUTPUT * ST_COMPACT_OVERDRIVE_FUEL
 	.["fuel_label"] = "Впрыск водорода"
 	.["exhaust_label"] = "Магистраль плазмы"
@@ -231,3 +247,4 @@
 #undef ST_COMPACT_SHEET_MOLES
 #undef ST_COMPACT_MAX_SHEETS
 #undef ST_COMPACT_EXHAUST_TEMPERATURE
+#undef ST_COMPACT_COOLANT_POWER

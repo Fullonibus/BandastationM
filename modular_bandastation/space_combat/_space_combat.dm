@@ -23,8 +23,6 @@
 #define ST_AUTOCANNON_SHOT_ENERGY (5 KILO JOULES)
 #define ST_AUTOCANNON_CAPACITY (3 * ST_AUTOCANNON_SHOT_ENERGY)
 
-/// Maximum combat load on the patrol ship's electrical network.
-#define ST_COMBAT_BUS_POWER (60 KILO WATTS)
 /// Power required for a fully open set of drive regulators.
 #define ST_COMBAT_ENGINE_POWER (25 KILO WATTS)
 #define ST_SHIP_SHIELD_HOLD_POWER (5 KILO WATTS)

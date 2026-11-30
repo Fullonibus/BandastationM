@@ -14,6 +14,11 @@ function helmBlocked(state: NavigationData) {
   );
 }
 
+/** Only the helm that owns a pending jump may cancel it. */
+function stopBlocked(state: NavigationData) {
+  return !!(state.relocating || (state.jumping && !state.can_cancel_jump));
+}
+
 /** Lateral thrust is also refused while docked, on autopilot or braking. */
 function lateralBlocked(state: NavigationData) {
   return (
@@ -32,6 +37,8 @@ export function useHelm(data: NavigationData) {
   const lateral = lateralBlocked(data);
 
   const setThrottle = (value: number, button = false) => {
+    const limit = current.current.throttle_limit ?? 100;
+    value = Math.max(-limit, Math.min(limit, value));
     throttleOrder.current = { value, at: Date.now() };
     act('throttle', { value, button });
   };
@@ -40,14 +47,10 @@ export function useHelm(data: NavigationData) {
     const state = current.current;
     if (helmBlocked(state)) return;
     const prior = throttleOrder.current;
-    const value = Math.max(
-      -100,
-      Math.min(
-        100,
-        (Date.now() - prior.at < 1000 ? prior.value : state.throttle) + delta,
-      ),
+    setThrottle(
+      (Date.now() - prior.at < 1000 ? prior.value : state.throttle) + delta,
+      button,
     );
-    setThrottle(value, button);
   };
   const throttleStep = useRef(changeThrottle);
   throttleStep.current = changeThrottle;
@@ -92,7 +95,7 @@ export function useHelm(data: NavigationData) {
         return;
       event.preventDefault();
       if (event.key === ' ') {
-        if (!event.repeat) {
+        if (!event.repeat && !stopBlocked(current.current)) {
           release();
           throttleOrder.current = { value: 0, at: Date.now() };
           act('stop');
@@ -138,6 +141,7 @@ export function useHelm(data: NavigationData) {
   return {
     blocked,
     lateralBlocked: lateral,
+    stopBlocked: stopBlocked(data),
     changeThrottle,
     setThrottle,
     hold: (side: string) => {

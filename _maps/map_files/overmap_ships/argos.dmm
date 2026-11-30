@@ -155,11 +155,13 @@
 /turf/open/floor/iron/dark/smooth_large,
 /area/shuttle/stationtrauma_space/argos/engineering/life_support)
 "ao" = (
-/obj/machinery/door/window/brigdoor/left/directional/south{
-	req_access = list("cent_general")
+/obj/structure/sink/directional/west,
+/obj/effect/turf_decal/siding/blue{
+	dir = 8
 	},
-/turf/open/floor/iron/dark/smooth_large,
-/area/shuttle/stationtrauma_space/argos/engineering/life_support)
+/obj/structure/closet/wall/medical/directional/east,
+/turf/open/floor/iron/white/diagonal,
+/area/shuttle/stationtrauma_space/argos/medbay)
 "ap" = (
 /turf/closed/wall/r_wall/plastitanium/syndicate/nodiagonal,
 /area/shuttle/stationtrauma_space/argos/engineering/life_support)
@@ -235,6 +237,10 @@
 	},
 /turf/open/floor/iron/dark/smooth_large,
 /area/shuttle/stationtrauma_space/argos/engineering/life_support)
+"ay" = (
+/obj/structure/closet/wall/fire/directional/north,
+/turf/open/floor/iron/dark/smooth_large,
+/area/shuttle/stationtrauma_space/argos/engineering/power)
 "az" = (
 /obj/machinery/atmospherics/pipe/smart/manifold4w/scrubbers/hidden/layer2,
 /obj/machinery/stationtrauma_bluespace_drive{
@@ -307,6 +313,10 @@
 /obj/machinery/stationtrauma_combat_power,
 /turf/open/floor/iron/dark/smooth_large,
 /area/shuttle/stationtrauma_space/argos/engineering/life_support)
+"aJ" = (
+/obj/structure/closet/wall/fire/directional/north,
+/turf/open/floor/iron/dark/smooth_large,
+/area/shuttle/stationtrauma_space/argos/hallway)
 "aK" = (
 /obj/machinery/atmospherics/pipe/smart/manifold4w/scrubbers/hidden/layer2,
 /obj/machinery/atmospherics/pipe/smart/manifold4w/supply/hidden/layer4,
@@ -379,6 +389,26 @@
 "aW" = (
 /turf/closed/wall/r_wall/plastitanium/syndicate/nodiagonal,
 /area/shuttle/stationtrauma_space/argos/eva)
+"aX" = (
+/obj/machinery/door/window/brigdoor/left/directional/south{
+	req_access = list("cent_general")
+	},
+/obj/structure/rack,
+/obj/item/stack/sheet/mineral/plasma/fifty{
+	pixel_y = 10
+	},
+/obj/item/stack/sheet/mineral/plasma/fifty,
+/turf/open/floor/iron/dark/smooth_large,
+/area/shuttle/stationtrauma_space/argos/engineering/life_support)
+"aY" = (
+/obj/structure/cable,
+/obj/effect/turf_decal/siding/dark/inner_corner{
+	dir = 8
+	},
+/obj/machinery/computer/stationtrauma_stealth/admin,
+/obj/structure/closet/wall/emergency/directional/north,
+/turf/open/floor/mineral/plastitanium/pod/dark,
+/area/shuttle/stationtrauma_space/argos/security)
 "aZ" = (
 /turf/closed/wall/r_wall/plastitanium/syndicate/nodiagonal,
 /area/shuttle/stationtrauma_space/argos/medbay)
@@ -617,13 +647,6 @@
 	},
 /obj/effect/turf_decal/tile/blue/full,
 /turf/open/floor/iron/white/smooth_large,
-/area/shuttle/stationtrauma_space/argos/medbay)
-"bG" = (
-/obj/structure/sink/directional/west,
-/obj/effect/turf_decal/siding/blue{
-	dir = 8
-	},
-/turf/open/floor/iron/white/diagonal,
 /area/shuttle/stationtrauma_space/argos/medbay)
 "bH" = (
 /obj/structure/table/wood/fancy/black,
@@ -900,14 +923,6 @@
 "cq" = (
 /turf/closed/wall/r_wall/plastitanium/syndicate,
 /area/shuttle/stationtrauma_space/argos/hallway)
-"cr" = (
-/obj/structure/cable,
-/obj/structure/closet/emcloset/anchored,
-/obj/effect/turf_decal/siding/dark/inner_corner{
-	dir = 8
-	},
-/turf/open/floor/mineral/plastitanium/pod/dark,
-/area/shuttle/stationtrauma_space/argos/security)
 "ct" = (
 /obj/structure/cable,
 /turf/closed/wall/r_wall/plastitanium/syndicate,
@@ -1172,14 +1187,6 @@
 	},
 /turf/open/floor/engine/airless,
 /area/shuttle/stationtrauma_space/argos/exterior)
-"dh" = (
-/obj/structure/rack,
-/obj/item/stack/sheet/mineral/plasma/fifty,
-/obj/item/stack/sheet/mineral/plasma/fifty{
-	pixel_y = 10
-	},
-/turf/open/floor/iron/dark/smooth_large,
-/area/shuttle/stationtrauma_space/argos/medbay)
 "dj" = (
 /obj/machinery/modular_computer/preset/id/centcom,
 /obj/effect/turf_decal/siding/dark/end{
@@ -1382,7 +1389,7 @@ bl
 aj
 af
 ae
-aN
+ay
 aD
 as
 ag
@@ -1467,7 +1474,7 @@ cz
 cQ
 cF
 cz
-cr
+aY
 ck
 ca
 aZ
@@ -1544,12 +1551,12 @@ cn
 cd
 ba
 bP
-bG
-aZ
-aZ
-ba
-dh
 ao
+aZ
+aZ
+aZ
+aZ
+aX
 aR
 aL
 aA
@@ -1574,7 +1581,7 @@ bj
 ba
 aU
 ap
-ai
+aJ
 ap
 ap
 ap

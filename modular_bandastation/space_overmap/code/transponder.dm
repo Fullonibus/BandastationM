@@ -108,6 +108,10 @@
 		if(identity && (answer["callsign"] != identity["callsign"] || answer["faction"] != identity["faction"]))
 			return null
 		identity = answer
+	if(identity)
+		identity["name"] = vessel.name
+		identity["class"] = vessel.ship_class
+		identity["registration"] = identity["callsign"]
 	return identity
 
 /// How the station names this hull in its announcements: by the transponder's callsign, or as an unknown vessel while it is silent

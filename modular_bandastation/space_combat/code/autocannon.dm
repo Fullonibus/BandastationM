@@ -148,7 +148,7 @@
 	return WRAP(map.course + dir2angle(dir) - dir2angle(map.vessel.preferred_direction), 0, 360)
 
 /obj/machinery/stationtrauma_autocannon/proc/charge_demand(obj/docking_port/mobile/stationtrauma_space/ship)
-	if(!hardware_ready(ship))
+	if(ship?.overmap?.quiet_phase || !hardware_ready(ship))
 		return 0
 	return max(0, capacitor_capacity - capacitor_charge)
 
@@ -159,7 +159,7 @@
 
 /** Hardware readiness, independent of the selected aim point. */
 /obj/machinery/stationtrauma_autocannon/proc/readiness(datum/stationtrauma_overmap/space/map)
-	if(!hardware_ready(map.vessel))
+	if(map.quiet_phase || !hardware_ready(map.vessel))
 		return "fault"
 	if(firing_burst)
 		return "firing"
@@ -207,9 +207,6 @@
 			balloon_alert(user, rounds_fired ? "очередь прервана" : "выстрел недоступен")
 			break
 		rounds_fired++
-		// The fire action publishes the first volley. Group later rounds from all mounts on this console.
-		if(rounds_fired > 1 && length(console.open_uis))
-			addtimer(CALLBACK(console, TYPE_PROC_REF(/obj/machinery/computer/stationtrauma_weapon_console, update_salvo_display)), 0, TIMER_UNIQUE)
 		if(index < burst_size && (!ammo_type || shells))
 			sleep(0.3 SECONDS)
 		else
@@ -221,7 +218,7 @@
 /** Fire one projectile after checking its aim, muzzle and required resources. */
 /obj/machinery/stationtrauma_autocannon/proc/fire_round(obj/machinery/computer/stationtrauma_weapon_console/console, mob/user, datum/stationtrauma_overmap/space/map, aim_x, aim_y)
 	map.advance()
-	if(!map.kinetic_flight_ready() || panel_open || (machine_stat & (NOPOWER|BROKEN|MAINT)))
+	if(map.quiet_phase || !map.kinetic_flight_ready() || panel_open || (machine_stat & (NOPOWER|BROKEN|MAINT)))
 		return FALSE
 	var/turf/muzzle = firing_muzzle()
 	if(!muzzle || (ammo_type && !shells))
@@ -266,8 +263,10 @@
 	var/local_angle = WRAP(angle - map.course + dir2angle(map.vessel.preferred_direction), 0, 360)
 	show_muzzle_flash(muzzle, local_angle)
 	round.fire(local_angle)
+	map.reveal_weapon_discharge()
 	last_shot_time = world.time
 	last_shot_heading = angle
+	map.queue_salvo_display()
 	return TRUE
 
 /// Show the discharge along the outgoing projectile's deck-space heading.

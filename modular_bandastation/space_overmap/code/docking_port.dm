@@ -19,6 +19,8 @@
 	var/engines_running = FALSE
 	/// Mapped fusion core powering the grid and feeding the converters; ordinary ships keep their existing propulsion model.
 	var/datum/weakref/fusion_core
+	/// A hull that has used a central source keeps its interlock if the source is lost.
+	var/central_propulsion = FALSE
 	/// Bluespace drive aboard; without a charged one the hull cannot leave the system.
 	var/datum/weakref/bluespace_drive
 	/// Mapper-declared role; physical berth compatibility still uses the actual hull dimensions.
@@ -27,6 +29,11 @@
 	var/can_land = TRUE
 	/// Connected transponder consoles; each console unregisters during teardown.
 	var/list/transponders = list()
+	/// Physical navigation computers and stealth machines registered aboard.
+	var/list/radar_consoles = list()
+	var/list/stealth_devices = list()
+	/// Consoles that publish the ship's static chart: navigation, gunnery and drop pods.
+	var/list/overmap_consoles = list()
 	/// Hull tiles inside the ship's own areas, measured once at registration.
 	var/hull_mass = 0
 	/// Physical deck reservations owned by this vessel, retained independently from native guest movement.
@@ -80,20 +87,23 @@
 	. = ..()
 	var/obj/machinery/atmospherics/components/binary/stationtrauma_fusion_core/reactor = fusion_core?.resolve()
 	reactor?.bind_converters()
-	bind_plasma_heaters()
+	if(!central_propulsion)
+		bind_local_converters()
 
-/** Plasma heaters have no controller; search the rear edge of the nozzle's full footprint. */
-/obj/docking_port/mobile/stationtrauma_space/proc/bind_plasma_heaters()
+/** Without a central source, converters can heat their own plasma. */
+/obj/docking_port/mobile/stationtrauma_space/proc/bind_local_converters()
 	for(var/obj/machinery/power/shuttle_engine/engine as anything in engine_list)
 		if(!engine.requires_combustion || engine.combustion_feed?.resolve())
 			continue
 		for(var/turf/nozzle_tile as anything in engine.locs)
-			var/obj/machinery/atmospherics/components/unary/ship_engine_heater/plasma/heater = locate() in get_step(nozzle_tile, REVERSE_DIR(engine.dir))
+			var/obj/machinery/atmospherics/components/unary/ship_engine_heater/heater = locate() in get_step(nozzle_tile, REVERSE_DIR(engine.dir))
 			if(heater && is_in_shuttle_bounds(heater) && heater.bind_nozzle(src))
+				heater.core = null
 				break
 
 /** Measure every owned deck and classify multideck hulls before navigation admits docking commands. */
 /obj/docking_port/mobile/stationtrauma_space/proc/measure_hull()
+	radar_outline = null
 	hull_mass = 0
 	var/derive_levels = !length(owned_z_levels)
 	for(var/area/hull_area as anything in shuttle_areas)
@@ -107,16 +117,17 @@
 	return hull_mass
 
 /**
- * Whether a metered compartment has equipment power; wholly unmetered hulls retain free power.
+ * Whether a metered compartment has control power; wholly unmetered hulls retain free power.
  * Unmetered engine bays must not hide a ship-grid blackout on a mixed hull.
  */
 /obj/docking_port/mobile/stationtrauma_space/proc/has_power()
 	var/requires_grid = FALSE
+	var/control_channel = overmap?.quiet_phase ? AREA_USAGE_ENVIRON : AREA_USAGE_EQUIP
 	for(var/area/ship_area as anything in shuttle_areas)
 		if(!ship_area.requires_power)
 			continue
 		requires_grid = TRUE
-		if(ship_area.powered(AREA_USAGE_EQUIP))
+		if(ship_area.powered(control_channel))
 			return TRUE
 	return !requires_grid && length(shuttle_areas) > 0
 
@@ -125,11 +136,13 @@
 	var/obj/machinery/atmospherics/components/binary/stationtrauma_fusion_core/reactor = fusion_core?.resolve()
 	if(reactor)
 		return reactor.fuel_reserve()
+	if(central_propulsion)
+		return null
 	var/list/networks = list()
 	var/heaters = 0
 	for(var/obj/machinery/power/shuttle_engine/engine as anything in engine_list)
-		var/obj/machinery/atmospherics/components/unary/ship_engine_heater/plasma/heater = engine.combustion_feed?.resolve()
-		if(!istype(heater))
+		var/obj/machinery/atmospherics/components/unary/ship_engine_heater/heater = engine.combustion_feed?.resolve()
+		if(!heater)
 			continue
 		heaters++
 		if(heater.parents[1])
@@ -142,6 +155,11 @@
 	for(var/obj/machinery/computer/stationtrauma_transponder/device as anything in transponders)
 		device.vessel = null
 	transponders.Cut()
+	for(var/obj/machinery/computer/stationtrauma_space_navigation/helm as anything in radar_consoles)
+		helm.vessel = null
+	radar_consoles.Cut()
+	stealth_devices.Cut()
+	overmap_consoles.Cut()
 	owned_z_levels.Cut()
 	fusion_core = null
 	QDEL_NULL(overmap)

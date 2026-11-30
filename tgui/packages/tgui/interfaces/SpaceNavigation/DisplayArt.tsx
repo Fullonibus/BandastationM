@@ -1,5 +1,7 @@
 import { useId } from 'react';
 
+import type { HullOutline } from './types';
+
 export function PlanetGlyph({
   radius = 24,
   kind = 'frozen',
@@ -77,6 +79,56 @@ export function ShipGlyph() {
       strokeWidth=".5"
       pointerEvents="none"
     />
+  );
+}
+
+export function HullGlyph({
+  outline,
+  filled = false,
+}: {
+  outline?: HullOutline | null;
+  filled?: boolean;
+}) {
+  const rows = outline?.flatMap((band, y) =>
+    band ? [{ left: band[0], right: band[1] + 1, y }] : [],
+  );
+  if (!rows?.length) return <ShipGlyph />;
+  const left = Math.min(...rows.map((row) => row.left));
+  const right = Math.max(...rows.map((row) => row.right));
+  const height = outline!.length;
+  const scale = 28 / Math.max(height, right - left);
+  const edge = (x: number, y: number) =>
+    `${(x - (left + right) / 2) * scale},${(y - height / 2) * scale}`;
+  const points = [
+    ...rows.flatMap(({ left, y }) => [edge(left, y), edge(left, y + 1)]),
+    ...rows
+      .reverse()
+      .flatMap(({ right, y }) => [edge(right, y + 1), edge(right, y)]),
+  ];
+  return (
+    <g pointerEvents="none">
+      <polygon
+        points={points.join(' ')}
+        fill={filled ? '#17382c' : 'none'}
+        fillOpacity={0.8}
+        stroke="currentColor"
+        strokeWidth={0.9}
+      />
+      {filled && (
+        <path
+          d={rows
+            .map(
+              ({ left, right, y }) =>
+                `M${edge(left, y + 0.5)}L${edge(right, y + 0.5)}`,
+            )
+            .join(' ')}
+          fill="none"
+          stroke="currentColor"
+          strokeWidth={0.28}
+          strokeOpacity={0.55}
+        />
+      )}
+    </g>
   );
 }
 

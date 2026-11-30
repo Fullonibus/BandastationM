@@ -1059,6 +1059,14 @@ SUBSYSTEM_DEF(shuttle)
 		ui = new(user, src, "ShuttleManipulator")
 		ui.open()
 
+/datum/controller/subsystem/shuttle/ui_static_data(mob/user)
+	. = ..()
+	var/list/overmap_ships = list()
+	var/list/overmap_choices = SSstationtrauma_space_voyage.ship_template_choices()
+	for(var/label in overmap_choices)
+		overmap_ships += label
+	.["overmap_ships"] = overmap_ships
+
 /datum/controller/subsystem/shuttle/ui_data(mob/user)
 	var/list/data = list()
 	data["tabs"] = list("Status", "Templates", "Modification")
@@ -1140,31 +1148,33 @@ SUBSYSTEM_DEF(shuttle)
 
 	switch(action)
 		if("load_overmap_ship")
-			if(!check_rights_for(ui.user.client, R_ADMIN) || !istext(params["template"]))
+			var/client/administrator = ui.user.client
+			if(!check_rights_for(administrator, R_ADMIN) || !istext(params["template"]))
 				return FALSE
 			var/list/choices = SSstationtrauma_space_voyage.ship_template_choices()
 			var/map_path = choices[params["template"]]
 			if(!map_path)
 				return FALSE
 			if(!length(SSstationtrauma_space_voyage.sectors) || SSstationtrauma_space_voyage.loading)
-				to_chat(ui.user, span_warning("Овермапа этого раунда ещё не готова или не инициализирована."))
+				to_chat(administrator, span_warning("Овермапа этого раунда ещё не готова или не инициализирована."))
 				return FALSE
 			if(SSstationtrauma_space_voyage.loading_ship_template)
-				to_chat(ui.user, span_warning("Другой корабль уже загружается."))
+				to_chat(administrator, span_warning("Другой корабль уже загружается."))
 				return FALSE
-			var/admin_name = key_name(ui.user)
-			var/admin_notice = key_name_admin(ui.user)
+			var/admin_name = key_name(administrator)
+			var/admin_notice = key_name_admin(administrator)
 			var/obj/docking_port/mobile/stationtrauma_space/ship
+			var/datum/callback/authorized = CALLBACK(GLOBAL_PROC, GLOBAL_PROC_REF(check_rights_for), administrator, R_ADMIN)
 			try
-				ship = SSstationtrauma_space_voyage.load_ship_template(map_path, admin_spawn = TRUE)
+				ship = SSstationtrauma_space_voyage.load_ship_template(map_path, validate_ship = authorized, admin_spawn = TRUE)
 			catch(var/exception/failure)
 				log_mapping("Shuttle manipulator overmap load failed for [map_path]: [failure] at [failure.file]:[failure.line]")
 			if(QDELETED(ship))
-				to_chat(ui.user, span_warning("Не удалось загрузить корабль овермапы. Проверьте журнал загрузки карт."))
+				to_chat(administrator, span_warning("Не удалось загрузить корабль овермапы. Проверьте журнал загрузки карт."))
 				return FALSE
 			log_admin("[admin_name] loaded or reused [ship] ([ship.shuttle_id]) with the shuttle manipulator.")
 			message_admins("[admin_notice] loaded or reused [ship] ([ship.shuttle_id]) with the shuttle manipulator.")
-			to_chat(ui.user, span_notice("[ship.name] доступен во вкладке Status."))
+			to_chat(administrator, span_notice("[ship.name] доступен во вкладке Status."))
 			return TRUE
 		if("select_template")
 			if(S)

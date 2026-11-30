@@ -156,6 +156,8 @@
 	host_navigation.pos_x = 12
 	host_navigation.pos_y = 16
 	host_navigation.sync_carrier()
+	var/obj/machinery/computer/stationtrauma_space_navigation/helm = allocate(__IMPLIED_TYPE__, get_turf(ship))
+	helm.connect_to_shuttle(FALSE, ship)
 	TEST_ASSERT(navigation.scan_sector(), "The real active sensor must scan nearby registered hulls")
 	TEST_ASSERT(navigation.knows_site(site), "A fresh carrier observation must reveal its hosted berth")
 	var/list/observation = navigation.ship_observations[host_ship.shuttle_id]
@@ -169,8 +171,6 @@
 	var/course_before = navigation.ordered_course
 	TEST_ASSERT(navigation.select_site(site.docking_target.id), "A remembered live contact must remain selectable")
 	TEST_ASSERT_EQUAL(navigation.ordered_course, course_before, "Selecting a destination must not turn the helm; only the autopilot or the pilot does")
-	var/obj/machinery/computer/stationtrauma_space_navigation/helm = allocate(/obj/machinery/computer/stationtrauma_space_navigation, get_turf(ship))
-	helm.vessel = ship
 	var/list/helm_data = helm.ui_data(null)
 	TEST_ASSERT_EQUAL(helm_data["distance"], 20, "The pilot display must use the same sensor snapshot as course selection")
 	var/turf/pre_request_position = get_turf(ship)
@@ -353,7 +353,21 @@
 	var/turf/physical_host = get_turf(host_ship)
 	var/turf/physical_guest = get_turf(ship)
 	var/turf/physical_slot = get_turf(bay)
+	var/datum/stationtrauma_overmap/space/radar_test_target/observer = allocate(__IMPLIED_TYPE__)
+	TEST_ASSERT(carrier_sector.register("jump-observer", observer), "A local observer should register in the departure sector")
+	observer.pos_x = host_navigation.pos_x
+	observer.pos_y = host_navigation.pos_y
+	observer.observe_ships(host_navigation.sensor_range, passive = TRUE)
+	TEST_ASSERT(observer.ship_observations[host_ship.shuttle_id] && observer.ship_observations[ship.shuttle_id], "The observer must see both hulls before the jump")
 	TEST_ASSERT(host_navigation.request_jump(destination_sector.id), "A carrier with a fully moored child and a charged native drive must begin its normal jump")
+	TEST_ASSERT(!length(observer.ship_observations), "Jump warmup must withdraw both the carrier's and guest's echoes")
+	observer.observe_ships(host_navigation.sensor_range, passive = TRUE)
+	TEST_ASSERT(!length(observer.ship_observations), "A new sweep in the origin must not reacquire a jumping hull or its guest")
+	var/obj/machinery/computer/stationtrauma_space_navigation/guest_helm = allocate(__IMPLIED_TYPE__, get_turf(ship))
+	guest_helm.connect_to_shuttle(FALSE, ship)
+	var/list/guest_data = guest_helm.ui_data()
+	TEST_ASSERT(guest_data["jumping"] && guest_data["jump_eta"] > 0 && !isnull(guest_data["jump_progress"]), "A moored helm must show the carrier's live jump timer")
+	TEST_ASSERT(!guest_data["can_cancel_jump"] && !guest_helm.navigation_command("stop"), "A guest must not cancel the carrier's jump")
 	// The four-minute timer is unchanged; invoke its real validated completion without delaying the regression suite.
 	deltimer(host_navigation.jump_timer)
 	TEST_ASSERT(host_navigation.finish_jump(destination_sector.id, host_navigation.control_revision), "The genuine jump completion must transfer the moored assembly")

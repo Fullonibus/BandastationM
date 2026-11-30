@@ -327,6 +327,7 @@
 #include "overmap_nt_patrol.dm"
 #include "overmap_space_worm.dm"
 #include "overmap_standard_dock.dm"
+#include "overmap_radar.dm"
 #include "overmap_propulsion.dm"
 #include "overmap_plasma.dm"
 #include "overmap_planet_help.dm"

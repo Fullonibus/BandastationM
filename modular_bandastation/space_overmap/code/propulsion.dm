@@ -174,6 +174,15 @@
 	name = "преобразователь тяги"
 	build_path = /obj/machinery/atmospherics/components/unary/ship_engine_heater
 
+// Boards from earlier installations rebuild the universal converter.
+/obj/item/circuitboard/machine/engine/heater/combustion/large
+
+/obj/item/circuitboard/machine/engine/heater/plasma
+	parent_type = /obj/item/circuitboard/machine/engine/heater/combustion
+
+/obj/item/circuitboard/machine/engine/heater/plasma_block
+	parent_type = /obj/item/circuitboard/machine/engine/heater/combustion
+
 /** Rebuilding a standard nozzle retains its requirement for a real converter. */
 /obj/item/circuitboard/machine/engine/propulsion/standard
 	name = "малое корабельное сопло"
@@ -222,11 +231,6 @@
 /obj/item/circuitboard/machine/engine/propulsion/tritium/large
 	parent_type = /obj/item/circuitboard/machine/engine/propulsion/standard/large
 
-/** Buildable heavy converter; its rating is independent of the attached nozzle. */
-/obj/item/circuitboard/machine/engine/heater/combustion/large
-	name = "большой преобразователь тяги"
-	build_path = /obj/machinery/atmospherics/components/unary/ship_engine_heater/large
-
 /** Standard nozzle boards available through shuttle engineering. */
 /datum/design/board/stationtrauma_engine
 	name = "Плата малого корабельного сопла"
@@ -274,17 +278,26 @@
 	name = "Плата большого корабельного сопла"
 	build_path = /obj/item/circuitboard/machine/engine/propulsion/standard/large
 
-/** Heavy converter board paired with the large nozzle rating. */
-/datum/design/board/stationtrauma_large_converter
+/** Universal converter board for the fleet's standard nozzles. */
+/datum/design/board/stationtrauma_converter
 	parent_type = /datum/design/board/stationtrauma_engine
-	name = "Плата большого преобразователя тяги"
-	desc = "Плата преобразователя горячего газа для тяжёлого корабельного сопла."
+	name = "Плата универсального преобразователя тяги"
+	desc = "Плата преобразователя тяги для гелия и плазмы."
+	build_path = /obj/item/circuitboard/machine/engine/heater/combustion
+
+// Keep previously researched designs printable in saved techwebs.
+/datum/design/board/stationtrauma_large_converter
+	parent_type = /datum/design/board/stationtrauma_converter
 	build_path = /obj/item/circuitboard/machine/engine/heater/combustion/large
+
+/datum/design/board/stationtrauma_plasma_converter
+	parent_type = /datum/design/board/stationtrauma_converter
+	build_path = /obj/item/circuitboard/machine/engine/heater/plasma_block
 
 /** One native pipe inlet, directed toward a separately installed physical nozzle. */
 /obj/machinery/atmospherics/components/unary/ship_engine_heater
 	name = "преобразователь тяги"
-	desc = "Принимает горячий газ термоядерного ядра из магистрали и направляет его в сопло."
+	desc = "Подаёт в сопло горячий гелий или плазму от ядра. На корабле без ядра может греть плазму от бортовой сети."
 	icon = 'icons/turf/shuttle.dmi'
 	icon_state = "heater"
 	dir = SOUTH
@@ -302,26 +315,21 @@
 	var/datum/weakref/core
 	/// Delivered power remains available between native atmosphere ticks.
 	var/delivered_fraction = 0
-	/// Moles per second one nozzle draws at full load; thrust comes from engine_power, not from more gas.
-	var/propellant_flow = 0.52
-	/// Nominal thrust the converter can supply, independently of the nozzle's capacity.
-	var/rated_thrust = 2
-	/// Working-fluid palette belongs to the installation, not the replaceable nozzle.
-	var/list/exhaust_gradient = list("#FFFFFF", "#FCE6B6", "#FD481C")
+	/// Fraction of one converter's rated supply allotted by the central source.
+	var/flow_share = 1
 
-/** Heavy fusion converter preserving the mapped Raven's existing fuel budget. */
+// Existing installations retain their native pipe layers and use the source's working fluid.
 /obj/machinery/atmospherics/components/unary/ship_engine_heater/large
-	name = "большой преобразователь тяги"
-	circuit = /obj/item/circuitboard/machine/engine/heater/combustion/large
-	rated_thrust = 8
 
-/** Mapping preset for receivers connected to the fourth pipe layer. */
 /obj/machinery/atmospherics/components/unary/ship_engine_heater/layer4
 	piping_layer = 4
 
-/** Mapping preset for heavy converters connected to the fourth pipe layer. */
 /obj/machinery/atmospherics/components/unary/ship_engine_heater/large/layer4
 	piping_layer = 4
+
+/obj/machinery/atmospherics/components/unary/ship_engine_heater/plasma
+
+/obj/machinery/atmospherics/components/unary/ship_engine_heater/plasma_block
 
 /obj/machinery/atmospherics/components/unary/ship_engine_heater/Initialize(mapload)
 	. = ..()
@@ -398,27 +406,29 @@
 		return
 	var/obj/machinery/power/shuttle_engine/engine = nozzle.resolve()
 	var/obj/machinery/atmospherics/components/binary/stationtrauma_fusion_core/reactor = core?.resolve()
-	if(!engine.connected_ship || !reactor)
-		return "Нет связи с ядром"
-	if(reactor.vessel_ref?.resolve() != engine.connected_ship || engine.dir != dir || !(get_step(src, dir) in engine.locs))
+	var/obj/docking_port/mobile/stationtrauma_space/ship = engine.connected_ship
+	if(!istype(ship))
+		return "Нет связи с кораблём"
+	if(engine.dir != dir || !(get_step(src, dir) in engine.locs))
 		return "Нарушено соединение с соплом"
-	if(reactor.parents[2] != parents[1])
-		return "Разрыв магистрали ядра"
+	if(ship.central_propulsion)
+		if(reactor?.vessel_ref?.resolve() != ship)
+			return "Нет связи с ядром"
+		if(reactor.parents[2] != parents[1])
+			return "Разрыв магистрали ядра"
 	var/turf/open/exhaust = exhaust_turf()
 	if(!istype(exhaust))
 		return "Выпуск сопла перекрыт"
-	if(reactor.tripped)
-		return "Ядро перегрето"
-	if(!reactor.active)
-		return "Ядро остановлено"
-	var/obj/docking_port/mobile/stationtrauma_space/ship = engine.connected_ship
+	var/core_fault = reactor?.thrust_block_reason()
+	if(core_fault)
+		return core_fault
 	// A delivered parcel powers its interval even if it emptied the inlet.
 	if(ship.engines_running && delivered_fraction > 0)
 		return null
 	var/datum/gas_mixture/air = airs[1]
-	if(air.total_moles() <= 0)
+	if(!air.moles[reactor?.propellant_gas || /datum/gas/plasma])
 		return "Нет подачи газа"
-	if(air.temperature < PLASMA_MINIMUM_BURN_TEMPERATURE)
+	if(reactor && air.temperature <= (reactor.propellant_gas == /datum/gas/helium ? PLASMA_MINIMUM_BURN_TEMPERATURE : T20C))
 		return "Газ остыл"
 	var/datum/gas_mixture/environment = exhaust.return_air()
 	if(air.return_pressure() <= (environment?.return_pressure() || 0))
@@ -433,19 +443,21 @@
 	var/obj/docking_port/mobile/stationtrauma_space/ship = engine.connected_ship
 	if(ship.engines_running && delivered_fraction > 0)
 		return delivered_fraction
+	var/obj/machinery/atmospherics/components/binary/stationtrauma_fusion_core/reactor = core?.resolve()
 	var/datum/gas_mixture/air = airs[1]
-	return min(1, air.temperature / SHIP_ENGINE_OPERATING_TEMPERATURE)
+	return reactor ? propellant_fraction(air.temperature, reactor) : 1
 
 /** The off-engine preview permits a start; powered flight uses only gas already delivered, raised by core overdrive. */
 /obj/machinery/atmospherics/components/unary/ship_engine_heater/proc/propulsion_fraction()
 	var/ready = ready_fraction()
 	var/obj/machinery/power/shuttle_engine/engine = nozzle?.resolve()
 	var/obj/docking_port/mobile/stationtrauma_space/ship = engine?.connected_ship
+	var/obj/machinery/atmospherics/components/binary/stationtrauma_fusion_core/reactor = core?.resolve()
+	var/rated_thrust = reactor ? (reactor.propellant_gas == /datum/gas/helium ? 8 : 2) * flow_share : 1
 	var/capacity = engine ? min(1, rated_thrust / max(1, engine.engine_power)) : 0
 	if(!ship?.engines_running)
 		return ready * capacity
 	. = min(ready, delivered_fraction) * capacity
-	var/obj/machinery/atmospherics/components/binary/stationtrauma_fusion_core/reactor = core?.resolve()
 	if(.)
 		. *= reactor?.thrust_multiplier() || 1
 
@@ -459,13 +471,22 @@
 		return
 	var/datum/stationtrauma_overmap/space/map = ship.overmap
 	var/load = map?.commanded_thrust() || 0
-	// The fusion core's full output covers every Raven converter at full thrust.
-	var/requested = propellant_flow * max(0.15, load) * seconds_per_tick
+	var/obj/machinery/atmospherics/components/binary/stationtrauma_fusion_core/reactor = core?.resolve()
+	var/gas_type = reactor?.propellant_gas || /datum/gas/plasma
+	var/flow = reactor ? reactor.converter_flow * flow_share : 1.56
+	if(gas_type == /datum/gas/plasma && reactor?.overdrive_active())
+		flow *= ST_CORE_OVERDRIVE_OUTPUT
+	var/requested = flow * max(0.15, load) * seconds_per_tick
 	var/datum/gas_mixture/air = airs[1]
 	var/datum/gas_mixture/exhausted = air.remove(requested)
 	if(!exhausted)
 		return
-	delivered_fraction = exhaust_fraction(exhausted, requested, seconds_per_tick)
+	if(!reactor)
+		var/capacity = exhausted.heat_capacity()
+		var/heating = min((500 - exhausted.temperature) * capacity, 50 KILO WATTS * seconds_per_tick)
+		if(heating > 0)
+			exhausted.temperature += use_energy(heating) / capacity
+	delivered_fraction = min(1, exhausted.moles[gas_type] / requested) * propellant_fraction(exhausted.temperature, reactor)
 	var/turf/exhaust = exhaust_turf()
 	// Large nozzles may exhaust beyond the template into uninitialized map-loader space.
 	if(istype(exhaust, /turf/open/space/basic) && !(exhaust.flags_1 & INITIALIZED_1))
@@ -473,16 +494,18 @@
 	exhaust.assume_air(exhausted)
 	update_parents()
 
-/**
- * Share of nominal thrust carried by one exhausted parcel.
- *
- * Arguments:
- * * exhausted - Gas removed from the inlet this atmos tick
- * * requested - Moles a full-power parcel would contain
- * * seconds_per_tick - Atmos tick length
- */
-/obj/machinery/atmospherics/components/unary/ship_engine_heater/proc/exhaust_fraction(datum/gas_mixture/exhausted, requested, seconds_per_tick)
-	return min(1, exhausted.total_moles() / requested) * min(1, exhausted.temperature / SHIP_ENGINE_OPERATING_TEMPERATURE)
+/// Fraction of rated thrust due to the propellant temperature alone.
+/obj/machinery/atmospherics/components/unary/ship_engine_heater/proc/propellant_fraction(temperature, obj/machinery/atmospherics/components/binary/stationtrauma_fusion_core/reactor)
+	if(reactor?.propellant_gas == /datum/gas/helium)
+		return min(1, temperature / reactor.propellant_temperature)
+	return clamp((temperature - T20C) / ((reactor?.propellant_temperature || 500) - T20C), 0, 1)
+
+/// The plume follows the propellant, whether warmed at the nozzle or by a central source.
+/obj/machinery/atmospherics/components/unary/ship_engine_heater/proc/exhaust_gradient()
+	var/static/list/helium = list("#FFFFFF", "#FCE6B6", "#FD481C")
+	var/static/list/plasma = list("#FFFFFF", "#F2B8FF", "#9B3DFF")
+	var/obj/machinery/atmospherics/components/binary/stationtrauma_fusion_core/reactor = core?.resolve()
+	return reactor?.propellant_gas == /datum/gas/helium ? helium : plasma
 
 /obj/machinery/atmospherics/components/unary/ship_engine_heater/screwdriver_act(mob/living/user, obj/item/tool)
 	var/obj/machinery/atmospherics/components/binary/stationtrauma_fusion_core/reactor = core?.resolve()
@@ -507,67 +530,6 @@
 /** Existing plasma boards now rebuild the standard small nozzle. */
 /obj/item/circuitboard/machine/engine/propulsion/plasma
 	parent_type = /obj/item/circuitboard/machine/engine/propulsion/standard
-
-/** Buildable electric plasma heater. */
-/obj/item/circuitboard/machine/engine/heater/plasma
-	name = "плазменный нагреватель"
-	build_path = /obj/machinery/atmospherics/components/unary/ship_engine_heater/plasma
-
-/**
- * Heats plasma taken straight from its inlet pipe with the area's electricity.
- *
- * The heating cap is below what full thrust needs, so hard burns exhaust cooler plasma and give less thrust.
- */
-/obj/machinery/atmospherics/components/unary/ship_engine_heater/plasma
-	name = "плазменный нагреватель"
-	desc = "Разогревает поступающую плазму электричеством и подаёт её к соплу."
-	circuit = /obj/item/circuitboard/machine/engine/heater/plasma
-	// Three times the fusion drive mass flow: a cheap but hungry drive.
-	propellant_flow = 1.56
-	rated_thrust = 1
-	exhaust_gradient = list("#FFFFFF", "#F2B8FF", "#9B3DFF")
-	/// Maximum electric heating rate.
-	var/heating_power = 50 KILO WATTS
-	/// Exhaust temperature for full thrust; plasma relies on mass flow rather than heat.
-	var/exhaust_temperature = 500
-
-/obj/machinery/atmospherics/components/unary/ship_engine_heater/plasma/unavailable_reason()
-	. = hardware_fault()
-	if(.)
-		return
-	var/obj/machinery/power/shuttle_engine/engine = nozzle.resolve()
-	if(!istype(engine.connected_ship, /obj/docking_port/mobile/stationtrauma_space))
-		return "Нет связи с кораблём"
-	if(engine.dir != dir || !(get_step(src, dir) in engine.locs))
-		return "Нарушено соединение с соплом"
-	var/turf/open/exhaust = exhaust_turf()
-	if(!istype(exhaust))
-		return "Выпуск сопла перекрыт"
-	var/obj/docking_port/mobile/stationtrauma_space/ship = engine.connected_ship
-	if(ship.engines_running && delivered_fraction > 0)
-		return null
-	var/datum/gas_mixture/air = airs[1]
-	if(!air.moles[/datum/gas/plasma])
-		return "Нет подачи плазмы"
-	var/datum/gas_mixture/environment = exhaust.return_air()
-	if(air.return_pressure() <= (environment?.return_pressure() || 0))
-		return "Недостаточный напор"
-	return null
-
-/obj/machinery/atmospherics/components/unary/ship_engine_heater/plasma/ready_fraction()
-	if(unavailable_reason())
-		return 0
-	var/obj/machinery/power/shuttle_engine/engine = nozzle.resolve()
-	var/obj/docking_port/mobile/stationtrauma_space/ship = engine.connected_ship
-	return ship.engines_running && delivered_fraction > 0 ? delivered_fraction : 1
-
-/obj/machinery/atmospherics/components/unary/ship_engine_heater/plasma/exhaust_fraction(datum/gas_mixture/exhausted, requested, seconds_per_tick)
-	var/capacity = exhausted.heat_capacity()
-	var/heat = min((exhaust_temperature - exhausted.temperature) * capacity, heating_power * seconds_per_tick)
-	if(heat > 0)
-		exhausted.temperature += use_energy(heat) / capacity
-	// Only electrical heating above room temperature produces thrust, so an unpowered heater gives none.
-	return min(1, exhausted.moles[/datum/gas/plasma] / requested) * clamp((exhausted.temperature - T20C) / (exhaust_temperature - T20C), 0, 1)
 
 /** Circuit board for the engine console. */
 /obj/item/circuitboard/computer/stationtrauma_engine_console

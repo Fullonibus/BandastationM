@@ -2,6 +2,44 @@
 #define COMPARTMENT_DEPRESSURISED_SHARE 0.25
 /// Silhouette cell codes for compartment floors, by report index; a hull is far below this many compartments.
 #define COMPARTMENT_CELL_CODES "abcdefghijklmnopqrstuvwxyzABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789"
+/// The physical survey is shared by every refresh within this window, including console input bursts.
+#define COMPARTMENT_SAMPLE_TICKS 5
+
+/obj/docking_port/mobile/stationtrauma_space
+	/// Mapped hull contour, normalised to a north-facing port.
+	var/list/radar_outline
+
+/** Project all owned decks onto the north-facing radar silhouette. */
+/obj/docking_port/mobile/stationtrauma_space/proc/radar_hull_outline()
+	if(radar_outline)
+		return radar_outline
+	var/list/bands = list()
+	var/min_y = INFINITY
+	var/max_y = -INFINITY
+	var/list/bounds = return_coords()
+	var/list/decks = length(owned_z_levels) > 1 ? owned_z_levels : list(z)
+	for(var/level in decks)
+		for(var/turf/tile as anything in block(bounds[1], bounds[2], level, bounds[3], bounds[4], level))
+			if(!shuttle_areas[get_area(tile)])
+				continue
+			var/list/offset = rotated_offset(tile, NORTH)
+			var/row_y = offset[2]
+			var/key = "[row_y]"
+			var/list/band = bands[key]
+			if(band)
+				band[1] = min(band[1], offset[1])
+				band[2] = max(band[2], offset[1])
+			else
+				bands[key] = list(offset[1], offset[1])
+			min_y = min(min_y, row_y)
+			max_y = max(max_y, row_y)
+	if(!length(bands))
+		return null
+	radar_outline = list()
+	for(var/row_y = max_y, row_y >= min_y, row_y--)
+		var/list/band = bands["[row_y]"]
+		radar_outline += list(band)
+	return radar_outline
 
 /area/shuttle/stationtrauma_space
 	/// Exterior equipment and trim still belong to the ship, but are not sealed compartments.
@@ -14,7 +52,7 @@
 /obj/docking_port/mobile/stationtrauma_space
 	/// Last physical damage survey, shared read-only by all helm displays on this hull.
 	var/list/last_compartment_report
-	/// Game tick sampled by the last survey.
+	/// Game tick of the last survey.
 	var/compartment_sample_time
 
 /**
@@ -23,7 +61,7 @@
  * `!` for breaches, otherwise the [COMPARTMENT_CELL_CODES] character of the compartment's index in `rooms`.
  */
 /obj/docking_port/mobile/stationtrauma_space/proc/compartment_report()
-	if(last_compartment_report && compartment_sample_time == world.time)
+	if(last_compartment_report && world.time - compartment_sample_time < COMPARTMENT_SAMPLE_TICKS)
 		return last_compartment_report
 	var/list/rooms = list()
 	var/list/footprint = return_turfs()
@@ -83,3 +121,4 @@
 
 #undef COMPARTMENT_CELL_CODES
 #undef COMPARTMENT_DEPRESSURISED_SHARE
+#undef COMPARTMENT_SAMPLE_TICKS

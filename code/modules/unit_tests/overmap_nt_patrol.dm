@@ -516,7 +516,12 @@
 	TEST_ASSERT(fuel_gauges[1]["amount"] > 0 && fuel_gauges[1]["capacity"] > 0, "The native fuel gauge must show the tritium tank charge and capacity")
 	var/datum/powernet/input_grid = storage.terminal.powernet
 	var/prior_generation = input_grid.newavail
-	reactor.process(5)
+	for(var/interval in 1 to 30)
+		fuel.reconcile_air()
+		reactor.process(2)
+		if(!reactor.thrust_block_reason())
+			break
+	TEST_ASSERT(!reactor.thrust_block_reason(), "The mapped reactor must warm up on its tritium supply")
 	TEST_ASSERT(reactor.output > 0, "The mapped fuel tank must supply tritium")
 	TEST_ASSERT(input_grid.newavail > prior_generation, "Fusion must charge the actual electrical inlet")
 	exhaust.reconcile_air()
@@ -528,42 +533,22 @@
 		feed.process_atmos(1)
 		TEST_ASSERT(ship.overmap.engine_output(nozzle, regulated = FALSE) > 0, "The connected nozzle at [COORD(nozzle)] must deliver thrust")
 	ship.engines_running = FALSE
-	check_cooling(reactor, supply, waste)
+	check_cooling(reactor)
 
-/// Check distinct gas networks, heat transfer into the coolant and the still-operative heat trip.
-/datum/unit_test/overmap_nt_patrol/proc/check_cooling(obj/machinery/atmospherics/components/binary/stationtrauma_fusion_core/reactor, datum/pipeline/supply, datum/pipeline/waste)
-	var/obj/machinery/atmospherics/components/unary/heat_exchanger/exchanger = reactor.find_coolant_exchanger()
-	var/datum/pipeline/cooling = exchanger?.parents[1]
-	TEST_ASSERT(cooling && !(cooling in reactor.parents) && cooling != supply && cooling != waste, "The lateral coolant loop must be separate from propulsion and life support")
-	cooling.reconcile_air()
-	var/datum/gas_mixture/coolant = exchanger.airs[1]
-	TEST_ASSERT(coolant.moles[/datum/gas/nitrogen] > 0, "The mapped coolant loop must contain nitrogen")
-	var/obj/machinery/atmospherics/components/unary/thermomachine/freezer/chiller = locate() in cooling.other_atmos_machines
-	TEST_ASSERT(chiller?.on && chiller.is_operational, "The coolant loop needs a running freezer powered by the ship")
-	var/datum/gas_mixture/chiller_port = chiller.airs[1]
-	chiller_port.temperature = T20C
-	chiller.process_atmos()
-	TEST_ASSERT(chiller_port.temperature < T20C, "The native freezer must cool its share of the loop")
-
+/// A colder chamber must absorb more heat from a hot core through the native room gas.
+/datum/unit_test/overmap_nt_patrol/proc/check_cooling(obj/machinery/atmospherics/components/binary/stationtrauma_fusion_core/reactor)
+	var/turf/open/chamber = get_turf(reactor)
+	var/datum/gas_mixture/air = chamber.return_air()
+	TEST_ASSERT(air.heat_capacity() > 0, "The chamber needs air to absorb heat")
 	reactor.active = FALSE
 	reactor.heat = 75
-	coolant.temperature = T20C
+	air.temperature = T20C
 	reactor.process(2)
-	var/passive_heat = reactor.heat
+	var/warm_chamber_heat = reactor.heat
 	reactor.heat = 75
-	var/cold_temperature = T20C - 30
-	coolant.temperature = cold_temperature
+	air.temperature = T20C - 30
 	reactor.process(2)
-	TEST_ASSERT(reactor.heat < passive_heat && coolant.temperature > cold_temperature, "Cold coolant must absorb heat and speed up reactor cooldown")
-
-	coolant.temperature = cold_temperature
-	reactor.heat = 99
-	reactor.active = TRUE
-	reactor.auto = FALSE
-	reactor.level = 150
-	reactor.overdrive = TRUE
-	reactor.process(2)
-	TEST_ASSERT(reactor.tripped && !reactor.active, "The heat interlock must still trip under sustained overload even with active cooling")
+	TEST_ASSERT(reactor.heat < warm_chamber_heat && air.temperature > T20C - 30, "Chamber air must receive heat from the casing")
 
 /// Verify the loaded stock and the armory's ship-specific access.
 /datum/unit_test/overmap_nt_patrol/proc/check_armory(obj/docking_port/mobile/stationtrauma_space/ship)

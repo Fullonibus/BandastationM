@@ -92,6 +92,7 @@
 	if(source.sector != sector || !source.kinetic_flight_ready())
 		return FALSE
 	start_sector_travel(sector)
+	source.queue_salvo_display()
 	return TRUE
 
 /** Start a round in sector space after its physical muzzle or natural emitter has released it. */

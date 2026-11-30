@@ -48,6 +48,7 @@
 		add_base_lighting()
 
 /area/proc/remove_base_lighting()
+	UnregisterSignal(SSmapping, COMSIG_PLANE_OFFSET_INCREASE)
 	UnregisterSignal(SSdcs, COMSIG_STARLIGHT_COLOR_CHANGED)
 	var/list/z_offsets = SSmapping.z_level_to_plane_offset
 	if(length(lighting_effects) > 1)
@@ -59,9 +60,13 @@
 	lighting_effects = null
 	area_has_base_lighting = FALSE
 
-/area/proc/add_base_lighting()
-	lighting_effects = list()
-	for(var/offset in 0 to SSmapping.max_plane_offset)
+/// Extend the appearance table when runtime-loaded decks increase the maximum plane offset.
+/area/proc/on_base_lighting_offset_increase(datum/source, old_max, new_max)
+	SIGNAL_HANDLER
+	append_base_lighting_effects(old_max + 1, new_max)
+
+/area/proc/append_base_lighting_effects(first_offset, last_offset)
+	for(var/offset in first_offset to last_offset)
 		var/mutable_appearance/light
 		if(base_lighting_color == COLOR_STARLIGHT)
 			light = new(GLOB.starlight_overlays[offset + 1])
@@ -74,6 +79,11 @@
 		light.alpha = base_lighting_alpha
 		SET_PLANE_W_SCALAR(light, LIGHTING_PLANE, offset)
 		lighting_effects += light
+
+/area/proc/add_base_lighting()
+	lighting_effects = list()
+	append_base_lighting_effects(0, SSmapping.max_plane_offset)
+	RegisterSignal(SSmapping, COMSIG_PLANE_OFFSET_INCREASE, PROC_REF(on_base_lighting_offset_increase))
 
 	if(base_lighting_color == COLOR_STARLIGHT)
 		// Ok this is gonna be dumb

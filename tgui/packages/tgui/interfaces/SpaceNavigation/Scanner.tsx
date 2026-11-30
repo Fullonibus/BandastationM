@@ -3,11 +3,11 @@ import { Button } from 'tgui-core/components';
 import { useBackend } from '../../backend';
 import {
   BiosignatureGlyph,
+  HullGlyph,
   HumanBiosignatureGlyph,
   JumpPointGlyph,
   PlanetGlyph,
   RuinGlyph,
-  ShipGlyph,
   SpaceWormGlyph,
   StationGlyph,
   ZoneArt,
@@ -149,7 +149,7 @@ export function Scanner({ data, focusedContact }: Props) {
               </g>
             ) : contact ? (
               <g transform="scale(3)">
-                <ShipGlyph />
+                <HullGlyph outline={contact.outline} filled />
               </g>
             ) : site?.kind === 'planet' ? (
               <PlanetGlyph

@@ -30,6 +30,7 @@
 		return FALSE
 	for(var/id in ships)
 		if(ships[id] == navigation)
+			purge_sensor_traces(id, navigation)
 			ships -= id
 			break
 	navigation.sector = null

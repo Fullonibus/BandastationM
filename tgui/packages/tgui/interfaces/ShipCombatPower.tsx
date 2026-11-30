@@ -7,17 +7,19 @@ import { Window } from '../layouts';
 
 const circuits = [
   { id: 'shields', name: 'Щиты', icon: 'shield-alt' },
-  { id: 'engines', name: 'Двигатели', icon: 'rocket' },
+  { id: 'engines', name: 'Системы', icon: 'rocket' },
   { id: 'weapons', name: 'Орудия', icon: 'crosshairs' },
 ] as const;
 
 type Circuit = (typeof circuits)[number]['id'];
 type Shares = Record<Circuit, number>;
 
+const allocationLimit = 200;
+
 const presets: { name: string; shares: Shares }[] = [
   { name: 'Баланс', shares: { shields: 30, engines: 40, weapons: 30 } },
   { name: 'Щиты', shares: { shields: 65, engines: 20, weapons: 15 } },
-  { name: 'Двигатели', shares: { shields: 15, engines: 70, weapons: 15 } },
+  { name: 'Системы', shares: { shields: 15, engines: 70, weapons: 15 } },
   { name: 'Орудия', shares: { shields: 15, engines: 20, weapons: 65 } },
 ];
 
@@ -41,13 +43,31 @@ type Telemetry = {
   shield_recovery: number;
   gun_charge: number;
   gun_capacity: number;
+  stealth?: {
+    status:
+      | 'ready'
+      | 'starting'
+      | 'masked'
+      | 'thrust'
+      | 'overdrive'
+      | 'shields'
+      | 'recovering'
+      | 'cooldown'
+      | 'core'
+      | 'unpowered'
+      | 'broken';
+    requested: BooleanLike;
+    seconds: number;
+    watts: number;
+    rated_watts: number;
+  } | null;
 };
 
 export function ShipCombatPower() {
   const { data } = useBackend<Telemetry>();
   return (
-    <Window width={705} height={465}>
-      <Window.Content scrollable>
+    <Window width={795} height={440}>
+      <Window.Content>
         {data.missing || !data.shares ? (
           <main className="SpaceNavigation ShipCombatPower">
             <p className="SpaceNavigation__help" role="status">
@@ -67,13 +87,33 @@ function CombatPower({ data }: { data: Telemetry }) {
   const [draft, setDraft] = useState<{
     shares: Shares;
     revision: number;
+    edited: Circuit;
+    initialShares: Shares;
   } | null>(null);
-  const shares = draft?.revision === data.revision ? draft.shares : data.shares;
+  const currentDraft = draft?.revision === data.revision ? draft : null;
+  const shares = currentDraft?.shares ?? data.shares;
   const total = shares.shields + shares.engines + shares.weapons;
   const changed = circuits.some(({ id }) => shares[id] !== data.shares[id]);
+  const replaced =
+    draft &&
+    !currentDraft &&
+    circuits.some(({ id }) => draft.shares[id] !== data.shares[id]);
 
-  function allocate(next: Shares) {
-    act('allocate', { ...next, revision: data.revision });
+  function adjustShare(circuit: Circuit, value: number) {
+    setDraft((previous) => {
+      let initialShares = data.shares;
+      if (previous?.revision === data.revision) {
+        // Keep the ratio stable across consecutive steps on the same slider.
+        initialShares =
+          previous.edited === circuit ? previous.initialShares : previous.shares;
+      }
+      return {
+        shares: compensateShares(initialShares, circuit, value),
+        revision: data.revision,
+        edited: circuit,
+        initialShares,
+      };
+    });
   }
 
   return (
@@ -84,128 +124,220 @@ function CombatPower({ data }: { data: Telemetry }) {
           <span>РАСПРЕДЕЛИТЕЛЬ БОЕВОГО ПИТАНИЯ</span>
         </div>
         <div className="ShipCombatPower__input">
-          <span>{data.online ? 'ДОСТУПНО' : 'НЕТ ПОДАЧИ'}</span>
+          <span>{data.online ? 'ДОСТУПНО ШИНЕ' : 'НЕТ ПОДАЧИ'}</span>
           <strong>{kilo(data.available_watts, 'кВт')}</strong>
-          <span>Лимит {kilo(data.max_watts, 'кВт')}</span>
+          <span>Предел шины {kilo(data.max_watts, 'кВт')}</span>
         </div>
       </header>
 
-      <section
-        className="SpaceNavigation__contacts ShipCombatPower__panel"
-        aria-label="Распределение мощности"
-      >
-        <div className="SpaceNavigation__screen-label">
-          <span>КОНТУРЫ</span>
-          <span>ДОЛЯ / ПОТРЕБЛЕНИЕ</span>
-        </div>
-        <div className="ShipCombatPower__circuits">
-          {circuits.map(({ id, name, icon }) => (
-            <div className="ShipCombatPower__circuit" key={id}>
-              <div className="ShipCombatPower__circuit-label">
-                <Icon name={icon} /> {name}
-              </div>
-              <label className="ShipCombatPower__share">
-                <input
-                  type="range"
-                  aria-label={`Доля мощности · ${name}`}
-                  value={shares[id]}
-                  aria-valuetext={`${shares[id]}%`}
-                  min={0}
-                  max={100}
-                  step={1}
-                  onChange={({ currentTarget }) =>
-                    setDraft({
-                      shares: { ...shares, [id]: currentTarget.valueAsNumber },
-                      revision: data.revision,
-                    })
-                  }
-                />
-                <span aria-hidden="true">{shares[id]}%</span>
-              </label>
-              <span className="ShipCombatPower__watts">
-                {kilo(data.watts[id], 'кВт')}
-              </span>
-            </div>
-          ))}
-          <div className="ShipCombatPower__actions">
-            <span role="status" data-invalid={total !== 100}>
-              {total === 100
-                ? 'Распределено 100%'
-                : `Сумма долей ${total}% · требуется 100%`}
-            </span>
-            <Button
-              icon="check"
-              disabled={total !== 100 || !changed}
-              onClick={() => allocate(shares)}
-            >
-              Применить
-            </Button>
-          </div>
-          <div className="ShipCombatPower__presets" aria-label="Режимы питания">
-            {presets.map((preset) => (
-              <Button
-                key={preset.name}
-                selected={circuits.every(
-                  ({ id }) => data.shares[id] === preset.shares[id],
-                )}
-                onClick={() => allocate(preset.shares)}
-              >
-                {preset.name}
-              </Button>
-            ))}
-          </div>
-        </div>
-      </section>
-
-      <div className="ShipCombatPower__readouts">
+      <div className="ShipCombatPower__layout">
         <section
-          className="SpaceNavigation__contacts ShipCombatPower__panel"
-          aria-label="Щит"
+          className="SpaceNavigation__contacts"
+          aria-label="Распределение мощности"
         >
           <div className="SpaceNavigation__screen-label">
-            <span>ЩИТ</span>
-            <span data-raised={!!data.shield_raised}>{shieldStatus(data)}</span>
+            <span>КОНТУРЫ</span>
+            <span>ЛИМИТ КОНТУРА / ПОТРЕБЛЕНИЕ</span>
           </div>
-          <div className="ShipCombatPower__readout">
-            <ProgressBar
-              value={data.shield_charge}
-              maxValue={data.shield_capacity}
-              color="teal"
-            >
-              {kilo(data.shield_charge, 'кДж')} /{' '}
-              {kilo(data.shield_capacity, 'кДж')}
-            </ProgressBar>
-            <Button
-              icon="power-off"
-              disabled={!data.shield_working}
-              onClick={() => act('toggle_shield')}
-            >
-              {data.shield_enabled ? 'Опустить щит' : 'Поднять щит'}
-            </Button>
-          </div>
-        </section>
-        <section
-          className="SpaceNavigation__contacts ShipCombatPower__panel"
-          aria-label="Тяга и накопители"
-        >
-          <div className="SpaceNavigation__screen-label">ТЯГА И НАКОПИТЕЛИ</div>
-          <div className="ShipCombatPower__readout">
-            <div className="ShipCombatPower__thrust">
-              <span>Лимит тяги</span>
-              <strong>{data.thrust_limit}%</strong>
+          <div className="ShipCombatPower__circuits">
+            {circuits.map(({ id, name, icon }) => (
+              <div className="ShipCombatPower__circuit" key={id}>
+                <div className="ShipCombatPower__circuit-label">
+                  <Icon name={icon} /> {name}
+                </div>
+                <label className="ShipCombatPower__share">
+                  <input
+                    type="range"
+                    aria-label={`Доля мощности · ${name}`}
+                    value={shares[id]}
+                    aria-valuetext={`${shares[id]}%`}
+                    min={0}
+                    max={100}
+                    step={1}
+                    onChange={({ currentTarget }) =>
+                      adjustShare(id, currentTarget.valueAsNumber)
+                    }
+                  />
+                  <span aria-hidden="true">{shares[id]}%</span>
+                </label>
+                <span className="ShipCombatPower__watts">
+                  {kilo(data.watts[id], 'кВт')}
+                </span>
+              </div>
+            ))}
+            <div className="ShipCombatPower__actions">
+              <span role="status">
+                {total}% / {allocationLimit}%
+              </span>
+              <Button
+                icon="check"
+                disabled={!currentDraft || !changed}
+                onClick={() => {
+                  if (currentDraft) {
+                    act('allocate', {
+                      ...currentDraft.shares,
+                      revision: currentDraft.revision,
+                    });
+                  }
+                }}
+              >
+                Применить
+              </Button>
             </div>
-            <ProgressBar
-              value={data.gun_charge}
-              maxValue={Math.max(1, data.gun_capacity)}
+            {replaced && (
+              <p className="SpaceNavigation__help" role="status">
+                Настройки изменились. Показаны текущие доли.
+              </p>
+            )}
+            <div
+              className="ShipCombatPower__presets"
+              aria-label="Режимы питания"
             >
-              {data.gun_capacity
-                ? `Орудия · ${kilo(data.gun_charge, 'кДж')} / ${kilo(data.gun_capacity, 'кДж')}`
-                : 'Орудия отсутствуют'}
-            </ProgressBar>
+              {presets.map((preset) => (
+                <Button
+                  key={preset.name}
+                  selected={circuits.every(
+                    ({ id }) => data.shares[id] === preset.shares[id],
+                  )}
+                  onClick={() => {
+                    setDraft(null);
+                    act('allocate', {
+                      ...preset.shares,
+                      revision: data.revision,
+                    });
+                  }}
+                >
+                  {preset.name}
+                </Button>
+              ))}
+            </div>
+            <p className="SpaceNavigation__help">
+              Приоритет систем — пассивный радар и управление → маскировка →
+              двигатели → активный радар. При дефиците приёмник теряет
+              дальность, а передатчик сначала замедляет импульсы, затем
+              приостанавливает их.
+            </p>
           </div>
         </section>
+
+        <div className="ShipCombatPower__readouts">
+          <section
+            className="SpaceNavigation__contacts"
+            aria-label="Щит"
+          >
+            <div className="SpaceNavigation__screen-label">
+              <span>ЩИТ</span>
+              <span data-raised={!!data.shield_raised}>
+                {shieldStatus(data)}
+              </span>
+            </div>
+            <div className="ShipCombatPower__readout">
+              <ProgressBar
+                value={data.shield_charge}
+                maxValue={data.shield_capacity}
+                color="teal"
+              >
+                {kilo(data.shield_charge, 'кДж')} /{' '}
+                {kilo(data.shield_capacity, 'кДж')}
+              </ProgressBar>
+              <Button
+                icon="power-off"
+                disabled={!data.shield_working}
+                onClick={() => act('toggle_shield')}
+              >
+                {data.shield_enabled ? 'Опустить щит' : 'Поднять щит'}
+              </Button>
+            </div>
+          </section>
+          <section
+            className="SpaceNavigation__contacts"
+            aria-label="Тяга и накопители"
+          >
+            <div className="SpaceNavigation__screen-label">
+              ТЯГА И НАКОПИТЕЛИ
+            </div>
+            <div className="ShipCombatPower__readout">
+              <div className="ShipCombatPower__thrust">
+                <span>Лимит тяги</span>
+                <strong>{data.thrust_limit}%</strong>
+              </div>
+              <ProgressBar
+                value={data.gun_charge}
+                maxValue={Math.max(1, data.gun_capacity)}
+              >
+                {data.gun_capacity
+                  ? `Орудия · ${kilo(data.gun_charge, 'кДж')} / ${kilo(data.gun_capacity, 'кДж')}`
+                  : 'Орудия отсутствуют'}
+              </ProgressBar>
+            </div>
+          </section>
+          <StealthControl stealth={data.stealth} />
+        </div>
       </div>
     </main>
+  );
+}
+
+function compensateShares(shares: Shares, circuit: Circuit, value: number) {
+  const next = { ...shares, [circuit]: value };
+  const [first, second] = circuits
+    .map(({ id }) => id)
+    .filter((id) => id !== circuit);
+  const otherTotal = next[first] + next[second];
+  const remaining = allocationLimit - value;
+  if (otherTotal > remaining) {
+    next[first] = Math.round((next[first] * remaining) / otherTotal);
+    next[second] = remaining - next[first];
+  }
+  return next;
+}
+
+function StealthControl({ stealth }: { stealth: Telemetry['stealth'] }) {
+  const { act } = useBackend();
+  const seconds = Math.ceil(stealth?.seconds ?? 0);
+  const status = stealth
+    ? {
+        ready: 'Готова',
+        starting: `Активация · ${seconds} с`,
+        masked: 'Поле эффективно',
+        thrust: 'Поле нарушено · тяга',
+        overdrive: 'Поле нарушено · форсаж',
+        shields: 'Поле нарушено · щиты',
+        recovering: `Восстановление поля · ${seconds} с`,
+        cooldown: `Перезарядка · ${seconds} с`,
+        core: 'Ядро не готово',
+        unpowered: 'Нет питания',
+        broken: 'Неисправна',
+      }[stealth.status]
+    : 'Модуль отсутствует';
+
+  return (
+    <section
+      className="SpaceNavigation__contacts"
+      aria-label="Маскировка"
+    >
+      <div className="SpaceNavigation__screen-label">
+        <span>МАСКИРОВКА</span>
+        <span data-raised={stealth?.status === 'masked'}>{status}</span>
+      </div>
+      {stealth && (
+        <div className="ShipCombatPower__readout">
+          <Button
+            icon="eye-slash"
+            selected={!!stealth.requested}
+            disabled={!stealth.requested && stealth.status !== 'ready'}
+            onClick={() => act('stealth')}
+          >
+            {stealth.requested ? 'Отключить' : 'Включить'}
+          </Button>
+          {stealth.rated_watts > 0 && (
+            <span title="Фактическая и номинальная мощность установки">
+              {stealth.watts / 1000} / {stealth.rated_watts / 1000} кВт
+            </span>
+          )}
+        </div>
+      )}
+    </section>
   );
 }
 

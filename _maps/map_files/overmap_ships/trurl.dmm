@@ -23,6 +23,15 @@
 	},
 /turf/open/floor/iron/smooth,
 /area/shuttle/stationtrauma_space/trurl/armory)
+"ab" = (
+/obj/machinery/computer/stationtrauma_dock_controller/medium{
+	dir = 2;
+	dock_name = "Трурль — причал M-1";
+	site_id = "trurl_m1";
+	name = "Контроллер причала M Трурля"
+	},
+/turf/open/floor/iron/dark/smooth_large,
+/area/shuttle/stationtrauma_space/trurl/fore)
 "ac" = (
 /obj/effect/turf_decal/line/dark_blue/line{
 	dir = 1
@@ -783,7 +792,9 @@
 "cu" = (
 /obj/structure/cable/layer1,
 /obj/effect/decal/cleanable/dirt,
-/obj/machinery/atmospherics/components/unary/ship_engine_heater/large/layer4,
+/obj/machinery/atmospherics/components/unary/ship_engine_heater{
+	piping_layer = 4
+	},
 /obj/structure/window/reinforced/plasma/spawner/directional/north,
 /turf/open/floor/catwalk_floor,
 /area/shuttle/stationtrauma_space/trurl/engine)
@@ -3066,7 +3077,9 @@
 "jo" = (
 /obj/structure/cable/layer1,
 /obj/effect/decal/cleanable/dirt,
-/obj/machinery/atmospherics/components/unary/ship_engine_heater/layer4,
+/obj/machinery/atmospherics/components/unary/ship_engine_heater{
+	piping_layer = 4
+	},
 /obj/structure/window/reinforced/plasma/spawner/directional/north,
 /obj/structure/window/reinforced/plasma/spawner/directional/west,
 /turf/open/floor/catwalk_floor,
@@ -3840,7 +3853,9 @@
 /area/shuttle/stationtrauma_space/trurl/armory)
 "lM" = (
 /obj/structure/cable/layer1,
-/obj/machinery/atmospherics/components/unary/ship_engine_heater/layer4,
+/obj/machinery/atmospherics/components/unary/ship_engine_heater{
+	piping_layer = 4
+	},
 /obj/structure/window/reinforced/plasma/spawner/directional/north,
 /turf/open/floor/catwalk_floor,
 /area/shuttle/stationtrauma_space/trurl/engine)
@@ -5358,7 +5373,9 @@
 /area/shuttle/stationtrauma_space/trurl/prison/cells)
 "qg" = (
 /obj/structure/cable/layer1,
-/obj/machinery/atmospherics/components/unary/ship_engine_heater/layer4,
+/obj/machinery/atmospherics/components/unary/ship_engine_heater{
+	piping_layer = 4
+	},
 /obj/structure/window/reinforced/plasma/spawner/directional/north,
 /obj/structure/window/reinforced/plasma/spawner/directional/west,
 /turf/open/floor/catwalk_floor/iron_dark,
@@ -5778,14 +5795,6 @@
 	},
 /turf/open/floor/iron/dark/diagonal,
 /area/shuttle/stationtrauma_space/trurl/bar)
-"rv" = (
-/obj/machinery/computer/stationtrauma_dock_controller/medium{
-	name = "Контроллер причала M Трурля";
-	site_id = "trurl_m1";
-	dir = 2
-	},
-/turf/open/floor/iron/dark/smooth_large,
-/area/shuttle/stationtrauma_space/trurl/fore)
 "rw" = (
 /obj/structure/table/glass,
 /obj/item/stamp/denied{
@@ -6903,7 +6912,9 @@
 /area/shuttle/stationtrauma_space/trurl/control)
 "uV" = (
 /obj/structure/cable/layer1,
-/obj/machinery/atmospherics/components/unary/ship_engine_heater/layer4,
+/obj/machinery/atmospherics/components/unary/ship_engine_heater{
+	piping_layer = 4
+	},
 /obj/structure/window/reinforced/plasma/spawner/directional/north,
 /obj/structure/window/reinforced/plasma/spawner/directional/east,
 /turf/open/floor/catwalk_floor/iron_dark,
@@ -7424,7 +7435,9 @@
 /area/shuttle/stationtrauma_space/trurl/supplypod/loading/two)
 "wx" = (
 /obj/structure/cable/layer1,
-/obj/machinery/atmospherics/components/unary/ship_engine_heater/layer4,
+/obj/machinery/atmospherics/components/unary/ship_engine_heater{
+	piping_layer = 4
+	},
 /obj/structure/window/reinforced/plasma/spawner/directional/north,
 /turf/open/floor/catwalk_floor/iron_dark,
 /area/shuttle/stationtrauma_space/trurl/engine)
@@ -8866,7 +8879,9 @@
 /area/shuttle/stationtrauma_space/trurl/hallway)
 "AV" = (
 /obj/structure/cable/layer1,
-/obj/machinery/atmospherics/components/unary/ship_engine_heater/large/layer4,
+/obj/machinery/atmospherics/components/unary/ship_engine_heater{
+	piping_layer = 4
+	},
 /obj/structure/window/reinforced/plasma/spawner/directional/north,
 /turf/open/floor/catwalk_floor/iron_dark,
 /area/shuttle/stationtrauma_space/trurl/engine)
@@ -8983,7 +8998,9 @@
 	},
 /area/shuttle/stationtrauma_space/trurl/srt)
 "Bo" = (
-/obj/machinery/atmospherics/components/unary/ship_engine_heater/layer4,
+/obj/machinery/atmospherics/components/unary/ship_engine_heater{
+	piping_layer = 4
+	},
 /obj/structure/window/reinforced/plasma/spawner/directional/north,
 /turf/open/floor/catwalk_floor/iron_dark,
 /area/shuttle/stationtrauma_space/trurl/engine)
@@ -15149,7 +15166,9 @@
 /area/shuttle/stationtrauma_space/trurl/cabin/captain)
 "TZ" = (
 /obj/structure/cable/layer1,
-/obj/machinery/atmospherics/components/unary/ship_engine_heater/layer4,
+/obj/machinery/atmospherics/components/unary/ship_engine_heater{
+	piping_layer = 4
+	},
 /obj/structure/window/reinforced/plasma/spawner/directional/north,
 /obj/structure/window/reinforced/plasma/spawner/directional/east,
 /turf/open/floor/catwalk_floor,
@@ -17111,7 +17130,9 @@
 /area/shuttle/stationtrauma_space/trurl/cabin/captain)
 "Zq" = (
 /obj/structure/cable/layer1,
-/obj/machinery/atmospherics/components/unary/ship_engine_heater/large/layer4,
+/obj/machinery/atmospherics/components/unary/ship_engine_heater{
+	piping_layer = 4
+	},
 /obj/structure/window/reinforced/plasma/spawner/directional/north,
 /turf/open/floor/catwalk_floor,
 /area/shuttle/stationtrauma_space/trurl/engine)
@@ -17280,15 +17301,6 @@
 	},
 /turf/open/floor/iron/dark,
 /area/shuttle/stationtrauma_space/trurl/control)
-"ab" = (
-/obj/machinery/computer/stationtrauma_dock_controller/medium{
-	dir = 2;
-	dock_name = "Трурль — причал M-1";
-	site_id = "trurl_m1";
-	name = "Контроллер причала M Трурля"
-	},
-/turf/open/floor/iron/dark/smooth_large,
-/area/shuttle/stationtrauma_space/trurl/fore)
 
 (1,1,1) = {"
 Hh

@@ -5,6 +5,8 @@
 #define ST_NAV_APPROACH 40
 /// How long a ship observation stays on the chart.
 #define ST_NAV_SHIP_MEMORY (1 MINUTES)
+#define ST_RADAR_ACTIVE_FIX (8 SECONDS)
+#define ST_RADAR_REFRESH (2 SECONDS)
 
 /** First swept point-circle contact, or null for a clear path. */
 /proc/stationtrauma_circle_hit(px, py, dx, dy, cx, cy, radius)
@@ -121,6 +123,11 @@
 	var/list/ship_observations = list()
 	/// Monotonic crew-local contact number; does not expose shuttle IDs.
 	var/next_contact_number = 0
+	/// Anonymous fixes received in the observer's current sector.
+	var/list/radar_emissions = list()
+
+/datum/stationtrauma_overmap/proc/passive_radar_range()
+	return 0
 
 /datum/stationtrauma_overmap/New(process_movement = TRUE)
 	last_update = world.time

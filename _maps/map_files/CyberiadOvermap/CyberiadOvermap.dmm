@@ -103842,6 +103842,10 @@
 	},
 /turf/open/floor/iron/white,
 /area/station/science/robotics/lab)
+"ymh" = (
+/obj/machinery/computer/stationtrauma_station_radar,
+/turf/open/floor/iron,
+/area/station/command/bridge)
 
 (1,1,1) = {"
 doz
@@ -199056,7 +199060,7 @@ iIl
 mUU
 cex
 fZj
-owV
+ymh
 aBi
 mXI
 gQe

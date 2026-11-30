@@ -1,5 +1,12 @@
 /// Astronomical units per sector unit, for crew-facing distances.
 #define ST_SPACE_AU_SCALE 0.001
+/// Nominal draw per radar mode from a managed ship's Systems circuit.
+#define ST_RADAR_PASSIVE_POWER (1 KILO WATTS)
+#define ST_RADAR_ACTIVE_POWER (1 KILO WATTS)
+/// Energy of one active pulse; a managed transmitter charges it from Systems.
+#define ST_RADAR_PULSE_ENERGY (8 KILO JOULES)
+/// The transmitter needs at least half of its rated power to emit.
+#define ST_RADAR_MIN_ACTIVE_POWER 0.5
 /// Duration of a bluespace jump between sectors.
 #define ST_SPACE_JUMP_TIME (4 MINUTES)
 /// Percent chance that a space ruin holds a fuel cache.
@@ -91,8 +98,6 @@
 #define ST_CORE_OVERDRIVE_OUTPUT 1.5
 /// Fuel multiplier of the fusion core's overdrive.
 #define ST_CORE_OVERDRIVE_FUEL 2
-/// Seconds of overdrive from a cold core to its heat trip; cooling takes twice as long.
-#define ST_CORE_OVERDRIVE_ENDURANCE 60
 /// Neutron reach of the fusion core at full output, in tiles; a common wall stops it.
 #define ST_CORE_RADIATION_RANGE 3
 /// Time near a running core before its neutrons irradiate someone.
@@ -101,14 +106,10 @@
 #define ST_CORE_MAX_LEVEL 150
 /// Lowest output the fusion core's automatic mode keeps to hold the reaction, in percent.
 #define ST_CORE_IDLE_LEVEL 10
-/// Core heat per second for each full nominal output of overload, in percent; 150 % reaches the interlock in about three minutes.
-#define ST_CORE_OVERLOAD_HEATING 1.1
-/// Core heat required for an unprotected rupture after the warning grace period, in percent.
+/// Temperature rise above 20 °C required for an unprotected rupture.
 #define ST_CORE_MELTDOWN_HEAT 200
 /// Minimum real time to respond to an unprotected overheating warning before critical heat can rupture the core.
 #define ST_CORE_MELTDOWN_DELAY (60 SECONDS)
-/// Waste heat the fusion core releases into its room per nominal output of overload, and per full heat at half that rate.
-#define ST_CORE_WASTE_HEAT (40 KILO WATTS)
 /// Engine power per hull tile that gives the reference speed and acceleration.
 #define ST_SPACE_REFERENCE_THRUST 0.03
 /// Top speed of a hull at the reference thrust ratio.
