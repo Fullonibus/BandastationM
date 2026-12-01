@@ -103,12 +103,7 @@
 	sector.wake_simulation()
 
 /datum/overmap/sector/space/has_spatial_activity()
-	if(..() || length(kinetic_shots))
-		return TRUE
-	for(var/datum/overmap/space_worm/worm as anything in space_worms)
-		if(worm.health > 0)
-			return TRUE
-	return FALSE
+	return ..() || length(kinetic_shots)
 
 /datum/overmap/sector/space/needs_motion_segments()
 	return length(kinetic_shots)

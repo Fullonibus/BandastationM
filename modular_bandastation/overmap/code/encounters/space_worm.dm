@@ -37,7 +37,6 @@
 	sector_y = y
 	sector.advance_to(world.time)
 	sector.space_worms += src
-	sector.wake_simulation()
 
 /datum/overmap/space_worm/Destroy()
 	sector?.space_worms -= src

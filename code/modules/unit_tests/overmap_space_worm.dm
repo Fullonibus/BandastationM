@@ -1,3 +1,30 @@
+/// A worm alone has nothing to hunt. Ships and travelling shots still wake its sector.
+/datum/unit_test/overmap_sector_idle_fauna
+	parent_type = /datum/unit_test/overmap_docking
+
+/datum/unit_test/overmap_sector_idle_fauna/Run()
+	var/datum/overmap/sector/space/sector = allocate(__IMPLIED_TYPE__)
+	allocate(/datum/overmap/space_worm, sector, 100, 100)
+	TEST_ASSERT(!(sector.datum_flags & DF_ISPROCESSING), "Spawning fauna alone must leave the empty sector asleep.")
+
+	TEST_ASSERT(navigation.sector.unregister(navigation), "The test ship must leave its original sector.")
+	TEST_ASSERT(sector.register(ship.shuttle_id, navigation), "The test ship must join the sector containing the worm.")
+	TEST_ASSERT(sector.datum_flags & DF_ISPROCESSING, "A visiting ship must wake the sector.")
+	sector.unregister(navigation)
+	var/deadline = world.time + 10 SECONDS
+	UNTIL(!(sector.datum_flags & DF_ISPROCESSING) || world.time >= deadline)
+	TEST_ASSERT(!(sector.datum_flags & DF_ISPROCESSING), "The sector must go back to sleep when the last ship leaves the worm.")
+
+	var/datum/overmap/kinetic_shot/shot = allocate(__IMPLIED_TYPE__)
+	shot.sector_ref = WEAKREF(sector)
+	shot.direction_x = 1
+	shot.remaining = 1
+	shot.start_sector_travel(sector)
+	TEST_ASSERT(sector.datum_flags & DF_ISPROCESSING, "A travelling shot must wake the sector even without a ship.")
+	deadline = world.time + 10 SECONDS
+	UNTIL(!(sector.datum_flags & DF_ISPROCESSING) || world.time >= deadline)
+	TEST_ASSERT(QDELETED(shot) && !(sector.datum_flags & DF_ISPROCESSING), "The shot must finish travelling before the sector goes back to sleep.")
+
 /** The same drive switch used by the helm allows the worm to find a hull before sonar can see it. */
 /datum/unit_test/overmap_space_worm
 	parent_type = /datum/unit_test/overmap_docking
