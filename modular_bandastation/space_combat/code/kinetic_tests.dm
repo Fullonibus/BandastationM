@@ -197,6 +197,9 @@
 	var/mob/living/carbon/human/bystander = allocate(/mob/living/carbon/human/consistent, flank_floor)
 	var/obj/structure/closet/nearby = allocate(__IMPLIED_TYPE__, get_step(test_wall, EAST))
 	var/obj/structure/closet/distant = allocate(__IMPLIED_TYPE__, get_step(nearby, EAST))
+	// The first breach vents the room. Keep both splash targets at their measured distances.
+	nearby.set_anchored(TRUE)
+	distant.set_anchored(TRUE)
 	var/datum/overmap/kinetic_shot/shot = allocate(/datum/overmap/kinetic_shot)
 	for(var/strength in list(1, 0.5))
 		test_wall = test_wall.ChangeTurf(/turf/closed/wall)
