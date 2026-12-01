@@ -54,6 +54,14 @@
 		stack_trace("[name] template failed to initialize correctly!")
 		return
 
+	var/list/deferred_machines = list()
+	// A runtime within atom initialization must not bypass SSatoms' cleanup or strand deferred machines.
+	initialize_template_contents(bounds, deferred_machines)
+	if(length(deferred_machines))
+		SSair.finish_template_machines(deferred_machines, !QDELETED(src))
+
+/datum/map_template/proc/initialize_template_contents(list/bounds, list/deferred_machines)
+	PRIVATE_PROC(TRUE)
 	var/list/obj/machinery/atmospherics/atmos_machines = list()
 	var/list/obj/structure/cable/cables = list()
 	var/list/atom/movable/movables = list()
@@ -74,6 +82,8 @@
 			if(istype(movable_in_turf, /obj/docking_port/mobile))
 				continue // mobile docking ports need to be initialized after their template has finished loading, to ensure that their bounds are setup
 			movables += movable_in_turf
+			if(istype(movable_in_turf, /obj/machinery) && SSair.defer_template_machine(movable_in_turf))
+				deferred_machines += movable_in_turf
 			if(istype(movable_in_turf, /obj/structure/cable))
 				cables += movable_in_turf
 				continue

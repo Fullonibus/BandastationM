@@ -33,6 +33,8 @@ SUBSYSTEM_DEF(air)
 	var/list/adjacent_rebuild = list()
 	/// A list of machines that will be processed when currentpart == SSAIR_ATMOSMACHINERY. Use SSair.begin_processing_machine and SSair.stop_processing_machine to add and remove machines.
 	var/list/obj/machinery/atmos_machinery = list()
+	/// Latest processing request for each template machine waiting for its pipe networks.
+	var/list/initializing_machines = list()
 
 	var/list/pipe_init_dirs_cache = list()
 	//atmos singletons
@@ -239,6 +241,7 @@ SUBSYSTEM_DEF(air)
 	expansion_queue = SSair.expansion_queue
 	adjacent_rebuild = SSair.adjacent_rebuild
 	atmos_machinery = SSair.atmos_machinery
+	initializing_machines = SSair.initializing_machines
 	pipe_init_dirs_cache = SSair.pipe_init_dirs_cache
 	gas_reactions = SSair.gas_reactions
 	atmos_gen = SSair.atmos_gen
@@ -815,6 +818,23 @@ GLOBAL_LIST_EMPTY(colored_images)
 	var/datum/atmosphere/mix = atmos_gen[gas_string]
 	return mix.gas_string
 
+/// Keep an uninitialized template machine out of live processing until the loader finishes.
+/datum/controller/subsystem/air/proc/defer_template_machine(obj/machinery/machine)
+	if(QDELETED(machine) || (machine.flags_1 & INITIALIZED_1) || !isnull(initializing_machines[machine]))
+		return FALSE
+	var/was_processing = machine.atmos_processing
+	stop_processing_machine(machine)
+	initializing_machines[machine] = was_processing
+	return TRUE
+
+/// Release only this load's machines, honoring starts and stops requested during initialization.
+/datum/controller/subsystem/air/proc/finish_template_machines(list/machines, resume_processing)
+	for(var/obj/machinery/machine as anything in machines)
+		var/requested = initializing_machines[machine]
+		initializing_machines -= machine
+		if(resume_processing && requested && !QDELETED(machine))
+			start_processing_machine(machine)
+
 /**
  * Adds a given machine to the processing system for SSAIR_ATMOSMACHINERY processing.
  *
@@ -822,6 +842,9 @@ GLOBAL_LIST_EMPTY(colored_images)
  * * machine - The machine to start processing. Can be any /obj/machinery.
  */
 /datum/controller/subsystem/air/proc/start_processing_machine(obj/machinery/machine)
+	if(!QDELETED(machine) && !isnull(initializing_machines[machine]))
+		initializing_machines[machine] = TRUE
+		return
 	if(machine.atmos_processing)
 		return
 	if(QDELETED(machine))
@@ -837,6 +860,8 @@ GLOBAL_LIST_EMPTY(colored_images)
  * * machine - The machine to stop processing.
  */
 /datum/controller/subsystem/air/proc/stop_processing_machine(obj/machinery/machine)
+	if(!isnull(initializing_machines[machine]))
+		initializing_machines[machine] = FALSE
 	if(!machine.atmos_processing)
 		return
 	machine.atmos_processing = FALSE

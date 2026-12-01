@@ -306,9 +306,16 @@
 
 /// Load the parsed map into the world. You probably want [/proc/load_map]. Keep the signature the same.
 /datum/parsed_map/proc/load(x_offset = 0, y_offset = 0, z_offset = 0, crop_map = FALSE, no_changeturf = FALSE, x_lower = -INFINITY, x_upper = INFINITY, y_lower = -INFINITY, y_upper = INFINITY, z_lower = -INFINITY, z_upper = INFINITY, place_on_top = FALSE, new_z = FALSE)
-	//How I wish for RAII
 	Master.StartLoadingMap()
-	. = _load_impl(x_offset, y_offset, z_offset, crop_map, no_changeturf, x_lower, x_upper, y_lower, y_upper, z_lower, z_upper, place_on_top, new_z)
+	try
+		. = _load_impl(x_offset, y_offset, z_offset, crop_map, no_changeturf, x_lower, x_upper, y_lower, y_upper, z_lower, z_upper, place_on_top, new_z)
+	catch(var/exception/failure)
+		SSatoms.map_loader_stop(REF(src))
+		loading = FALSE
+		bounds = null
+		Master.StopLoadingMap()
+		log_mapping("Failed to load map [original_path]: [failure] at [failure.file]:[failure.line]")
+		return FALSE
 	Master.StopLoadingMap()
 
 #define MAPLOADING_CHECK_TICK \
@@ -1106,8 +1113,8 @@ GLOBAL_LIST_EMPTY(map_model_default)
 	SSatoms.map_loader_stop(REF(src)) // Just in case, I don't want to double up here
 	if(turf_blacklist)
 		turf_blacklist.Cut()
-	parsed_bounds.Cut()
-	bounds.Cut()
+	parsed_bounds?.Cut()
+	bounds?.Cut()
 	grid_models.Cut()
 	gridSets.Cut()
 	return QDEL_HINT_HARDDEL_NOW
