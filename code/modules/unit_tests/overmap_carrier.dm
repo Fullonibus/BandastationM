@@ -288,6 +288,7 @@
 	return ..()
 
 /datum/unit_test/overmap_carrier/traffic_scope/Run()
+	monitor_dispatch(traffic)
 	foreign_berth = allocate(/obj/docking_port/stationary/overmap_berth, locate(4, 4, relocation_level.z_value))
 	foreign_berth.width = ship.width
 	foreign_berth.height = ship.height
@@ -301,6 +302,7 @@
 	carrier_sector.register_docking_berth(foreign_site, "traffic:foreign", "Foreign installation")
 	TEST_ASSERT(navigation.select_site(foreign_site.docking_target.id), "The independent foreign berth must be selectable for this scope check")
 	TEST_ASSERT(navigation.request_station_docking(foreign_site.docking_target.id), "The pilot must submit a genuine request for the foreign berth")
+	TEST_ASSERT_EQUAL(dispatch_announcements, 0, "The carrier's dispatcher must stay silent for a request addressed to the other installation")
 	var/datum/overmap/docking_request/request = navigation.get_station_docking_request()
 	TEST_ASSERT_NOTNULL(request, "The foreign request must exist in the same live sector")
 	var/list/data = traffic.ui_data(operator)
@@ -313,6 +315,7 @@
 	navigation.observer.observe_ships(navigation.sensor_range)
 	TEST_ASSERT(navigation.select_site(site.docking_target.id), "The pilot can select the detected carrier")
 	TEST_ASSERT(navigation.request_station_docking(site.docking_target.id), "The carrier console must receive a request for its own target")
+	TEST_ASSERT_EQUAL(dispatch_announcements, 1, "The carrier's dispatcher must announce its own request while away from station levels")
 	request = navigation.get_station_docking_request()
 	TEST_ASSERT(!traffic.respond_to_request(operator, ship.shuttle_id, request.token, TRUE, foreign_site.id), "The carrier dispatcher must not assign a foreign berth to its own request")
 	TEST_ASSERT(!request.assigned_berth() && !site.berth_reservation && !foreign_site.berth_reservation, "The rejected assignment must leave the request and both berths untouched")

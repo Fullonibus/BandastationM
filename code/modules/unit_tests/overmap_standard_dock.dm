@@ -257,6 +257,17 @@
 	var/list/mobile_ids
 	/// Original space areas for the cells temporarily used by the hull and dock.
 	var/list/original_areas = list()
+	/// Local announcements heard from the traffic console monitored by this case.
+	var/dispatch_announcements = 0
+
+/datum/unit_test/overmap_standard_dock/proc/monitor_dispatch(obj/machinery/computer/overmap_station_traffic/console)
+	console.become_hearing_sensitive(TRAIT_SOURCE_UNIT_TESTS)
+	RegisterSignal(console, COMSIG_MOVABLE_HEAR, PROC_REF(on_dispatch_heard))
+
+/datum/unit_test/overmap_standard_dock/proc/on_dispatch_heard(datum/source, list/hearing_args)
+	SIGNAL_HANDLER
+	if(hearing_args[HEARING_SPEAKER] == source)
+		dispatch_announcements++
 
 /datum/unit_test/overmap_standard_dock/New()
 	..()
@@ -757,9 +768,11 @@
 	traffic_floor = traffic_floor.ChangeTurf(/turf/open/floor/plating)
 	traffic_floor.change_area(get_area(traffic_floor), get_area(corridor))
 	var/obj/machinery/computer/overmap_station_traffic/traffic = allocate(/obj/machinery/computer/overmap_station_traffic, traffic_floor)
+	monitor_dispatch(traffic)
 	var/mob/living/carbon/human/consistent/operator = allocate(/mob/living/carbon/human/consistent, corridor)
 	TEST_ASSERT(!helm.navigation_command("request_station_dock", site.id), "A stale pilot command must reject a private berth ID")
 	TEST_ASSERT(helm.navigation_command("request_station_dock", target_id), "The pilot must be able to request the selected station")
+	TEST_ASSERT_EQUAL(dispatch_announcements, 1, "The crew station's dispatcher must announce its incoming request")
 	TEST_ASSERT(!helm.navigation_command("request_station_dock", target_id), "A duplicate request must not replace a pending request")
 	var/datum/overmap/docking_request/request = navigation.get_station_docking_request()
 	TEST_ASSERT_NOTNULL(request, "The station must see the request from the pilot")
@@ -795,7 +808,9 @@
 	var/remote_target_id = remote_site.docking_target.id
 	TEST_ASSERT(!is_station_level(remote_berth.z), "The foreign berth must be outside the station levels")
 	TEST_ASSERT(navigation.select_site(remote_target_id), "The pilot must be able to select a berth at the other installation")
+	var/announcements_before_remote = dispatch_announcements
 	TEST_ASSERT(helm.navigation_command("request_station_dock", remote_target_id), "The pilot must be able to request the foreign berth")
+	TEST_ASSERT_EQUAL(dispatch_announcements, announcements_before_remote, "The crew station must stay silent for a request addressed to a different receiver")
 	var/datum/overmap/docking_request/remote_request = navigation.get_station_docking_request()
 	TEST_ASSERT(remote_request?.is_current(), "The foreign request must be valid even though this console cannot manage it")
 	var/list/local_data = traffic.ui_data(operator)

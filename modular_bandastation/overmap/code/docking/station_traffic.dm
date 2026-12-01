@@ -358,12 +358,13 @@
 	announce_request(navigation)
 	return TRUE
 
-/// Command radio and operational station-level traffic consoles announce every docking request.
+/// The receiving dispatch consoles announce the request. The crew station also alerts Command by radio.
 /datum/overmap/docking_service/proc/announce_request(datum/overmap/navigation/space/navigation)
 	var/label = navigation.public_ship_label()
-	aas_config_announce(/datum/aas_config_entry/overmap_docking_request, list("SHIP" = label), null, list(RADIO_CHANNEL_COMMAND), command_span = TRUE)
+	if(istype(sector.stations[target.id], /datum/overmap/station/home))
+		aas_config_announce(/datum/aas_config_entry/overmap_docking_request, list("SHIP" = label), null, list(RADIO_CHANNEL_COMMAND), command_span = TRUE)
 	for(var/obj/machinery/computer/overmap_station_traffic/console as anything in SSmachines.get_machines_by_type_and_subtypes(/obj/machinery/computer/overmap_station_traffic))
-		if(!is_station_level(console.z) || !console.is_operational)
+		if(!console.anchored || !console.is_operational || console.panel_open || console.traffic_service() != src)
 			continue
 		playsound(console, 'sound/machines/ping.ogg', 40, FALSE)
 		console.say("Запрос на стыковку: [label].")
